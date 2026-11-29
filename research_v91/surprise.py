@@ -60,10 +60,10 @@ def signals(rows):
             if not candidates: continue
             # Choose first published compatible concept. Do not select a later
             # concept merely because it has better historical coverage.
-            cur=min(candidates,key=lambda x:(x["filed"],tags.index(x["tag"]),x["start"]))
+            cur=min(candidates,key=lambda x:(x["filed"],tags.index(x["tag"]),x.get("start","")))
             hist=[r for r in bytag[cur["tag"]] if r["end"]<end and r["filed"]<cur["filed"]]
             byend={}
-            for r in sorted(hist,key=lambda x:(x["filed"],x["start"])):byend.setdefault(r["end"],r)
+            for r in sorted(hist,key=lambda x:(x["filed"],x.get("start",""))):byend.setdefault(r["end"],r)
             hist=list(byend.values())
             def prior(r):
                 options=[p for p in hist if p["filed"]<r["filed"] and 340<=(day(r["end"])-day(p["end"])).days<=390]
