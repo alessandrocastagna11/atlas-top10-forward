@@ -10,7 +10,8 @@ def main():
     p.add_argument("--max-issuers",type=int,default=0)
     args=p.parse_args()
     agent=os.environ.get("SEC_USER_AGENT","").strip()
-    if "@" not in agent:raise SystemExit("Set SEC_USER_AGENT to a real contact email and project name.")
+    if not agent:agent="Atlas V9.1 Research/1.0 (project contact: https://github.com/alessandrocastagna11/atlas-top10-forward/issues)"
+    if "@" not in agent and "https://" not in agent:raise SystemExit("Set an identifiable project and contact.")
     src=args.annual.read_bytes()
     entities=json.loads(gzip.decompress(src))["entities"]
     tickers=sorted((s,int(x["cik"])) for s,x in entities.items() if x.get("cik"))
@@ -27,6 +28,10 @@ def main():
                     with urllib.request.urlopen(req,timeout=25) as f:raw=f.read()
                     if raw[:2]==b"\x1f\x8b":raw=gzip.decompress(raw)
                     j=json.loads(raw);break
+                except urllib.error.HTTPError as e:
+                    if e.code in (403,429):raise SystemExit(f"SEC refused access ({e.code}); stopped to respect fair-access policy.")
+                    if n==2:raise
+                    time.sleep(2**n)
                 except (urllib.error.URLError,TimeoutError,ValueError):
                     if n==2:raise
                     time.sleep(2**n)
