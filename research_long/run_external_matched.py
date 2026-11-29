@@ -118,7 +118,7 @@ if len(good)==0:raise RuntimeError('No adequately covered member close dates')
 first=good.min()
 print('calendar',calendar.min(),calendar.max(),'sessions',len(calendar),'first >=95% close coverage',first,flush=True)
 manifest={'dataset':'Johnbrick123/sp500-data release data + Kenneth French daily US market research factors','method_version':'EXTERNAL_MATCHED_2012_V1','sha256':{p.name:hashfile(p) for p in DATA.glob('*') if p.is_file()},'calendar_start':str(calendar.min().date()),'calendar_end':str(calendar.max().date()),'calendar_sessions':len(calendar),'first_adequate_date':str(first.date()),'recycled_excluded':len(excluded),'limitations':['USA only; dated S&P500 membership instead of global market-cap universe; all contemporaneous members rather than Top100','No historical liquidity or sector constraints; retain price/trend/momentum screens','Market-only OLS residual with independent Fama-French broad-US total return','USD nominal account, zero cash yield; no historical EUR','Adjusted total-return units, no separate dividend withholding, historical engine tax schedule extrapolated before 2012','Execution at observed next weekly session close across entire sample; no carried-patch trading','Research-only observed exits after membership removal and 60-day stale off-index settlement at last known quote; cash recovery assumed, not verified; marks carried up to 60 sessions; 35-day lot lock preserved','Passive ETF proxy is Fama-French cap-weighted US market, synthetic 0.07% TER, 10bps each side, 1 currency-unit each side and same stamp/tax schedule; no fund-level withholding','Algos original risk sizing and tax simulator reused; not exact global Atlas replay; no tuning']}
-manifest['limitations'] += ['Clean common 2012-2025 inception, 5-week review, 35 calendar days, minimum order 500 or 6% NAV, no hard monthly order cap in original simulator; count separately','V6.6 sector factor zero due to unavailable historical sectors; all stock strategies USD, no FX conversion','Clenow 90-day regression x R squared, SMA100 stock and SMA200 market, 15% close gap screen, same Atlas volatility target, caps and cadence; no ATR, no literal replication','Dual Momentum uses a separately aligned ETF adjusted-close panel, SPY/VEU/AGG/BIL; cash and tax treatment documented in separate manifest; not same constituent universe']
+manifest['limitations'] += ['Clean common 2012-2025 inception, 5-week review, 35 calendar days, minimum buy 500 or 6% NAV; compare original cadence with separate hard 3 orders/month challenger including initial purchases and defensive sales; forced stale off-index settlement is a research accounting event, not an ordinary order','V6.6 sector factor zero due to unavailable historical sectors; all stock strategies USD, no FX conversion','Clenow 90-day regression x R squared, SMA100 stock and SMA200 market, 15% close gap screen, same Atlas volatility target, caps and cadence; no ATR, no literal replication','Dual Momentum uses a separately aligned ETF adjusted-close panel, SPY/VEU/AGG/BIL; cash and tax treatment documented in separate manifest; not same constituent universe']
 dump(OUT/'manifest.json',manifest)
 del member_arr,ix,pday,pname,mask
 gc.collect()
@@ -161,6 +161,7 @@ def test_window(label,begin,end,first_coverage):
     def z(x):return v1.robust_cross_sectional_z(x.where(roster)).astype('float32')
     base=.40*z(r12)+.25*z(r6)+.15*z(raw12)+.10*z(trend)+.10*z(-vol)
     eligible=(rawprice>=5)&(close>slow)&(fast>slow)&(raw12>0)&(ext<=2.5)&(ext>=-2)&(r12>0)&roster&base.notna()
+    price_ok=rawprice>=5
     del rawprice,r12,r6,raw12,fast,slow,ext,trend,vol
     # Fixed path penalty and MOM10, with PIT roster for cross-sectional ranks.
     absret=logret.abs();denom=absret.shift(21).rolling(231,min_periods=180).sum().replace(0,np.nan)
@@ -181,10 +182,10 @@ def test_window(label,begin,end,first_coverage):
     clenow=(np.expm1(slope*252)*corr90.pow(2)).astype('float32')
     clenow_ok=(roster&(close>close.rolling(100,min_periods=100).mean())&
                (close.pct_change(fill_method=None).abs().rolling(90,min_periods=90).max()<.15)&
-               (clenow>0)&clenow.notna()&(close>=5))
+               (clenow>0)&clenow.notna()&price_ok)
     # Clenow is ranked by its own signal, not forced through Atlas momentum filters.
     active_clenow=clenow_ok.loc[start:].any(axis=0)
-    del slope,corr90,logp
+    del slope,corr90,logp,price_ok
     down=z(-logret.clip(upper=0).pow(2).rolling(63,min_periods=42).mean().pow(.5)).fillna(0.)
     rev=z(-np.log(close/close.shift(21))).fillna(0.)
     near=z(np.log(close/close.rolling(252,min_periods=160).max())).fillna(0.)
@@ -318,11 +319,11 @@ def test_window(label,begin,end,first_coverage):
         pd.DataFrame(summary).to_csv(OUT/'comparison.csv',index=False);dump(OUT/'comparison.json',summary)
         print('RESULT',json.dumps(row),flush=True)
     metrics(passive,100.,'PASSIVE_US_ETF_PROXY',None,2,max(0.,portfolio*.999-1-10000)*t9.italian_financial_rate(ix[-1]))
-    for tag in ['CONFIDENCE70','V66_HYBRID_PROXY','CLENOW_90_MATCHED']:
-        progress('Starting '+tag)
+    for tag,cap in [(tag,cap) for cap in (None,3) for tag in ('CONFIDENCE70','V66_HYBRID_PROXY','CLENOW_90_MATCHED')]:
+        progress('Starting '+tag+' cap='+str(cap))
         is_clenow=tag=='CLENOW_90_MATCHED'
         n=10
-        name=tag
+        name=tag+('_CAP3' if cap else '')
         cfg=replace(v2.V2Config(),max_positions=n,target_volatility=inc.TARGET_VOL,maximum_position_weight=.15,
                  maximum_sector_weight=.30,minimum_holding_calendar_days=35,
                  decision_interval_weeks=5,minimum_trade_eur=500,rebalance_band_weight=.06,default_slippage_bps_per_side=10.)
@@ -348,11 +349,12 @@ def test_window(label,begin,end,first_coverage):
                 return v2.constrained_target_weights(relative,exposure,config)
         result=sim.simulate_tax_aware(features,sc,ok,roster,model.pr_regime,rate,None,cfg,raw,str(start.date()),10000.,name,tax,
                   weekly_risk_overlay=model.pr_t8,bear_floor=None if is_clenow else floor,execution_policy=policy,cash_reserve_fraction=.01,
-                  name_selector=sel,target_weight_builder=alloc,liquidate_on_final_session=False)
+                  name_selector=sel,target_weight_builder=alloc,liquidate_on_final_session=False,max_monthly_orders=cap)
         # Record actual cadence, not an assumed hard cap.
         dates_orders=pd.to_datetime(result.orders['date']) if len(result.orders) else pd.Series([],dtype='datetime64[ns]')
         monthly=dates_orders.dt.to_period('M').value_counts()
-        dump(OUT/f'{name}_operations.json',{'orders':len(result.orders),'max_orders_month':int(monthly.max()) if len(monthly) else 0,'months_over_three_orders':int((monthly>3).sum()),'min_hold_days':35})
+        if cap and len(monthly) and monthly.max()>cap:raise AssertionError('monthly cap breached')
+        dump(OUT/f'{name}_operations.json',{'orders':len(result.orders),'max_orders_month':int(monthly.max()) if len(monthly) else 0,'months_over_three_orders':int((monthly>3).sum()),'min_hold_days':35,'monthly_cap':cap,'settlement_proxies':len(result.research_settlements)})
         result.equity.rename('net_liquidation_nav_usd_proxy').to_csv(OUT/f'{name}_nav.csv')
         result.exposure.rename('exposure').to_csv(OUT/f'{name}_exposure.csv')
         result.orders.to_csv(OUT/f'{name}_orders.csv',index=False)
@@ -368,6 +370,6 @@ def test_window(label,begin,end,first_coverage):
     del model,features,close,op,raw,base
     gc.collect()
 test_window('full','2012-01-03','2025-12-10',first)
-if len(summary)!=4:raise RuntimeError('Incomplete matched equity comparison')
-run_etf_comparison(DATA,OUT)
+if len(summary)!=7:raise RuntimeError('Incomplete matched equity comparison')
+run_etf_comparison(DATA,OUT,calendar)
 print('COMPLETED',len(summary),'equity configurations plus ETF comparison',flush=True)
