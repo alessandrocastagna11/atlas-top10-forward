@@ -37,6 +37,8 @@ def simulate_tax_aware(
     liquidate_on_final_session: bool = False,
     weekly_core_entries: bool = False,
     max_monthly_orders: Optional[int] = None,
+    research_allow_hold_sensitivity: bool = False,
+    rotation_phase: int = 0,
 ) -> TaxAwareResult:
     if not 0.0 <= cash_reserve_fraction < 1.0:
         raise ValueError("cash_reserve_fraction must be in [0, 1)")
@@ -64,7 +66,7 @@ def simulate_tax_aware(
     # Identical FIFO sale restriction to the validated 2012-2025 35-day replay.
     # The runtime cannot quietly disable it with an environment variable.
     required_hold_days = int(cfg.minimum_holding_calendar_days)
-    if required_hold_days != 35:
+    if required_hold_days != 35 and not research_allow_hold_sensitivity:
         raise ValueError('This validated live paper requires exactly 35 calendar days')
     if required_hold_days < 0 or required_hold_days > 365:raise ValueError('hold period outside valid range')
     lot_inventory: dict[str, list[dict]] = {}
@@ -493,7 +495,7 @@ def simulate_tax_aware(
             core_exposure_preview = core_value_preview / nav_open_preview if nav_open_preview > 0.0 else 0.0
             preview_overlay = float(overlay.loc[decision_date])
             preview_regime = float(regime.loc[decision_date]) * preview_overlay
-            scheduled = decision_count == 1 or decision_count % max(1, cfg.decision_interval_weeks) == 0
+            scheduled = decision_count == 1 or (decision_count - rotation_phase) % max(1, cfg.decision_interval_weeks) == 0
             emergency = core_exposure_preview > preview_regime + 0.25
             overlay_check = weekly_risk_overlay is not None and preview_overlay < 1.0
             sleeve_needed = bear_floor is not None and (
