@@ -52,4 +52,8 @@ def unified(path,close,roster,eligible,factors,out,start,end):
         score.loc[dm]=z.loc[dm].combine_first(path.loc[dm])
         control.loc[dm]=(1.8*brank).where(z.notna()).loc[dm].combine_first(path.loc[dm])
     pd.DataFrame(walk).to_csv(out/'walkforward_selection.csv',index=False)
-    return score,control
+    from unified_v3 import make_v3
+    peer_mode='cap200' if out.name=='cap100' else 'cap100'
+    peer=pd.read_csv(out.parents[1]/'results_unified_long'/('atlas-unified-long-'+peer_mode)/'ic_by_date.csv',parse_dates=['date','label_end'])
+    variants=make_v3(path,close,mask,brank,residuals,ic,walk,out,start,end,peer)
+    return score,control,variants
