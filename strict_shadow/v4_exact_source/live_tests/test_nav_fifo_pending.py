@@ -1,5 +1,6 @@
 """No-network regressions: same-session FX revisions, FIFO tax and delayed rotations."""
 import datetime as dt,sys,unittest
+from unittest.mock import patch
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import paper_account as pa
@@ -67,6 +68,7 @@ class RevisionAndFifoTests(unittest.TestCase):
               sum(x["cost_basis_eur"] for x in remaining["lots"]),places=5)
         pa.validate_state(s)
 
+    @patch('holding_policy.FLEX35_FROM',dt.date(2027,1,1))
     def test_defensive_sale_cannot_use_pre_maturity_or_stale_quote(self):
         s=fresh()
         pa.buy(s,"KO",1000.,100.,"2026-11-09",tm("2026-11-10"),"2026-11-09","EOD")
@@ -82,6 +84,7 @@ class RevisionAndFifoTests(unittest.TestCase):
                   "weekly_risk_reduction_35day_guarded"))
         pa.validate_state(s)
 
+    @patch('holding_policy.FLEX35_FROM',dt.date(2027,1,1))
     def test_14_dec_full_rotation_not_executed_at_14_dec_close_before_15_dec_unlock(self):
         s=fresh()
         pa.buy(s,"KO",1000.,100.,"2026-11-09",tm("2026-11-10"),"2026-11-09","EOD")

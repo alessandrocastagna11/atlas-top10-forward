@@ -1,5 +1,6 @@
 """Daily user-facing report and no-invented-trades safety contract."""
 import json, tempfile, unittest, sys, datetime as dt
+from unittest.mock import patch
 from pathlib import Path
 from types import SimpleNamespace
 import pandas as pd
@@ -18,6 +19,7 @@ class DailyReportTests(unittest.TestCase):
             self.assertIn('Nessuna operazione',report)
             self.assertIn('35 giorni',report)
             self.assertEqual(len((Path(t)/'orders.csv').read_text().splitlines()),1)
+    @patch('holding_policy.FLEX35_FROM',dt.date(2027,1,1))
     def test_portfolio_lots_maturity_and_mark(self):
         date=pd.Timestamp('2026-12-01')
         fake=SimpleNamespace(

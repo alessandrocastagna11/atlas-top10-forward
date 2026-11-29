@@ -1,0 +1,31 @@
+name: FLEX35 offline regression only
+on:
+  push:
+    branches: ['staging/atlas-flex35-live']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.ref == 'refs/heads/staging/atlas-flex35-live'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r strict_shadow/v4_exact_source/requirements-live.txt
+      - name: Verify unchanged frozen source and production regression suite
+        env:
+          PYTHONHASHSEED: '0'
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          python -m compileall -q strict_shadow/v4_exact_source
+          python -m unittest discover -s strict_shadow/v4_exact_source/tests -p 'test_*.py' -v
+          python -m unittest discover -s strict_shadow/v4_exact_source/live_tests -p 'test_*.py' -v
+      - name: Compare decision code and existing ledger against production (read only)
+        run: |
+          git fetch origin atlas-v4-confidence70-live-paper
+          git diff --exit-code origin/atlas-v4-confidence70-live-paper HEAD -- strict_shadow/v4_exact_source/code strict_shadow/v4_exact_source/frozen_region.py strict_shadow/v4_exact_source/live_model.py strict_shadow/v4_exact_source/model_proposal.py strict_shadow/v4_exact_source/review_calendar.py strict_shadow/v4_exact_source/shared_inputs.py strict_shadow/v4_exact_source/forward

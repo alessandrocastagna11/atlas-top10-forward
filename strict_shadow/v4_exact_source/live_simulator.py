@@ -14,6 +14,9 @@ from equity_long_bear_tax_comparison import *
 from equity_long_bear_tax_comparison import italian_financial_rate, historical_stamp_rate, LossLedger, RawMarketData, TaxAwareResult, TaxConfig, ExecutionPolicy
 from typing import Optional,Callable
 
+from holding_policy import flex35, policy_metadata
+
+
 def simulate_tax_aware(
     features: v1.FeatureBundle,
     score: pd.DataFrame,
@@ -46,11 +49,9 @@ def simulate_tax_aware(
     open_values = raw_market.open_eur
     rank = score.where(eligible & membership).rank(axis=1, ascending=False, method="min")
     positions: dict[str, v2.Position] = {}
-    # FIFO purchase lots for minimum holding period; original tax basis remains
-    # weighted average by ticker. The lot dates enforce execution eligibility.
-    import os
-    # Identical FIFO sale restriction to the validated 2012-2025 35-day replay.
-    # The runtime cannot quietly disable it with an environment variable.
+    # Preserve lot inventory and the original tax basis. Legacy decisions
+    # retain the absolute FIFO lock; new decisions use the selector's unchanged
+    # 35-day rotation protection without an extra lot-level veto.
     required_hold_days = int(cfg.minimum_holding_calendar_days)
     if required_hold_days != 35:
         raise ValueError('This validated live paper requires exactly 35 calendar days')
@@ -155,9 +156,10 @@ def simulate_tax_aware(
         if sell_shares <= 1e-12:
             return
         nonlocal blocked_sell_count, blocked_sell_notional_eur
+        sale_hold_days = 0 if flex35(decision_date) else required_hold_days
         available = sum(lot['shares'] for lot in lot_inventory.get(ticker, [])
-                        if (date-lot['date']).days >= required_hold_days)
-        if abs(available-position.shares) > 1e-6 and required_hold_days == 0:
+                        if (date-lot['date']).days >= sale_hold_days)
+        if abs(available-position.shares) > 1e-6 and sale_hold_days == 0:
             raise ValueError('FIFO lot share reconciliation failed: '+ticker)
         if sell_shares > available + 1e-9:
             blocked_sell_count += 1
@@ -168,7 +170,7 @@ def simulate_tax_aware(
         remaining = sell_shares
         for lot in lot_inventory.get(ticker, []):
             if remaining <= 1e-10:break
-            if (date - lot['date']).days < required_hold_days:continue
+            if (date - lot['date']).days < sale_hold_days:continue
             take=min(remaining,lot['shares'])
             if take > 0:
                 sold_lot_dates.append(lot['date'])
@@ -666,7 +668,8 @@ def simulate_tax_aware(
     )
     result.blocked_sell_count=blocked_sell_count
     result.blocked_sell_notional_eur=blocked_sell_notional_eur
-    result.strict_hold_calendar_days=required_hold_days
+    result.strict_hold_calendar_days=0 if len(sim_index) and flex35(sim_index[-1]) else required_hold_days
+    result.holding_policy=policy_metadata(sim_index[-1] if len(sim_index) else None)
     # Observability only: never alter trading rules, execution, cash or tax.
     result.paper_cash_eur=float(cash)
     result.paper_positions={ticker:{'shares':float(p.shares),

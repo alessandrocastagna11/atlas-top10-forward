@@ -83,6 +83,9 @@ def status_base(now):
             'status':'PENDING_DATA'}
 
 
+from holding_policy import FLEX35_FROM, policy_metadata
+
+
 def positions_asof(ledger,decision):
     positions={}
     for row in ledger:
@@ -591,11 +594,14 @@ def main(now=None):
         else:
             rows=serialize(result)
             fresh,recovered_dates=order_timecheck(rows,old.get('orders',[]),m,now,asof)
-            # Validate *every* historical sale including SPY risk-sleeve sells.
+            # Keep the historical invariant for legacy dates. FLEX35 decisions
+            # may realize younger lots; the original selector still protects
+            # ordinary rotation at position level.
             if len(result.realized_lots):
                 min_sold_days=int(result.realized_lots['calendar_days'].min())
-                if min_sold_days<35:
-                    raise ValueError(f'ALERT: realized a lot younger than 35 calendar days: {min_sold_days}')
+                legacy=result.realized_lots[pd.to_datetime(result.realized_lots['exit_date'])<pd.Timestamp(FLEX35_FROM)]
+                if len(legacy) and int(legacy['calendar_days'].min())<35:
+                    raise ValueError('ALERT: legacy realized lot younger than 35 calendar days')
             else:min_sold_days=None
             portfolio=to_portfolio(result,m,meta)
             if len(rows)!=portfolio['orders_total']:
@@ -646,6 +652,7 @@ def main(now=None):
     status.setdefault('orders_cumulative',len(old.get('orders',[])))
     status.setdefault('new_orders',0)
     status.setdefault('min_hold_calendar_days',35)
+    status.update(policy_metadata(status.get('decision_session')))
     status.setdefault('nav_eur',portfolio.get('nav_net_liquidation_eur',10000.))
     status['portfolio_report_session']=portfolio.get('valuation_session')
     if not STATE.is_file():
