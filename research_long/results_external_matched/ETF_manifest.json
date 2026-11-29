@@ -1,0 +1,17 @@
+{
+  "source": "Yahoo adjusted close, USD; ETF expenses embedded; distributions assumed reinvested",
+  "sha256": {
+    "SPY": "9dac11d09b4335ee8b811e18ab99e8f33227c13693779c6ef4892f03465542a7",
+    "VEU": "1b6cb77ed603eb3b380b00a76be2add5c359b7f4f53f9631bb504190ab21384e",
+    "AGG": "bba6a9937d976a22be294e084cd5cf8ead9f58eb7bff80ce2dc8905a1c5b536c",
+    "BIL": "7cdbfb40593f90e9e575e531fc04a69b0d7431e1b59f5fb1b4ce885a138af2ee"
+  },
+  "period": [
+    "2012-01-03",
+    "2025-12-10"
+  ],
+  "signal": "Last session of month; US 12m vs BIL, then US vs VEU; else AGG",
+  "execution": "next completed trading close, 35 calendar days per lot, 3 actual orders/month, 1 unit fee, 10bps, 500 or 6% NAV buy, 1% cash reserve",
+  "tax": "Same research tax simulator and historical rates; common simplified taxable gains/loss accounting, not an exact Italian ETF fiscal replication",
+  "limits": "GEM on ETFs not single stocks, monthly review, ETF costs already embedded, no historical FX; passive is direct SPY buy and hold"
+}
