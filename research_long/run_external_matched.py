@@ -118,7 +118,7 @@ if len(good)==0:raise RuntimeError('No adequately covered member close dates')
 first=good.min()
 print('calendar',calendar.min(),calendar.max(),'sessions',len(calendar),'first >=95% close coverage',first,flush=True)
 manifest={'dataset':'Johnbrick123/sp500-data release data + Kenneth French daily US market research factors','method_version':'EXTERNAL_MATCHED_2012_V1','sha256':{p.name:hashfile(p) for p in DATA.glob('*') if p.is_file()},'calendar_start':str(calendar.min().date()),'calendar_end':str(calendar.max().date()),'calendar_sessions':len(calendar),'first_adequate_date':str(first.date()),'recycled_excluded':len(excluded),'limitations':['USA only; dated S&P500 membership instead of global market-cap universe; all contemporaneous members rather than Top100','No historical liquidity or sector constraints; retain price/trend/momentum screens','Market-only OLS residual with independent Fama-French broad-US total return','USD nominal account, zero cash yield; no historical EUR','Adjusted total-return units, no separate dividend withholding, historical engine tax schedule extrapolated before 2012','Execution at observed next weekly session close across entire sample; no carried-patch trading','Research-only observed exits after membership removal and 60-day stale off-index settlement at last known quote; cash recovery assumed, not verified; marks carried up to 60 sessions; 35-day lot lock preserved','Passive ETF proxy is Fama-French cap-weighted US market, synthetic 0.07% TER, 10bps each side, 1 currency-unit each side and same stamp/tax schedule; no fund-level withholding','Algos original risk sizing and tax simulator reused; not exact global Atlas replay; no tuning']}
-manifest['limitations'] += ['Clean common 2012-2025 inception, 5-week review, 35 calendar days, minimum buy 500 or 6% NAV; compare original cadence with separate hard 3 orders/month challenger including initial purchases and defensive sales; forced stale off-index settlement is a research accounting event, not an ordinary order','V6.6 sector factor zero due to unavailable historical sectors; all stock strategies USD, no FX conversion','Clenow 90-day regression x R squared, SMA100 stock and SMA200 market, 15% close gap screen, same Atlas volatility target, caps and cadence; no ATR, no literal replication','Dual Momentum uses a separately aligned ETF adjusted-close panel, SPY/VEU/AGG/BIL; cash and tax treatment documented in separate manifest; not same constituent universe']
+manifest['limitations'] += ['Clean common 2012-2025 inception, 5-week review, 35 calendar days, minimum buy 500 or 6% NAV; compare original cadence with separate hard 3 orders/month challenger including initial purchases and defensive sales; forced stale off-index settlement is a research accounting event, not an ordinary order','V6.6 uses the original Confidence70 alpha calibration, as in live source; sector factor zero due to unavailable historical sectors; all stock strategies USD, no FX conversion','Clenow 90-day regression x R squared, SMA100 stock and SMA200 market, 15% close gap screen, same Atlas volatility target, caps and cadence; no ATR, no literal replication','Dual Momentum uses a separately aligned ETF adjusted-close panel, SPY/VEU/AGG/BIL; cash and tax treatment documented in separate manifest; not same constituent universe']
 dump(OUT/'manifest.json',manifest)
 del member_arr,ix,pday,pname,mask
 gc.collect()
@@ -253,7 +253,6 @@ def test_window(label,begin,end,first_coverage):
     model.schedule='ROTATE';model.region_slot_audit=[];model.v1=v1;model.v2=v2;model.v4=v4;model.t9=t9
     model.features=features;model.base_score=base;model.path_score=score;model.eligible=eligible;model.membership=roster
     model.pr_regime=pd.Series(1.,index=dates);model.pr_t8=model.pr_regime.copy()
-    alpha_hybrid,_=v4.build_expected_alpha(hybrid.where(roster),close.where(roster),str(start.date()))
     alpha_atlas,_=v4.build_expected_alpha(path.where(roster),close.where(roster),str(start.date()))
     model._returns=close.pct_change(fill_method=None)
     # Same pairwise Pearson correlation with 126-session window and >=63
@@ -330,7 +329,7 @@ def test_window(label,begin,end,first_coverage):
         model.bundle={'cfg':cfg,'start':str(start.date())}
         sc=clenow if is_clenow else (hybrid if tag=='V66_HYBRID_PROXY' else path)
         ok=clenow_ok if is_clenow else eligible
-        model.expected_alpha=pd.DataFrame(0.,index=dates,columns=active_names) if is_clenow else (alpha_hybrid if tag=='V66_HYBRID_PROXY' else alpha_atlas)
+        model.expected_alpha=pd.DataFrame(0.,index=dates,columns=active_names) if is_clenow else alpha_atlas
         model.pr_regime=(index_tr>sma200).astype(float) if is_clenow else risk
         model.pr_t8=pd.Series(1.,index=dates) if is_clenow else t8
         sel,alloc,_,_=model.callbacks(None)
