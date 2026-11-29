@@ -1,0 +1,132 @@
+[
+  [
+    "BASE",
+    {}
+  ],
+  [
+    "N8",
+    {
+      "max_positions": 8
+    }
+  ],
+  [
+    "N12",
+    {
+      "max_positions": 12
+    }
+  ],
+  [
+    "ROT4",
+    {
+      "decision_interval_weeks": 4
+    }
+  ],
+  [
+    "ROT6",
+    {
+      "decision_interval_weeks": 6
+    }
+  ],
+  [
+    "HOLD28",
+    {
+      "minimum_holding_calendar_days": 28
+    }
+  ],
+  [
+    "HOLD42",
+    {
+      "minimum_holding_calendar_days": 42
+    }
+  ],
+  [
+    "VOL16",
+    {
+      "target_volatility": 0.16
+    }
+  ],
+  [
+    "VOL20",
+    {
+      "target_volatility": 0.2
+    }
+  ],
+  [
+    "BETA63",
+    {
+      "confidence_beta": 0.63
+    }
+  ],
+  [
+    "BETA77",
+    {
+      "confidence_beta": 0.77
+    }
+  ],
+  [
+    "SLIP5",
+    {
+      "default_slippage_bps_per_side": 5.0
+    }
+  ],
+  [
+    "SLIP20",
+    {
+      "default_slippage_bps_per_side": 20.0
+    }
+  ],
+  [
+    "PATH_MINUS10",
+    {
+      "path_scale": 0.9
+    }
+  ],
+  [
+    "PATH_PLUS10",
+    {
+      "path_scale": 1.1
+    }
+  ],
+  [
+    "PHASE1",
+    {
+      "rotation_phase": 1
+    }
+  ],
+  [
+    "PHASE2",
+    {
+      "rotation_phase": 2
+    }
+  ],
+  [
+    "PHASE3",
+    {
+      "rotation_phase": 3
+    }
+  ],
+  [
+    "PHASE4",
+    {
+      "rotation_phase": 4
+    }
+  ],
+  [
+    "START2013",
+    {
+      "start": "2013-01-03"
+    }
+  ],
+  [
+    "START2015",
+    {
+      "start": "2015-01-05"
+    }
+  ],
+  [
+    "START2018",
+    {
+      "start": "2018-01-02"
+    }
+  ]
+]
