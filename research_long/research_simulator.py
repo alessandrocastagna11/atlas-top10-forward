@@ -38,6 +38,7 @@ def simulate_tax_aware(
     weekly_core_entries: bool = False,
     max_monthly_orders: Optional[int] = None,
     absolute_fifo_lock: bool = True,
+    adaptive_swap=None,
 ) -> TaxAwareResult:
     if not 0.0 <= cash_reserve_fraction < 1.0:
         raise ValueError("cash_reserve_fraction must be in [0, 1)")
@@ -477,6 +478,22 @@ def simulate_tax_aware(
             positions.pop(ticker);lot_inventory.pop(ticker,None);last_observed.pop(ticker,None)
 
         previous_date = date
+        if adaptive_swap is not None and date not in execution_map:
+            j=index.get_loc(date)
+            if j>0:
+                prior=index[j-1]
+                pair=adaptive_swap(prior,date,positions,cfg)
+                if pair is not None:
+                    old,new=pair
+                    pold=open_values.at[date,old]; pnew=open_values.at[date,new]
+                    if pd.notna(pold) and pd.notna(pnew) and pold>0 and pnew>0:
+                        val=position_value(date,old,open_values)
+                        if val>=max(cfg.minimum_trade_eur,cfg.rebalance_band_weight*nav_at(date,open_values)):
+                            before=cash
+                            sell(date,prior,old,float(pold),val,'adaptive_swap_exit')
+                            budget=cash-before
+                            if old not in positions and budget>=cfg.minimum_trade_eur:
+                                buy(date,prior,new,float(pnew),budget,'adaptive_swap_entry')
         decision_date = execution_map.get(date)
         decision_type: Optional[str] = None
         monthly_sleeve_review = False
