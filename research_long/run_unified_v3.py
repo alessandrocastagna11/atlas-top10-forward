@@ -379,7 +379,7 @@ def test_window(label,begin,end,first_coverage):
     metrics(passive,100.,'PASSIVE_US_ETF_PROXY',None,2,max(0.,portfolio*.999-1-10000)*t9.italian_financial_rate(ix[-1]))
     momentum_log=np.log(close.where(close>0))
     ensemble=sum(v1.robust_cross_sectional_z((momentum_log.shift(21)-momentum_log.shift(h)).where(roster)) for h in (63,126,252))/3.
-    for tag,cap,absolute,remunerated in [(t,None,False,True) for t in ('ROBUST','UNIFIED_V2','ROBUST_RANK_CONTROL','V3_CONFIDENCE','V3_RIDGE','V3_PEER','V3_PEER_COST','ROBUST_COST')]:
+    for tag,cap,absolute,remunerated in [(t,None,False,True) for t in ('ROBUST','UNIFIED_V2','ROBUST_RANK_CONTROL','V3_CONFIDENCE','V3_RIDGE','V3_PEER','V3_PEER_COST','ROBUST_COST','UNIFIED_V2_COST')]:
         progress('Starting '+tag+' cap='+str(cap))
         is_clenow=tag=='CLENOW_90_MATCHED'
         n=10
@@ -391,7 +391,7 @@ def test_window(label,begin,end,first_coverage):
         sc=clenow if is_clenow else (hybrid if tag=='V66_HYBRID_PROXY' else path)
         blend=.4 if tag=='ENSEMBLE40' else .6 if tag=='ENSEMBLE60' else .5
         if tag.startswith('ENSEMBLE'):sc=((1-blend)*path+blend*ensemble).clip(-3,3).where(roster)
-        if tag=='UNIFIED_V2':sc=unified_score
+        if tag in ('UNIFIED_V2','UNIFIED_V2_COST'):sc=unified_score
         if tag=='ROBUST_RANK_CONTROL':sc=rank_control
         if tag in v3_scores:sc=v3_scores[tag]
         if tag=='V3_PEER_COST':sc=v3_scores['V3_PEER']
@@ -464,5 +464,5 @@ def test_window(label,begin,end,first_coverage):
     del model,features,close,op,raw,base
     gc.collect()
 test_window('full','2002-01-02','2026-09-30',first)
-if len(summary)!=9:raise RuntimeError('Incomplete universe-size comparison')
+if len(summary)!=10:raise RuntimeError('Incomplete universe-size comparison')
 print('COMPLETED',len(summary),'equity configurations plus ETF comparison',flush=True)
