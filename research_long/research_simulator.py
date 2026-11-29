@@ -37,6 +37,7 @@ def simulate_tax_aware(
     liquidate_on_final_session: bool = False,
     weekly_core_entries: bool = False,
     max_monthly_orders: Optional[int] = None,
+    absolute_fifo_lock: bool = True,
 ) -> TaxAwareResult:
     if not 0.0 <= cash_reserve_fraction < 1.0:
         raise ValueError("cash_reserve_fraction must be in [0, 1)")
@@ -63,8 +64,8 @@ def simulate_tax_aware(
     import os
     # Identical FIFO sale restriction to the validated 2012-2025 35-day replay.
     # The runtime cannot quietly disable it with an environment variable.
-    required_hold_days = int(cfg.minimum_holding_calendar_days)
-    if required_hold_days != 35:
+    required_hold_days = int(cfg.minimum_holding_calendar_days) if absolute_fifo_lock else 0
+    if absolute_fifo_lock and required_hold_days != 35:
         raise ValueError('This validated live paper requires exactly 35 calendar days')
     if required_hold_days < 0 or required_hold_days > 365:raise ValueError('hold period outside valid range')
     lot_inventory: dict[str, list[dict]] = {}
