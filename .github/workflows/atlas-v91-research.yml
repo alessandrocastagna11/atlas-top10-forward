@@ -1,0 +1,35 @@
+name: Atlas V9.1 quarterly research
+on:
+  push:
+    branches: [research/atlas-v91-fundamental-surprise]
+    paths: ['research_v91/**', '.github/workflows/atlas-v91-research.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acquisition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/atlas-v91-fundamental-surprise
+      - uses: actions/checkout@v4
+        with:
+          ref: 5c1052d978375a97983e461f6632d08cf326d0c7
+          path: prior
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s research_v91 -v
+      - name: Acquire quarterly SEC data
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          python research_v91/acquire.py --annual prior/research/atlas_fundamental_pit_v1/data/sec_pit_facts.json.gz --out research_v91/output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-v91-quarterly-sec
+          path: research_v91/output/
+          retention-days: 90

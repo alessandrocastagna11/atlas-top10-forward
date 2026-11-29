@@ -1,0 +1,6 @@
+# Atlas V9.1 — research only
+First pilot: quarterly surprises using SEC reported dollar net income and revenue (not analyst consensus, not EPS). Same-tag seasonal forecast based on the median of eight preceding year-on-year changes; minimum six observations, standardized by historical standard deviation. First filing per period, no same-day signals, no later amendments, explicit missing-data fallback. Q4 derived only from matching contiguous quarter facts plus annual total. Filing-date proxy can lag actual release. Historical issuer map from archived SEC annual dataset, not a fully certified PIT identity map.
+
+A/B score overlays are implemented. C (market reaction), D (five factors), E (walk-forward) and F (cost gate) are not yet implemented. No claim of historical performance or live equivalence. Original Atlas archive is external to GitHub; apply panel.variants to the reconstructed original runner, preserving risk, execution, taxes, and comparing Robust first. Freeze original archive hash before running. No PAPER modification.
+
+Workflow is manual or triggered by the initial commit to this research branch only. Supply a real SEC_USER_AGENT repository secret or workflow input as required by SEC fair access. No paid provider. The artifacts include filtered first-filed facts, surprises and SHA256 manifest. The workflow never writes live ledgers or branches.
