@@ -54,6 +54,8 @@ def latest_vintages(asof, excluded_symbols=None):
     """
     excluded={str(x).upper() for x in (excluded_symbols or ())}
     expanded_effective=dt.date(2026,11,30)
+    last_legacy_session=dt.date(2026,11,27)
+    expanded_max_age_days=3  # weekend/short outage; never silently use a 10-day-old expanded ranking
     # Last published pre-migration snapshot (Nov 27) excluded SPCX for short
     # history, with no currency exclusions. Freeze that historical selection
     # policy across the migration, independently of new candidate failures.
@@ -68,6 +70,7 @@ def latest_vintages(asof, excluded_symbols=None):
             recorded=dt.date.fromisoformat(meta['recorded_on'])
             observed=dt.datetime.strptime(meta['source_as_of'],'%b %d, %Y').date()
             if recorded>asof or observed>recorded or meta.get('type')!='ETF_HOLDING_VALUE_PROXY_NOT_MARKET_CAP':continue
+            if asof>=expanded_effective and recorded>last_legacy_session:continue
             df=pd.read_csv(source.parent/'global500.csv')
             if len(df)!=500:continue
             rows=[r for r in df.to_dict('records') if pd.notna(r['symbol']) and str(r['symbol']).strip()]
@@ -123,6 +126,9 @@ def latest_vintages(asof, excluded_symbols=None):
                     new_g=[r for r in ordered if r['country']!='United States' and str(r['symbol']).upper() not in excluded][:200]
                     if len(new_u)==100 and len(new_g)==200:
                         expanded_byday.setdefault(effective,(effective,recorded,h,new_u,new_g,cap_kind))
+                # Never insert the weekend expansion into the pre-cutover vintage history.
+                continue
+            if asof>=expanded_effective and recorded>last_legacy_session:continue
             old=byday.get(recorded)
             # Prefer the FIRST qualifying market-cap observation of the day.
             if old is None or len(old)==5:
@@ -149,7 +155,11 @@ def latest_vintages(asof, excluded_symbols=None):
                 del byday[date]
     groups=sorted(byday.values(),key=lambda x:x[0])
     if not groups:raise ValueError('No as-recorded contemporary universe snapshots')
-    if (asof-groups[-1][1]).days>10:raise ValueError('Universe vintage stale >10 days')
+    if asof>=expanded_effective:
+        if not expanded_byday:raise ValueError('Expanded universe not available; no legacy fallback after cutover')
+        if (asof-groups[-1][1]).days>expanded_max_age_days:
+            raise ValueError('Expanded universe vintage stale >3 calendar days; no new model signal')
+    elif (asof-groups[-1][1]).days>10:raise ValueError('Universe vintage stale >10 days')
     return groups
 
 
@@ -166,6 +176,8 @@ def universe_transition_audit(vintages,asof):
     result={'decision_session':str(asof),'activation_not_before':str(effective),
             'active_roster_effective_date':str(latest[0]),'active_source_date':str(latest[1]),
             'active_roster_sha256':latest[2],'active_usa':len(u),'active_nonusa':len(g),
+            'source_age_calendar_days':(asof-latest[1]).days,
+            'source_freshness':'CURRENT_DATE' if latest[1]==asof else 'CARRIED_DATED_OBSERVATION',
             'active_symbols':sorted(u|g),'historical_pit_certified':False,
             'status':'LEGACY_PRE_CUTOVER' if asof<effective else 'EXPANDED_SOURCE_NOT_CONFIRMED'}
     if baseline:
