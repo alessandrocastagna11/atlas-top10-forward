@@ -5,7 +5,7 @@ Never calls broker APIs. Every order is an ASSUMED historical-close PAPER fill,
 not a market execution. Signals and proposed weights are produced by the
 archived RegionSlotAtlas original engine; only the execution/ledger adapter is
 a deliberate approximation. No order is backdated. Append-only accounting,
-35 calendar days FIFO lock even for defensive sells, idempotent daily updates.
+legacy FIFO35 before policy cutover, then ordinary-rotation protection only; idempotent daily updates.
 """
 from __future__ import annotations
 import csv,datetime as dt,hashlib,json,math
@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 
 from live_model import HERE,ENGINE,INITIAL
 from paper_reporting import ORDER_FIELDS,write_report
+from holding_policy import flex35, policy_metadata
 from review_calendar import review_slot,next_full_review,processed_review_weeks,POLICY as REVIEW_POLICY
 
 UTC=dt.timezone.utc
@@ -155,7 +156,7 @@ def buy(state,ticker,budget,reference,decision,now,price_date,price_source):
     if ticker not in state["holdings"] and len(state["holdings"])>=10:
         return False  # Exposure/position cap is absolute, including locked lots.
     if ticker in state["holdings"]:
-        # Additional independent FIFO lot is permitted, but stays locked 35d.
+        # Additional independent FIFO lot is permitted. Preserve maturity metadata.
         pass
     threshold=max(500.,0.06*float(state.get("last_nav_eur",INITIAL)))
     if budget<threshold-1e-8:return False
@@ -197,19 +198,20 @@ def buy(state,ticker,budget,reference,decision,now,price_date,price_source):
 
 
 def sell(state,ticker,requested_value,reference,decision,now,price_date,price_source,reason):
-    """FIFO 35-day absolute lock; applies to risk reductions and all exits."""
+    """FIFO accounting; only legacy decisions have an absolute lot-age lock."""
     p=state["holdings"][ticker]
     ref=positive(reference,"sale ref")
     # A previous-day proxy close dated BEFORE sale eligibility cannot be
     # used to sell newly matured lots, even if the runner starts next day.
-    # Apply this to ALL defensive and rotational sells, not only full rebalance.
+    # This maturity guard applies only to decisions made before the cutover.
     if str(price_source).startswith("STALE") or not valid_execution_session(ticker,now.date(),price_date):
         state["blocked_sell_requests"]+=1
         return False
     quote_day=dt.date.fromisoformat(str(price_date))
-    matured=[lot for lot in p["lots"] if
-             dt.date.fromisoformat(lot["sale_eligible_date"])<=now.date()
-             and dt.date.fromisoformat(lot["sale_eligible_date"])<=quote_day]
+    relaxed=flex35(decision)
+    matured=[lot for lot in p["lots"] if relaxed or
+             (dt.date.fromisoformat(lot["sale_eligible_date"])<=now.date()
+             and dt.date.fromisoformat(lot["sale_eligible_date"])<=quote_day)]
     available=sum(lot["shares"] for lot in matured)
     req=max(0.,float(requested_value))/ref
     amount=min(available,p["shares"],req)
@@ -220,7 +222,7 @@ def sell(state,ticker,requested_value,reference,decision,now,price_date,price_so
     balance=amount
     basis=0.0
     for lot in p["lots"]:
-        if dt.date.fromisoformat(lot["sale_eligible_date"])>now.date():continue
+        if not relaxed and dt.date.fromisoformat(lot["sale_eligible_date"])>now.date():continue
         if balance<=1e-9:break
         prior_shares=float(lot["shares"])
         take=min(balance,prior_shares)
@@ -262,9 +264,9 @@ def execute_or_defer_five_week_rebalance(state,candidates,decision,quotes,now,
                                          deferred=False):
     """One frozen five-week signal, executed only with sale-eligible LOCAL bars.
 
-    No retroactive fills and no relaxation of FIFO. If any mandatory replacement
-    requires immature shares, keep the WHOLE rotation as an explicit pending
-    decision (rather than losing it for the next 5-week interval).
+    No retroactive fills. Legacy decisions retain the whole-rotation maturity
+    guard. FLEX35 decisions retain the original selector’s position-age rules
+    but have no extra execution-level lot veto, exactly as relaxed research.
     """
     # Do not consume a full rotation or sell anything if a required target
     # cannot be priced on a real observed session or a venue is closed.
@@ -301,8 +303,8 @@ def execute_or_defer_five_week_rebalance(state,candidates,decision,quotes,now,
         if ticker in targets and excess<threshold:continue
         required_shares=min(p["shares"],max(0.,excess)/px)
         if required_shares<=1e-10:continue
-        mature_shares=0.
-        for lot in p["lots"]:
+        mature_shares=p["shares"] if flex35(decision) else 0.
+        for lot in ([] if flex35(decision) else p["lots"]):
             # Never treat a Dec 14 close as the executable price for a
             # Dec 15-matured lot even when the GitHub runner starts Dec 15.
             if (dt.date.fromisoformat(lot["sale_eligible_date"])<=now.date()
@@ -321,7 +323,7 @@ def execute_or_defer_five_week_rebalance(state,candidates,decision,quotes,now,
         if not sell(state,ticker,excess,px,decision,now,price_day,quality,
                     "original_five_week_rotation_deferred_after_fifo" if deferred
                     else "original_five_week_rotation_proxy"):
-            raise ValueError("Prevalidated mature 35-day sale unexpectedly blocked")
+            raise ValueError("Prevalidated sale unexpectedly blocked")
     for candidate in candidates:
         ticker=candidate["ticker"]
         if ticker not in quotes.get("close_eur",{}):
@@ -347,7 +349,7 @@ def generate_portfolio(state,quote_data,proposal,now):
         pos["last_price_eur"]=price;pos["last_price_date"]=asof
         value=price*pos["shares"];invested+=value
         eligible=sum(x["shares"] for x in pos["lots"] if
-                     dt.date.fromisoformat(x["sale_eligible_date"])<=now.date())
+                     flex35(now.date()) or dt.date.fromisoformat(x["sale_eligible_date"])<=now.date())
         if source.startswith("STALE"):stale.append(ticker)
         records.append({
            "ticker":ticker,"market_symbol":ticker.removeprefix("G::"),
@@ -376,7 +378,8 @@ def generate_portfolio(state,quote_data,proposal,now):
     sells=sum(o["action"]=="SELL" for o in state["orders"])
     return {
        "schema_version":3,"type":"PAPER_ONLY","engine_id":ENGINE,
-       "variant":"CONFIDENCE70_ORIGINAL_H4_STRICT_35_CALENDAR_DAYS_EVERY_LOT",
+       "variant":"CONFIDENCE70_ORIGINAL_H4_FLEX35" if flex35(now.date()) else "CONFIDENCE70_ORIGINAL_H4_STRICT_35_CALENDAR_DAYS_EVERY_LOT",
+       **policy_metadata(now.date()),
        "execution_adapter":POLICY,"execution_pricing_approximate":True,
        "real_orders":0,"real_money_orders":0,
        "initial_capital_eur":INITIAL,"cash_eur":round(cash,4),
@@ -386,7 +389,7 @@ def generate_portfolio(state,quote_data,proposal,now):
        "hypothetical_liquidation_sale_cost_eur":round(hypothetical_sale_cost,4),
        "hypothetical_liquidation_tax_eur":round(hypothetical_sale_tax,4),
        "hypothetical_liquidation_net_gain_eur":round(hypothetical_net_gain,4),
-       "hypothetical_liquidation_assumes_all_lots_mature":True,
+       "hypothetical_liquidation_assumes_all_lots_mature":not flex35(now.date()),
        "hypothetical_liquidation_tax_method":"SIMULTANEOUS_COMPENSABLE_EQUITY_GAINS_LOSSES_26PCT",
 
        "pnl_mark_to_market_pct":round((nav/INITIAL-1)*100,5),
@@ -395,7 +398,7 @@ def generate_portfolio(state,quote_data,proposal,now):
        "valuation_method":"LAST_CONFIRMED_DAILY_CLOSE_WITH_STALE_FLAG",
        "stale_quote_tickers":stale,
        "positions_count":len(records),"holdings":records,
-       "strict_min_holding_calendar_days":35,
+       "strict_min_holding_calendar_days":0 if flex35(now.date()) else 35,
        "orders_total":len(state["orders"]),"buy_orders":buys,
        "sell_orders":sells,
        "fees_eur_total":round(state["fees_eur_total"],4),
@@ -738,6 +741,7 @@ def run(now=None):
        "last_valuation_session":port["valuation_session"],
        "last_report_recorded_at_utc":now.isoformat(),
        "min_hold_calendar_days":35,
+       **policy_metadata(now.date()),
        "fees_eur_total":port["fees_eur_total"],
        "tax_eur_total":port["tax_eur_total"],
        "estimated_slippage_eur":port["estimated_slippage_eur"],
@@ -765,7 +769,8 @@ def run(now=None):
        "Le operazioni sono state REGISTRATE ORA nel conto virtuale, non sono "
        "esecuzioni di borsa osservate, né ordini inviati a un broker. "
        "Il riferimento del segnale è la chiusura precedente e non vengono "
-       "retrodatate operazioni. Il vincolo FIFO di 35 giorni è assoluto.\n\n")
+       "retrodatate operazioni. "+("Rotazione ordinaria: 35 giorni; nessun blocco assoluto dei lotti né tetto mensile.\n\n"
+       if flex35(now.date()) else "Il vincolo FIFO di 35 giorni è assoluto.\n\n"))
     (ROOT/"latest.md").write_text(text.replace("\n\n", "\n\n"+warning,1),encoding="utf8")
     print(json.dumps({"status":published["status"],"positions":port["positions_count"],
         "orders":port["orders_total"],"new_orders":published["new_orders"],
