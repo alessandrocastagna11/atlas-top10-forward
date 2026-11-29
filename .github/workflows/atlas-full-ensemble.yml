@@ -2,7 +2,7 @@ name: Atlas full ensemble 2012-2025
 on:
   push:
     branches: ['research/atlas-full-ensemble']
-    paths: ['research_long/run_full_ensemble.py','.github/workflows/atlas-full-ensemble.yml']
+    paths: ['research_long/run_full_ensemble.py','strict_shadow/v4_exact_source/frozen_region.py','.github/workflows/atlas-full-ensemble.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -41,7 +41,7 @@ jobs:
       - name: Execute matched research comparison
         run: |
           python -m py_compile research_long/external_benchmarks.py research_long/research_simulator.py research_long/run_full_ensemble.py research_long/fast_risk.py
-          OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -u research_long/run_full_ensemble.py /tmp/atlas-long '${{ matrix.mode }}'
+          PYTHONHASHSEED=0 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -u research_long/run_full_ensemble.py /tmp/atlas-long '${{ matrix.mode }}'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
