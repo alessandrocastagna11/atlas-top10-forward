@@ -36,6 +36,7 @@ def simulate_tax_aware(
     target_weight_builder: Optional[Callable] = None,
     liquidate_on_final_session: bool = False,
     weekly_core_entries: bool = False,
+    max_monthly_orders: Optional[int] = None,
 ) -> TaxAwareResult:
     if not 0.0 <= cash_reserve_fraction < 1.0:
         raise ValueError("cash_reserve_fraction must be in [0, 1)")
@@ -75,6 +76,11 @@ def simulate_tax_aware(
     equity_rows: list[float] = []
     exposure_rows: list[float] = []
     order_rows: list[dict] = []
+    monthly_order_counts = {}
+    def order_allowed(day):
+        return max_monthly_orders is None or monthly_order_counts.get(day.to_period('M'),0)<max_monthly_orders
+    def register_order(day):
+        month=day.to_period('M'); monthly_order_counts[month]=monthly_order_counts.get(month,0)+1
     realized_rows: list[dict] = []
     allocation_rows: list[dict] = []
     tax_rows: list[dict] = []
@@ -159,6 +165,7 @@ def simulate_tax_aware(
         reason: str,
     ) -> None:
         nonlocal cash, total_fees, total_slippage, total_traded, capital_tax
+        if not order_allowed(date): return
         position = positions[ticker]
         maximum_value = position.shares * reference_price
         reference_value = min(maximum_value, max(0.0, requested_value))
@@ -254,6 +261,7 @@ def simulate_tax_aware(
                 "net_cash_flow_eur": proceeds - tax,
             }
         )
+        register_order(date)
         order_rows.append(
             {
                 "scenario": tax_config.name,
@@ -282,6 +290,7 @@ def simulate_tax_aware(
         reason: str,
     ) -> None:
         nonlocal cash, total_fees, total_slippage, total_traded
+        if not order_allowed(date): return
         fee = cfg.fixed_fee_eur
         reserve = cash_reserve_fraction * max(0.0, nav_at(date, open_values))
         budget = min(requested_value + fee, max(0.0, cash - reserve))
@@ -305,6 +314,7 @@ def simulate_tax_aware(
             positions[ticker] = v2.Position(shares, deployed, date)
         lot_inventory.setdefault(ticker, []).append({'date':date, 'shares':shares})
         last_observed[ticker]=(date,float(reference_price))
+        register_order(date)
         order_rows.append(
             {
                 "scenario": tax_config.name,
