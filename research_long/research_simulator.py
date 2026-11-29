@@ -37,6 +37,7 @@ def simulate_tax_aware(
     liquidate_on_final_session: bool = False,
     weekly_core_entries: bool = False,
     max_monthly_orders: Optional[int] = None,
+    park_cash_in_market: bool = False,
 ) -> TaxAwareResult:
     if not 0.0 <= cash_reserve_fraction < 1.0:
         raise ValueError("cash_reserve_fraction must be in [0, 1)")
@@ -571,6 +572,11 @@ def simulate_tax_aware(
                 max(0.0, 1.0 - core_target_exposure),
                 max(0.0, exposure_floor - core_target_exposure),
             )
+            if park_cash_in_market:
+                # Research only: invest residual target equity in broad market,
+                # retain operational cash reserve; all purchases/sales remain
+                # subject to settled cash, lot lock and monthly cap.
+                sleeve_weight=max(0.,1.0-cash_reserve_fraction-core_target_exposure)
             sleeve_first_entry = (
                 v1.BENCHMARK not in positions and exposure_floor > 0.0 and sleeve_weight > 0.0
             )
@@ -690,7 +696,7 @@ def simulate_tax_aware(
                         if decision_type == "weekly_entry":
                             room=max(0.0,room-(spent_before-cash))
 
-            if bear_floor is not None and sleeve_weight > 0.0:
+            if (bear_floor is not None or park_cash_in_market) and sleeve_weight > 0.0:
                 price = open_values.at[date, v1.BENCHMARK]
                 if pd.notna(price):
                     nav_before_sleeve = nav_at(date, open_values)
