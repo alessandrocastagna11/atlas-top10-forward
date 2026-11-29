@@ -1,0 +1,26 @@
+{
+  "source_commit": "5c1052d978375a97983e461f6632d08cf326d0c7",
+  "rows": 12705,
+  "tickers": 114,
+  "source_sha256": {
+    "market_input_part_02.b64": "295b7a748df45a7836caa7ea09261cd7e88b3d48ffb97cc46497ce5a9f88d08d",
+    "market_input_part_08.b64": "752fcd296efcb5d3e6183f616d8e90df0c5cd6a7347a366b91b2b66ac4c6cb4b",
+    "market_input_part_07.b64": "1275e85f91135dc1cd6bde4ca3c919d8af370eeb21822d4f8644b1343e13a56a",
+    "market_manifest.json": "3b58bc2a4d0a8bbb69fe61057412d750c6888fe2ae654b9fd8d13e924d0d831a",
+    "market_input_part_06.b64": "9c76d1be57c9ba2d4da80ed52786d49f5754589440a53de852065a765fc9677a",
+    "market_input_part_00.b64": "dff48e8cb6ac7f3e569af02da6a3056d46bbc2ef0d4a402d5261c0759e6f5407",
+    "market_input_part_03.b64": "004ef27d4fa65d90aa00c91fba7f40eff1897e95af3711d968dd514ddfe4cc53",
+    "market_input_part_09.b64": "9ecd739719a194c85de13f1564149d3d24421ca0fb0261b0248cf7c2efa4d930",
+    "market_input_part_01.b64": "ebee401253998fa4a9c319469b6bb17e098a3740f56bf2bc9915078f12bab6fe",
+    "market_input_part_04.b64": "22a444fd9e8862238b02e1025ee0f126d2c8686bd7226f54f07076c78577236c",
+    "sec_pit_facts.json.gz": "ea1af99425af900f29e33344667c1e9d0d2140e2a74583fbdc32fe932ed71c53",
+    "market_input_part_05.b64": "c899e21aa8746b184d4d960e1d8c885771dbdd903e605a67f78b7c3a0f7ff4cb",
+    "sec_download_audit.json": "aef51ecb2ba9f76ed822f5f375e64088c0ec5fdee279001a37cea9dd124bc622"
+  },
+  "csv_sha256": "7b2ddb0b00f8fa07fa8ef03e2e8c73c3c11b693e4f356b697f2fa0643fa96330",
+  "limits": [
+    "SEC annual observations with filed dates, prior month close, as-filed shares and vendor historical splits, not certified issuer-level capitalizations.",
+    "Archived mapping and data coverage not independently PIT certified; complete-accounting-data requirement inherited from sec_snapshot.",
+    "Known ambiguous classes excluded but not exhaustive; no guarantee of exact historical share count between filings. No analyst consensus."
+  ]
+}
