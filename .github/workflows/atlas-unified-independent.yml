@@ -1,0 +1,89 @@
+name: Atlas Unified independent 2017-2025
+on:
+  push:
+    branches: ['research/atlas-unified-independent']
+    paths: ['research_long/run_unified_independent.py','.github/workflows/atlas-unified-independent.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: atlas-unified-independent-comparison
+  cancel-in-progress: true
+jobs:
+  research:
+    if: github.ref == 'refs/heads/research/atlas-unified-independent'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        mode: [cap100, cap200]
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install research dependencies
+        run: |
+          python -m pip install -r strict_shadow/v4_exact_source/requirements-live.txt
+          python -m pip install 'pyarrow==18.1.0'
+          python -c "import pyarrow, pyarrow.parquet, pandas; print(pyarrow.__version__)"
+      - name: Acquire historical constituents, close prices and independent benchmark
+        run: |
+          mkdir -p /tmp/atlas-long
+          for f in membership_intervals.parquet prices.parquet recycled_tickers.csv; do
+            curl --fail --location --retry 3 --max-time 300 "https://github.com/Johnbrick123/sp500-data/releases/download/data/$f" -o "/tmp/atlas-long/$f"
+          done
+          curl --fail --location --retry 3 --max-time 120 'https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip' -o /tmp/atlas-long/ff_daily.zip
+          curl --fail --location --retry 3 --max-time 60 'https://raw.githubusercontent.com/datadrivendecisions/marketcap/main/data/sources/companiesmarketcap_yearend_history_2026-09-04.json' -o /tmp/atlas-long/caps.json
+          sha256sum /tmp/atlas-long/*
+      - name: Execute matched research comparison
+        run: |
+          python -m py_compile research_long/external_benchmarks.py research_long/research_simulator.py research_long/run_unified_independent.py research_long/fast_risk.py
+          PYTHONHASHSEED=0 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -u research_long/run_unified_independent.py /tmp/atlas-long '${{ matrix.mode }}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-unified-independent-${{ matrix.mode }}
+          path: research_long/results_unified_independent/${{ matrix.mode }}
+  aggregate:
+    needs: research
+    if: always() && github.ref == 'refs/heads/research/atlas-unified-independent'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: atlas-unified-independent-*
+          path: research_long/results_unified_independent
+      - name: Aggregate and preserve research only
+        run: |
+          python - <<'PY'
+          import csv,glob,pathlib,json,statistics
+          root=pathlib.Path('research_long/results_unified_independent')
+          rows=[]
+          for f in sorted(root.glob('atlas-unified-independent-*/comparison.csv')):
+              mode=f.parent.name.removeprefix('atlas-unified-independent-')
+              cov=list(csv.DictReader(open(f.parent/'universe_coverage.csv')))
+              cov=[r for r in cov if '2012-01-03'<=next(iter(r.values()))<='2025-12-10']
+              for row in csv.DictReader(open(f)):
+                  if row['strategy'].startswith('PASSIVE') and mode!='cap100':continue
+                  row['universe_mode']=mode
+                  row['avg_roster']=statistics.mean(float(r['selected']) for r in cov)
+                  row['min_roster']=min(float(r['selected']) for r in cov)
+                  row['avg_rankable']=statistics.mean(float(r['rankable']) for r in cov)
+                  rows.append(row)
+          if rows:
+              keys=list(dict.fromkeys(k for row in rows for k in row))
+              with open(root/'comparison.csv','w') as f:
+                  w=csv.DictWriter(f,fieldnames=keys);w.writeheader();w.writerows(rows)
+          print(json.dumps(rows,indent=2))
+          PY
+          git config user.name "Atlas research bot"
+          git config user.email "atlas-research@users.noreply.github.com"
+          git add research_long/results_unified_independent
+          if ! git diff --cached --quiet; then
+            git commit -m "Save matched universe size results and coverage"
+            git push origin HEAD:research/atlas-unified-independent
+          fi
