@@ -1,0 +1,34 @@
+name: Atlas historical global sources audit
+on:
+  push:
+    branches: ['research/atlas-historical-universe-sources']
+    paths: ['.github/workflows/atlas-historical-universe-sources.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Acquire official FX and independent reconstructed caps
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p historical_sources
+          curl --fail --location --retry 2 --max-time 60 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip' -o historical_sources/ecb_fx.zip
+          unzip -t historical_sources/ecb_fx.zip
+          BASE='https://raw.githubusercontent.com/datadrivendecisions/marketcap/main'
+          for f in companiesmarketcap_yearend_history_2026-09-04.json manual_yearend_values.json build_years.py build_overrides.json yearend_build_sources.json; do
+            curl --fail --location --retry 2 --max-time 60 "$BASE/data/sources/$f" -o "historical_sources/$f"
+          done
+          for y in {2011..2024}; do
+            curl --fail --location --retry 2 --max-time 30 "$BASE/data/$y.json" -o "historical_sources/top100_$y.json"
+          done
+          curl --fail --location --retry 2 --max-time 30 "$BASE/DATA_SOURCES.md" -o historical_sources/DATA_SOURCES.md
+          sha256sum historical_sources/* > historical_sources/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-global-historical-sources
+          path: historical_sources
