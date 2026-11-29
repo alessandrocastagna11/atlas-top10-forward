@@ -7,3 +7,6 @@ Workflow is triggered only by research branch code changes. Optional: set reposi
 Backtest locally with Python 3, numpy/pandas/scipy and the trusted original archive:
 python research_v91/run_backtest.py ATLAS_V4_REBUILT_RECOVERY_2026-10-06.zip research_v91_data/<source commit>/surprises.csv USA100 --out results
 Repeat with GLOBAL. The original archive is not uploaded to GitHub; keep an external backup.
+
+## Public fallback
+Direct SEC requests returned HTTP 403 and are not retried. Default workflow now uses OpenFundex (Luke Danielson, CC-BY-4.0, https://huggingface.co/datasets/ttchopper/openfundex), pinned revision a12f20990b4540ecc3db0e0294e985b7c81f58e9. No payment or credential needed. Only raw financial and identifier fields of full splits are read, not QA filtered or future targets. Apple FY2023 discrete quarterly revenue anchors must pass. Provider normalization and incomplete restatement provenance mean this is a research proxy, not certified raw as-filed PIT. Original SEC acquisition remains separate.
