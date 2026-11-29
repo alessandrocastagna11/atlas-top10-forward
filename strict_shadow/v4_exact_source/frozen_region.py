@@ -127,6 +127,9 @@ class RegionSlotAtlas(inc.CorrectedAtlas):
             if robust:raw_relative=.5*raw_relative+.5/len(tickers)
             rv=raw_relative*np.exp((.35 if robust else inc.STRENGTH_BETA)*(2*sv-1))
             rv=rv/rv.sum() if rv.sum()>0 else np.full(len(rv),1/len(rv))
+            if getattr(self,'full_weight_mix',False):
+                normal=relative.to_numpy(float)*np.exp(inc.STRENGTH_BETA*(2*sv-1));normal=normal/normal.sum()
+                rv=.5*rv+.5*normal
             caps=np.full(len(tickers),cfg.maximum_position_weight); sectors=sorted({self.v1.TICKER_TO_SECTOR[t] for t in tickers})
             feas=min(desired,float(caps.sum()),sum(min(cfg.maximum_sector_weight,float(caps[[i for i,t in enumerate(tickers) if self.v1.TICKER_TO_SECTOR[t]==s]].sum())) for s in sectors),inc.MAX_EXPOSURE)
             target=rv*feas
