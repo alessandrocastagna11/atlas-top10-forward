@@ -1,0 +1,723 @@
+{
+  "provider": "ttchopper/openfundex",
+  "revision": "a12f20990b4540ecc3db0e0294e985b7c81f58e9",
+  "license": "CC-BY-4.0",
+  "attribution": "Luke Danielson, OpenFundex, https://huggingface.co/datasets/ttchopper/openfundex",
+  "source_file_sha256": {
+    "train.parquet": "ea1fd9c3f06a137fb91922af9da9b8aae400d79ee789c63f6a61c40430e7f79c",
+    "validation.parquet": "49d3512ff9f397a5f7209fa271a38c366befffad0938f5dcfee553d17063b52e",
+    "test.parquet": "2ff89488a34485fd793cbc2319179b3393d6deb08d811edb9d1873ef2dc9771e",
+    "recent.parquet": "41b9469d2a64dd645e5d6aa188388f8edd605d09fb0823c2e34d1dcbaea191c4"
+  },
+  "annual_identity_sha256": "ea1af99425af900f29e33344667c1e9d0d2140e2a74583fbdc32fe932ed71c53",
+  "issuer_count": 138,
+  "rows": 13556,
+  "signals": 11008,
+  "by_issuer": {
+    "AAPL": {
+      "cik": 320193,
+      "rows": 128,
+      "signals": 108
+    },
+    "ABBV": {
+      "cik": 1551152,
+      "rows": 102,
+      "signals": 82
+    },
+    "ABEV": {
+      "cik": 1565025,
+      "rows": 0,
+      "signals": 0
+    },
+    "ABT": {
+      "cik": 1800,
+      "rows": 126,
+      "signals": 106
+    },
+    "ACN": {
+      "cik": 1467373,
+      "rows": 92,
+      "signals": 72
+    },
+    "ADBE": {
+      "cik": 796343,
+      "rows": 94,
+      "signals": 70
+    },
+    "ADP": {
+      "cik": 8670,
+      "rows": 124,
+      "signals": 104
+    },
+    "ADSK": {
+      "cik": 769397,
+      "rows": 94,
+      "signals": 62
+    },
+    "AMAT": {
+      "cik": 6951,
+      "rows": 126,
+      "signals": 106
+    },
+    "AMD": {
+      "cik": 2488,
+      "rows": 122,
+      "signals": 102
+    },
+    "AMGN": {
+      "cik": 318154,
+      "rows": 126,
+      "signals": 106
+    },
+    "AMX": {
+      "cik": 1129137,
+      "rows": 0,
+      "signals": 0
+    },
+    "AMZN": {
+      "cik": 1018724,
+      "rows": 126,
+      "signals": 106
+    },
+    "ARM": {
+      "cik": 1973239,
+      "rows": 0,
+      "signals": 0
+    },
+    "ASML": {
+      "cik": 937966,
+      "rows": 0,
+      "signals": 0
+    },
+    "AVGO": {
+      "cik": 1730168,
+      "rows": 58,
+      "signals": 38
+    },
+    "AXP": {
+      "cik": 4962,
+      "rows": 122,
+      "signals": 100
+    },
+    "AZN": {
+      "cik": 901832,
+      "rows": 0,
+      "signals": 0
+    },
+    "BA": {
+      "cik": 12927,
+      "rows": 126,
+      "signals": 106
+    },
+    "BABA": {
+      "cik": 1577552,
+      "rows": 0,
+      "signals": 0
+    },
+    "BAC": {
+      "cik": 70858,
+      "rows": 126,
+      "signals": 106
+    },
+    "BDX": {
+      "cik": 10795,
+      "rows": 128,
+      "signals": 108
+    },
+    "BIDU": {
+      "cik": 1329099,
+      "rows": 0,
+      "signals": 0
+    },
+    "BIIB": {
+      "cik": 875045,
+      "rows": 122,
+      "signals": 98
+    },
+    "BKNG": {
+      "cik": 1075531,
+      "rows": 118,
+      "signals": 94
+    },
+    "BLK": {
+      "cik": 2012383,
+      "rows": 8,
+      "signals": 0
+    },
+    "BMY": {
+      "cik": 14272,
+      "rows": 126,
+      "signals": 106
+    },
+    "BRK-B": {
+      "cik": 1067983,
+      "rows": 126,
+      "signals": 106
+    },
+    "BSX": {
+      "cik": 885725,
+      "rows": 126,
+      "signals": 106
+    },
+    "CAT": {
+      "cik": 18230,
+      "rows": 126,
+      "signals": 106
+    },
+    "CB": {
+      "cik": 896159,
+      "rows": 126,
+      "signals": 106
+    },
+    "CCI": {
+      "cik": 1051470,
+      "rows": 126,
+      "signals": 106
+    },
+    "CHTR": {
+      "cik": 1091667,
+      "rows": 116,
+      "signals": 96
+    },
+    "CI": {
+      "cik": 1739940,
+      "rows": 54,
+      "signals": 34
+    },
+    "CL": {
+      "cik": 21665,
+      "rows": 126,
+      "signals": 106
+    },
+    "CMCSA": {
+      "cik": 1166691,
+      "rows": 126,
+      "signals": 106
+    },
+    "CME": {
+      "cik": 1156375,
+      "rows": 126,
+      "signals": 106
+    },
+    "COST": {
+      "cik": 909832,
+      "rows": 94,
+      "signals": 66
+    },
+    "CRM": {
+      "cik": 1108524,
+      "rows": 90,
+      "signals": 58
+    },
+    "CSCO": {
+      "cik": 858877,
+      "rows": 126,
+      "signals": 106
+    },
+    "CVX": {
+      "cik": 93410,
+      "rows": 126,
+      "signals": 106
+    },
+    "D": {
+      "cik": 715957,
+      "rows": 126,
+      "signals": 106
+    },
+    "DE": {
+      "cik": 315189,
+      "rows": 120,
+      "signals": 96
+    },
+    "DHR": {
+      "cik": 313616,
+      "rows": 126,
+      "signals": 106
+    },
+    "DIS": {
+      "cik": 1744489,
+      "rows": 52,
+      "signals": 32
+    },
+    "DUK": {
+      "cik": 1326160,
+      "rows": 122,
+      "signals": 102
+    },
+    "ELV": {
+      "cik": 1156039,
+      "rows": 126,
+      "signals": 106
+    },
+    "EQIX": {
+      "cik": 1101239,
+      "rows": 122,
+      "signals": 102
+    },
+    "ETN": {
+      "cik": 1551182,
+      "rows": 104,
+      "signals": 84
+    },
+    "F": {
+      "cik": 37996,
+      "rows": 126,
+      "signals": 106
+    },
+    "GD": {
+      "cik": 40533,
+      "rows": 126,
+      "signals": 106
+    },
+    "GE": {
+      "cik": 40545,
+      "rows": 122,
+      "signals": 98
+    },
+    "GILD": {
+      "cik": 882095,
+      "rows": 126,
+      "signals": 106
+    },
+    "GOOGL": {
+      "cik": 1652044,
+      "rows": 80,
+      "signals": 60
+    },
+    "GS": {
+      "cik": 886982,
+      "rows": 111,
+      "signals": 91
+    },
+    "HD": {
+      "cik": 354950,
+      "rows": 126,
+      "signals": 106
+    },
+    "HDB": {
+      "cik": 1144967,
+      "rows": 0,
+      "signals": 0
+    },
+    "HON": {
+      "cik": 773840,
+      "rows": 122,
+      "signals": 98
+    },
+    "IBM": {
+      "cik": 51143,
+      "rows": 124,
+      "signals": 102
+    },
+    "IBN": {
+      "cik": 1103838,
+      "rows": 0,
+      "signals": 0
+    },
+    "ICE": {
+      "cik": 1571949,
+      "rows": 94,
+      "signals": 74
+    },
+    "INFY": {
+      "cik": 1067491,
+      "rows": 0,
+      "signals": 0
+    },
+    "INTC": {
+      "cik": 50863,
+      "rows": 126,
+      "signals": 106
+    },
+    "INTU": {
+      "cik": 896878,
+      "rows": 123,
+      "signals": 100
+    },
+    "ISRG": {
+      "cik": 1035267,
+      "rows": 126,
+      "signals": 106
+    },
+    "JD": {
+      "cik": 1549802,
+      "rows": 0,
+      "signals": 0
+    },
+    "JNJ": {
+      "cik": 200406,
+      "rows": 126,
+      "signals": 106
+    },
+    "JPM": {
+      "cik": 19617,
+      "rows": 122,
+      "signals": 98
+    },
+    "KHC": {
+      "cik": 1637459,
+      "rows": 66,
+      "signals": 34
+    },
+    "KO": {
+      "cik": 21344,
+      "rows": 126,
+      "signals": 106
+    },
+    "LIN": {
+      "cik": 1707925,
+      "rows": 56,
+      "signals": 36
+    },
+    "LLY": {
+      "cik": 59478,
+      "rows": 126,
+      "signals": 106
+    },
+    "LMT": {
+      "cik": 936468,
+      "rows": 126,
+      "signals": 106
+    },
+    "LOW": {
+      "cik": 60667,
+      "rows": 114,
+      "signals": 88
+    },
+    "LRCX": {
+      "cik": 707549,
+      "rows": 122,
+      "signals": 102
+    },
+    "MA": {
+      "cik": 1141391,
+      "rows": 126,
+      "signals": 106
+    },
+    "MCD": {
+      "cik": 63908,
+      "rows": 126,
+      "signals": 106
+    },
+    "MDLZ": {
+      "cik": 1103982,
+      "rows": 126,
+      "signals": 106
+    },
+    "MELI": {
+      "cik": 1099590,
+      "rows": 120,
+      "signals": 98
+    },
+    "META": {
+      "cik": 1326801,
+      "rows": 106,
+      "signals": 86
+    },
+    "MO": {
+      "cik": 764180,
+      "rows": 126,
+      "signals": 106
+    },
+    "MRK": {
+      "cik": 310158,
+      "rows": 126,
+      "signals": 106
+    },
+    "MRVL": {
+      "cik": 1835632,
+      "rows": 30,
+      "signals": 12
+    },
+    "MS": {
+      "cik": 895421,
+      "rows": 126,
+      "signals": 106
+    },
+    "MSFT": {
+      "cik": 789019,
+      "rows": 126,
+      "signals": 106
+    },
+    "MU": {
+      "cik": 723125,
+      "rows": 104,
+      "signals": 78
+    },
+    "NEE": {
+      "cik": 753308,
+      "rows": 119,
+      "signals": 95
+    },
+    "NFLX": {
+      "cik": 1065280,
+      "rows": 126,
+      "signals": 106
+    },
+    "NOC": {
+      "cik": 1133421,
+      "rows": 126,
+      "signals": 106
+    },
+    "NOW": {
+      "cik": 1373715,
+      "rows": 106,
+      "signals": 86
+    },
+    "NVDA": {
+      "cik": 1045810,
+      "rows": 92,
+      "signals": 64
+    },
+    "ORCL": {
+      "cik": 1341439,
+      "rows": 120,
+      "signals": 96
+    },
+    "OXY": {
+      "cik": 797468,
+      "rows": 120,
+      "signals": 94
+    },
+    "PANW": {
+      "cik": 1327567,
+      "rows": 104,
+      "signals": 82
+    },
+    "PDD": {
+      "cik": 1737806,
+      "rows": 0,
+      "signals": 0
+    },
+    "PEP": {
+      "cik": 77476,
+      "rows": 92,
+      "signals": 60
+    },
+    "PFE": {
+      "cik": 78003,
+      "rows": 124,
+      "signals": 102
+    },
+    "PG": {
+      "cik": 80424,
+      "rows": 126,
+      "signals": 106
+    },
+    "PLD": {
+      "cik": 1045609,
+      "rows": 86,
+      "signals": 66
+    },
+    "PLTR": {
+      "cik": 1321655,
+      "rows": 40,
+      "signals": 20
+    },
+    "PM": {
+      "cik": 1413329,
+      "rows": 126,
+      "signals": 106
+    },
+    "PYPL": {
+      "cik": 1633917,
+      "rows": 82,
+      "signals": 62
+    },
+    "QCOM": {
+      "cik": 804328,
+      "rows": 128,
+      "signals": 108
+    },
+    "REGN": {
+      "cik": 872589,
+      "rows": 122,
+      "signals": 102
+    },
+    "RTX": {
+      "cik": 101829,
+      "rows": 126,
+      "signals": 106
+    },
+    "SAP": {
+      "cik": 1000184,
+      "rows": 0,
+      "signals": 0
+    },
+    "SBUX": {
+      "cik": 829224,
+      "rows": 128,
+      "signals": 108
+    },
+    "SCHW": {
+      "cik": 316709,
+      "rows": 126,
+      "signals": 106
+    },
+    "SE": {
+      "cik": 1703399,
+      "rows": 0,
+      "signals": 0
+    },
+    "SHEL": {
+      "cik": 1306965,
+      "rows": 0,
+      "signals": 0
+    },
+    "SHOP": {
+      "cik": 1594805,
+      "rows": 6,
+      "signals": 0
+    },
+    "SHW": {
+      "cik": 89800,
+      "rows": 126,
+      "signals": 106
+    },
+    "SLB": {
+      "cik": 87347,
+      "rows": 126,
+      "signals": 106
+    },
+    "SNOW": {
+      "cik": 1640147,
+      "rows": 30,
+      "signals": 10
+    },
+    "SNPS": {
+      "cik": 883241,
+      "rows": 120,
+      "signals": 100
+    },
+    "SO": {
+      "cik": 92122,
+      "rows": 126,
+      "signals": 106
+    },
+    "SPGI": {
+      "cik": 64040,
+      "rows": 126,
+      "signals": 106
+    },
+    "SYK": {
+      "cik": 310764,
+      "rows": 126,
+      "signals": 106
+    },
+    "T": {
+      "cik": 732717,
+      "rows": 121,
+      "signals": 96
+    },
+    "TGT": {
+      "cik": 27419,
+      "rows": 120,
+      "signals": 96
+    },
+    "TJX": {
+      "cik": 109198,
+      "rows": 98,
+      "signals": 72
+    },
+    "TMO": {
+      "cik": 97745,
+      "rows": 126,
+      "signals": 106
+    },
+    "TMUS": {
+      "cik": 1283699,
+      "rows": 122,
+      "signals": 102
+    },
+    "TSLA": {
+      "cik": 1318605,
+      "rows": 114,
+      "signals": 94
+    },
+    "TSM": {
+      "cik": 1046179,
+      "rows": 0,
+      "signals": 0
+    },
+    "TXN": {
+      "cik": 97476,
+      "rows": 126,
+      "signals": 106
+    },
+    "UBER": {
+      "cik": 1543151,
+      "rows": 54,
+      "signals": 34
+    },
+    "UNH": {
+      "cik": 731766,
+      "rows": 126,
+      "signals": 106
+    },
+    "UNP": {
+      "cik": 100885,
+      "rows": 126,
+      "signals": 106
+    },
+    "USB": {
+      "cik": 36104,
+      "rows": 126,
+      "signals": 106
+    },
+    "V": {
+      "cik": 1403161,
+      "rows": 128,
+      "signals": 108
+    },
+    "VRTX": {
+      "cik": 875320,
+      "rows": 126,
+      "signals": 106
+    },
+    "VZ": {
+      "cik": 732712,
+      "rows": 124,
+      "signals": 102
+    },
+    "WELL": {
+      "cik": 766704,
+      "rows": 122,
+      "signals": 102
+    },
+    "WFC": {
+      "cik": 72971,
+      "rows": 124,
+      "signals": 102
+    },
+    "WMT": {
+      "cik": 104169,
+      "rows": 102,
+      "signals": 76
+    },
+    "XOM": {
+      "cik": 2115436,
+      "rows": 0,
+      "signals": 0
+    },
+    "ZTS": {
+      "cik": 1555280,
+      "rows": 102,
+      "signals": 82
+    }
+  },
+  "apple_fy2023_discrete_revenue_anchor": {
+    "Q1": 117154000000.0,
+    "Q2": 94836000000.0,
+    "Q3": 81797000000.0,
+    "FY": 383285000000.0
+  },
+  "limitations": [
+    "Normalized financial concepts, not verified original tags or point-in-time restatement vintages.",
+    "First available filing date in this retrospective dataset, not actual earnings release.",
+    "CIK mapping inherited from archived annual mapping, not independently PIT verified.",
+    "Apple anchor checks quarterly values, not all issuers; fiscal year and quarter labels assumed correct for other issuers.",
+    "No forward-looking target or QA-filtered columns used."
+  ],
+  "quarterly_first_facts.json.gz_sha256": "63865405f31725b847f0609ee6d609ea5e6d54b1dec3a899d2067be51c4788c9",
+  "surprises.csv_sha256": "986be2f6a94d0c2cbe597a89485ecfcc4a50ed9d22ee071c7e0a18a7e09d4814"
+}
