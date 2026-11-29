@@ -5,22 +5,28 @@ on:
     paths: ['research_v91/**', '.github/workflows/atlas-v91-research.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: atlas-v91-research-acquisition
+  cancel-in-progress: false
 jobs:
   acquisition:
+    if: github.ref == 'refs/heads/research/atlas-v91-fundamental-surprise'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: research/atlas-v91-fundamental-surprise
+          ref: ${{ github.sha }}
       - uses: actions/checkout@v4
         with:
           ref: 5c1052d978375a97983e461f6632d08cf326d0c7
           path: prior
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - run: pip install 'pandas>=2.0,<3.0' 'numpy>=1.24,<3.0'
       - run: python -m unittest discover -s research_v91 -v
       - name: Acquire quarterly SEC data
         env:
@@ -33,3 +39,13 @@ jobs:
           name: atlas-v91-quarterly-sec
           path: research_v91/output/
           retention-days: 90
+      - name: Freeze filtered quarterly dataset on research branch
+        run: |
+          git config user.name "Atlas V9.1 research bot"
+          git config user.email "atlas-research@users.noreply.github.com"
+          target="research_v91_data/${GITHUB_SHA}"
+          mkdir -p "$target"
+          cp research_v91/output/{quarterly_first_facts.json.gz,surprises.csv,manifest.json} "$target/"
+          git add "$target"
+          git commit -m "Archive SEC quarterly facts for ${GITHUB_SHA}"
+          git push origin HEAD:refs/heads/research/atlas-v91-fundamental-surprise
