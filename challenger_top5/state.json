@@ -10,13 +10,13 @@
     "2026-11-20": 9781.657260318872,
     "2026-11-23": 9987.72584905281,
     "2026-11-24": 9978.054861666082,
-    "2026-11-25": 10035.367068171729,
-    "2026-11-27": 10162.1186130295
+    "2026-11-25": 10030.679128547647,
+    "2026-11-27": 10158.765996333244
   },
   "exposure": 0.9903222212388718,
   "fees_eur": 5.0,
   "nav_eur": 10273.869906610436,
-  "nav_net_liquidation_eur": 10162.1186130295,
+  "nav_net_liquidation_eur": 10158.765996333244,
   "orders": [
     {
       "action": "BUY",
@@ -101,43 +101,43 @@
   ],
   "positions": {
     "CB": {
-      "cost_basis_eur": 2000.9999999999995,
+      "cost_basis_eur": 2001.0,
       "first_entry_date": "2026-11-18",
       "lots": [
         {
           "purchase_date": "2026-11-18",
           "sale_eligible_date": "2026-12-23",
-          "shares": 5.902183376499871
+          "shares": 5.902183376499873
         }
       ],
-      "market_value_eur": 2049.601840359688,
-      "shares": 5.902183376499871
+      "market_value_eur": 2049.6018403596886,
+      "shares": 5.902183376499873
     },
     "KO": {
-      "cost_basis_eur": 2001.0,
+      "cost_basis_eur": 2000.9999999999989,
       "first_entry_date": "2026-11-18",
       "lots": [
         {
           "purchase_date": "2026-11-18",
           "sale_eligible_date": "2026-12-23",
-          "shares": 22.429742279422108
+          "shares": 22.429742279422097
         }
       ],
-      "market_value_eur": 1991.0964168158391,
-      "shares": 22.429742279422108
+      "market_value_eur": 1991.0964168158382,
+      "shares": 22.429742279422097
     },
     "MRK": {
-      "cost_basis_eur": 2001.0,
+      "cost_basis_eur": 2000.9999999999998,
       "first_entry_date": "2026-11-18",
       "lots": [
         {
           "purchase_date": "2026-11-18",
           "sale_eligible_date": "2026-12-23",
-          "shares": 15.57475324637813
+          "shares": 15.574753246378128
         }
       ],
-      "market_value_eur": 2006.0135843711134,
-      "shares": 15.57475324637813
+      "market_value_eur": 2006.0135843711132,
+      "shares": 15.574753246378128
     },
     "PANW": {
       "cost_basis_eur": 2001.0,
@@ -153,20 +153,20 @@
       "shares": 7.003798815920447
     },
     "TXN": {
-      "cost_basis_eur": 1896.1199200799206,
+      "cost_basis_eur": 1896.1199200799213,
       "first_entry_date": "2026-11-18",
       "lots": [
         {
           "purchase_date": "2026-11-18",
           "sale_eligible_date": "2026-12-23",
-          "shares": 6.955066820150339
+          "shares": 6.955066820150342
         }
       ],
-      "market_value_eur": 1786.6043989263103,
-      "shares": 6.955066820150339
+      "market_value_eur": 1786.604398926311,
+      "shares": 6.955066820150342
     }
   },
-  "slippage_eur": 9.885234685394527,
+  "slippage_eur": 9.88523468539453,
   "tax_eur": 0.5009769737450896,
   "valuation_session": "2026-11-27"
 }
