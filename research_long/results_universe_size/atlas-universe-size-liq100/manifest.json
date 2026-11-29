@@ -1,0 +1,45 @@
+{
+  "dataset": "Johnbrick123/sp500-data release data + Kenneth French daily US market research factors",
+  "method_version": "UNIVERSE_SIZE_MATCHED_2012_V1",
+  "sha256": {
+    "prices.parquet": "841e56d682c18ab868f79a01c36bfd4499393ca17c6b7f5e6e0a7c8f4d10824b",
+    "ff_daily.zip": "96c23b88e651cbfff3740a53f8225e59ee39893371e96385a1d8125ec2cd9c89",
+    "recycled_tickers.csv": "58cf35bc54c5c7d93c5ea60039965bc4293cf8fdfb29bedef0b8aac369c16375",
+    "membership_intervals.parquet": "83141f0c7d9eb69793db60694432426ea94eaa8c92e7e50c741bb5f605c48d54",
+    "caps.json": "4e9390328ed839a4abea2783c8feb80b60a85e0ea66db54762e17e1ac3fb367b"
+  },
+  "calendar_start": "1970-01-02",
+  "calendar_end": "2026-09-30",
+  "calendar_sessions": 14308,
+  "first_adequate_date": "1970-01-02",
+  "recycled_excluded": 0,
+  "limitations": [
+    "USA only; dated S&P500 membership instead of global market-cap universe; all contemporaneous members rather than Top100",
+    "No historical liquidity or sector constraints; retain price/trend/momentum screens",
+    "Market-only OLS residual with independent Fama-French broad-US total return",
+    "USD nominal account, zero cash yield; no historical EUR",
+    "Adjusted total-return units, no separate dividend withholding, historical engine tax schedule extrapolated before 2012",
+    "Execution at observed next weekly session close across entire sample; no carried-patch trading",
+    "Research-only observed exits after membership removal and 60-day stale off-index settlement at last known quote; cash recovery assumed, not verified; marks carried up to 60 sessions; 35-day lot lock preserved",
+    "Passive ETF proxy is Fama-French cap-weighted US market, synthetic 0.07% TER, 10bps each side, 1 currency-unit each side and same stamp/tax schedule; no fund-level withholding",
+    "Algos original risk sizing and tax simulator reused; not exact global Atlas replay; no tuning",
+    "Clean common 2012-2025 inception, 5-week review, 35 calendar days, minimum buy 500 or 6% NAV; compare original cadence with separate hard 3 orders/month challenger including initial purchases and defensive sales; forced stale off-index settlement is a research accounting event, not an ordinary order",
+    "V6.6 uses the original Confidence70 alpha calibration, as in live source; sector factor zero due to unavailable historical sectors; all stock strategies USD, no FX conversion",
+    "Clenow 90-day regression x R squared, SMA100 stock and SMA200 market, 15% close gap screen, same Atlas volatility target, caps and cadence; no ATR, no literal replication",
+    "Dual Momentum uses a separately aligned ETF adjusted-close panel, SPY/VEU/AGG/BIL; cash and tax treatment documented in separate manifest; not same constituent universe"
+  ],
+  "variants": "Same historical gross cash-rate schedule as canonical global archive, 35-day ordinary rotation holding; no absolute lot lock in FLEX35; no monthly cap in UNCAPPED; comparison in nominal USD with same cash rate scenario, not actual historical USD deposit yield.",
+  "expected_baseline_sha256": {
+    "prices.parquet": "841e56d682c18ab868f79a01c36bfd4499393ca17c6b7f5e6e0a7c8f4d10824b",
+    "ff_daily.zip": "96c23b88e651cbfff3740a53f8225e59ee39893371e96385a1d8125ec2cd9c89",
+    "recycled_tickers.csv": "58cf35bc54c5c7d93c5ea60039965bc4293cf8fdfb29bedef0b8aac369c16375",
+    "membership_intervals.parquet": "83141f0c7d9eb69793db60694432426ea94eaa8c92e7e50c741bb5f605c48d54"
+  },
+  "dataset_parity": true,
+  "universe_size": {
+    "mode": "liq100",
+    "target": 100,
+    "rank": "Prior calendar year-end USD capitalization from retrospective reconstruction, exact normalized ticker only, ambiguous/missing excluded; alternatively prior-session trailing 60-session median dollar volume (NOT market cap); full membership for market risk breadth in all variants; exit and pool both 24% of nominal universe, min 10; sector unavailable. Cap-ranked subsets are provisional and not certified actual top N."
+  },
+  "challenger_definitions": "ADAPTIVE: daily optional swap outside weekly decisions, once/week, hold35, alpha hurdle including taxes and round-trip costs plus 0.5%, risk>=.5, correlation<=.85; no sector matching available. ENSEMBLE: 40/50/60% raw momentum robust z average 3/6/12 months blended with original score, alpha calibration frozen. ROBUST: inverse volatility blended 50/50 equal weight, beta .35, exact bounded projection. All keep original cadence and relaxed constraints."
+}
