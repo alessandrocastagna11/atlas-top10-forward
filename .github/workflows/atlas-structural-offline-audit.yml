@@ -1,0 +1,36 @@
+name: Structural paper offline audit
+on:
+  push:
+    branches: ['staging/atlas-structural-audit']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: challenger
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-v4-confidence70-live-paper
+          path: confidence
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r confidence/strict_shadow/v4_exact_source/requirements-live.txt
+      - name: Unit and postlaunch integration tests, actual adapter, no market orders
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+          PYTHONHASHSEED: '0'
+        run: |
+          export ATLAS_TEST_SOURCE="$PWD/confidence/strict_shadow/v4_exact_source"
+          python -m unittest discover -s challenger/structural_live -p 'test_*.py' -v
+          python challenger/structural_live/smoke.py --source "$ATLAS_TEST_SOURCE"
+      - name: Verify unchanged model formulas and ledgers
+        working-directory: challenger
+        run: |
+          git fetch origin atlas-structural-live-paper
+          git diff --exit-code origin/atlas-structural-live-paper HEAD -- structural_live/strategies.py structural_live/ledger hybrid_v66
