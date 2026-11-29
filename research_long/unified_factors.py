@@ -14,8 +14,8 @@ def unified(path,close,roster,eligible,factors,out,start,end):
         residuals[k]=2*(xc-bc.mul(beta,axis=0)).rank(axis=1,pct=True)-1
     rows=[];cors=[];coverage=[]
     h=63;y=close.shift(-(h+1)).div(close.shift(-1)).sub(1)
-    # Same nonoverlapping samples as original audit, anchored to first 2012 session.
-    for i in range(dates.searchsorted(pd.Timestamp('2012-01-03')),len(dates)-h-1,h):
+    # Same nonoverlapping samples as original audit, anchored to first 2002 session.
+    for i in range(dates.searchsorted(pd.Timestamp('2002-01-02')),len(dates)-h-1,h):
         d=dates[i];label_end=dates[i+h+1]
         f=pd.DataFrame({k:r.loc[d] for k,r in ranks.items()});f['base']=brank.loc[d];f['y']=y.loc[d].where(mask.loc[d])
         f=f.replace([np.inf,-np.inf],np.nan)
