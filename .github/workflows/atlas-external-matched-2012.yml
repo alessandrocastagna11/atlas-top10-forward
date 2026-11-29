@@ -8,7 +8,7 @@ permissions:
   contents: write
 concurrency:
   group: atlas-external-matched-2012-comparison
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   research:
     if: github.ref == 'refs/heads/research/atlas-external-matched-2012'
