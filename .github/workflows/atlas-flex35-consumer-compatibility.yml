@@ -1,0 +1,65 @@
+name: FLEX35 consumer compatibility (read only)
+on:
+  push:
+    branches: ['staging/atlas-flex35-consumers']
+permissions:
+  contents: read
+jobs:
+  consumer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - branch: atlas-top5-mom10-live-paper
+            tests: challenger_top5
+          - branch: atlas-v66-hybrid-live-paper
+            tests: hybrid_v66
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.branch }}
+      - uses: actions/checkout@v4
+        with:
+          ref: dfb4488832fc34cf0298c10a462516fe42bc5694
+          path: confidence_source
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r confidence_source/strict_shadow/v4_exact_source/requirements-live.txt
+      - run: python -m unittest discover -s ${{ matrix.tests }} -p 'test_*.py' -v
+      - name: Confirm Hybrid consumes FLEX35 on a synthetic risk exit
+        if: matrix.tests == 'hybrid_v66'
+        run: |
+          PYTHONPATH=confidence_source/strict_shadow/v4_exact_source:hybrid_v66 python - <<'PY'
+          import datetime as dt
+          import paper_account as pa
+          import run as hybrid
+          from holding_policy import flex35
+          t=lambda s:dt.datetime.fromisoformat(s+'T20:00:00+00:00')
+          pa.ENGINE=hybrid.ENGINE;pa.POLICY=hybrid.POLICY
+          s=hybrid.initial(t('2026-11-10'))
+          assert pa.buy(s,'KO',4000.,100.,'2026-11-09',t('2026-11-10'),'2026-11-09','EOD')
+          prev=list(s['orders'])
+          p={'decision_session':'2026-11-30','possible_candidates':[],'regime_multiplier':0.}
+          q={'decision_session':'2026-11-30','close_eur':{'KO':100.}}
+          assert flex35(p['decision_session'])
+          assert hybrid.execute(s,p,q,t('2026-12-01'),pa,'weekly')
+          assert len(s['orders'])==2 and s['orders'][:1]==prev
+          assert s['orders'][-1]['action']=='SELL'
+          assert not s['holdings']
+          pa.validate_state(s)
+          print('HYBRID FLEX35 risk exit and unchanged historical prefix PASS')
+          PY
+      - name: Confirm Top5 imports the updated shared simulator
+        if: matrix.tests == 'challenger_top5'
+        run: |
+          PYTHONPATH=challenger_top5 python - <<'PY'
+          import run
+          from holding_policy import flex35
+          assert flex35('2026-11-30') and not flex35('2026-11-27')
+          assert 'confidence_source' in str(run.lm.live_sim.__file__)
+          assert 'sale_hold_days = 0 if flex35(decision_date)' in open(run.lm.live_sim.__file__).read()
+          print('TOP5 shared simulator import and policy cutover PASS')
+          PY
