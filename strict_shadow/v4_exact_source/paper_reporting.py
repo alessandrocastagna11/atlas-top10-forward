@@ -1,11 +1,12 @@
 """Read-only-to-strategy daily PAPER portfolio/reporting, separate from Cohort Proxy.
 
 Never synthesizes fills or NAV values for unobserved market sessions. All holdings
-are copied from the exact 35-calendar-day FIFO live simulator after parity audit.
+are copied from the live simulator after parity audit.
 """
 from __future__ import annotations
 import csv, datetime as dt, json, math
 from pathlib import Path
+from holding_policy import flex35, policy_metadata
 
 ORDER_FIELDS=['scenario','strategy','decision_date','date','action','ticker','shares','reference_price_eur',
               'execution_price_eur','reference_value_eur','fee_eur','slippage_bps_per_side',
@@ -30,7 +31,7 @@ def to_portfolio(result,model,meta):
             raise ValueError('FIFO lot inventory does not reconcile for '+ticker)
         value=qty*quote
         invested+=value
-        eligible=sum(float(z['shares']) for z in lots if dt.date.fromisoformat(z['sale_eligible_date'])<=date.date())
+        eligible=sum(float(z['shares']) for z in lots if flex35(date) or dt.date.fromisoformat(z['sale_eligible_date'])<=date.date())
         shares.append({'ticker':ticker,'market_symbol':meta['ticker_to_market_symbol'].get(ticker,ticker),
                        'shares':qty,'cost_basis_eur':round(float(pos['cost_basis_eur']),4),
                        'market_close_eur':round(quote,8),'market_value_eur':round(value,4),
@@ -47,13 +48,14 @@ def to_portfolio(result,model,meta):
     # Net hypothetical liquidation NAV can differ from mark-to-market due to unrealized tax.
     # Do not interpret the hypothetical end-sale as a real order or sell-eligibility override.
     out={'schema_version':2,'type':'PAPER_ONLY','engine_id':'ATLAS_UNIFIED_REGION_ROTATE_V4_CONFIDENCE_BETA070_2026-10-07',
-         'variant':'CONFIDENCE70_ORIGINAL_H4_STRICT_35_CALENDAR_DAYS_EVERY_LOT',
+         'variant':'CONFIDENCE70_ORIGINAL_H4_FLEX35' if flex35(date) else 'CONFIDENCE70_ORIGINAL_H4_STRICT_35_CALENDAR_DAYS_EVERY_LOT',
+         **policy_metadata(date),
          'valuation_session':str(date.date()),'data_source_asof':meta.get('roster_source_asof'),
          'universe_source':meta.get('universe_kind'),'universe_market_cap_pit_certified':False,
          'initial_capital_eur':10000.,'cash_eur':round(cash,4),'invested_eur':round(invested,4),
          'nav_mark_to_market_eur':round(marked_nav,4),'nav_net_liquidation_eur':round(net_liquidation,4),
          'pnl_mark_to_market_pct':round((marked_nav/10000-1)*100,4),
-         'positions_count':len(shares),'holdings':shares,'strict_min_holding_calendar_days':35,
+         'positions_count':len(shares),'holdings':shares,'strict_min_holding_calendar_days':0 if flex35(date) else 35,
          'orders_total':len(result.orders),'buy_orders':int((result.orders.get('action')=='BUY').sum()) if not result.orders.empty else 0,
          'sell_orders':int((result.orders.get('action')=='SELL').sum()) if not result.orders.empty else 0,
          'blocked_or_partial_sell_requests':int(result.blocked_sell_count),
@@ -89,8 +91,9 @@ def write_report(out_dir,status,portfolio,orders):
     fx=(status.get('fx_audit') or {})
     valuation=status.get('valuation_audit') or {}
     next_review=status.get('next_full_rotation_decision_date') or 'da calendario'
+    relaxed=portfolio.get('holding_policy')=='FLEX35_ROTATION_ONLY'
     lines=[
-        '# Atlas V4 Confidence70 — paper originale, vincolo 35 giorni',
+        '# Atlas V4 Confidence70 — paper originale, vincolo 35 giorni di rotazione' if relaxed else '# Atlas V4 Confidence70 — paper originale, vincolo 35 giorni',
         '',f"**Stato:** `{status_text}` — **Validità della valutazione:** `{recency}`",
         '',f"**Motore segnali:** {status.get('signal_engine_status','NON_VERIFICATO')}; errore: {status.get('signal_engine_error') or 'nessuno'}",
         f"**Capitalizzazione osservata:** {status.get('universe_observed_capture_day') or 'non disponibile'}; copertura USA/RoW: {status.get('universe_observed_marketcap_usa_count','n/d')}/{status.get('universe_observed_marketcap_nonusa_count','n/d')}; NON PIT storico",
@@ -112,7 +115,7 @@ def write_report(out_dir,status,portfolio,orders):
          f"**Proposte sopra soglia (solo indicazioni):** {(status.get('indicative_order_test') or {}).get('possible_buys_meeting_threshold','n/d')}.",
          f"**Rotazione completa:** ogni 5 settimane; prossimo lunedi teorico: {next_review}; non sono previsti nuovi acquisti quotidiani.",
          f"**Ordini registrati nell'ultimo aggiornamento:** {int(status.get('new_orders',0) or 0)}.",
-         f"**Rotazione differita a causa dei 35 giorni:** {'NESSUNA' if not pending else str(pending.get('original_decision_session'))+' / '+', '.join(pending.get('blocked_tickers',[]))}.",
+         f"**Rotazione differita (guardie di esecuzione):** {'NESSUNA' if not pending else str(pending.get('original_decision_session'))+' / '+', '.join(pending.get('blocked_tickers',[]))}.",
          '',
          '## Audit delle valutazioni e cambi',
          '',
@@ -133,14 +136,14 @@ def write_report(out_dir,status,portfolio,orders):
         f"| Nuovi ordini verificati | {int(status.get('new_orders',0) or 0)} |",
         f"| Sedute paper ricostruite dopo interruzione | {int(status.get('recovered_paper_decision_count',0) or 0)} |",
         '',
-        '*NAV netto liquidabile: vendita simultanea IPOTETICA dopo lo sblocco dei lotti, con compensazione delle minusvalenze azionarie ammissibili e costi teorici. Non equivale a una vendita attualmente consentita dal blocco FIFO.',
+        ('*NAV netto liquidabile: vendita simultanea IPOTETICA, con compensazione delle minusvalenze azionarie ammissibili e costi teorici. Non costituisce un ordine.' if relaxed else '*NAV netto liquidabile: vendita simultanea IPOTETICA dopo lo sblocco dei lotti, con compensazione delle minusvalenze azionarie ammissibili e costi teorici. Non equivale a una vendita attualmente consentita dal blocco FIFO.'),
         '',
         '## Posizioni e lotti',
         '', '| Titolo | Quote | Valore € | Peso | Quote vincolate | Prima data vendibile |',
         '|---|---:|---:|---:|---:|---|',
     ]
     for p in portfolio.get('holdings',[]):
-        locked=[l['sale_eligible_date'] for l in p.get('lots',[]) if l['sale_eligible_date']>(asof or '9999-12-31')]
+        locked=[] if relaxed else [l['sale_eligible_date'] for l in p.get('lots',[]) if l['sale_eligible_date']>(asof or '9999-12-31')]
         lines.append(f"| {p['ticker']} | {p['shares']:.6g} | {p['market_value_eur']:,.2f} | {p['portfolio_weight_pct']:.2f}% | {p['locked_shares']:.6g} | {min(locked) if locked else 'già vendibile'} |")
     if not portfolio.get('holdings'):lines.append('| — Nessuna posizione | — | — | — | — | — |')
     lines.extend(['','## Piano delle aperture per singolo mercato','','| Titolo | Primo mercato utile | Stato del segnale | Prossima apertura locale prevista (UTC)* |', '|---|---|---|---|'])
@@ -157,7 +160,7 @@ def write_report(out_dir,status,portfolio,orders):
     if status.get('recovered_paper_decision_dates'):
         lines+=['','**Nota recupero:** operazioni ricostruite ex post con prezzi storici, NON esecuzioni osservate in diretta.',
                 'Date di decisione ricostruite: '+', '.join(status['recovered_paper_decision_dates'])]
-    lines+=['','**Politica ordini:** minimo 35 giorni CALENDARIO su ogni lotto, anche vendite difensive; controlli di rischio settimanali e rotazione ogni 5 settimane; nessun ordine reale.','',
+    lines+=['',('**Politica ordini:** 35 giorni CALENDARIO di protezione della posizione nella selezione ordinaria; nessun veto assoluto per lotto, vendite difensive consentite, nessun tetto mensile. Controlli di rischio settimanali e rotazione ogni 5 settimane; nessun ordine reale.' if relaxed else '**Politica ordini:** minimo 35 giorni CALENDARIO su ogni lotto, anche vendite difensive; controlli di rischio settimanali e rotazione ogni 5 settimane; nessun ordine reale.'),'',
             'Il workflow aggiorna i dati e verifica il modello, ma non garantisce che ogni giorno vi sia un acquisto o una vendita.',
             '',f"**Eventuale blocco:** {status.get('reason','nessuno') or 'nessuno'}",'']
     (out_dir/'latest.md').write_text('\n'.join(lines),encoding='utf8')
