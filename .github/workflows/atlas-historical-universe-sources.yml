@@ -27,6 +27,28 @@ jobs:
           done
           curl --fail --location --retry 2 --max-time 30 "$BASE/DATA_SOURCES.md" -o historical_sources/DATA_SOURCES.md
           sha256sum historical_sources/* > historical_sources/SHA256SUMS.txt
+          # US membership is independent of the reconstructed market-cap ranking.
+          curl --fail --location --retry 2 --max-time 60 'https://github.com/Johnbrick123/sp500-data/releases/download/data/membership_intervals.parquet' -o historical_sources/us_membership_intervals.parquet
+          curl --fail --location --retry 2 --max-time 60 'https://github.com/Johnbrick123/sp500-data/releases/download/data/recycled_tickers.csv' -o historical_sources/us_recycled_tickers.csv
+          # Taiwan dollar is not published in the ECB euro reference table.
+          if curl --fail --location --retry 1 --max-time 25 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXTAUS&cosd=2007-01-01&coed=2025-12-10' -o historical_sources/twd_per_usd.csv && grep -q 'DEXTAUS' historical_sources/twd_per_usd.csv; then
+            echo 'FRED DEXTAUS' > historical_sources/twd_source.txt
+          else
+            rm -f historical_sources/twd_per_usd.csv
+            curl --fail --location --retry 1 --max-time 60 'https://raw.githubusercontent.com/datasets/exchange-rates/main/data/daily.csv' -o /tmp/fed_daily.csv
+            python - <<'PY'
+          import csv
+          rows=list(csv.DictReader(open('/tmp/fed_daily.csv')))
+          with open('historical_sources/twd_per_usd.csv','w') as f:
+              w=csv.writer(f);w.writerow(['DATE','DEXTAUS'])
+              for r in rows:
+                  if 'taiwan' in str(r).lower() and '2007-01-01'<=r.get('Date','')<='2025-12-10':
+                      w.writerow([r['Date'],r['Value']])
+          PY
+            echo 'Federal Reserve H10 via datasets/exchange-rates' > historical_sources/twd_source.txt
+          fi
+          sha256sum historical_sources/* | grep -v SHA256SUMS.txt > /tmp/atlas_hashes.txt
+          cp /tmp/atlas_hashes.txt historical_sources/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
