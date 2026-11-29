@@ -2,7 +2,7 @@
 Reuse the existing Hybrid execution and quote guards; never replay prior fills.
 """
 from __future__ import annotations
-import argparse,copy,datetime as dt,importlib.util,json,sys,traceback
+import argparse,copy,datetime as dt,importlib.util,json,math,sys,traceback
 from pathlib import Path
 import pandas as pd
 from strategies import install
@@ -15,8 +15,40 @@ MODES={'ensemble40':'ATLAS_ENSEMBLE40','robust':'ATLAS_ROBUST_ALLOCATION'}
 spec=importlib.util.spec_from_file_location('hybrid_adapter',ROOT.parent/'hybrid_v66'/'run.py')
 hybrid=importlib.util.module_from_spec(spec);spec.loader.exec_module(hybrid)
 
+def verify_quote_evidence(tickers,quote,model,meta,asof,now,expected_close,*,require_all):
+    """Check prices and their dates against the same lossless input snapshot.
+
+    An old carried mark is not a current valuation just because its ticker
+    exists in latest_quotes.json. Local holidays are allowed by the existing
+    calendar policy; a missing/unverified date cannot authorize a trade.
+    """
+    day=pd.Timestamp(asof)
+    marks=model.raw.close_eur.loc[day]
+    dates=meta.get('ticker_price_dates',{})
+    close=quote.get('close_eur',{})
+    observed=quote.get('ticker_price_dates',{})
+    for ticker in sorted(set(tickers)):
+        if ticker not in close or ticker not in observed:
+            if require_all:raise ValueError('Missing held quote evidence: '+ticker)
+            continue  # The existing execution guard records missing candidates.
+        value=float(close[ticker])
+        ref=float(marks.get(ticker,float('nan')))
+        if not math.isfinite(value) or value<=0 or not math.isfinite(ref) or ref<=0:
+            raise ValueError('Invalid shared quote: '+ticker)
+        if abs(value-round(ref,8))>1e-9 or str(observed[ticker])!=str(dates.get(ticker)):
+            raise ValueError('Shared quote/snapshot mismatch: '+ticker)
+        expected=expected_close(ticker.removeprefix('G::'),day.date(),now)
+        if expected is None:
+            if require_all:raise ValueError('Unverified held listing calendar: '+ticker)
+            continue  # Existing execution guard blocks uncertified venues.
+        if str(observed[ticker])!=str(expected):
+            if require_all:raise ValueError('Stale held local close: '+ticker)
+            # Pending candidates are handled by the existing execution guard.
+
 def run(source,mode,now=None):
     now=now or dt.datetime.now(UTC)
+    if now.tzinfo is None:raise ValueError('Aware observation timestamp required')
+    now=now.astimezone(UTC)
     out=ROOT/'ledger'/mode
     engine=MODES[mode];policy=engine+'_SHARED_EOD_PROXY'
     load,save=hybrid.load,hybrid.save
@@ -36,6 +68,7 @@ def run(source,mode,now=None):
     if status.get('signal_engine_status')!='SIGNAL_READY' or status.get('decision_session')!=desc.get('decision_session'):
         raise ValueError('Source signal not ready or session mismatch')
     asof=pd.Timestamp(desc['decision_session']);ds=str(asof.date())
+    if asof.date()>now.date():raise ValueError('Future source decision session')
     audit={k:status.get(k) for k in ('local_eod_quote_audit','fx_freshness_audit','cash_rate_audit','multisource_audit','fx_recovery_audit','universe_transition_audit')}
     for k in ('local_eod_quote_audit','fx_freshness_audit'):
         a=audit[k] or {}
@@ -48,6 +81,7 @@ def run(source,mode,now=None):
     if state['engine_id']!=engine or state['execution_adapter']!=policy:raise ValueError('Wrong ledger')
     pa.validate_state(state)
     previous=copy.deepcopy(state['orders'])
+    if state.get('last_valuation_session') and ds<state['last_valuation_session']:raise ValueError('Source session regressed')
     if asof.date()<ANCHOR:
         # Seed is genuine cash, not a valuation of an unstarted investment.
         if previous:raise ValueError('Cannot regress an active ledger to prelaunch')
@@ -56,7 +90,6 @@ def run(source,mode,now=None):
               'recorded_at_utc':now.isoformat(),'portfolio':{'initial_capital_eur':10000.,'cash_eur':10000.,'orders_total':0,'positions_count':0},
               'new_orders':[],'shared_input':desc,'source_data_audit':audit,'reason':'First eligible decision 2026-11-30; no historical orders'})
         return
-    if state.get('last_valuation_session') and ds<state['last_valuation_session']:raise ValueError('Source session regressed')
     if (now.date()-asof.date()).days>4:raise ValueError('Source signal stale')
     vintages,frames,cash=load_inputs(forward,desc,ds,desc['roster_sha256'])
     m,meta=lm.build_model(vintages,asof.date(),frames,shared_cash_rate=cash)
@@ -69,6 +102,7 @@ def run(source,mode,now=None):
     m=install(m,lm,mode)
     q=load(forward/'latest_quotes.json',{})
     if q.get('decision_session')!=ds:raise ValueError('Shared quote session mismatch')
+    verify_quote_evidence(state['holdings'],q,m,meta,asof,now,lm.expected_local_close,require_all=True)
     pending=state.get('pending')
     if pending and pending['proposal']['decision_session']<ds:
         recorded=dt.datetime.fromisoformat(pending['recorded_at_utc'])
@@ -76,6 +110,7 @@ def run(source,mode,now=None):
         required=set(state['holdings'])
         if pending['kind']=='full':
             required.update(x['ticker'] for x in pending['proposal']['possible_candidates'] if float(x['weight_pct'])>0)
+        verify_quote_evidence(required,q,m,meta,asof,now,lm.expected_local_close,require_all=False)
         blocked=hybrid.validate_execution_quotes(required,q,pending['proposal']['decision_session'],recorded,now,listing_calendar)
         if blocked:
             pending['last_execution_check']={'checked_at_utc':now.isoformat(),'blocked_tickers':blocked}
@@ -93,6 +128,7 @@ def run(source,mode,now=None):
             else:
                 pending['last_execution_check']={'checked_at_utc':now.isoformat(),'reason':'EXECUTION_GUARD'}
     if state['orders'][:len(previous)]!=previous:raise ValueError('Historical order prefix changed')
+    verify_quote_evidence(state['holdings'],q,m,meta,asof,now,lm.expected_local_close,require_all=True)
     pa.validate_state(state)
     port=pa.generate_portfolio(state,q,{},now)
     state['last_nav_eur']=port['nav_mark_to_market_eur'];state['last_valuation_session']=ds
