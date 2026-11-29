@@ -35,7 +35,9 @@ jobs:
           PYTHONPATH=confidence_source/strict_shadow/v4_exact_source:hybrid_v66 python - <<'PY'
           import datetime as dt
           import paper_account as pa
-          import run as hybrid
+          import importlib.util
+          spec=importlib.util.spec_from_file_location('hybrid_consumer','hybrid_v66/run.py')
+          hybrid=importlib.util.module_from_spec(spec);spec.loader.exec_module(hybrid)
           from holding_policy import flex35
           t=lambda s:dt.datetime.fromisoformat(s+'T20:00:00+00:00')
           pa.ENGINE=hybrid.ENGINE;pa.POLICY=hybrid.POLICY
