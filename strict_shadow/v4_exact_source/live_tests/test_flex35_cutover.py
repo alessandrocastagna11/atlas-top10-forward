@@ -51,8 +51,8 @@ class Flex35Tests(unittest.TestCase):
         pa.buy(s,'KO',1000.,100.,'2026-11-09',tm('2026-11-10'),'2026-11-09','EOD')
         pa.buy(s,'KO',1000.,120.,'2026-11-23',tm('2026-11-24'),'2026-11-23','EOD')
         targets=[{'ticker':'ABBV','weight_pct':12.}]
-        q={'decision_session':'2026-12-15','close_eur':{'KO':120.,'ABBV':100.}}
-        result=pa.execute_or_defer_five_week_rebalance(s,targets,'2026-12-14',q,tm('2026-12-16'))
+        q={'decision_session':'2026-12-22','close_eur':{'KO':120.,'ABBV':100.}}
+        result=pa.execute_or_defer_five_week_rebalance(s,targets,'2026-12-21',q,tm('2026-12-23'))
         self.assertTrue(result['completed'])
         self.assertNotIn('KO',s['holdings'])
         self.assertIn('ABBV',s['holdings'])
