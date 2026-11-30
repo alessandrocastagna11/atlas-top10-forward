@@ -446,52 +446,52 @@
     "holdings": [
       {
         "fx_quote_source_times": [
-          "2026-11-30T16:55:01+00:00"
+          "2026-11-30T16:56:01+00:00"
         ],
-        "quote_source_time": "2026-11-30T16:55:49+00:00",
+        "quote_source_time": "2026-11-30T16:56:35+00:00",
         "shares": 5.90218337649987,
         "symbol": "CB",
-        "value_eur": 2042.9361
+        "value_eur": 2042.0968
       },
       {
         "fx_quote_source_times": [
-          "2026-11-30T16:55:01+00:00"
+          "2026-11-30T16:56:01+00:00"
         ],
-        "quote_source_time": "2026-11-30T16:56:01+00:00",
+        "quote_source_time": "2026-11-30T16:56:43+00:00",
         "shares": 22.429742279422108,
         "symbol": "KO",
-        "value_eur": 1982.7174
+        "value_eur": 1982.5351
       },
       {
         "fx_quote_source_times": [
-          "2026-11-30T16:55:01+00:00"
+          "2026-11-30T16:56:01+00:00"
         ],
-        "quote_source_time": "2026-11-30T16:55:55+00:00",
+        "quote_source_time": "2026-11-30T16:56:36+00:00",
         "shares": 15.57475324637813,
         "symbol": "MRK",
-        "value_eur": 2027.4255
+        "value_eur": 2027.0241
       },
       {
         "fx_quote_source_times": [
-          "2026-11-30T16:55:01+00:00"
+          "2026-11-30T16:56:01+00:00"
         ],
-        "quote_source_time": "2026-11-30T16:56:04+00:00",
+        "quote_source_time": "2026-11-30T16:56:43+00:00",
         "shares": 7.003798815920447,
         "symbol": "PANW",
-        "value_eur": 2627.0688
+        "value_eur": 2625.9253
       },
       {
         "fx_quote_source_times": [
-          "2026-11-30T16:55:01+00:00"
+          "2026-11-30T16:56:01+00:00"
         ],
-        "quote_source_time": "2026-11-30T16:56:07+00:00",
+        "quote_source_time": "2026-11-30T16:56:46+00:00",
         "shares": 6.955066820150341,
         "symbol": "TXN",
-        "value_eur": 1836.8682
+        "value_eur": 1836.8592
       }
     ],
     "missing": [],
-    "nav_eur": 10616.4442,
+    "nav_eur": 10613.8688,
     "status": "INDICATIVE_MIXED_TIMESTAMP_NOT_LEDGER"
   },
   "daily_bars_preserved_from_prior_observation": 126,
@@ -501,7 +501,7 @@
     "SNDK",
     "TECK.B.TO"
   ],
-  "finished_at_utc": "2026-11-30T16:56:10.205653+00:00",
+  "finished_at_utc": "2026-11-30T16:56:50.550775+00:00",
   "monitor_only": true,
   "normal_session_calendar_only": true,
   "not_decision_input": true,
@@ -510,46 +510,46 @@
     "holdings": [
       {
         "fx_quote_source_times": [
-          "2026-11-30T16:55:01+00:00"
+          "2026-11-30T16:56:01+00:00"
         ],
-        "quote_source_time": "2026-11-30T16:55:49+00:00",
+        "quote_source_time": "2026-11-30T16:56:35+00:00",
         "shares": 2.740541601704473,
         "symbol": "CB",
-        "value_eur": 948.5899
+        "value_eur": 948.2002
       },
       {
         "fx_quote_source_times": [
-          "2026-11-30T16:55:01+00:00"
+          "2026-11-30T16:56:01+00:00"
         ],
-        "quote_source_time": "2026-11-30T16:55:58+00:00",
+        "quote_source_time": "2026-11-30T16:56:40+00:00",
         "shares": 3.556649446901012,
         "symbol": "JNJ",
-        "value_eur": 889.1754
+        "value_eur": 888.8025
       },
       {
         "fx_quote_source_times": [
-          "2026-11-30T16:55:01+00:00"
+          "2026-11-30T16:56:01+00:00"
         ],
-        "quote_source_time": "2026-11-30T16:56:01+00:00",
+        "quote_source_time": "2026-11-30T16:56:43+00:00",
         "shares": 12.712920633110294,
         "symbol": "KO",
-        "value_eur": 1123.7815
+        "value_eur": 1123.6781
       },
       {
         "fx_quote_source_times": [
-          "2026-11-30T16:55:01+00:00"
+          "2026-11-30T16:56:01+00:00"
         ],
-        "quote_source_time": "2026-11-30T16:55:55+00:00",
+        "quote_source_time": "2026-11-30T16:56:36+00:00",
         "shares": 5.1857618904338985,
         "symbol": "MRK",
-        "value_eur": 675.0505
+        "value_eur": 674.9169
       }
     ],
     "missing": [],
-    "nav_eur": 10048.1674,
+    "nav_eur": 10047.1678,
     "status": "INDICATIVE_MIXED_TIMESTAMP_NOT_LEDGER"
   },
-  "previous_finished_at_utc": "2026-11-30T16:55:17.406769+00:00",
+  "previous_finished_at_utc": "2026-11-30T16:56:10.205653+00:00",
   "prior_gap_over_30_minutes": false,
   "provider": "Yahoo Chart public unofficial; delay not guaranteed",
   "quote_counts": {
@@ -560,7 +560,7 @@
     "STALE_DURING_REPORTED_SESSION": 1
   },
   "schedule_target_seconds": 900,
-  "seconds_since_previous_snapshot": 30.188377,
-  "started_at_utc": "2026-11-30T16:55:47.595146+00:00",
+  "seconds_since_previous_snapshot": 18.261533,
+  "started_at_utc": "2026-11-30T16:56:28.467186+00:00",
   "symbols_requested": 770
 }
