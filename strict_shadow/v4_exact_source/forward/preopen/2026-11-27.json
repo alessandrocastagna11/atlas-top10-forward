@@ -2,14 +2,14 @@
   "any_market_preopen_eligible": true,
   "candidate_count": 300,
   "cutoff_utc": "2026-11-30T14:00:00+00:00",
-  "decision_model_sha256": "4969dfa0059371e09aee17a121397c46e7f065c070efc74724e6c942d356c978",
+  "decision_model_sha256": "1731a4c323c9253c59541a2d2414df66a95f4b5cbfb5e3a0d4fad970ee243d70",
   "decision_session": "2026-11-27",
   "earliest_open_utc": "2026-11-30T14:30:00+00:00",
   "engine_id": "ATLAS_UNIFIED_REGION_ROTATE_V4_CONFIDENCE_BETA070_2026-10-07",
   "exchange_execution_policy": "PER_SYMBOL_NEXT_UNOBSERVED_OPEN",
   "execution_session": "2026-11-30",
   "market_data_first_observed_before_open": true,
-  "model_source_sha256": "f76c2390995058d96d9c8fab8a12f7d95ccf3837d34bcf27947116e40c50a675",
+  "model_source_sha256": "587574508d8718e972e412e091daf1c3d083704e07f9ed854e815ddc8074160f",
   "original_proof_archived": true,
   "per_symbol_exchange_plan": {
     "ABBV": {
@@ -205,10 +205,10 @@
     "DE",
     "ABBV"
   ],
-  "produced_at_utc": "2026-11-29T03:15:52.208156+00:00",
+  "produced_at_utc": "2026-11-30T03:43:38.928644+00:00",
   "revision_reason": "CORRECTED_CAUSAL_ROSTER_AND_INITIAL_ALPHA",
-  "risk_state": 0.45146596035097497,
+  "risk_state": 0.4514659603509757,
   "roster_sha256": "569eb5f4044031c4e32304cbf280c4768d32096cf184f50b45ff5c4813ae82b5",
-  "superseded_archive": "superseded/2026-11-27_aaa66beed9db5fa1.json",
-  "supersedes_sha256": "aaa66beed9db5fa18ae388f79cf0a15cf523fbe532b972757e71890e097f4866"
+  "superseded_archive": "superseded/2026-11-27_4969dfa0059371e0.json",
+  "supersedes_sha256": "4969dfa0059371e09aee17a121397c46e7f065c070efc74724e6c942d356c978"
 }

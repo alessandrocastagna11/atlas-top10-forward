@@ -1,11 +1,11 @@
-# Atlas V4 Confidence70 — paper originale, vincolo 35 giorni
+# Atlas V4 Confidence70 — paper originale, vincolo 35 giorni di rotazione
 
-**MODALITÀ OPERATIVA PAPER APPROSSIMATA:** i prezzi degli ordini sono PROXY dell'ultima chiusura verificata con slippage 10 bps e commissione 1 €. Le operazioni sono state REGISTRATE ORA nel conto virtuale, non sono esecuzioni di borsa osservate, né ordini inviati a un broker. Il riferimento del segnale è la chiusura precedente e non vengono retrodatate operazioni. Il vincolo FIFO di 35 giorni è assoluto.
+**MODALITÀ OPERATIVA PAPER APPROSSIMATA:** i prezzi degli ordini sono PROXY dell'ultima chiusura verificata con slippage 10 bps e commissione 1 €. Le operazioni sono state REGISTRATE ORA nel conto virtuale, non sono esecuzioni di borsa osservate, né ordini inviati a un broker. Il riferimento del segnale è la chiusura precedente e non vengono retrodatate operazioni. Rotazione ordinaria: 35 giorni; nessun blocco assoluto dei lotti né tetto mensile.
 
 **Stato:** `PAPER_APPROX_LEDGER_ACTIVE` — **Validità della valutazione:** `PAPER_LAST_EOD_CLOSE_APPROXIMATE_FILLS_NOT_REAL_BROKER_ORDERS`
 
 **Motore segnali:** SIGNAL_READY; errore: nessuno
-**Capitalizzazione osservata:** 2026-11-29; copertura USA/RoW: 390/321; NON PIT storico
+**Capitalizzazione osservata:** 2026-11-30; copertura USA/RoW: 390/321; NON PIT storico
 **Titoli sostituiti per storico insufficiente:** SPCX
 
 **Ultima sessione decisionale:** 2026-11-27
@@ -16,7 +16,7 @@
 **Candidati segnalati (NON ORDINI):** KO, CB, JNJ, MRK, PANW, CRWD, TXN, UNP, DE, ABBV; verifica: ATTESTED_CORRECTION_BEFORE_OPEN
 **Segnale originale pubblicato:** SÌ; esito: ATTESTED_CORRECTION_BEFORE_OPEN
 **Contabilità paper:** FROZEN_ORIGINAL_SIGNAL_PREVIOUS_COMPLETED_CLOSE_PROXY — prezzi degli ordini APPROSSIMATI; nessun ordine reale.
-**Ultimo aggiornamento portafoglio:** 2026-11-29T03:16:46.320851+00:00; fonte ultimo prezzo 2026-11-27.
+**Ultimo aggiornamento portafoglio:** 2026-11-30T03:44:24.660189+00:00; fonte ultimo prezzo 2026-11-27.
 **Recuperi dopo interruzioni:** 0 sedute; in attesa
 
 ## Segnali, proposte e ordini: tre cose diverse
@@ -25,7 +25,7 @@
 **Proposte sopra soglia (solo indicazioni):** 0.
 **Rotazione completa:** ogni 5 settimane; prossimo lunedi teorico: 2026-12-14; non sono previsti nuovi acquisti quotidiani.
 **Ordini registrati nell'ultimo aggiornamento:** 0.
-**Rotazione differita a causa dei 35 giorni:** NESSUNA.
+**Rotazione differita (guardie di esecuzione):** NESSUNA.
 
 ## Audit delle valutazioni e cambi
 
@@ -47,16 +47,16 @@
 | Nuovi ordini verificati | 0 |
 | Sedute paper ricostruite dopo interruzione | 0 |
 
-*NAV netto liquidabile: vendita simultanea IPOTETICA dopo lo sblocco dei lotti, con compensazione delle minusvalenze azionarie ammissibili e costi teorici. Non equivale a una vendita attualmente consentita dal blocco FIFO.
+*NAV netto liquidabile: vendita simultanea IPOTETICA, con compensazione delle minusvalenze azionarie ammissibili e costi teorici. Non costituisce un ordine.
 
 ## Posizioni e lotti
 
 | Titolo | Quote | Valore € | Peso | Quote vincolate | Prima data vendibile |
 |---|---:|---:|---:|---:|---|
-| CB | 2.74054 | 951.68 | 9.47% | 2.74054 | 2026-12-15 |
-| JNJ | 3.55665 | 893.07 | 8.88% | 3.55665 | 2026-12-15 |
-| KO | 12.7129 | 1,128.53 | 11.23% | 12.7129 | 2026-12-15 |
-| MRK | 5.18576 | 667.92 | 6.64% | 5.18576 | 2026-12-15 |
+| CB | 2.74054 | 951.68 | 9.47% | 0 | già vendibile |
+| JNJ | 3.55665 | 893.07 | 8.88% | 0 | già vendibile |
+| KO | 12.7129 | 1,128.53 | 11.23% | 0 | già vendibile |
+| MRK | 5.18576 | 667.92 | 6.64% | 0 | già vendibile |
 
 ## Piano delle aperture per singolo mercato
 
@@ -85,7 +85,7 @@
 | 2026-11-10 | BUY | JNJ | 3.55665 | 253.3283 | PROXY ultima chiusura 2026-11-09 |
 | 2026-11-10 | BUY | KO | 12.7129 | 86.2327 | PROXY ultima chiusura 2026-11-09 |
 
-**Politica ordini:** minimo 35 giorni CALENDARIO su ogni lotto, anche vendite difensive; controlli di rischio settimanali e rotazione ogni 5 settimane; nessun ordine reale.
+**Politica ordini:** 35 giorni CALENDARIO di protezione della posizione nella selezione ordinaria; nessun veto assoluto per lotto, vendite difensive consentite, nessun tetto mensile. Controlli di rischio settimanali e rotazione ogni 5 settimane; nessun ordine reale.
 
 Il workflow aggiorna i dati e verifica il modello, ma non garantisce che ogni giorno vi sia un acquisto o una vendita.
 
