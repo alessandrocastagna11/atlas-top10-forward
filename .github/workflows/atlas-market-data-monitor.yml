@@ -11,7 +11,13 @@ on:
     - cron: '11,26,41,56 * * * 0-5'
     - cron: '17 */2 * * 6'
   workflow_run:
-    workflows: ['Atlas V4 ORIGINAL Confidence70 — forward PAPER']
+    # Recovery triggers from independent workflows, even if a model fails.
+    workflows:
+      - 'Atlas V4 ORIGINAL Confidence70 — forward PAPER'
+      - 'Atlas V6.6 Hybrid Multifactor — PAPER vs Confidence70'
+      - 'Atlas structural challengers — PAPER'
+      - 'Atlas Top5 MOM10 challenger'
+      - 'Atlas ETF V2.3 ORIGINAL — daily paper dispatcher'
     types: [completed]
 permissions:
   contents: write
@@ -20,7 +26,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   monitor:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -78,6 +83,18 @@ jobs:
       - name: Capture latest reported quotes and completed local daily bars; never call either model
         run: |
           python monitor/atlas_data_monitor/monitor.py --source original --challenger challenger --out output/atlas_market_data
+      - name: Warn on missed observation cadence and provider failures
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          s=json.loads(Path('output/atlas_market_data/latest_status.json').read_text())
+          if s.get('prior_gap_over_30_minutes'):
+              print('::warning::Monitor schedule gap: '+str(s.get('seconds_since_previous_snapshot'))+' seconds')
+          failures=s.get('quote_counts',{}).get('PENDING_PROVIDER_ERROR',0)
+          if failures:
+              print('::warning::Provider errors for '+str(failures)+' symbols; do not treat as live prices')
+          PY
       - name: Publish monitor snapshots only; no account branch pushes
         working-directory: output
         run: |

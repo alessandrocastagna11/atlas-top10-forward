@@ -163,8 +163,9 @@ def indicative_nav(portfolio, quotes, symbol_map=None):
     cash=portfolio.get("cash_eur")
     holdings=portfolio.get("holdings",portfolio.get("positions"))
     if isinstance(holdings,dict):
+        count=len(holdings)
         holdings=[dict(v,ticker=k) for k,v in holdings.items() if isinstance(v,dict)]
-        if len(holdings)!=len(portfolio["positions"]):
+        if len(holdings)!=count:
             return {"status":"PENDING_UNRECOGNIZED_LEDGER","nav_eur":None}
     if not isinstance(cash,(int,float)) or not math.isfinite(cash) or not isinstance(holdings,list):
         return {"status":"PENDING_UNRECOGNIZED_LEDGER","nav_eur":None}
@@ -228,14 +229,21 @@ def main():
     roster=live/"dataset/universe/global500_latest.csv"
     with roster.open(encoding="utf-8",newline="") as f: members=list(csv.DictReader(f))
     if len(members)<500: raise ValueError("Current ACWI roster incomplete")
+    expanded_roster=live/"dataset/universe/global750_cap_candidates_latest.csv"
+    expanded_members=[]
+    if expanded_roster.is_file():
+        with expanded_roster.open(encoding="utf-8",newline="") as f:
+            expanded_members=list(csv.DictReader(f))
+    # Monitor the expanded candidate inventory without changing the model roster.
+    all_members=members+expanded_members
     official=source/"v4_exact_source/forward"
     portfolio=load(official/"portfolio.json")
     status=load(official/"latest_status.json") or {}
     challenger=load(args.challenger/"challenger_top5/state.json")
     symbol_map=(status.get("source") or {}).get("ticker_to_market_symbol") or {}
-    symbols={r["symbol"] for r in members if r.get("symbol")}
+    symbols={r["symbol"] for r in all_members if r.get("symbol")}
     symbols.update(FX)
-    currencies={r.get("currency","").upper() for r in members}
+    currencies={r.get("currency","").upper() for r in all_members}
     symbols.update("EUR"+c+"=X" for c in currencies if len(c)==3 and c.isalpha() and c not in ("EUR","SAR"))
     symbols.update(symbol_map.values())
     symbols.update(["ACWI","SPY","IUSQ.DE"])
@@ -292,7 +300,9 @@ def main():
         "schedule_target_seconds":900,"prior_gap_over_30_minutes":gap is not None and gap>1800,
         "daily_bars_preserved_from_prior_observation":sum(bool(r.get("daily_bar_carried_from_prior_observation")) for r in quotes),
         "normal_session_calendar_only":True,"acwi_roster_sha256":hashlib.sha256(roster.read_bytes()).hexdigest(),
-        "acwi_members":len(members),"capitalization":cap,"capitalization_source_attempt":cap_attempt,
+        "acwi_members":len(members),"expanded_candidate_members":len(expanded_members),
+        "expanded_candidate_roster_sha256":hashlib.sha256(expanded_roster.read_bytes()).hexdigest() if expanded_roster.is_file() else None,
+        "capitalization":cap,"capitalization_source_attempt":cap_attempt,
         "official_original":indicative_nav(portfolio,by_symbol,symbol_map),
         "challenger_top5":indicative_nav(challenger,by_symbol,symbol_map)})
     print("ATLAS MONITOR",counts,"expected close pending",len(expected_pending))

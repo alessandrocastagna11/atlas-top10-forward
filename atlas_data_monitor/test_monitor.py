@@ -94,3 +94,11 @@ class MonitorTests(unittest.TestCase):
     def test_no_previous_observation(self):
         row={"currency":"USD","last_confirmed_daily_bar":None}
         self.assertEqual(preserve_confirmed(row,None),row)
+
+    def test_dictionary_holdings_and_positions(self):
+        row={"currency":"EUR","quote_price":10,"quote_at_utc":"2026-11-16T19:00:00+00:00","vendor_session_open":True,"quote_status":"INDICATIVE_INTRADAY"}
+        for field in ("positions","holdings"):
+            nav=indicative_nav({"cash_eur":100,field:{"ABC":{"shares":2}}},{"ABC":row})
+            self.assertEqual(nav["nav_eur"],120)
+            bad=indicative_nav({"cash_eur":100,field:{"ABC":None}},{"ABC":row})
+            self.assertEqual(bad["status"],"PENDING_UNRECOGNIZED_LEDGER")
