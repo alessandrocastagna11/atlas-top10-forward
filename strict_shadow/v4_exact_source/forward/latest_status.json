@@ -7,7 +7,7 @@
     "sha256": "19bd413655cf3a6c8b3037ec23e60aecd02f0be212436ecf4c0b7d0901ce5ee2",
     "status": "REFRESHED"
   },
-  "checked_at_utc": "2026-11-30T03:43:38.928644+00:00",
+  "checked_at_utc": "2026-11-30T16:53:35.085165+00:00",
   "completed_deferred_rotation_count": 0,
   "daily_performance_basis": "UNIQUE_EXCHANGE_CLOSE_SESSION_AFTER_FX_REVISIONS",
   "daily_performance_revision_guard": true,
@@ -153,7 +153,7 @@
   },
   "invested_eur": 3641.2109,
   "last_order_execution_mode": "FROZEN_ORIGINAL_SIGNAL_PREVIOUS_COMPLETED_CLOSE_PROXY",
-  "last_report_recorded_at_utc": "2026-11-30T03:44:24.660189+00:00",
+  "last_report_recorded_at_utc": "2026-11-30T16:54:19.002694+00:00",
   "last_valuation_session": "2026-11-27",
   "latest_available_roster_recorded_date": "2026-11-27",
   "local_eod_quote_audit": {
@@ -860,7 +860,7 @@
         "status": "NOT_ENABLED"
       }
     },
-    "recorded_at_utc": "2026-11-30T03:43:38.928644+00:00",
+    "recorded_at_utc": "2026-11-30T16:53:35.085165+00:00",
     "schema": 1,
     "status": "AUDITED"
   },
@@ -870,21 +870,21 @@
   "next_full_rotation_decision_date": "2026-12-14",
   "next_full_rotation_nominal_date": "2026-12-14",
   "next_preopen": {
-    "any_market_preopen_eligible": true,
+    "any_market_preopen_eligible": false,
     "candidate_count": 300,
     "cutoff_utc": "2026-11-30T14:00:00+00:00",
-    "decision_model_sha256": "1731a4c323c9253c59541a2d2414df66a95f4b5cbfb5e3a0d4fad970ee243d70",
+    "decision_model_sha256": "71869ac45c310f27717bf82e17577915316776e6bf48604ce682554383944c1a",
     "decision_session": "2026-11-27",
     "earliest_open_utc": "2026-11-30T14:30:00+00:00",
     "engine_id": "ATLAS_UNIFIED_REGION_ROTATE_V4_CONFIDENCE_BETA070_2026-10-07",
     "exchange_execution_policy": "PER_SYMBOL_NEXT_UNOBSERVED_OPEN",
     "execution_session": "2026-11-30",
-    "market_data_first_observed_before_open": true,
-    "model_source_sha256": "587574508d8718e972e412e091daf1c3d083704e07f9ed854e815ddc8074160f",
-    "original_proof_archived": true,
+    "market_data_first_observed_before_open": false,
+    "model_source_sha256": "99473882a63370179df5c9ac5589fafe99e213307b48c17225c21f8f766747bf",
+    "not_authorized_for_original_past_open": true,
     "per_symbol_exchange_plan": {
       "ABBV": {
-        "attested_before_first_candidate_open": true,
+        "attested_before_first_candidate_open": false,
         "exchange_calendar": "XNYS",
         "exchange_calendar_alias": false,
         "exchange_calendar_requested": "XNYS",
@@ -896,13 +896,13 @@
         "first_candidate_open_utc": "2026-11-30T14:30:00+00:00",
         "first_candidate_session": "2026-11-30",
         "listing_exchange_vendor": "NYQ",
-        "next_eligible_close_utc": "2026-11-30T21:00:00+00:00",
-        "next_eligible_local_session": "2026-11-30",
-        "next_eligible_open_utc": "2026-11-30T14:30:00+00:00",
-        "status": "PENDING_FIRST_LOCAL_OPEN"
+        "next_eligible_close_utc": "2026-12-01T21:00:00+00:00",
+        "next_eligible_local_session": "2026-12-01",
+        "next_eligible_open_utc": "2026-12-01T14:30:00+00:00",
+        "status": "DEFERRED_PAST_FIRST_LOCAL_OPEN"
       },
       "CB": {
-        "attested_before_first_candidate_open": true,
+        "attested_before_first_candidate_open": false,
         "exchange_calendar": "XNYS",
         "exchange_calendar_alias": false,
         "exchange_calendar_requested": "XNYS",
@@ -914,13 +914,13 @@
         "first_candidate_open_utc": "2026-11-30T14:30:00+00:00",
         "first_candidate_session": "2026-11-30",
         "listing_exchange_vendor": "NYQ",
-        "next_eligible_close_utc": "2026-11-30T21:00:00+00:00",
-        "next_eligible_local_session": "2026-11-30",
-        "next_eligible_open_utc": "2026-11-30T14:30:00+00:00",
-        "status": "PENDING_FIRST_LOCAL_OPEN"
+        "next_eligible_close_utc": "2026-12-01T21:00:00+00:00",
+        "next_eligible_local_session": "2026-12-01",
+        "next_eligible_open_utc": "2026-12-01T14:30:00+00:00",
+        "status": "DEFERRED_PAST_FIRST_LOCAL_OPEN"
       },
       "CRWD": {
-        "attested_before_first_candidate_open": true,
+        "attested_before_first_candidate_open": false,
         "exchange_calendar": "XNYS",
         "exchange_calendar_alias": true,
         "exchange_calendar_requested": "XNAS",
@@ -932,13 +932,13 @@
         "first_candidate_open_utc": "2026-11-30T14:30:00+00:00",
         "first_candidate_session": "2026-11-30",
         "listing_exchange_vendor": "NMS",
-        "next_eligible_close_utc": "2026-11-30T21:00:00+00:00",
-        "next_eligible_local_session": "2026-11-30",
-        "next_eligible_open_utc": "2026-11-30T14:30:00+00:00",
-        "status": "PENDING_FIRST_LOCAL_OPEN"
+        "next_eligible_close_utc": "2026-12-01T21:00:00+00:00",
+        "next_eligible_local_session": "2026-12-01",
+        "next_eligible_open_utc": "2026-12-01T14:30:00+00:00",
+        "status": "DEFERRED_PAST_FIRST_LOCAL_OPEN"
       },
       "DE": {
-        "attested_before_first_candidate_open": true,
+        "attested_before_first_candidate_open": false,
         "exchange_calendar": "XNYS",
         "exchange_calendar_alias": false,
         "exchange_calendar_requested": "XNYS",
@@ -950,13 +950,13 @@
         "first_candidate_open_utc": "2026-11-30T14:30:00+00:00",
         "first_candidate_session": "2026-11-30",
         "listing_exchange_vendor": "NYQ",
-        "next_eligible_close_utc": "2026-11-30T21:00:00+00:00",
-        "next_eligible_local_session": "2026-11-30",
-        "next_eligible_open_utc": "2026-11-30T14:30:00+00:00",
-        "status": "PENDING_FIRST_LOCAL_OPEN"
+        "next_eligible_close_utc": "2026-12-01T21:00:00+00:00",
+        "next_eligible_local_session": "2026-12-01",
+        "next_eligible_open_utc": "2026-12-01T14:30:00+00:00",
+        "status": "DEFERRED_PAST_FIRST_LOCAL_OPEN"
       },
       "JNJ": {
-        "attested_before_first_candidate_open": true,
+        "attested_before_first_candidate_open": false,
         "exchange_calendar": "XNYS",
         "exchange_calendar_alias": false,
         "exchange_calendar_requested": "XNYS",
@@ -968,13 +968,13 @@
         "first_candidate_open_utc": "2026-11-30T14:30:00+00:00",
         "first_candidate_session": "2026-11-30",
         "listing_exchange_vendor": "NYQ",
-        "next_eligible_close_utc": "2026-11-30T21:00:00+00:00",
-        "next_eligible_local_session": "2026-11-30",
-        "next_eligible_open_utc": "2026-11-30T14:30:00+00:00",
-        "status": "PENDING_FIRST_LOCAL_OPEN"
+        "next_eligible_close_utc": "2026-12-01T21:00:00+00:00",
+        "next_eligible_local_session": "2026-12-01",
+        "next_eligible_open_utc": "2026-12-01T14:30:00+00:00",
+        "status": "DEFERRED_PAST_FIRST_LOCAL_OPEN"
       },
       "KO": {
-        "attested_before_first_candidate_open": true,
+        "attested_before_first_candidate_open": false,
         "exchange_calendar": "XNYS",
         "exchange_calendar_alias": false,
         "exchange_calendar_requested": "XNYS",
@@ -986,13 +986,13 @@
         "first_candidate_open_utc": "2026-11-30T14:30:00+00:00",
         "first_candidate_session": "2026-11-30",
         "listing_exchange_vendor": "NYQ",
-        "next_eligible_close_utc": "2026-11-30T21:00:00+00:00",
-        "next_eligible_local_session": "2026-11-30",
-        "next_eligible_open_utc": "2026-11-30T14:30:00+00:00",
-        "status": "PENDING_FIRST_LOCAL_OPEN"
+        "next_eligible_close_utc": "2026-12-01T21:00:00+00:00",
+        "next_eligible_local_session": "2026-12-01",
+        "next_eligible_open_utc": "2026-12-01T14:30:00+00:00",
+        "status": "DEFERRED_PAST_FIRST_LOCAL_OPEN"
       },
       "MRK": {
-        "attested_before_first_candidate_open": true,
+        "attested_before_first_candidate_open": false,
         "exchange_calendar": "XNYS",
         "exchange_calendar_alias": false,
         "exchange_calendar_requested": "XNYS",
@@ -1004,13 +1004,13 @@
         "first_candidate_open_utc": "2026-11-30T14:30:00+00:00",
         "first_candidate_session": "2026-11-30",
         "listing_exchange_vendor": "NYQ",
-        "next_eligible_close_utc": "2026-11-30T21:00:00+00:00",
-        "next_eligible_local_session": "2026-11-30",
-        "next_eligible_open_utc": "2026-11-30T14:30:00+00:00",
-        "status": "PENDING_FIRST_LOCAL_OPEN"
+        "next_eligible_close_utc": "2026-12-01T21:00:00+00:00",
+        "next_eligible_local_session": "2026-12-01",
+        "next_eligible_open_utc": "2026-12-01T14:30:00+00:00",
+        "status": "DEFERRED_PAST_FIRST_LOCAL_OPEN"
       },
       "PANW": {
-        "attested_before_first_candidate_open": true,
+        "attested_before_first_candidate_open": false,
         "exchange_calendar": "XNYS",
         "exchange_calendar_alias": true,
         "exchange_calendar_requested": "XNAS",
@@ -1022,13 +1022,13 @@
         "first_candidate_open_utc": "2026-11-30T14:30:00+00:00",
         "first_candidate_session": "2026-11-30",
         "listing_exchange_vendor": "NMS",
-        "next_eligible_close_utc": "2026-11-30T21:00:00+00:00",
-        "next_eligible_local_session": "2026-11-30",
-        "next_eligible_open_utc": "2026-11-30T14:30:00+00:00",
-        "status": "PENDING_FIRST_LOCAL_OPEN"
+        "next_eligible_close_utc": "2026-12-01T21:00:00+00:00",
+        "next_eligible_local_session": "2026-12-01",
+        "next_eligible_open_utc": "2026-12-01T14:30:00+00:00",
+        "status": "DEFERRED_PAST_FIRST_LOCAL_OPEN"
       },
       "TXN": {
-        "attested_before_first_candidate_open": true,
+        "attested_before_first_candidate_open": false,
         "exchange_calendar": "XNYS",
         "exchange_calendar_alias": true,
         "exchange_calendar_requested": "XNAS",
@@ -1040,13 +1040,13 @@
         "first_candidate_open_utc": "2026-11-30T14:30:00+00:00",
         "first_candidate_session": "2026-11-30",
         "listing_exchange_vendor": "NMS",
-        "next_eligible_close_utc": "2026-11-30T21:00:00+00:00",
-        "next_eligible_local_session": "2026-11-30",
-        "next_eligible_open_utc": "2026-11-30T14:30:00+00:00",
-        "status": "PENDING_FIRST_LOCAL_OPEN"
+        "next_eligible_close_utc": "2026-12-01T21:00:00+00:00",
+        "next_eligible_local_session": "2026-12-01",
+        "next_eligible_open_utc": "2026-12-01T14:30:00+00:00",
+        "status": "DEFERRED_PAST_FIRST_LOCAL_OPEN"
       },
       "UNP": {
-        "attested_before_first_candidate_open": true,
+        "attested_before_first_candidate_open": false,
         "exchange_calendar": "XNYS",
         "exchange_calendar_alias": false,
         "exchange_calendar_requested": "XNYS",
@@ -1058,10 +1058,10 @@
         "first_candidate_open_utc": "2026-11-30T14:30:00+00:00",
         "first_candidate_session": "2026-11-30",
         "listing_exchange_vendor": "NYQ",
-        "next_eligible_close_utc": "2026-11-30T21:00:00+00:00",
-        "next_eligible_local_session": "2026-11-30",
-        "next_eligible_open_utc": "2026-11-30T14:30:00+00:00",
-        "status": "PENDING_FIRST_LOCAL_OPEN"
+        "next_eligible_close_utc": "2026-12-01T21:00:00+00:00",
+        "next_eligible_local_session": "2026-12-01",
+        "next_eligible_open_utc": "2026-12-01T14:30:00+00:00",
+        "status": "DEFERRED_PAST_FIRST_LOCAL_OPEN"
       }
     },
     "preopen_selected_symbols": [
@@ -1076,14 +1076,13 @@
       "DE",
       "ABBV"
     ],
-    "produced_at_utc": "2026-11-30T03:43:38.928644+00:00",
-    "revision_reason": "CORRECTED_CAUSAL_ROSTER_AND_INITIAL_ALPHA",
-    "risk_state": 0.4514659603509757,
+    "prior_sha256": "1731a4c323c9253c59541a2d2414df66a95f4b5cbfb5e3a0d4fad970ee243d70",
+    "produced_at_utc": "2026-11-30T16:53:35.085165+00:00",
+    "recomputed_sha256": "71869ac45c310f27717bf82e17577915316776e6bf48604ce682554383944c1a",
+    "risk_state": 0.45146595383610205,
     "roster_sha256": "569eb5f4044031c4e32304cbf280c4768d32096cf184f50b45ff5c4813ae82b5",
     "signal_published": true,
-    "status": "ATTESTED_CORRECTION_BEFORE_OPEN",
-    "superseded_archive": "superseded/2026-11-27_4969dfa0059371e0.json",
-    "supersedes_sha256": "4969dfa0059371e09aee17a121397c46e7f065c070efc74724e6c942d356c978"
+    "status": "SIGNAL_REVISION_AFTER_FIRST_OPEN_REQUIRES_FRESH_PROOF"
   },
   "orders_cumulative": 4,
   "ordinary_rotation_min_hold_calendar_days": 35,
@@ -1093,7 +1092,7 @@
   "pending_full_rotation": null,
   "per_symbol_execution_plan": {
     "ABBV": {
-      "attested_before_first_candidate_open": true,
+      "attested_before_first_candidate_open": false,
       "exchange_calendar": "XNYS",
       "exchange_calendar_alias": false,
       "exchange_calendar_requested": "XNYS",
@@ -1105,13 +1104,13 @@
       "first_candidate_open_utc": "2026-11-30T14:30:00+00:00",
       "first_candidate_session": "2026-11-30",
       "listing_exchange_vendor": "NYQ",
-      "next_eligible_close_utc": "2026-11-30T21:00:00+00:00",
-      "next_eligible_local_session": "2026-11-30",
-      "next_eligible_open_utc": "2026-11-30T14:30:00+00:00",
-      "status": "PENDING_FIRST_LOCAL_OPEN"
+      "next_eligible_close_utc": "2026-12-01T21:00:00+00:00",
+      "next_eligible_local_session": "2026-12-01",
+      "next_eligible_open_utc": "2026-12-01T14:30:00+00:00",
+      "status": "DEFERRED_PAST_FIRST_LOCAL_OPEN"
     },
     "CB": {
-      "attested_before_first_candidate_open": true,
+      "attested_before_first_candidate_open": false,
       "exchange_calendar": "XNYS",
       "exchange_calendar_alias": false,
       "exchange_calendar_requested": "XNYS",
@@ -1123,13 +1122,13 @@
       "first_candidate_open_utc": "2026-11-30T14:30:00+00:00",
       "first_candidate_session": "2026-11-30",
       "listing_exchange_vendor": "NYQ",
-      "next_eligible_close_utc": "2026-11-30T21:00:00+00:00",
-      "next_eligible_local_session": "2026-11-30",
-      "next_eligible_open_utc": "2026-11-30T14:30:00+00:00",
-      "status": "PENDING_FIRST_LOCAL_OPEN"
+      "next_eligible_close_utc": "2026-12-01T21:00:00+00:00",
+      "next_eligible_local_session": "2026-12-01",
+      "next_eligible_open_utc": "2026-12-01T14:30:00+00:00",
+      "status": "DEFERRED_PAST_FIRST_LOCAL_OPEN"
     },
     "CRWD": {
-      "attested_before_first_candidate_open": true,
+      "attested_before_first_candidate_open": false,
       "exchange_calendar": "XNYS",
       "exchange_calendar_alias": true,
       "exchange_calendar_requested": "XNAS",
@@ -1141,13 +1140,13 @@
       "first_candidate_open_utc": "2026-11-30T14:30:00+00:00",
       "first_candidate_session": "2026-11-30",
       "listing_exchange_vendor": "NMS",
-      "next_eligible_close_utc": "2026-11-30T21:00:00+00:00",
-      "next_eligible_local_session": "2026-11-30",
-      "next_eligible_open_utc": "2026-11-30T14:30:00+00:00",
-      "status": "PENDING_FIRST_LOCAL_OPEN"
+      "next_eligible_close_utc": "2026-12-01T21:00:00+00:00",
+      "next_eligible_local_session": "2026-12-01",
+      "next_eligible_open_utc": "2026-12-01T14:30:00+00:00",
+      "status": "DEFERRED_PAST_FIRST_LOCAL_OPEN"
     },
     "DE": {
-      "attested_before_first_candidate_open": true,
+      "attested_before_first_candidate_open": false,
       "exchange_calendar": "XNYS",
       "exchange_calendar_alias": false,
       "exchange_calendar_requested": "XNYS",
@@ -1159,13 +1158,13 @@
       "first_candidate_open_utc": "2026-11-30T14:30:00+00:00",
       "first_candidate_session": "2026-11-30",
       "listing_exchange_vendor": "NYQ",
-      "next_eligible_close_utc": "2026-11-30T21:00:00+00:00",
-      "next_eligible_local_session": "2026-11-30",
-      "next_eligible_open_utc": "2026-11-30T14:30:00+00:00",
-      "status": "PENDING_FIRST_LOCAL_OPEN"
+      "next_eligible_close_utc": "2026-12-01T21:00:00+00:00",
+      "next_eligible_local_session": "2026-12-01",
+      "next_eligible_open_utc": "2026-12-01T14:30:00+00:00",
+      "status": "DEFERRED_PAST_FIRST_LOCAL_OPEN"
     },
     "JNJ": {
-      "attested_before_first_candidate_open": true,
+      "attested_before_first_candidate_open": false,
       "exchange_calendar": "XNYS",
       "exchange_calendar_alias": false,
       "exchange_calendar_requested": "XNYS",
@@ -1177,13 +1176,13 @@
       "first_candidate_open_utc": "2026-11-30T14:30:00+00:00",
       "first_candidate_session": "2026-11-30",
       "listing_exchange_vendor": "NYQ",
-      "next_eligible_close_utc": "2026-11-30T21:00:00+00:00",
-      "next_eligible_local_session": "2026-11-30",
-      "next_eligible_open_utc": "2026-11-30T14:30:00+00:00",
-      "status": "PENDING_FIRST_LOCAL_OPEN"
+      "next_eligible_close_utc": "2026-12-01T21:00:00+00:00",
+      "next_eligible_local_session": "2026-12-01",
+      "next_eligible_open_utc": "2026-12-01T14:30:00+00:00",
+      "status": "DEFERRED_PAST_FIRST_LOCAL_OPEN"
     },
     "KO": {
-      "attested_before_first_candidate_open": true,
+      "attested_before_first_candidate_open": false,
       "exchange_calendar": "XNYS",
       "exchange_calendar_alias": false,
       "exchange_calendar_requested": "XNYS",
@@ -1195,13 +1194,13 @@
       "first_candidate_open_utc": "2026-11-30T14:30:00+00:00",
       "first_candidate_session": "2026-11-30",
       "listing_exchange_vendor": "NYQ",
-      "next_eligible_close_utc": "2026-11-30T21:00:00+00:00",
-      "next_eligible_local_session": "2026-11-30",
-      "next_eligible_open_utc": "2026-11-30T14:30:00+00:00",
-      "status": "PENDING_FIRST_LOCAL_OPEN"
+      "next_eligible_close_utc": "2026-12-01T21:00:00+00:00",
+      "next_eligible_local_session": "2026-12-01",
+      "next_eligible_open_utc": "2026-12-01T14:30:00+00:00",
+      "status": "DEFERRED_PAST_FIRST_LOCAL_OPEN"
     },
     "MRK": {
-      "attested_before_first_candidate_open": true,
+      "attested_before_first_candidate_open": false,
       "exchange_calendar": "XNYS",
       "exchange_calendar_alias": false,
       "exchange_calendar_requested": "XNYS",
@@ -1213,13 +1212,13 @@
       "first_candidate_open_utc": "2026-11-30T14:30:00+00:00",
       "first_candidate_session": "2026-11-30",
       "listing_exchange_vendor": "NYQ",
-      "next_eligible_close_utc": "2026-11-30T21:00:00+00:00",
-      "next_eligible_local_session": "2026-11-30",
-      "next_eligible_open_utc": "2026-11-30T14:30:00+00:00",
-      "status": "PENDING_FIRST_LOCAL_OPEN"
+      "next_eligible_close_utc": "2026-12-01T21:00:00+00:00",
+      "next_eligible_local_session": "2026-12-01",
+      "next_eligible_open_utc": "2026-12-01T14:30:00+00:00",
+      "status": "DEFERRED_PAST_FIRST_LOCAL_OPEN"
     },
     "PANW": {
-      "attested_before_first_candidate_open": true,
+      "attested_before_first_candidate_open": false,
       "exchange_calendar": "XNYS",
       "exchange_calendar_alias": true,
       "exchange_calendar_requested": "XNAS",
@@ -1231,13 +1230,13 @@
       "first_candidate_open_utc": "2026-11-30T14:30:00+00:00",
       "first_candidate_session": "2026-11-30",
       "listing_exchange_vendor": "NMS",
-      "next_eligible_close_utc": "2026-11-30T21:00:00+00:00",
-      "next_eligible_local_session": "2026-11-30",
-      "next_eligible_open_utc": "2026-11-30T14:30:00+00:00",
-      "status": "PENDING_FIRST_LOCAL_OPEN"
+      "next_eligible_close_utc": "2026-12-01T21:00:00+00:00",
+      "next_eligible_local_session": "2026-12-01",
+      "next_eligible_open_utc": "2026-12-01T14:30:00+00:00",
+      "status": "DEFERRED_PAST_FIRST_LOCAL_OPEN"
     },
     "TXN": {
-      "attested_before_first_candidate_open": true,
+      "attested_before_first_candidate_open": false,
       "exchange_calendar": "XNYS",
       "exchange_calendar_alias": true,
       "exchange_calendar_requested": "XNAS",
@@ -1249,13 +1248,13 @@
       "first_candidate_open_utc": "2026-11-30T14:30:00+00:00",
       "first_candidate_session": "2026-11-30",
       "listing_exchange_vendor": "NMS",
-      "next_eligible_close_utc": "2026-11-30T21:00:00+00:00",
-      "next_eligible_local_session": "2026-11-30",
-      "next_eligible_open_utc": "2026-11-30T14:30:00+00:00",
-      "status": "PENDING_FIRST_LOCAL_OPEN"
+      "next_eligible_close_utc": "2026-12-01T21:00:00+00:00",
+      "next_eligible_local_session": "2026-12-01",
+      "next_eligible_open_utc": "2026-12-01T14:30:00+00:00",
+      "status": "DEFERRED_PAST_FIRST_LOCAL_OPEN"
     },
     "UNP": {
-      "attested_before_first_candidate_open": true,
+      "attested_before_first_candidate_open": false,
       "exchange_calendar": "XNYS",
       "exchange_calendar_alias": false,
       "exchange_calendar_requested": "XNYS",
@@ -1267,10 +1266,10 @@
       "first_candidate_open_utc": "2026-11-30T14:30:00+00:00",
       "first_candidate_session": "2026-11-30",
       "listing_exchange_vendor": "NYQ",
-      "next_eligible_close_utc": "2026-11-30T21:00:00+00:00",
-      "next_eligible_local_session": "2026-11-30",
-      "next_eligible_open_utc": "2026-11-30T14:30:00+00:00",
-      "status": "PENDING_FIRST_LOCAL_OPEN"
+      "next_eligible_close_utc": "2026-12-01T21:00:00+00:00",
+      "next_eligible_local_session": "2026-12-01",
+      "next_eligible_open_utc": "2026-12-01T14:30:00+00:00",
+      "status": "DEFERRED_PAST_FIRST_LOCAL_OPEN"
     }
   },
   "portfolio_account_status": "PAPER_APPROX_LEDGER_ACTIVE",
@@ -1289,16 +1288,16 @@
   "review_calendar_policy": "FIRST_ACTUAL_US_SESSION_OF_ANCHORED_WEEK_V1",
   "risk_universe_fidelity": "ETF_ACWI_AS_RECORDED_OR_VENDOR_MARKETCAP_PROXY_NOT_HISTORICAL_PIT",
   "shared_input": {
-    "bytes": 11365958,
+    "bytes": 11368099,
     "decision_session": "2026-11-27",
     "frame_count": 354,
     "lossless_roundtrip_verified": true,
     "path": "shared_inputs/latest.zip",
-    "recorded_at_utc": "2026-11-30T03:43:38.928644+00:00",
+    "recorded_at_utc": "2026-11-30T16:53:35.085165+00:00",
     "roster_recorded_date": "2026-11-27",
     "roster_sha256": "569eb5f4044031c4e32304cbf280c4768d32096cf184f50b45ff5c4813ae82b5",
     "schema": 1,
-    "sha256": "e63ae68335558dadb7652fd5a237e98b2436b1cd9ec0c65c62deac42c932f0c1"
+    "sha256": "d4e393dc228233431db0441a9b02d80a9fd67bb850d75a253affc4137dc359ba"
   },
   "shared_input_status": "PUBLISHED_LOSSLESS",
   "short_history_excluded_from_daily_universe": [
@@ -1307,7 +1306,7 @@
   "signal_engine_error": null,
   "signal_engine_status": "SIGNAL_READY",
   "signal_published": true,
-  "signal_status": "ATTESTED_CORRECTION_BEFORE_OPEN",
+  "signal_status": "SIGNAL_REVISION_AFTER_FIRST_OPEN_REQUIRES_FRESH_PROOF",
   "source": {
     "active_roster_names": 300,
     "cash_rate_audit": {
@@ -2382,7 +2381,7 @@
   "tax_simulator": "FROZEN_T9_WITH_TERMINAL_LIQUIDATION_DISABLED",
   "universe_lock_recorded_date": "2026-11-05",
   "universe_market_cap_pit_certified": false,
-  "universe_observed_capture_at_utc": "2026-11-30T03:43:19.636815+00:00",
+  "universe_observed_capture_at_utc": "2026-11-30T16:53:11.627452+00:00",
   "universe_observed_capture_day": "2026-11-30",
   "universe_observed_is_historical_pit": false,
   "universe_observed_marketcap_nonusa_count": 321,
