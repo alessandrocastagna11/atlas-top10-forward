@@ -1,0 +1,42 @@
+name: Atlas read-only operational regression audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/atlas-operational-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-top5-mom10-live-paper
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-v4-confidence70-live-paper
+          path: confidence_source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install original model dependencies
+        run: pip install -r confidence_source/strict_shadow/v4_exact_source/requirements-live.txt
+      - name: Top5 regression tests, no model execution or ledger updates
+        run: |
+          python -m py_compile challenger_top5/run.py
+          python -m unittest discover -s challenger_top5 -p 'test_*.py' -v
+      - name: Test current archived signal classification without writing files
+        run: |
+          PYTHONPATH=challenger_top5 python - <<'PY'
+          import json
+          from pathlib import Path
+          from run import signal_provenance
+          d=json.loads(Path('challenger_top5/latest_status.json').read_text())
+          print('SIGNAL_PROVENANCE',json.dumps(signal_provenance(d['signal'],d['shared_input_sha256'],d['current_indicative_targets'])))
+          PY
+      - name: Confidence70 cutover and calendar regressions
+        run: python -m unittest discover -s confidence_source/strict_shadow/v4_exact_source/live_tests -p 'test_*.py' -v
