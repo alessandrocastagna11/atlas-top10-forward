@@ -6,24 +6,30 @@
   "next_full_rotation_nominal_date": "2026-12-14",
   "next_full_rotation_decision_date": "2026-12-14",
   "blocked_review_slots": {},
-  "recorded_at_utc": "2026-11-29T14:30:14.598449+00:00",
+  "recorded_at_utc": "2026-11-30T03:45:18.169521+00:00",
   "shared_input": {
-    "bytes": 11372343,
+    "bytes": 11365958,
     "decision_session": "2026-11-27",
     "frame_count": 354,
     "lossless_roundtrip_verified": true,
     "path": "shared_inputs/latest.zip",
-    "recorded_at_utc": "2026-11-29T03:15:52.208156+00:00",
+    "recorded_at_utc": "2026-11-30T03:43:38.928644+00:00",
     "roster_recorded_date": "2026-11-27",
     "roster_sha256": "569eb5f4044031c4e32304cbf280c4768d32096cf184f50b45ff5c4813ae82b5",
     "schema": 1,
-    "sha256": "b8e83867ca588870a0a766252023f2668deec2d814068b26cc75a0a99df1565c"
+    "sha256": "e63ae68335558dadb7652fd5a237e98b2436b1cd9ec0c65c62deac42c932f0c1"
   },
   "portfolio": {
     "schema_version": 3,
     "type": "PAPER_ONLY",
     "engine_id": "ATLAS_V66_HYBRID_MULTIFACTOR",
     "variant": "ATLAS_V66_HYBRID_MULTIFACTOR",
+    "holding_policy": "FLEX35_ROTATION_ONLY",
+    "holding_policy_effective_decision_date": "2026-11-30",
+    "ordinary_rotation_min_hold_calendar_days": 35,
+    "absolute_lot_holding_calendar_days": 0,
+    "defensive_sales_exempt_from_lot_lock": true,
+    "max_monthly_orders": null,
     "execution_adapter": "HYBRID_SHARED_CONFIDENCE70_EOD_PROXY",
     "execution_pricing_approximate": true,
     "real_orders": 0,
@@ -36,11 +42,11 @@
     "hypothetical_liquidation_sale_cost_eur": 9.1918,
     "hypothetical_liquidation_tax_eur": 8.4463,
     "hypothetical_liquidation_net_gain_eur": 32.4858,
-    "hypothetical_liquidation_assumes_all_lots_mature": true,
+    "hypothetical_liquidation_assumes_all_lots_mature": false,
     "hypothetical_liquidation_tax_method": "SIMULTANEOUS_COMPENSABLE_EQUITY_GAINS_LOSSES_26PCT",
     "pnl_mark_to_market_pct": 0.41678,
     "valuation_session": "2026-11-27",
-    "valuation_recorded_at_utc": "2026-11-29T14:30:14.598449+00:00",
+    "valuation_recorded_at_utc": "2026-11-30T03:45:18.169521+00:00",
     "valuation_method": "LAST_CONFIRMED_DAILY_CLOSE_WITH_STALE_FLAG",
     "stale_quote_tickers": [],
     "positions_count": 5,
@@ -52,8 +58,8 @@
         "cost_basis_eur": 765.2,
         "market_close_eur": 347.26163347,
         "market_value_eur": 813.1186,
-        "sell_eligible_shares": 0,
-        "locked_shares": 2.341515705,
+        "sell_eligible_shares": 2.341515705,
+        "locked_shares": 0.0,
         "price_source_date": "2026-11-27",
         "price_quality": "LAST_VERIFIED_LOCAL_EXCHANGE_EOD",
         "lots": [
@@ -75,8 +81,8 @@
         "cost_basis_eur": 770.82,
         "market_close_eur": 251.0998341,
         "market_value_eur": 763.048,
-        "sell_eligible_shares": 0,
-        "locked_shares": 3.0388233931,
+        "sell_eligible_shares": 3.0388233931,
+        "locked_shares": 0.0,
         "price_source_date": "2026-11-27",
         "price_quality": "LAST_VERIFIED_LOCAL_EXCHANGE_EOD",
         "lots": [
@@ -98,8 +104,8 @@
         "cost_basis_eur": 1279.9,
         "market_close_eur": 88.77036535,
         "market_value_eur": 1316.535,
-        "sell_eligible_shares": 0,
-        "locked_shares": 14.8307936892,
+        "sell_eligible_shares": 14.8307936892,
+        "locked_shares": 0.0,
         "price_source_date": "2026-11-27",
         "price_quality": "LAST_VERIFIED_LOCAL_EXCHANGE_EOD",
         "lots": [
@@ -121,8 +127,8 @@
         "cost_basis_eur": 692.62,
         "market_close_eur": 128.79906042,
         "market_value_eur": 666.851,
-        "sell_eligible_shares": 0,
-        "locked_shares": 5.1774524543,
+        "sell_eligible_shares": 5.1774524543,
+        "locked_shares": 0.0,
         "price_source_date": "2026-11-27",
         "price_quality": "LAST_VERIFIED_LOCAL_EXCHANGE_EOD",
         "lots": [
@@ -144,8 +150,8 @@
         "cost_basis_eur": 641.59,
         "market_close_eur": 171.16093041,
         "market_value_eur": 632.255,
-        "sell_eligible_shares": 0,
-        "locked_shares": 3.6939213343,
+        "sell_eligible_shares": 3.6939213343,
+        "locked_shares": 0.0,
         "price_source_date": "2026-11-27",
         "price_quality": "LAST_VERIFIED_LOCAL_EXCHANGE_EOD",
         "lots": [
@@ -161,7 +167,7 @@
         "portfolio_weight_pct": 6.296
       }
     ],
-    "strict_min_holding_calendar_days": 35,
+    "strict_min_holding_calendar_days": 0,
     "orders_total": 5,
     "buy_orders": 5,
     "sell_orders": 0,
@@ -875,7 +881,7 @@
     },
     "cash_rate_audit": {
       "last_observation": "2026-11-27",
-      "sha256": "a8097b274009a065f88f41d10c9f3dcaf4a7b57232623ed4d456ffe3cfb67747",
+      "sha256": "19bd413655cf3a6c8b3037ec23e60aecd02f0be212436ecf4c0b7d0901ce5ee2",
       "status": "REFRESHED"
     },
     "multisource_audit": {
@@ -942,7 +948,7 @@
           "status": "NOT_ENABLED"
         }
       },
-      "recorded_at_utc": "2026-11-29T03:15:52.208156+00:00",
+      "recorded_at_utc": "2026-11-30T03:43:38.928644+00:00",
       "schema": 1,
       "status": "AUDITED"
     },
