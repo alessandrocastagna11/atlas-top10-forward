@@ -2,7 +2,7 @@ import unittest
 import datetime as dt
 import numpy as np
 import pandas as pd
-from run import score_mom10, same_targets, reconcile_orders, exchange_plan, holiday_correction
+from run import score_mom10, same_targets, reconcile_orders, exchange_plan, holiday_correction, signal_provenance
 
 class TestRankMom10(unittest.TestCase):
     def setUp(self):
@@ -120,3 +120,14 @@ class TestImmutablePaperLedger(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+
+class TestSignalProvenance(unittest.TestCase):
+    def test_revision_with_same_targets_is_distinct_from_changed_weights(self):
+        p=[{'ticker':'A','target_weight':.2}]
+        signal={'shared_input_sha256':'old','targets':p}
+        self.assertEqual(signal_provenance(signal,'old',p)['status'],'EXACT_INPUT_AND_TARGET_MATCH')
+        self.assertEqual(signal_provenance(signal,'new',p)['status'],'REVISED_INPUT_SAME_FROZEN_TARGETS')
+        self.assertEqual(signal_provenance(signal,'new',[{'ticker':'A','target_weight':.1}])['status'],'TARGET_DIVERGENCE_KEEP_FROZEN')
+        self.assertEqual(signal_provenance({},'new',p)['status'],'MISSING_INPUT_PROVENANCE')
+        self.assertEqual(signal['shared_input_sha256'],'old')

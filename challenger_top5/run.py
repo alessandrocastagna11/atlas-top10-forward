@@ -272,6 +272,23 @@ def reconcile_orders(replayed, committed):
     return committed+new
 
 
+def signal_provenance(signal, current_sha, targets):
+    """Report input revisions independently of the frozen execution decision."""
+    archived=signal.get('shared_input_sha256')
+    matched=bool(archived and current_sha and archived==current_sha)
+    unchanged=same_targets(signal.get('targets') or [],targets)
+    if not archived or not current_sha:
+        classification='MISSING_INPUT_PROVENANCE'
+    elif matched and unchanged:
+        classification='EXACT_INPUT_AND_TARGET_MATCH'
+    elif unchanged:
+        classification='REVISED_INPUT_SAME_FROZEN_TARGETS'
+    else:
+        classification='TARGET_DIVERGENCE_KEEP_FROZEN'
+    return {'status':classification,'archived_input_sha256':archived,
+            'current_input_sha256':current_sha,'input_hash_match':matched,
+            'target_weights_match':unchanged,'frozen_signal_retained':True}
+
 def main():
     now=dt.datetime.now(UTC)
     old=read(STATE,{'engine':ENGINE,'capital_initial_eur':INITIAL,'orders':[],'positions':{},'cash_eur':INITIAL,'nav_net_liquidation_eur':INITIAL})
@@ -338,6 +355,7 @@ def main():
         status['current_indicative_targets']=targets
         status['archived_signal_input_sha256']=signal.get('shared_input_sha256')
         status['archived_signal_matches_current_input']=signal.get('shared_input_sha256')==meta['shared_input']['sha256']
+        status['signal_provenance_audit']=signal_provenance(signal,meta['shared_input']['sha256'],targets)
         newly=state['orders'][len(old.get('orders',[])):]
         status.update({'status':'PAPER_MODEL_READY' if signal['preopen_eligible'] else 'SIGNAL_READY_NOT_PREOPEN_ELIGIBLE',
                        'signal':signal,'new_orders':len(newly),'paper_orders_new':newly,'missed_decisions':missed,
