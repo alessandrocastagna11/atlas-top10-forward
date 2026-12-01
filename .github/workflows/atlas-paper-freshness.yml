@@ -1,0 +1,72 @@
+name: Atlas PAPER freshness and recovery
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/atlas-paper-freshness.yml'
+      - 'atlas_operational/**'
+  schedule:
+    - cron: '43 * * * 1-5'
+    - cron: '43 0,3,7 * * 6'
+  workflow_run:
+    workflows: ['Atlas ETF V2.3 ORIGINAL — daily paper dispatcher']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      retry:
+        description: Request recovery runs if the published data is late
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: atlas_operational/requirements.txt
+      - run: pip install -r atlas_operational/requirements.txt
+      - run: python -m unittest discover -s atlas_operational -p 'test_*.py' -v
+
+  freshness:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    concurrency:
+      group: atlas-paper-freshness-recovery
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: atlas_operational/requirements.txt
+      - run: pip install -r atlas_operational/requirements.txt
+      - name: Check reported sessions and request eligible recovery runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECOVER: ${{ github.event_name != 'workflow_dispatch' || inputs.retry }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          args=(--repository "$GITHUB_REPOSITORY" --ref main)
+          if [[ "$RECOVER" == 'true' ]]; then args+=(--dispatch); fi
+          if [[ "$EVENT_NAME" == 'workflow_run' ]]; then args+=(--confidence-only); fi
+          python atlas_operational/freshness.py "${args[@]}"
