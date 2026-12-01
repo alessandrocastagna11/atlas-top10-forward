@@ -446,61 +446,61 @@
     "holdings": [
       {
         "fx_quote_source_times": [
-          "2026-12-01T11:47:00+00:00"
+          "2026-12-01T11:48:00+00:00"
         ],
         "quote_source_time": "DAILY_SESSION:2026-11-30",
         "shares": 5.902183376499872,
         "symbol": "CB",
-        "value_eur": 2038.769
+        "value_eur": 2038.5823
       },
       {
         "fx_quote_source_times": [
-          "2026-12-01T11:47:00+00:00"
+          "2026-12-01T11:48:00+00:00"
         ],
         "quote_source_time": "DAILY_SESSION:2026-11-30",
         "shares": 22.429742279422108,
         "symbol": "KO",
-        "value_eur": 1970.4327
+        "value_eur": 1970.2523
       },
       {
         "fx_quote_source_times": [
-          "2026-12-01T11:47:00+00:00"
+          "2026-12-01T11:48:00+00:00"
         ],
         "quote_source_time": "DAILY_SESSION:2026-11-30",
         "shares": 15.57475324637813,
         "symbol": "MRK",
-        "value_eur": 2027.3848
+        "value_eur": 2027.1992
       },
       {
         "fx_quote_source_times": [
-          "2026-12-01T11:47:00+00:00"
+          "2026-12-01T11:48:00+00:00"
         ],
         "quote_source_time": "DAILY_SESSION:2026-11-30",
-        "shares": 7.003798815920447,
+        "shares": 7.003798815920445,
         "symbol": "PANW",
-        "value_eur": 2590.6552
+        "value_eur": 2590.418
       },
       {
         "fx_quote_source_times": [
-          "2026-12-01T11:47:00+00:00"
+          "2026-12-01T11:48:00+00:00"
         ],
         "quote_source_time": "DAILY_SESSION:2026-11-30",
-        "shares": 6.955066820150338,
+        "shares": 6.95506682015034,
         "symbol": "TXN",
-        "value_eur": 1811.4634
+        "value_eur": 1811.2976
       }
     ],
     "missing": [],
-    "nav_eur": 10537.9783,
+    "nav_eur": 10537.0225,
     "status": "INDICATIVE_MIXED_TIMESTAMP_NOT_LEDGER"
   },
-  "daily_bars_preserved_from_prior_observation": 1,
+  "daily_bars_preserved_from_prior_observation": 0,
   "expanded_candidate_members": 750,
   "expanded_candidate_roster_sha256": "b5ab193c00a067e7b602a73c9b3412d73bb1def97d285ab5a87f503d4bc053c0",
   "expected_close_pending": [
     "TECK.B.TO"
   ],
-  "finished_at_utc": "2026-12-01T11:47:37.790764+00:00",
+  "finished_at_utc": "2026-12-01T11:48:35.652636+00:00",
   "monitor_only": true,
   "normal_session_calendar_only": true,
   "not_decision_input": true,
@@ -509,56 +509,55 @@
     "holdings": [
       {
         "fx_quote_source_times": [
-          "2026-12-01T11:47:00+00:00"
+          "2026-12-01T11:48:00+00:00"
         ],
         "quote_source_time": "DAILY_SESSION:2026-11-30",
         "shares": 2.740541601704473,
         "symbol": "CB",
-        "value_eur": 946.655
+        "value_eur": 946.5683
       },
       {
         "fx_quote_source_times": [
-          "2026-12-01T11:47:00+00:00"
+          "2026-12-01T11:48:00+00:00"
         ],
         "quote_source_time": "DAILY_SESSION:2026-11-30",
         "shares": 3.556649446901012,
         "symbol": "JNJ",
-        "value_eur": 882.4372
+        "value_eur": 882.3564
       },
       {
         "fx_quote_source_times": [
-          "2026-12-01T11:47:00+00:00"
+          "2026-12-01T11:48:00+00:00"
         ],
         "quote_source_time": "DAILY_SESSION:2026-11-30",
         "shares": 12.712920633110294,
         "symbol": "KO",
-        "value_eur": 1116.8186
+        "value_eur": 1116.7164
       },
       {
         "fx_quote_source_times": [
-          "2026-12-01T11:47:00+00:00"
+          "2026-12-01T11:48:00+00:00"
         ],
         "quote_source_time": "DAILY_SESSION:2026-11-30",
         "shares": 5.1857618904338985,
         "symbol": "MRK",
-        "value_eur": 675.037
+        "value_eur": 674.9752
       }
     ],
     "missing": [],
-    "nav_eur": 10032.5179,
+    "nav_eur": 10032.1863,
     "status": "INDICATIVE_MIXED_TIMESTAMP_NOT_LEDGER"
   },
-  "previous_finished_at_utc": "2026-12-01T11:17:15.239447+00:00",
-  "prior_gap_over_30_minutes": true,
+  "previous_finished_at_utc": "2026-12-01T11:47:37.790764+00:00",
+  "prior_gap_over_30_minutes": false,
   "provider": "Yahoo Chart public unofficial; delay not guaranteed",
   "quote_counts": {
     "INDICATIVE_INTRADAY": 163,
-    "INDICATIVE_POST_CLOSE_PENDING_EOD": 1,
-    "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 606,
+    "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 607,
     "PENDING_PROVIDER_ERROR": 1
   },
   "schedule_target_seconds": 900,
-  "seconds_since_previous_snapshot": 1814.936476,
-  "started_at_utc": "2026-12-01T11:47:30.175923+00:00",
+  "seconds_since_previous_snapshot": 51.64157,
+  "started_at_utc": "2026-12-01T11:48:29.432334+00:00",
   "symbols_requested": 771
 }
