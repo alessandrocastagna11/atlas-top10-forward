@@ -24,6 +24,7 @@ REPORT=ROOT/'reports/latest_status.json'
 AUDIT=ROOT/'reports/latest_quote_audit.json'
 ROME=ZoneInfo('Europe/Rome');BERLIN=ZoneInfo('Europe/Berlin')
 from v23_original import atlas_v23_live as v23
+from fred_recovery import table_monthly
 
 MODEL='ATLAS_ETF_PAC_V23_ORIGINAL_LIVE_V1'
 MIN_CASH=2.0
@@ -203,17 +204,22 @@ def refresh_macro_independently(now):
         'six':v23.french_six_monthly,
     }
     # Retry each source independently and concurrently; no invented monthly values.
-    def download(fetcher):
+    def download(name,fetcher):
         error=None
         for attempt in range(2):
             try:
                 payload=fetcher()
                 if not isinstance(payload,dict) or not payload:raise ValueError('Provider returned empty series')
-                return payload,attempt+1,None
+                return payload,attempt+1,None,'ORIGINAL_ENDPOINT'
             except Exception as exc:error=exc
-        return None,2,error
+        if name in ('aaa','baa','gs10'):
+            try:
+                return table_monthly(name.upper()),3,None,'FRED_OFFICIAL_TABLE'
+            except Exception as fallback_error:
+                print('WARNING: FRED official table unavailable:',name,type(fallback_error).__name__)
+        return None,2,error,'CACHE_OR_UNAVAILABLE'
     with ThreadPoolExecutor(max_workers=len(provider_methods)) as pool:
-        futures={k:pool.submit(download,f) for k,f in provider_methods.items()}
+        futures={k:pool.submit(download,k,f) for k,f in provider_methods.items()}
         downloads={k:f.result() for k,f in futures.items()}
     for name,fetcher in provider_methods.items():
         previous=cached.get(name,{})
@@ -222,7 +228,7 @@ def refresh_macro_independently(now):
                 len(k)==7 and k[4]=='-' and k<=allowed}
         online=False;error=None
         try:
-            payload,attempts,download_error=downloads[name]
+            payload,attempts,download_error,route=downloads[name]
             if download_error is not None:raise download_error
             clean={}
             for key,value in payload.items():
@@ -251,6 +257,7 @@ def refresh_macro_independently(now):
         result[name]=usable
         last=max(usable) if usable else None
         refresh[name]={'last_month':last,'online_checked':online,'attempts':downloads[name][1],
+                       'acquisition_route':downloads[name][3],
                        'status':('ONLINE_LATEST_MONTH_AVAILABLE' if last==allowed else
                                  'ONLINE_UPSTREAM_BEHIND_REQUESTED_MONTH') if online else
                                  ('CACHED_PROVIDER_ERROR' if last else 'UNAVAILABLE'),
