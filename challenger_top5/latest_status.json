@@ -1,40 +1,40 @@
 {
   "archived_signal_input_sha256": "0a128667d115a35d98cb9bc0dd165968f4a2f05c2d22c6861dc914b3419b80e8",
-  "archived_signal_matches_current_input": true,
+  "archived_signal_matches_current_input": false,
   "cash_eur": 99.27319090484282,
-  "checked_at_utc": "2026-12-01T11:16:08.402765+00:00",
+  "checked_at_utc": "2026-12-01T11:48:05.858488+00:00",
   "current_indicative_targets": [
     {
       "rank": 3.0,
-      "score": 1.92588146,
+      "score": 1.92588026,
       "sector": "XLK",
       "target_weight": 0.2,
       "ticker": "PANW"
     },
     {
       "rank": 7.0,
-      "score": 1.43187076,
+      "score": 1.43187185,
       "sector": "XLK",
       "target_weight": 0.2,
       "ticker": "TXN"
     },
     {
       "rank": 25.0,
-      "score": 0.99477627,
+      "score": 0.99477617,
       "sector": "XLF",
       "target_weight": 0.2,
       "ticker": "CB"
     },
     {
       "rank": 26.0,
-      "score": 0.96367602,
+      "score": 0.96367641,
       "sector": "XLP",
       "target_weight": 0.2,
       "ticker": "KO"
     },
     {
       "rank": 48.0,
-      "score": 0.62759434,
+      "score": 0.62759436,
       "sector": "XLV",
       "target_weight": 0.19,
       "ticker": "MRK"
@@ -48,8 +48,8 @@
   "limitation": "Prospective replay with shared as-recorded ACWI cap proxy, preopen proof and conservative all-exchange gate; first-cohort calibration proxy, no certified 2012-2025 parity.",
   "missed_decisions": [],
   "nav_all_holdings_fresh": true,
-  "nav_eur": 10526.269710882021,
-  "nav_net_liquidation_eur": 10354.596404982343,
+  "nav_eur": 10526.26971088202,
+  "nav_net_liquidation_eur": 10354.596404982341,
   "nav_valuation_session": "2026-11-30",
   "new_orders": 0,
   "original_nav_eur": 10028.4564,
@@ -63,7 +63,7 @@
   },
   "real_money_orders": 0,
   "same_price_dates_and_fx": true,
-  "shared_input_sha256": "0a128667d115a35d98cb9bc0dd165968f4a2f05c2d22c6861dc914b3419b80e8",
+  "shared_input_sha256": "42f05f3369431e983620280f42eb8cddf2a50f4b16e5da235047a94b56bcf482",
   "shared_input_verified": true,
   "signal": {
     "candidate_exchange_opens": {
@@ -146,10 +146,10 @@
   },
   "signal_provenance_audit": {
     "archived_input_sha256": "0a128667d115a35d98cb9bc0dd165968f4a2f05c2d22c6861dc914b3419b80e8",
-    "current_input_sha256": "0a128667d115a35d98cb9bc0dd165968f4a2f05c2d22c6861dc914b3419b80e8",
+    "current_input_sha256": "42f05f3369431e983620280f42eb8cddf2a50f4b16e5da235047a94b56bcf482",
     "frozen_signal_retained": true,
-    "input_hash_match": true,
-    "status": "EXACT_INPUT_AND_TARGET_MATCH",
+    "input_hash_match": false,
+    "status": "REVISED_INPUT_SAME_FROZEN_TARGETS",
     "target_weights_match": true
   },
   "source": {
@@ -202,16 +202,16 @@
     "roster_sha256": "55b03941e27c2e48e105f83309871e7d3e5e36a2190ff3c7ec8fd13a9915e1b8",
     "roster_source_asof": "2026-11-28",
     "shared_input": {
-      "bytes": 12202906,
+      "bytes": 12204195,
       "decision_session": "2026-11-30",
       "frame_count": 381,
       "lossless_roundtrip_verified": true,
       "path": "shared_inputs/latest.zip",
-      "recorded_at_utc": "2026-12-01T11:13:58.708673+00:00",
+      "recorded_at_utc": "2026-12-01T11:46:12.930192+00:00",
       "roster_recorded_date": "2026-11-30",
       "roster_sha256": "55b03941e27c2e48e105f83309871e7d3e5e36a2190ff3c7ec8fd13a9915e1b8",
       "schema": 1,
-      "sha256": "0a128667d115a35d98cb9bc0dd165968f4a2f05c2d22c6861dc914b3419b80e8"
+      "sha256": "42f05f3369431e983620280f42eb8cddf2a50f4b16e5da235047a94b56bcf482"
     },
     "ticker_price_dates": {
       "AAPL": "2026-11-30",
@@ -1702,7 +1702,7 @@
           "status": "NOT_ENABLED"
         }
       },
-      "recorded_at_utc": "2026-12-01T11:13:58.708673+00:00",
+      "recorded_at_utc": "2026-12-01T11:46:12.930192+00:00",
       "schema": 1,
       "status": "REVIEW_REQUIRED"
     },
