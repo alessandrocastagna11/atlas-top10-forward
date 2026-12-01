@@ -494,13 +494,13 @@
     "nav_eur": 10537.0225,
     "status": "INDICATIVE_MIXED_TIMESTAMP_NOT_LEDGER"
   },
-  "daily_bars_preserved_from_prior_observation": 0,
+  "daily_bars_preserved_from_prior_observation": 1,
   "expanded_candidate_members": 750,
   "expanded_candidate_roster_sha256": "b5ab193c00a067e7b602a73c9b3412d73bb1def97d285ab5a87f503d4bc053c0",
   "expected_close_pending": [
     "TECK.B.TO"
   ],
-  "finished_at_utc": "2026-12-01T11:48:35.652636+00:00",
+  "finished_at_utc": "2026-12-01T11:49:06.707951+00:00",
   "monitor_only": true,
   "normal_session_calendar_only": true,
   "not_decision_input": true,
@@ -548,16 +548,17 @@
     "nav_eur": 10032.1863,
     "status": "INDICATIVE_MIXED_TIMESTAMP_NOT_LEDGER"
   },
-  "previous_finished_at_utc": "2026-12-01T11:47:37.790764+00:00",
+  "previous_finished_at_utc": "2026-12-01T11:48:35.652636+00:00",
   "prior_gap_over_30_minutes": false,
   "provider": "Yahoo Chart public unofficial; delay not guaranteed",
   "quote_counts": {
     "INDICATIVE_INTRADAY": 163,
-    "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 607,
+    "INDICATIVE_POST_CLOSE_PENDING_EOD": 1,
+    "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 606,
     "PENDING_PROVIDER_ERROR": 1
   },
   "schedule_target_seconds": 900,
-  "seconds_since_previous_snapshot": 51.64157,
-  "started_at_utc": "2026-12-01T11:48:29.432334+00:00",
+  "seconds_since_previous_snapshot": 20.310729,
+  "started_at_utc": "2026-12-01T11:48:55.963365+00:00",
   "symbols_requested": 771
 }
