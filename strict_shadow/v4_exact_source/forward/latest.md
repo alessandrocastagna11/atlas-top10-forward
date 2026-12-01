@@ -13,10 +13,10 @@
 **Dati mercato / universo:** MARKET_CAP_USD_AS_RECORDED_WITHIN_ACWI_NOT_HISTORICAL_PIT; fotografia utilizzata al 2026-11-30
 **Universo dinamico:** 23 fotografie cronologiche, ultima disponibile 2026-11-30; nuove società eleggibili SOLO dalla data registrata
 **Primo segnale / apertura successiva:** 2026-11-30 / 2026-12-01
-**Candidati segnalati (NON ORDINI):** CB, KO, JNJ, MRK, PANW, TXN, CRWD, LMT, DE, MO; verifica: SIGNAL_PUBLISHED_PER_EXCHANGE
-**Segnale originale pubblicato:** SÌ; esito: SIGNAL_PUBLISHED_PER_EXCHANGE
+**Candidati segnalati (NON ORDINI):** CB, KO, JNJ, MRK, PANW, TXN, CRWD, LMT, DE, MO; verifica: ATTESTED_CORRECTION_BEFORE_OPEN
+**Segnale originale pubblicato:** SÌ; esito: ATTESTED_CORRECTION_BEFORE_OPEN
 **Contabilità paper:** FROZEN_ORIGINAL_SIGNAL_PREVIOUS_COMPLETED_CLOSE_PROXY — prezzi degli ordini APPROSSIMATI; nessun ordine reale.
-**Ultimo aggiornamento portafoglio:** 2026-12-01T11:15:03.605366+00:00; fonte ultimo prezzo 2026-11-30.
+**Ultimo aggiornamento portafoglio:** 2026-12-01T11:47:01.380289+00:00; fonte ultimo prezzo 2026-11-30.
 **Recuperi dopo interruzioni:** 0 sedute; in attesa
 
 ## Segnali, proposte e ordini: tre cose diverse

@@ -2,14 +2,15 @@
   "any_market_preopen_eligible": true,
   "candidate_count": 300,
   "cutoff_utc": "2026-12-01T14:00:00+00:00",
-  "decision_model_sha256": "17cc7dd3cbd120475849755a9001bc16c0d96a9f03c8b6880239c519da5d1592",
+  "decision_model_sha256": "b0fa0e67de135e8ab4ea2677b210fc170c2fa4b964006e32cc21311ed6010cb7",
   "decision_session": "2026-11-30",
   "earliest_open_utc": "2026-12-01T14:30:00+00:00",
   "engine_id": "ATLAS_UNIFIED_REGION_ROTATE_V4_CONFIDENCE_BETA070_2026-10-07",
   "exchange_execution_policy": "PER_SYMBOL_NEXT_UNOBSERVED_OPEN",
   "execution_session": "2026-12-01",
   "market_data_first_observed_before_open": true,
-  "model_source_sha256": "7e0289dffd48c70224e554e725af9f4ebf659bf1cd6d874d78bef7fdd29109b0",
+  "model_source_sha256": "d7e455608538f1624f3148abc4b1fc4ab988fff359f5c55c08074223d1a7ec24",
+  "original_proof_archived": true,
   "per_symbol_exchange_plan": {
     "CB": {
       "attested_before_first_candidate_open": true,
@@ -204,7 +205,10 @@
     "DE",
     "MO"
   ],
-  "produced_at_utc": "2026-12-01T11:13:58.708673+00:00",
-  "risk_state": 0.46502961860809205,
-  "roster_sha256": "55b03941e27c2e48e105f83309871e7d3e5e36a2190ff3c7ec8fd13a9915e1b8"
+  "produced_at_utc": "2026-12-01T11:46:12.930192+00:00",
+  "revision_reason": "CORRECTED_CAUSAL_ROSTER_AND_INITIAL_ALPHA",
+  "risk_state": 0.46502962849203533,
+  "roster_sha256": "55b03941e27c2e48e105f83309871e7d3e5e36a2190ff3c7ec8fd13a9915e1b8",
+  "superseded_archive": "superseded/2026-11-30_17cc7dd3cbd12047.json",
+  "supersedes_sha256": "17cc7dd3cbd120475849755a9001bc16c0d96a9f03c8b6880239c519da5d1592"
 }
