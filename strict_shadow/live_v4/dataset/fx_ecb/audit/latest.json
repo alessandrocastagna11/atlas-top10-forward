@@ -1,97 +1,97 @@
 {
   "caveat": "Retroactive ECB history is not evidence of a historical timestamped PIT archive",
-  "checked_at_utc": "2026-11-30T16:53:21.203882+00:00",
+  "checked_at_utc": "2026-12-01T11:13:40.175599+00:00",
   "currencies_with_history": 16,
   "currency_coverage": {
     "AUD": {
       "count": 3816,
       "first": "2012-01-02",
       "last": "2026-11-30",
-      "new": 1,
+      "new": 0,
       "revisions": 0
     },
     "BRL": {
       "count": 3816,
       "first": "2012-01-02",
       "last": "2026-11-30",
-      "new": 1,
+      "new": 0,
       "revisions": 0
     },
     "CAD": {
       "count": 3816,
       "first": "2012-01-02",
       "last": "2026-11-30",
-      "new": 1,
+      "new": 0,
       "revisions": 0
     },
     "CHF": {
       "count": 3816,
       "first": "2012-01-02",
       "last": "2026-11-30",
-      "new": 1,
+      "new": 0,
       "revisions": 0
     },
     "DKK": {
       "count": 3816,
       "first": "2012-01-02",
       "last": "2026-11-30",
-      "new": 1,
+      "new": 0,
       "revisions": 0
     },
     "GBP": {
       "count": 3816,
       "first": "2012-01-02",
       "last": "2026-11-30",
-      "new": 1,
+      "new": 0,
       "revisions": 0
     },
     "HKD": {
       "count": 3816,
       "first": "2012-01-02",
       "last": "2026-11-30",
-      "new": 1,
+      "new": 0,
       "revisions": 0
     },
     "INR": {
       "count": 3816,
       "first": "2012-01-02",
       "last": "2026-11-30",
-      "new": 1,
+      "new": 0,
       "revisions": 0
     },
     "JPY": {
       "count": 3816,
       "first": "2012-01-02",
       "last": "2026-11-30",
-      "new": 1,
+      "new": 0,
       "revisions": 0
     },
     "KRW": {
       "count": 3816,
       "first": "2012-01-02",
       "last": "2026-11-30",
-      "new": 1,
+      "new": 0,
       "revisions": 0
     },
     "NOK": {
       "count": 3816,
       "first": "2012-01-02",
       "last": "2026-11-30",
-      "new": 1,
+      "new": 0,
       "revisions": 0
     },
     "SEK": {
       "count": 3816,
       "first": "2012-01-02",
       "last": "2026-11-30",
-      "new": 1,
+      "new": 0,
       "revisions": 0
     },
     "SGD": {
       "count": 3816,
       "first": "2012-01-02",
       "last": "2026-11-30",
-      "new": 1,
+      "new": 0,
       "revisions": 0
     },
     "TWD": {
@@ -105,14 +105,14 @@
       "count": 3816,
       "first": "2012-01-02",
       "last": "2026-11-30",
-      "new": 1,
+      "new": 0,
       "revisions": 0
     },
     "ZAR": {
       "count": 3816,
       "first": "2012-01-02",
       "last": "2026-11-30",
-      "new": 1,
+      "new": 0,
       "revisions": 0
     }
   },
@@ -120,10 +120,10 @@
   "historical_revisions_time_versioned": false,
   "no_annual_interpolation": true,
   "original_confidence70_pit_certified": false,
-  "raw_sha256": "2249b1a6402092777d3562af42a07172969e02a7b802424c317e5eb2729fa128",
+  "raw_sha256": "c04f2407ff45b7cbabefe3a57c01727b773a05be1d60393d0c2964aabb0f7672",
   "reference_only": true,
-  "request_end": "2026-11-30",
-  "request_start": "2026-10-16",
+  "request_end": "2026-12-01",
+  "request_start": "2026-10-17",
   "source": "ECB EXR daily reference, fetched retrospectively",
   "status": "ECB_REFERENCE_UPDATED"
 }
