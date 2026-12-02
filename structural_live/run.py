@@ -55,6 +55,7 @@ def run(source,mode,now=None):
     sys.path.insert(0,str(source))
     import live_model as lm
     import paper_account as pa
+    from paper_epoch import permits
     from holding_policy import policy_metadata
     from shared_inputs import load as load_inputs
     from model_proposal import proposal
@@ -80,6 +81,9 @@ def run(source,mode,now=None):
         state.update(engine_id=engine,execution_adapter=policy,comparison_start=None,bootstrap_through=None)
     if state['engine_id']!=engine or state['execution_adapter']!=policy:raise ValueError('Wrong ledger')
     pa.validate_state(state)
+    simulation=state.get('simulation')
+    if not permits(simulation,ds,desc.get('recorded_at_utc')):
+        return
     previous=copy.deepcopy(state['orders'])
     if state.get('last_valuation_session') and ds<state['last_valuation_session']:raise ValueError('Source session regressed')
     if asof.date()<ANCHOR:
@@ -156,6 +160,8 @@ def run(source,mode,now=None):
        'Common live base factors and alpha calibration; no claim of historical replay parity.',
        'Existing adapter does not book cash interest, dividend cash flows or SPY sleeve.',
        'Universe as observed, not certified historical PIT; prospective only.']}
+    if simulation:
+        result['simulation']=simulation
     save(out/'state.json',state);save(out/'portfolio.json',port);save(out/'latest.json',result)
     print(json.dumps({'mode':mode,'session':ds,'nav':port['nav_net_liquidation_eur'],'new_orders':len(result['new_orders'])}))
 
