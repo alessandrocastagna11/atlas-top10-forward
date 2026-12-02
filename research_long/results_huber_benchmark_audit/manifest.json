@@ -1,0 +1,51 @@
+{
+  "data_sha256": {
+    "prices.parquet": "f807b861033e9d50dbd55363859ae1ef088f99d21c391b77817307aff4b795a0",
+    "ff_daily.zip": "96c23b88e651cbfff3740a53f8225e59ee39893371e96385a1d8125ec2cd9c89",
+    "recycled_tickers.csv": "58cf35bc54c5c7d93c5ea60039965bc4293cf8fdfb29bedef0b8aac369c16375",
+    "membership_intervals.parquet": "c6397dfba383aa5eee97caaf6bed2f4a84d6f94224c1988915651086fbe8dd9a"
+  },
+  "etf_sources": {
+    "archive": {
+      "path": "research_long/results_external_matched/ETF_adjusted_close_usd.csv",
+      "sha256": "6993f34f4a24e2b6aa1bc25ca6b7c051688e6c6e9ec136383850097ff851df0e",
+      "columns": [
+        "SPY",
+        "VEU",
+        "AGG",
+        "BIL"
+      ],
+      "first": "2009-01-02",
+      "last": "2025-12-10"
+    },
+    "RSP": {
+      "source": "https://query1.finance.yahoo.com/v8/finance/chart/RSP?period1=1199145600&period2=1765584000&interval=1d&includeAdjustedClose=true",
+      "sha256": "b840c52452a74f88e345652c67200d7866f75b720c67bbe377b76947f4dae6be",
+      "first": "2008-01-02",
+      "last": "2025-12-12",
+      "n": 4517
+    },
+    "URTH": {
+      "source": "https://query1.finance.yahoo.com/v8/finance/chart/URTH?period1=1199145600&period2=1765584000&interval=1d&includeAdjustedClose=true",
+      "sha256": "81a428dbf33b2a27cd7d23dc6c8a5384c5cb1208b547ae60395786a43a42f898",
+      "first": "2012-01-12",
+      "last": "2025-12-12",
+      "n": 3501
+    },
+    "VT": {
+      "source": "https://query1.finance.yahoo.com/v8/finance/chart/VT?period1=1199145600&period2=1765584000&interval=1d&includeAdjustedClose=true",
+      "sha256": "7b5968c8e55a7b5bfa15db6c2e54e02c0d5a3c1b013f395b12d0062e09f12c19",
+      "first": "2008-06-26",
+      "last": "2025-12-12",
+      "n": 4395
+    }
+  },
+  "skips": [],
+  "limitations": [
+    "Same USD adjusted-price units, cash zero for main comparison, hypothetical 26% tax/1 unit fee/10bp slippage/0.2% stamp; historical dividend withholding and FX not modeled",
+    "SPY is ETF adjusted close proxy for S&P500 Total Return, RSP for S&P500 Equal Weight, URTH for MSCI World, VT for FTSE Global All Cap; optional data skipped rather than imputed",
+    "Top100 daily equal-weight hypothetical index lacks internal execution costs and corporate action settlement; missing returns marked flat and audited",
+    "V2.3 frozen code SHA verified; NAV instrumentation only, zero PAC, native accounting differs (tax loss offsets, bond tax, stamp convention, risk-free cash). Native and zero-cash-yield variants separately labeled. V2.3 retains frozen proxy returns and macro scores; not same ETF instrument. No exact common fiscal engine claim.",
+    "Historical period restricted to actual available ETF data, no synthetic pre-inception returns; no independent OOS inference"
+  ]
+}
