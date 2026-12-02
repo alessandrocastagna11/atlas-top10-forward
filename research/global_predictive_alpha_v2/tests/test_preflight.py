@@ -9,6 +9,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from research.global_predictive_alpha_v2 import preflight
+from research.global_predictive_alpha_v2.recovered_audit import audit_shared
 
 
 class TestEvidence(unittest.TestCase):
@@ -82,7 +83,8 @@ class TestSharedInput(unittest.TestCase):
         }
         self.status = {"decision_session": "2026-11-30", "shared_input": self.descriptor, "universe_transition_audit": self.audit}
         self.manifest = {k: self.descriptor[k] for k in ("schema", "decision_session", "roster_recorded_date", "recorded_at_utc", "roster_sha256")}
-        self.manifest["vintages"] = [["2026-11-30", "2026-11-28", self.roster_sha]]
+        roster = [{"symbol": symbol} for symbol in self.symbols]
+        self.manifest["vintages"] = [["2026-11-30", "2026-11-28", self.roster_sha, roster[:100], roster[100:]]]
         self.manifest["frame_symbols"] = self.symbols + ["BENCHMARK"]
 
     def write_bundle(self, *, extra=False):
@@ -160,6 +162,41 @@ class TestSharedInput(unittest.TestCase):
         self.write_bundle(extra=True)
         with self.assertRaisesRegex(preflight.PreflightError, "members are missing or unexpected"):
             self.verify(write_bundle=False)
+
+    def test_alpha_requires_its_original_benchmark_and_local_session_proofs(self):
+        names = self.symbols + ["SPY"]
+        self.manifest["frame_symbols"] = names
+        expected = dict.fromkeys(names, "2026-11-30")
+        observed = {**expected, "S015": "2026-11-27"}
+        self.status["local_eod_quote_audit"] = {
+            "calendar_unverified": ["S200"], "expected_session_by_symbol": expected, "observed_session_by_symbol": observed,
+        }
+        self.status["fx_freshness_audit"] = {"status": "COMPLETE"}
+        self.write_bundle()
+        self.status_path.write_text(json.dumps(self.status))
+        result = audit_shared(self.status_path, self.bundle, self.session, self.observed_at, self.cutoff, self.roster_sha)
+        self.assertEqual(result["status"], "BLOCKED_SHARED_INPUT")
+        self.assertEqual(result["blockers"], {
+            "missing_benchmark_symbols": ["EEM", "EFA"],
+            "unverified_calendar_symbols": ["S200"],
+            "stale_local_sessions": ["S015"],
+        })
+        self.assertEqual(result["ranking"], "NOT_EXECUTED")
+
+    def test_complete_metadata_admits_the_separate_price_and_ranking_stage(self):
+        names = self.symbols + ["SPY", "EFA", "EEM"]
+        self.manifest["frame_symbols"] = names
+        self.descriptor["frame_count"] = len(names)
+        expected = dict.fromkeys(names, "2026-11-30")
+        self.status["local_eod_quote_audit"] = {
+            "calendar_unverified": [], "expected_session_by_symbol": expected, "observed_session_by_symbol": expected,
+        }
+        self.status["fx_freshness_audit"] = {"status": "COMPLETE"}
+        self.write_bundle()
+        self.status_path.write_text(json.dumps(self.status))
+        result = audit_shared(self.status_path, self.bundle, self.session, self.observed_at, self.cutoff, self.roster_sha)
+        self.assertEqual(result["status"], "SHARED_METADATA_CHECKS_PASSED")
+        self.assertEqual(result["ranking"], "NOT_EXECUTED")
 
 
 if __name__ == "__main__":
