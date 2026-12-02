@@ -28,7 +28,7 @@ jobs:
 
   recovered:
     if: github.ref == 'refs/heads/research/atlas-global-alpha-v2-recovered'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
       NUMBA_NUM_THREADS: 2
