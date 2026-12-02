@@ -110,7 +110,7 @@ def ranking(scores,roster):
         top.append(order)
     return rank,top
 
-def simulate(days,names,C,lr,ratio,vol,recent,alpha,rank,top,exposure,s,e,N,trend=False,risk=False):
+def simulate(days,names,C,lr,ratio,vol,recent,alpha,rank,top,exposure,s,e,N,trend=False,risk=False,progressive_mode=False):
     cash=10000.;pos={};loss=[];nav=[];orders=0;stamp=0.;tax_paid=0.;miss=0;stale=0;writeoffs=0;maxweight=0.;exp=[];no_rank=0;spike_blocks=0
     for i in range(s,e+1):
         d=i-1; y=days[i].year; target_exp=float(exposure[d])
@@ -181,12 +181,13 @@ def simulate(days,names,C,lr,ratio,vol,recent,alpha,rank,top,exposure,s,e,N,tren
                 desired={j:gross*target_exp*weight for j,weight in zip(wanted,w)}
             else:
                 desired={j:gross*target_exp/N for j in wanted}
-            is_progressive=(exposure[d] not in (0.,1.)) or (d>0 and exposure[d-1]!=exposure[d])
+            is_progressive=progressive_mode
+            reduction=(d>0 and exposure[d]<exposure[d-1]) or sum(marked(j,v) for j,v in pos.items())>gross*(target_exp+.05)
             if risk or is_progressive:
                 for j in list(pos):
                     if j not in desired:continue
                     p=price(j);diff=marked(j,pos[j])-desired[j]
-                    if np.isfinite(p) and p>0 and diff>=max(100,.05*gross):sell(j,diff/p)
+                    if np.isfinite(p) and p>0 and diff>=max(100,0. if reduction else .05*gross):sell(j,diff/p)
                 for j in wanted:
                     if j not in pos and len(pos)>=N:continue
                     current=marked(j,pos[j]) if j in pos else 0.
@@ -274,7 +275,7 @@ def main(data):
             rank,top=ranking(score,roster)
             for label,s,e in ranges:
                 for N in (5,10,20):
-                    try:r,_=simulate(days,names,C,lr,ratio,vol,recent,alpha,rank,top,ex,s,e,N,trend,risk)
+                    try:r,_=simulate(days,names,C,lr,ratio,vol,recent,alpha,rank,top,ex,s,e,N,trend,risk,ex is progressive)
                     except RuntimeError as err:
                         errs.append(dict(universe=univ,window=label,strategy=nm,positions=N,error=str(err)));continue
                     results.append(dict(universe=univ,window=label,strategy=nm,**r))
@@ -287,7 +288,7 @@ def main(data):
                     for month in range(1,13):
                         s=days.searchsorted(pd.Timestamp(year,month,1));e=days.searchsorted(days[s]+pd.DateOffset(years=3),side='right')-1
                         if e>=len(days) or s<1 or np.mean(available[s-1:e])<.95 or not available[s-1]:continue
-                        try:r,_=simulate(days,names,C,lr,ratio,vol,recent,alpha,rank,top,ex,s,e,5,trend,risk)
+                        try:r,_=simulate(days,names,C,lr,ratio,vol,recent,alpha,rank,top,ex,s,e,5,trend,risk,ex is progressive)
                         except RuntimeError as err:
                             errs.append(dict(universe=univ,strategy=nm,entry=str(days[s]),error=str(err)));continue
                         p=passive_scaled(days,F,ex,s,e)
