@@ -8,7 +8,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import URLError
 from urllib.request import Request, urlopen
-from zipfile import BadZipFile
+from zipfile import BadZipFile, ZipFile
 
 import exchange_calendars as calendars
 import pandas as pd
@@ -99,6 +99,32 @@ def collect_evidence(root: Path, day: date, required: list[str]):
     return load_research_inputs(manifest, day, utc_now())
 
 
+def describe_ranking(ranking: pd.DataFrame, bundle: Path) -> list[dict]:
+    with ZipFile(bundle) as archive:
+        vintage = json.loads(archive.read("manifest.json"))["vintages"][-1]
+    metadata = {entry["symbol"]: (entry, region) for region, group in zip(("us", "world"), vintage[3:5])
+                for entry in group}
+    require(len(metadata) == len(ranking) and set(metadata) == set(ranking.index),
+            "Ranked instruments differ from the shared roster")
+    rows = []
+    for symbol, values in ranking.iterrows():
+        company, region = metadata[symbol]
+        rank = values["rank"]
+        rows.append({
+            "symbol": symbol,
+            "name": company.get("company_name", ""),
+            "country": company.get("country", ""),
+            "sector": company.get("sector", ""),
+            "currency": company.get("currency", ""),
+            "region": region,
+            "rank": int(rank) if pd.notna(rank) else None,
+            "score": float(values["score"]) if pd.notna(rank) else None,
+            "momentum_percentile": float(values["momentum_percentile"]) if pd.notna(values["momentum_percentile"]) else None,
+            "huber_percentile": float(values["huber_percentile"]) if pd.notna(values["huber_percentile"]) else None,
+        })
+    return rows
+
+
 def calculate_signal(day: date) -> dict:
     with tempfile.TemporaryDirectory(prefix="atlas-alpha-live-") as directory:
         root = Path(directory)
@@ -125,6 +151,7 @@ def calculate_signal(day: date) -> dict:
         return {"session": day.isoformat(), "cutoff_utc": cutoff.isoformat(), "computed_at_utc": published.isoformat(),
                 "producer_commit": commit, "archive_sha256": checks["archive_sha256"], "roster_sha256": checks["roster_sha256"],
                 "active_count": len(ranking), "eligible_count": len(eligible), "top": top,
+                "ranking": describe_ranking(ranking, bundle),
                 "confirmed_nse_count": len(checks["nse_closes_confirmed"]), "evidence": checks["research_evidence"]}
 
 
@@ -136,6 +163,21 @@ def save(path: Path, report: dict) -> None:
     Path(stream.name).replace(path)
 
 
+def complete_existing_signal(day: date, frozen: dict, previous: dict | None) -> dict:
+    if "ranking" in frozen:
+        return frozen
+    identity = ("session", "archive_sha256", "roster_sha256", "active_count", "eligible_count", "top")
+    if previous and "ranking" in previous and all(previous[key] == frozen[key] for key in identity):
+        return previous
+    try:
+        current = calculate_signal(day)
+        require(all(current[key] == frozen[key] for key in identity), "Recalculated ranking differs from the frozen signal")
+        return {**frozen, "ranking": current["ranking"], "ranking_verified_at_utc": current["computed_at_utc"],
+                "ranking_evidence": current["evidence"]}
+    except INPUT_ERRORS:
+        return frozen
+
+
 def observe(directory: Path, instant: datetime) -> dict:
     day = closed_session(instant)
     latest = directory / "latest.json"
@@ -144,6 +186,7 @@ def observe(directory: Path, instant: datetime) -> dict:
     archived = directory / "signals" / f"{day}.json"
     if archived.exists():
         signal, _ = read_document(archived)
+        signal = complete_existing_signal(day, signal, previous.get("signal"))
     else:
         try:
             signal = calculate_signal(day)

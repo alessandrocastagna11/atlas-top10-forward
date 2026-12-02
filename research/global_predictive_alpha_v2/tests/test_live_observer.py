@@ -24,7 +24,7 @@ class ObservationTests(unittest.TestCase):
         instant = datetime.fromisoformat("2026-12-02T19:00:00+00:00")
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            signal = {"session": "2026-12-01", "top": [{"symbol": "TEST", "rank": 1}]}
+            signal = {"session": "2026-12-01", "top": [{"symbol": "TEST", "rank": 1}], "ranking": []}
             with patch.object(live, "calculate_signal", return_value=signal) as calc:
                 report = live.observe(root, instant)
                 self.assertEqual(live.observe(root, instant), report)
@@ -50,6 +50,21 @@ class ObservationTests(unittest.TestCase):
             self.assertEqual(waiting["requested_session"], "2026-12-02")
             self.assertEqual(waiting["signal"], signal)
             self.assertFalse((root / "signals/2026-12-02.json").exists())
+
+    def test_existing_reports_use_a_complete_ranking_without_replacing_the_first_signal(self):
+        day = date(2026, 12, 1)
+        frozen = {"session": day.isoformat(), "archive_sha256": "a", "roster_sha256": "b",
+                  "active_count": 300, "eligible_count": 300, "top": [{"symbol": "AAA", "rank": 1}]}
+        recalculated = {**frozen, "ranking": [{"symbol": "AAA", "rank": 1}], "computed_at_utc": "then", "evidence": {}}
+        with patch.object(live, "calculate_signal", return_value=recalculated) as calc:
+            complete = live.complete_existing_signal(day, frozen, None)
+            self.assertEqual(live.complete_existing_signal(day, frozen, complete), complete)
+            calc.assert_called_once_with(day)
+        self.assertNotIn("ranking", frozen)
+        self.assertEqual(complete["ranking"], recalculated["ranking"])
+        self.assertEqual(complete["ranking_verified_at_utc"], "then")
+        with patch.object(live, "calculate_signal", return_value={**recalculated, "archive_sha256": "different"}):
+            self.assertEqual(live.complete_existing_signal(day, frozen, None), frozen)
 
 
 if __name__ == "__main__":
