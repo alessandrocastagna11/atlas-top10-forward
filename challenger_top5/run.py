@@ -16,6 +16,7 @@ SOURCE=ROOT.parent/'confidence_source'/'strict_shadow'/'v4_exact_source'
 sys.path.insert(0,str(SOURCE))
 import live_model as lm
 import run_live as rl
+from paper_epoch import permits
 from shared_inputs import load as load_shared_inputs
 
 START=pd.Timestamp('2026-11-18')
@@ -166,7 +167,9 @@ def holiday_correction(prior, now):
             'superseded_invalid_execution_session':str(old_day)}
 
 def replay(m,cfg,asof,old,signals):
-    if asof<START:return None,[],[]
+    simulation=old.get('simulation')
+    start=pd.Timestamp(simulation['first_decision_session']) if simulation else START
+    if asof<start:return None,[],[]
     original_map=lm.v1._weekly_execution_map
     allowed={}
     missed=[]
@@ -174,6 +177,8 @@ def replay(m,cfg,asof,old,signals):
     # five-week cadence counts only prospectively attested opportunities.
     for execution,decision in original_map(m.features.close_eur.index,START).items():
         key=str(decision.date()); proof=signals.get(key)
+        if not permits(simulation,key,(proof or {}).get('first_recorded_at_utc')):
+            continue
         if not proof or not proof.get('preopen_eligible') or not proof.get('shared_input_sha256'):
             missed.append({'decision':key,'execution':str(execution.date()),'reason':'NO_VERIFIED_SHARED_PREOPEN_PROOF'})
             continue
@@ -204,7 +209,7 @@ def replay(m,cfg,asof,old,signals):
     try:
         result=lm.live_sim.simulate_tax_aware(m.features,m.path_score,m.eligible,m.membership,
             pd.Series(1.,index=m.features.close_eur.index),m.cash_rate,None,cfg,m.raw,
-            str(START.date()),INITIAL,ENGINE,m.tax,weekly_risk_overlay=None,bear_floor=None,
+            str(start.date()),INITIAL,ENGINE,m.tax,weekly_risk_overlay=None,bear_floor=None,
             execution_policy=lm.t9.ExecutionPolicy(name='coreband'+str(lm.inc.CORE_BAND),core_risk_band_weight=lm.inc.CORE_BAND),
             cash_reserve_fraction=.01,name_selector=verified_choose,target_weight_builder=verified_alloc,
             liquidate_on_final_session=False)
@@ -292,9 +297,12 @@ def signal_provenance(signal, current_sha, targets):
 def main():
     now=dt.datetime.now(UTC)
     old=read(STATE,{'engine':ENGINE,'capital_initial_eur':INITIAL,'orders':[],'positions':{},'cash_eur':INITIAL,'nav_net_liquidation_eur':INITIAL})
+    simulation=old.get('simulation')
     status={'engine':ENGINE,'checked_at_utc':now.isoformat(),'paper_only':True,'real_money_orders':0,'status':'PENDING','historical_pit_certified':False,'forward_parity_certified':False,'execution_model':'completed actual local-session bar open with indicative previous-day EUR FX; simulated, not broker fills'}
     try:
         m,meta,cfg,asof,original=load_model()
+        if not permits(simulation,asof,meta['shared_input'].get('recorded_at_utc')):
+            return 0
         status.update({'decision_session':str(asof.date()),'source':meta,'universe_same_hash':True,'shared_input_sha256':meta['shared_input']['sha256'],'shared_input_verified':True,'same_price_dates_and_fx':True,'universe_kind':meta['universe_kind'],'original_nav_eur':original.get('nav_eur')})
         status['source_data_audit']={k:original.get(k) for k in ('local_eod_quote_audit','fx_freshness_audit','cash_rate_audit','multisource_audit','fx_recovery_audit','universe_transition_audit')}
         # Do not revalue a live US holding with yesterday's carried close.
@@ -311,7 +319,11 @@ def main():
         status['quote_freshness']={'status':'US_HOLDINGS_CURRENT',
             'expected_session':str(asof.date()),'checked_us_holdings':
             len([t for t in old.get('positions',{}) if not t.startswith('G::')])}
-        signals={p.stem:read(p) for p in SIGNALS.glob('*.json')}
+        signals={}
+        for path in SIGNALS.glob('*.json'):
+            prior=read(path)
+            if permits(simulation,path.stem,prior.get('first_recorded_at_utc')):
+                signals[path.stem]=prior
         for key,prior in list(signals.items()):
             correction_path=SIGNALS/'calendar_corrections'/(key+'.json')
             corrected=read(correction_path)
@@ -350,8 +362,12 @@ def main():
                 'execution_session':str(execution),'preopen_eligible':preopen,'targets':targets,'candidate_exchange_opens':opens,
                 'roster_sha256':meta['roster_sha256'],'shared_input_sha256':meta['shared_input']['sha256'],'source_commit':subprocess.check_output(['git','-C',str(SOURCE),'rev-parse','HEAD'],text=True).strip()}
         path=SIGNALS/(str(asof.date())+'.json')
-        if not path.exists():write(path,signal)
-        else:signal=signals.get(str(asof.date()),read(path))
+        if not path.exists():
+            write(path,signal)
+        else:
+            signal=signals.get(str(asof.date()),read(path))
+            if not permits(simulation,signal['decision_session'],signal.get('first_recorded_at_utc')):
+                raise ValueError('Existing signal predates the PAPER restart')
         status['current_indicative_targets']=targets
         status['archived_signal_input_sha256']=signal.get('shared_input_sha256')
         status['archived_signal_matches_current_input']=signal.get('shared_input_sha256')==meta['shared_input']['sha256']
@@ -367,6 +383,9 @@ def main():
              'nav_all_holdings_fresh':all(meta.get('ticker_price_dates',{}).get(t)==str(asof.date())
                   for t in state['positions']),
                        'limitation':'Prospective replay with shared as-recorded ACWI cap proxy, preopen proof and conservative all-exchange gate; first-cohort calibration proxy, no certified 2012-2025 parity.'})
+        if simulation:
+            state['simulation']=simulation
+            status['simulation']=simulation
         write(STATE,state)
     except Exception as e:
         status.update({'status':'BLOCKED_NO_NEW_FILL','reason':str(e),'new_orders':0})
