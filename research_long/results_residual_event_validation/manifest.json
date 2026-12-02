@@ -1,0 +1,20 @@
+{
+  "first_adequate": "1972-01-03 00:00:00",
+  "end": "2025-12-10 00:00:00",
+  "input_sha256": {
+    "prices.parquet": "f807b861033e9d50dbd55363859ae1ef088f99d21c391b77817307aff4b795a0",
+    "ff_daily.zip": "96c23b88e651cbfff3740a53f8225e59ee39893371e96385a1d8125ec2cd9c89",
+    "recycled_tickers.csv": "58cf35bc54c5c7d93c5ea60039965bc4293cf8fdfb29bedef0b8aac369c16375",
+    "membership_intervals.parquet": "c6397dfba383aa5eee97caaf6bed2f4a84d6f94224c1988915651086fbe8dd9a"
+  },
+  "limitations": [
+    "USD, total-return adjusted units, no separate dividend withholding; hypothetical gain tax, stamp and losses",
+    "Fama-French market total return proxy, not SPY; close entry for passive vs next observed open for equities",
+    "Dated S&P500 membership, not original Atlas capitalizations; liquid100 uses trailing dollar-volume proxy",
+    "Monthly score uses 12 calendar monthly observations; daily challenger uses 12 trailing non-overlapping 21-session returns",
+    "Conservative writeoff after 20 sessions without observed close; all stale marks and missing opens counted",
+    "Excluding ex-post contributors is diagnostic, not investable",
+    "Daily review can create much larger turnover; no leverage or fixed order cap",
+    "Cohorts overlap, not independent; selected entry years only; no parameter tuning"
+  ]
+}
