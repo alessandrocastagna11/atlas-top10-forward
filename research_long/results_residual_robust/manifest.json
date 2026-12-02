@@ -1,0 +1,33 @@
+{
+  "input_sha256": {
+    "prices.parquet": "f807b861033e9d50dbd55363859ae1ef088f99d21c391b77817307aff4b795a0",
+    "ff_daily.zip": "96c23b88e651cbfff3740a53f8225e59ee39893371e96385a1d8125ec2cd9c89",
+    "recycled_tickers.csv": "58cf35bc54c5c7d93c5ea60039965bc4293cf8fdfb29bedef0b8aac369c16375",
+    "membership_intervals.parquet": "c6397dfba383aa5eee97caaf6bed2f4a84d6f94224c1988915651086fbe8dd9a"
+  },
+  "params": {
+    "window": 252,
+    "min_obs": 200,
+    "huber": 1.345,
+    "iterations": 4,
+    "market_leverage_scale": 4,
+    "spike_threshold": "max(0.15 log return, 8 lagged robust IQR sigma)",
+    "quarantine_sessions": 5,
+    "stock_trend": "SMA200 +/-1%, positive alpha",
+    "correlation_max": 0.75,
+    "correlation_window": 63,
+    "risk_weights": "half equal half inverse vol, capped at min(25%,1.5/N)",
+    "rebalance_band": 0.05,
+    "regime": "binary SMA200 +/-1%, progressive breadth levels .4/.5/.6",
+    "min_order": 100
+  },
+  "limitations": [
+    "Signal spike flags never repair raw prices; true splits/data errors and delisting settlements still require independent audit",
+    "Huber SE is approximate weighted sandwich, not autocorrelation corrected or calibrated probability",
+    "All daily execution uses next observed adjusted close; same-close sizing approximation; USD total return units, hypothetical tax and stamp, no cash yield",
+    "Universe starts at adequate coverage, full period not necessarily identical across universes; actual dates in CSV",
+    "Correlation constraint applies to new entrants, not forced liquidation of existing correlated holdings",
+    "Progressive allocation approximate with trade bands; no formal mean-variance optimization; no hard order cap",
+    "Staggered starts monthly in selected years only, not all sessions; no claim of independent OOS performance"
+  ]
+}
