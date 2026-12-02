@@ -1,0 +1,51 @@
+name: Atlas Residual Protected historical audit
+on:
+  push:
+    branches: ['research/atlas-residual-protected']
+    paths: ['research_long/run_residual_protected.py','.github/workflows/atlas-residual-protected.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: atlas-residual-protected
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/research/atlas-residual-protected'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'numpy==1.26.4' 'pandas==2.2.3' 'pyarrow==18.1.0'
+      - name: Acquire independent historical data
+        run: |
+          mkdir -p /tmp/atlas-residual
+          for f in membership_intervals.parquet prices.parquet recycled_tickers.csv; do
+            curl --fail --location --retry 3 --max-time 300 "https://github.com/Johnbrick123/sp500-data/releases/download/data/$f" -o "/tmp/atlas-residual/$f"
+          done
+          curl --fail --location --retry 3 --max-time 120 'https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip' -o /tmp/atlas-residual/ff_daily.zip
+          sha256sum /tmp/atlas-residual/*
+      - name: Validate syntax and execute
+        run: |
+          python -m py_compile research_long/run_residual_protected.py
+          OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -u research_long/run_residual_protected.py /tmp/atlas-residual
+      - name: Save research output only
+        if: always()
+        run: |
+          if [ -d research_long/results_residual_protected ]; then
+            git config user.name "Atlas research bot"
+            git config user.email "atlas-research@users.noreply.github.com"
+            git add research_long/results_residual_protected
+            if ! git diff --cached --quiet; then
+              git commit -m "Residual Protected independent audit outputs"
+              git push origin HEAD:research/atlas-residual-protected
+            fi
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: residual-protected
+          path: research_long/results_residual_protected
