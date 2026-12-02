@@ -144,7 +144,7 @@ def simulate(days,names,C,O,M,rank,top,count,start,end,N,cap=1.,excluded=(),regi
                 if spend<100:continue
                 p=float(O[t,s]);q=(spend-1)/1.001/p
                 cash-=spend;pos[s]=[q,spend,p,0];orders+=1;fees+=1
-            if cap<1:
+            if cap<1 and (regime is None or regime[t-1]):
                 for s,v in pos.items():
                     p=float(O[t,s])
                     if not np.isfinite(p) or p<=0:continue
@@ -159,15 +159,27 @@ def simulate(days,names,C,O,M,rank,top,count,start,end,N,cap=1.,excluded=(),regi
                 if v[3]>20:
                     # Conservative terminal loss; no assumed delisting recovery/tax credit.
                     pnl_by[s]=pnl_by.get(s,0.)-v[1];del pos[s];writeoffs+=1
-        equity=sum(v[0]*v[2] for v in pos.values());bollo+=equity*.002/252
+        equity=sum(v[0]*v[2] for v in pos.values())
+        # Approximate stamp duty as a daily portfolio expense, not a multi-decade
+        # unpaid liability. Cash first; remaining cost is a proportional haircut
+        # to units (embedded expense approximation, no separate taxable sale).
+        levy=equity*.002/252
+        cash_payment=min(max(0.,cash),levy)
+        cash-=cash_payment
+        if equity>0 and levy>cash_payment:
+            factor=1-(levy-cash_payment)/equity
+            for v in pos.values():v[0]*=factor
+            equity*=factor
+        bollo+=levy
         if cash+equity>0:
             gross_exp.append(equity/(cash+equity))
             if pos:maxweight=max(maxweight,max(v[0]*v[2]/(cash+equity) for v in pos.values()))
-        l=[x.copy() for x in loss];net=cash-bollo
+        l=[x.copy() for x in loss];net=cash
         liq=sorted((v[0]*v[2]*.999-1-v[1],v[0]*v[2]*.999-1) for v in pos.values())
         for gain,proceeds in liq:net+=proceeds-tax(gain,y,l)
         nav.append(max(0.,net))
-        if net<=0:raise RuntimeError('nonpositive NAV')
+        if not np.isfinite(net) or net<=0:
+            raise RuntimeError('nonpositive NAV '+json.dumps(dict(date=str(days[t]),cash=float(cash),equity=float(equity),nav=float(net),stamp_paid=float(bollo),orders=orders,writeoffs=writeoffs,positions={names[k]:[float(x) for x in v] for k,v in pos.items()})))
     for s,v in pos.items():pnl_by[s]=pnl_by.get(s,0.)+v[0]*v[2]*.999-1-v[1]
     contributors=sorted(pnl_by,key=pnl_by.get,reverse=True)
     return metrics(nav,days,start,end,orders,dict(positions=N,cap=cap,exposure=100*float(np.mean(gross_exp)),max_weight=100*maxweight,missing_execution=missing_open,stale_marks=stale_marks,writeoffs=writeoffs,fees=fees,realized_tax=realized,stamp=bollo,top_contributors=';'.join(names[s] for s in contributors[:5]))),contributors,nav
@@ -192,16 +204,34 @@ def passive_filtered(days,F,regime,start,end):
             cash+=proceeds-tx;q=0.;basis=0.;orders+=1
         if not q and desired and cash>=100:
             basis=cash;q=(cash-1)/1.001/p;cash=0.;orders+=1
-        eq=q*p;bollo+=eq*.002/252
-        exposure.append(eq/(eq+cash))
-        l=[x.copy() for x in loss];net=cash-bollo
+        eq=q*p
+        levy=eq*.002/252
+        cash_payment=min(max(0.,cash),levy)
+        cash-=cash_payment
+        if eq>0 and levy>cash_payment:
+            q*=1-(levy-cash_payment)/eq
+            eq=q*p
+        bollo+=levy
+        exposure.append(eq/(eq+cash) if eq+cash>0 else 0.)
+        l=[x.copy() for x in loss];net=cash
         if q:
             proceeds=eq*.999-1;net+=proceeds-tax(proceeds-basis,y,l)
         nav.append(net)
     return metrics(nav,days,start,end,orders,dict(exposure=100*float(np.mean(exposure)),realized_tax=paid,stamp=bollo))
 
+def checked_simulate(label,*args,**kwargs):
+    try:
+        return simulate(*args,**kwargs)
+    except RuntimeError as err:
+        if not str(err).startswith('nonpositive NAV '):raise
+        diagnostic=dict(scenario=label,error=str(err))
+        with (OUT/'invalid_scenarios.jsonl').open('a') as f:f.write(json.dumps(diagnostic)+'\n')
+        print('INVALID SCENARIO',json.dumps(diagnostic),flush=True)
+        return None,None,None
+
 def main(data):
     OUT.mkdir(exist_ok=True)
+    (OUT/'invalid_scenarios.jsonl').write_text('')
     days,names,C,O,V,M,F,coverage,members=load(data)
     valid=np.flatnonzero((coverage>=.95)&(members>=450)&(days>='1972-01-01'))
     if len(valid)==0:raise RuntimeError('No adequately covered dates')
@@ -222,6 +252,7 @@ def main(data):
             for year in sorted(set(days.year)):
                 ii=np.flatnonzero(days.year==year)
                 diag.append(dict(kind=kind,universe=universe,year=int(year),sessions=len(ii),mean_rank_count=float(count[ii].mean()),rank_days=int((count[ii]>=20).sum()),mean_open_coverage=float(np.mean((M[ii]&np.isfinite(O[ii])).sum(axis=1)/np.maximum(members[ii],1))),mean_close_coverage=float(coverage[ii].mean()),risk_on_fraction=float(regime[ii].mean())))
+            pd.DataFrame(diag).to_csv(OUT/'eligibility_audit.csv',index=False)
             for label,a,b in windows:
                 s=max(first,days.searchsorted(a));e=min(last,days.searchsorted(b,side='right')-1)
                 if s>=e or np.min(coverage[s:e+1])<.90:continue
@@ -230,13 +261,18 @@ def main(data):
                 for N in (5,10,20):
                     for protected in (False,True):
                         strategy='residual_protected' if protected else 'residual'
-                        rr,_,nav=simulate(days,names,C,X,M,rank,top,count,s,e,N,regime=regime if protected else None)
+                        rr,_,nav=checked_simulate(f'{kind}/{universe}/{label}/{strategy}/{N}',days,names,C,X,M,rank,top,count,s,e,N,regime=regime if protected else None)
+                        if rr is None:
+                            results.append(dict(kind=kind,universe=universe,window=label,strategy=strategy,positions=N,status='INVALID_NAV'))
+                            continue
                         results.append(dict(kind=kind,universe=universe,window=label,strategy=strategy,**rr))
                         if label=='full':
                             curves.extend(dict(kind=kind,universe=universe,strategy=strategy,positions=N,date=str(d.date()),nav=v) for d,v in zip(days[s:e+1],nav))
                             if N==5:
-                                v,_,_=simulate(days,names,C,X,M,rank,top,count,s,e,N,cap=.30,regime=regime if protected else None)
-                                results.append(dict(kind=kind,universe=universe,window=label,strategy=strategy+'_cap30',**v))
+                                v,_,_=checked_simulate(f'{kind}/{universe}/{label}/{strategy}/{N}/cap30',days,names,C,X,M,rank,top,count,s,e,N,cap=.30,regime=regime if protected else None)
+                                if v is not None:results.append(dict(kind=kind,universe=universe,window=label,strategy=strategy+'_cap30',**v))
+                                else:results.append(dict(kind=kind,universe=universe,window=label,strategy=strategy+'_cap30',positions=N,status='INVALID_NAV'))
+                pd.DataFrame(results).to_csv(OUT/'comparison.csv',index=False)
             # Daily start sensitivity for the primary monthly signal and both regimes.
             if kind=='monthly':
                 for year in (1972,1999,2007,2016,2021):
@@ -244,7 +280,8 @@ def main(data):
                         e=days.searchsorted(days[s]+pd.DateOffset(years=3),side='right')-1
                         if s<first or e>=last or np.min(coverage[s:e+1])<.90 or count[s-1]<20:continue
                         for protected in (False,True):
-                            v,_,_=simulate(days,names,C,X,M,rank,top,count,s,e,5,regime=regime if protected else None)
+                            v,_,_=checked_simulate(f'{kind}/{universe}/cohort/{days[s]}/{protected}/5',days,names,C,X,M,rank,top,count,s,e,5,regime=regime if protected else None)
+                            if v is None:continue
                             bp=passive_filtered(days,F,regime,s,e) if protected else passive(days,F,s,e)
                             phases.append(dict(kind=kind,universe=universe,protected=protected,entry_year=year,excess=v['cagr']-bp['cagr'],**v))
             pd.DataFrame(results).to_csv(OUT/'comparison.csv',index=False)
@@ -254,6 +291,6 @@ def main(data):
             print('DONE',kind,universe,len(results),len(phases),flush=True)
     if phases:
         pd.DataFrame(phases).groupby(['kind','universe','protected','entry_year']).agg(n=('cagr','size'),mean_cagr=('cagr','mean'),min_cagr=('cagr','min'),max_cagr=('cagr','max'),worst_dd=('maxdd','min'),mean_excess=('excess','mean'),win_rate=('excess',lambda x:(x>0).mean())).to_csv(OUT/'cohort_summary.csv')
-    (OUT/'manifest.json').write_text(json.dumps(dict(first_adequate=str(days[first]),end=str(days[last]),input_sha256={p.name:digest(p) for p in data.iterdir() if p.is_file()},regime='SMA200 market total-return index, exit below 0.99 SMA, enter above 1.01 SMA, previous close signal, next observed close execution',limitations=['USD, total-return adjusted units, no separate dividend withholding; hypothetical gain tax, stamp and losses','Fama-French market total return proxy, not SPY; no cash yield','Dated S&P500 membership, not original Atlas capitalizations; liquid100 uses trailing dollar-volume proxy','Monthly score uses 12 calendar monthly observations; daily challenger uses 12 trailing non-overlapping 21-session returns','Conservative writeoff after 20 sessions without observed close; all stale marks and missing executions counted','Same-close sales before buys, fractional shares, no intraday slippage model beyond fixed 10bps','Coverage and signal eligibility are different; audit exposure before trusting results','Cohorts overlap, not independent; selected entry years only; no parameter tuning']),indent=2))
+    (OUT/'manifest.json').write_text(json.dumps(dict(first_adequate=str(days[first]),end=str(days[last]),input_sha256={p.name:digest(p) for p in data.iterdir() if p.is_file()},regime='SMA200 market total-return index, exit below 0.99 SMA, enter above 1.01 SMA, previous close signal, next observed close execution',limitations=['USD, total-return adjusted units, no separate dividend withholding; hypothetical gain tax and losses; stamp modeled as daily paid portfolio expense, cash first then proportional unit haircut without a separate taxable sale','Fama-French market total return proxy, not SPY; no cash yield','Dated S&P500 membership, not original Atlas capitalizations; liquid100 uses trailing dollar-volume proxy','Monthly score uses 12 calendar monthly observations; daily challenger uses 12 trailing non-overlapping 21-session returns','Conservative writeoff after 20 sessions without observed close; all stale marks and missing executions counted','Same-close sales before buys, fractional shares, no intraday slippage model beyond fixed 10bps','Coverage and signal eligibility are different; audit exposure before trusting results','Cohorts overlap, not independent; selected entry years only; no parameter tuning']),indent=2))
 if __name__=='__main__':
     ap=argparse.ArgumentParser();ap.add_argument('data',type=Path);main(ap.parse_args().data)
