@@ -1,0 +1,35 @@
+{
+  "input_sha256": {
+    "prices.parquet": "f807b861033e9d50dbd55363859ae1ef088f99d21c391b77817307aff4b795a0",
+    "ff_daily.zip": "96c23b88e651cbfff3740a53f8225e59ee39893371e96385a1d8125ec2cd9c89",
+    "recycled_tickers.csv": "58cf35bc54c5c7d93c5ea60039965bc4293cf8fdfb29bedef0b8aac369c16375",
+    "membership_intervals.parquet": "c6397dfba383aa5eee97caaf6bed2f4a84d6f94224c1988915651086fbe8dd9a"
+  },
+  "params": {
+    "entry": "top 10%, positive robust alpha, SMA200 +1%, no recent spike",
+    "exit": "rank beyond top 30%, nonpositive alpha or SMA200 -1% for five valid consecutive sessions; membership and zero regime immediate",
+    "regime": "increase after 10 consecutive signals, decrease after 3 except zero exposure and transition to market risk-off immediate",
+    "positions": [
+      5,
+      10
+    ],
+    "max_weight": "trim above 25% towards 20%, minimum 100 currency units",
+    "allocation": "equal target per slot; topups only below 75% of slot with portfolio exposure gap >=5 percentage points",
+    "normal_order_cap": [
+      0,
+      3
+    ],
+    "protective_sales_exempt": true,
+    "correlation_challenger": 0.75
+  },
+  "limitations": [
+    "Same Huber features as Robust V1; no parameter optimization; retrospective model selection, not independent OOS",
+    "PIT-like dated S&P500 membership, not original Atlas global universe; USD, total-return adjusted closes, hypothetical tax and stamp, cash yield zero",
+    "Next observed session close, fractional units and same-close sizing approximation; missing prices not fabricated",
+    "Protective orders bypass cap, including membership exits and concentration reductions; 3 is not a hard cap on all trades",
+    "Target weights/exposure are not hard guarantees; missing prices, drift, min order, limited cash and ordinary cap may prevent targets",
+    "Zero writeoff is a conservative unverified convention after 20 missing sessions; 50% last-mark recovery is arbitrary sensitivity, not actual delisting cash",
+    "Ex post next quote used only in diagnostic audit; no future information in trades",
+    "Cohorts overlap, only 12 starts per selected year; check realized exposure and turnover"
+  ]
+}
