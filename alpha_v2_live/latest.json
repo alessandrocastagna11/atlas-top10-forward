@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "engine": "ATLAS_GLOBAL_PREDICTIVE_ALPHA_V2",
-  "status": "OBSERVING_SIGNALS",
-  "requested_session": "2026-12-01",
+  "status": "WAITING_FOR_INPUT",
+  "requested_session": "2026-12-02",
   "signal": {
     "session": "2026-12-01",
     "cutoff_utc": "2026-12-02T20:03:31.030349+00:00",
@@ -3708,5 +3708,16 @@
     "cash_eur": 10000,
     "orders_total": 0,
     "positions_count": 0
-  }
+  },
+  "simulation": {
+    "request_id": "b2a456e6-b9ba-4dd5-a538-9d8585ae77ec",
+    "created_at": "2026-12-02T20:39:27.712587+00:00",
+    "after_decision_session": "2026-12-01",
+    "first_decision_session": "2026-12-02",
+    "capital_eur": 10000.0,
+    "engine": "alpha",
+    "archived_commit": "45f5b7438bf5bc685e8930d2735d6b8cb1f24183",
+    "archive_tag": "atlas-paper-before-sync-20261202T203927Z-alpha"
+  },
+  "reason": "Nuova osservazione PAPER in attesa della prima seduta ammissibile"
 }

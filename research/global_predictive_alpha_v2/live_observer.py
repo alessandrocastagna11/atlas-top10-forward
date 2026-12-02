@@ -182,6 +182,9 @@ def observe(directory: Path, instant: datetime) -> dict:
     day = closed_session(instant)
     latest = directory / "latest.json"
     previous, _ = read_document(latest) if latest.exists() else ({}, "")
+    simulation = previous.get("simulation")
+    if simulation and day < date.fromisoformat(simulation["first_decision_session"]):
+        return previous
     require(previous.get("requested_session", "") <= day.isoformat(), "Refusing to rewind the observed session")
     archived = directory / "signals" / f"{day}.json"
     if archived.exists():
@@ -194,6 +197,8 @@ def observe(directory: Path, instant: datetime) -> dict:
             report = {"schema": 1, "engine": ENGINE, "status": "WAITING_FOR_INPUT", "requested_session": day.isoformat(),
                       "reason": str(error), "signal": previous.get("signal"), "real_money_authorized": False,
                       "portfolio": {"cash_eur": 10000, "orders_total": 0, "positions_count": 0}}
+            if simulation:
+                report["simulation"] = simulation
             if report != previous:
                 save(latest, report)
             return report
@@ -201,6 +206,8 @@ def observe(directory: Path, instant: datetime) -> dict:
     report = {"schema": 1, "engine": ENGINE, "status": "OBSERVING_SIGNALS", "requested_session": day.isoformat(),
               "signal": signal, "real_money_authorized": False,
               "portfolio": {"cash_eur": 10000, "orders_total": 0, "positions_count": 0}}
+    if simulation:
+        report["simulation"] = simulation
     if report != previous:
         save(latest, report)
     return report
