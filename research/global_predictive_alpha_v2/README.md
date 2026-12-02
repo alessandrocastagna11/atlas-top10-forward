@@ -113,4 +113,6 @@ python -m research.global_predictive_alpha_v2.live_observer
 
 `signal.ranking` contiene tutti i titoli del roster con posizione, score e percentili Momentum e Huber. Posizione e score sono nulli se i dati non bastano per classificare un titolo. Per un segnale già archiviato in formato top 10, il report aggiunge la classifica completa se coincidono seduta, impronte del roster e del pacchetto, copertura e primi dieci risultati. La data e le fonti della verifica aggiuntiva sono in `ranking_verified_at_utc` e `ranking_evidence`.
 
+Quando disponibili, le righe della classifica includono un andamento percentuale sulle ultime 20 chiusure osservate, o meno quando la serie è più breve. La serie è ribasata a zero sulla prima chiusura rettificata in valuta locale e termina sulla chiusura locale verificata per il segnale. La fonte è lo stesso archivio già verificato per il ranking. Il report pubblica variazioni percentuali, con le date effettive, senza valorizzare i prezzi assoluti.
+
 Il workflow `atlas-alpha-v2-observe.yml` gira sui push del solo ramo dedicato, inclusi gli aggiornamenti di `alpha_v2_live/trigger.json`. GitHub Actions esegue le pianificazioni cron dal ramo predefinito. Il runner su questo ramo può quindi essere risvegliato da uno scheduler esterno tramite quel file. Il risultato viene salvato con un unico commit del ramo di osservazione.

@@ -14,10 +14,30 @@ from research.global_predictive_alpha_v2.ranking import rank_as_of
 from research.global_predictive_alpha_v2.recovered.prepare import robust_panel
 from research.global_predictive_alpha_v2.recovered.replay_v2 import kernel, sell_num
 from research.global_predictive_alpha_v2.recovered_audit import audit_recovered
-from research.global_predictive_alpha_v2.shared_ranking import rank_shared, read_price_frame, to_eur
+from research.global_predictive_alpha_v2.shared_ranking import rank_shared, read_price_frame, recent_close_trend, to_eur
 
 
 class RecoveredTests(unittest.TestCase):
+    def test_recent_trend_uses_observed_local_closes_and_the_expected_session(self):
+        sessions = pd.date_range("2026-11-27", periods=5, freq="D")
+        prices = pd.DataFrame({"adj_close": [50.0, 100.0, 55.0, 60.0, 999.0],
+                               "raw_close": [100.0, None, 110.0, 120.0, 999.0],
+                               "quote_unit_scale": [0.01] * 5}, index=sessions)
+        self.assertEqual(recent_close_trend(prices, sessions[3]),
+                         {"first_session": "2026-11-27", "last_session": "2026-11-30",
+                          "changes_pct": [0.0, 10.0, 20.0]})
+        self.assertIsNone(recent_close_trend(prices, sessions[1]))
+        self.assertIsNone(recent_close_trend(prices, sessions[4] + pd.Timedelta(days=1)))
+
+    def test_recent_trend_is_rebased_on_the_last_twenty_closes(self):
+        sessions = pd.date_range("2026-11-01", periods=24, freq="D")
+        closes = list(range(97, 121))
+        prices = pd.DataFrame({"adj_close": closes, "raw_close": closes, "quote_unit_scale": 1.0}, index=sessions)
+        result = recent_close_trend(prices, sessions[-1])
+        self.assertEqual(len(result["changes_pct"]), 20)
+        self.assertEqual(result["first_session"], "2026-11-05")
+        self.assertEqual(result["changes_pct"][0], 0.0)
+
     def test_published_hashes_are_verified_without_claiming_replay(self):
         report = audit_recovered()
         self.assertEqual(len(report["source_files_verified"]), 5)

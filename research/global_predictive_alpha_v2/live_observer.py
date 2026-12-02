@@ -16,7 +16,7 @@ import pandas as pd
 from .preflight import file_sha256, normalized_sha, object_value, read_document, require
 from .recovered_audit import audit_shared
 from .research_inputs import load_research_inputs
-from .shared_ranking import rank_shared
+from .shared_ranking import rank_shared, recent_market_trends
 
 REPOSITORY = "alessandrocastagna11/atlas-top10-forward"
 SOURCE_BRANCH = "atlas-v4-confidence70-live-paper"
@@ -99,7 +99,7 @@ def collect_evidence(root: Path, day: date, required: list[str]):
     return load_research_inputs(manifest, day, utc_now())
 
 
-def describe_ranking(ranking: pd.DataFrame, bundle: Path) -> list[dict]:
+def describe_ranking(ranking: pd.DataFrame, bundle: Path, trends: dict[str, dict]) -> list[dict]:
     with ZipFile(bundle) as archive:
         vintage = json.loads(archive.read("manifest.json"))["vintages"][-1]
     metadata = {entry["symbol"]: (entry, region) for region, group in zip(("us", "world"), vintage[3:5])
@@ -122,6 +122,8 @@ def describe_ranking(ranking: pd.DataFrame, bundle: Path) -> list[dict]:
             "momentum_percentile": float(values["momentum_percentile"]) if pd.notna(values["momentum_percentile"]) else None,
             "huber_percentile": float(values["huber_percentile"]) if pd.notna(values["huber_percentile"]) else None,
         })
+        if symbol in trends:
+            rows[-1]["trend"] = trends[symbol]
     return rows
 
 
@@ -142,6 +144,7 @@ def calculate_signal(day: date) -> dict:
         checks = audit_shared(status, bundle, day, observed, cutoff, roster, evidence)
         require(not checks["blockers"], "Shared input blocked: " + json.dumps(checks["blockers"], sort_keys=True))
         ranking = rank_shared(status, bundle, day, observed, evidence, checks["nse_closes_confirmed"])
+        trends = recent_market_trends(status, bundle, day, observed, checks["nse_closes_confirmed"])
         eligible = ranking.loc[ranking["rank"].notna()]
         require(len(eligible) >= 10, "Fewer than ten securities are rankable")
         published = utc_now()
@@ -151,7 +154,7 @@ def calculate_signal(day: date) -> dict:
         return {"session": day.isoformat(), "cutoff_utc": cutoff.isoformat(), "computed_at_utc": published.isoformat(),
                 "producer_commit": commit, "archive_sha256": checks["archive_sha256"], "roster_sha256": checks["roster_sha256"],
                 "active_count": len(ranking), "eligible_count": len(eligible), "top": top,
-                "ranking": describe_ranking(ranking, bundle),
+                "ranking": describe_ranking(ranking, bundle, trends),
                 "confirmed_nse_count": len(checks["nse_closes_confirmed"]), "evidence": checks["research_evidence"]}
 
 

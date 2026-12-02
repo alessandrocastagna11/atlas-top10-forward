@@ -45,13 +45,50 @@ def to_eur(frame: pd.DataFrame, per_euro: pd.Series | None, expected_day: pd.Tim
     return eur
 
 
+def local_sessions(status: dict, session: date, nse_confirmed: list[str] | None) -> dict:
+    return {**status["local_eod_quote_audit"]["expected_session_by_symbol"],
+            **dict.fromkeys(nse_confirmed or [], session.isoformat())}
+
+
+def recent_close_trend(frame: pd.DataFrame, expected_day: pd.Timestamp) -> dict | None:
+    """Rebase up to 20 actual closes in listing currency, without publishing prices."""
+    history = frame.loc[:expected_day]
+    adjusted = history["adj_close"].astype(float) * history["quote_unit_scale"].astype(float)
+    raw = history["raw_close"].astype(float)
+    observed = adjusted.loc[np.isfinite(adjusted) & adjusted.gt(0) & np.isfinite(raw) & raw.gt(0)].tail(20)
+    if len(observed) < 2 or observed.index[-1] != expected_day:
+        return None
+    change = (100 * (observed / observed.iloc[0] - 1)).round(6)
+    if not np.isfinite(change).all():
+        return None
+    return {"first_session": observed.index[0].date().isoformat(),
+            "last_session": expected_day.date().isoformat(), "changes_pct": change.tolist()}
+
+
+def recent_market_trends(status_path: Path, bundle: Path, session: date, observed_at: datetime,
+                         nse_confirmed: list[str] | None = None) -> dict[str, dict]:
+    """Read display trends from the same preflight-verified market snapshot."""
+    status, _ = read_document(status_path)
+    expected = local_sessions(status, session, nse_confirmed)
+    as_of = pd.Timestamp(session)
+    trends = {}
+    with ZipFile(bundle) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+        numbers = {symbol: i for i, symbol in enumerate(manifest["frame_symbols"])}
+        for symbol in status["universe_transition_audit"]["active_symbols"]:
+            frame = read_price_frame(archive, numbers[symbol], symbol, as_of, observed_at)
+            trend = recent_close_trend(frame, pd.Timestamp(expected[symbol]))
+            if trend is not None:
+                trends[symbol] = trend
+    return trends
+
+
 def rank_shared(status_path: Path, bundle: Path, session: date, observed_at: datetime,
                 evidence: ResearchInputs | None = None, nse_confirmed: list[str] | None = None) -> pd.DataFrame:
     """Rank the expanded roster after the archive, calendar and benchmark checks."""
     status, _ = read_document(status_path)
     roster = sorted(status["universe_transition_audit"]["active_symbols"])
-    expected = {**status["local_eod_quote_audit"]["expected_session_by_symbol"],
-                **dict.fromkeys(nse_confirmed or [], session.isoformat())}
+    expected = local_sessions(status, session, nse_confirmed)
     fx_audit = status["fx_audit"]
     as_of = pd.Timestamp(session)
     with ZipFile(bundle) as archive:
