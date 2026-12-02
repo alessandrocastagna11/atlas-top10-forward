@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 from live_model import HERE,ENGINE,INITIAL
 from paper_reporting import ORDER_FIELDS,write_report
 from holding_policy import flex35, policy_metadata
+from paper_epoch import permits
 from review_calendar import review_slot,next_full_review,processed_review_weeks,POLICY as REVIEW_POLICY
 
 UTC=dt.timezone.utc
@@ -519,12 +520,21 @@ def run(now=None):
     frozen_first=load(PREOPEN/(FIRST_DECISION+"_proposal.json"),{}) or {}
     published=load(STATUS,{}) or {}
     previous=load(STATE,{}) or {}
+    simulation=previous.get("simulation")
+    if simulation:
+        if previous.get("real_money_authorized") is not False or previous.get("execution_adapter")!=POLICY:
+            raise ValueError("Invalid restarted PAPER account")
+        if not quote.get("close_eur") or not permits(simulation,quote.get("decision_session"),quote.get("recorded_at_utc")):
+            published.update(status="WAITING_POST_RESET_SESSION", portfolio_account_status="WAITING_POST_RESET_SESSION",
+                             simulation=simulation, paper_orders_new=0, new_orders=0)
+            save(STATUS,published)
+            return published
     sig=load(PREOPEN/(FIRST_DECISION+".json"),{}) or {}
-    if not sig.get("market_data_first_observed_before_open"):
+    if not simulation and not sig.get("market_data_first_observed_before_open"):
         raise ValueError("First original decision lacks timely pre-open provenance")
-    if frozen_first.get("decision_session")!=FIRST_DECISION and not previous.get("orders"):
+    if not simulation and frozen_first.get("decision_session")!=FIRST_DECISION and not previous.get("orders"):
         raise ValueError("No immutable opening proposal for 2026-11-09")
-    if not previous.get("orders"):
+    if not simulation and not previous.get("orders"):
         # Initial run explicitly uses the preserved original decision weights
         # and previous day's close AFTER the actual US open on START.
         if now.date()<START:raise ValueError("Paper start date not yet reached")
@@ -546,7 +556,7 @@ def run(now=None):
     before=len(state["orders"])
     # The first signal was recorded BEFORE the exchange opening. Preserve its
     # selected tickers, never revise them using a post-open score recomputation.
-    if FIRST_DECISION not in state["processed_decision_dates"]:
+    if not simulation and FIRST_DECISION not in state["processed_decision_dates"]:
         candidates=frozen_first["possible_candidates"]
         frozen=set(sig.get("preopen_selected_symbols",[]))
         if not frozen:raise ValueError("Frozen original shortlist missing")
@@ -583,6 +593,8 @@ def run(now=None):
         current_proposal=load(dated_file,{})
         if current_proposal.get("decision_session")!=decision:
             raise ValueError("Dated original model proposal does not match its filename: "+decision)
+        if not permits(simulation,decision,current_proposal.get("first_recorded_at_utc")):
+            continue
         # Never trade from an unobservably old or incomplete price feed. A
         # missed review remains pending until a completed post-decision close.
         source_session=quote.get("decision_session","")
@@ -759,6 +771,8 @@ def run(now=None):
        "reason":"Execution is ASSUMED at previous complete close, not verified market fill.",
        "holdings_summary":[{"ticker":p["ticker"],"market_value_eur":p["market_value_eur"]}
                            for p in port["holdings"]]})
+    if simulation:
+        published["simulation"]=simulation
     save(STATUS,published)
     write_report(ROOT,published,port,state["orders"])
     # Put the caveat on the first screen of the human-readable report.
