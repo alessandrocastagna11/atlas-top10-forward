@@ -99,3 +99,16 @@ Le voci ammesse sono `EFA`, `EEM` e `NSE_CM`. EFA ed EEM integrano soltanto seri
 2. Misurare separatamente il passaggio a USA100 più non-USA200. Verificare calendari, prezzi segnale/esecuzione/valorizzazione, FX, corporate actions e riconciliazione del registro. La disponibilità del pacchetto è uno dei controlli, insieme alla validità della singola osservazione.
 3. Eseguire sensibilità e confronti a parità di ipotesi in ambiente di ricerca. Fissare serie, benchmark e perimetro di valutazione prima della revisione dei risultati.
 4. Predisporre un ramo PAPER e l'aggancio al report giornaliero unico dopo la revisione economica e operativa. Configurazioni, portafogli e registri dei motori esistenti sono fuori dal perimetro di questo ramo.
+
+## Osservazione con dati correnti
+
+Il ramo dedicato `atlas-global-alpha-v2-live-paper` usa il ranking recuperato sull'ultima seduta XNYS conclusa. L'osservatore legge uno snapshot Confidence70 fissato a un commit e convalida i prezzi di chiusura, il cambio e il roster. Se necessarie acquisisce le serie EFA ed EEM e il bollettino NSE. Pubblica solo la classifica sintetica e le impronte delle fonti. Le risposte dei fornitori restano temporanee.
+
+```sh
+python -m pip install -r research/global_predictive_alpha_v2/live-requirements.txt
+python -m research.global_predictive_alpha_v2.live_observer
+```
+
+`alpha_v2_live/latest.json` è il report usato da Atlas Android. Il conto virtuale è inizializzato con 10.000 euro. In questa fase si registrano i segnali e si attende la validazione delle esecuzioni e della contabilità prima di simulare ordini. Se manca la nuova seduta, lo stato è `WAITING_FOR_INPUT` e la data separata dell'ultima classifica disponibile rimane visibile. Il primo segnale verificato di ogni seduta è conservato sotto `alpha_v2_live/signals`. Il runner rifiuta di retrocedere rispetto all'ultima seduta richiesta.
+
+Il workflow `atlas-alpha-v2-observe.yml` gira sui push del solo ramo dedicato, inclusi gli aggiornamenti di `alpha_v2_live/trigger.json`. GitHub Actions esegue le pianificazioni cron dal ramo predefinito. Il runner su questo ramo può quindi essere risvegliato da uno scheduler esterno tramite quel file. Il risultato viene salvato con un unico commit del ramo di osservazione.

@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "engine": "ATLAS_GLOBAL_PREDICTIVE_ALPHA_V2",
+  "status": "OBSERVING_SIGNALS",
+  "requested_session": "2026-12-01",
+  "signal": {
+    "session": "2026-12-01",
+    "cutoff_utc": "2026-12-02T20:03:31.030349+00:00",
+    "computed_at_utc": "2026-12-02T20:03:37.708993+00:00",
+    "producer_commit": "04756938059c8130cd8f6042b0b81dec81edcd4f",
+    "archive_sha256": "a73c5ac0d37ff123c7f0fbb35eb921e564f98805bc9cadca35d3b192754a55ac",
+    "roster_sha256": "d590974e72854ef879e28f3073a27c81f925bfcd89665e6b7ba2fb8d9859700b",
+    "active_count": 300,
+    "eligible_count": 300,
+    "top": [
+      {
+        "symbol": "EQNR.OL",
+        "rank": 1,
+        "score": 0.98
+      },
+      {
+        "symbol": "SU.TO",
+        "rank": 2,
+        "score": 0.9666666666666666
+      },
+      {
+        "symbol": "COP",
+        "rank": 3,
+        "score": 0.9633333333333334
+      },
+      {
+        "symbol": "CNQ.TO",
+        "rank": 4,
+        "score": 0.9566666666666667
+      },
+      {
+        "symbol": "O39.SI",
+        "rank": 5,
+        "score": 0.9566666666666667
+      },
+      {
+        "symbol": "6098.T",
+        "rank": 6,
+        "score": 0.95
+      },
+      {
+        "symbol": "XOM",
+        "rank": 7,
+        "score": 0.9450000000000001
+      },
+      {
+        "symbol": "CVX",
+        "rank": 8,
+        "score": 0.9433333333333334
+      },
+      {
+        "symbol": "CVE.TO",
+        "rank": 9,
+        "score": 0.9383333333333334
+      },
+      {
+        "symbol": "TD.TO",
+        "rank": 10,
+        "score": 0.9299999999999999
+      }
+    ],
+    "confirmed_nse_count": 11,
+    "evidence": {
+      "EEM": {
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/EEM?interval=1d&period1=1726963200&period2=1796169600",
+        "sha256": "519441e3e6c8f0b2e069cad230f377c5d95122e53038427e617dde331834c046",
+        "observed_at_utc": "2026-12-02T20:03:26.006981+00:00"
+      },
+      "EFA": {
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/EFA?interval=1d&period1=1726963200&period2=1796169600",
+        "sha256": "7a2d30406164cb700cee027cddc24c3467c7f9870809ebce75c0584a9e37cffb",
+        "observed_at_utc": "2026-12-02T20:03:26.438632+00:00"
+      },
+      "NSE_CM": {
+        "url": "https://archives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_20261201_F_0000.csv.zip",
+        "sha256": "4b6347249888278c4aada8927d466c95098bd3010eba1fc824706686a9fd521d",
+        "observed_at_utc": "2026-12-02T20:03:30.980160+00:00"
+      }
+    }
+  },
+  "real_money_authorized": false,
+  "portfolio": {
+    "cash_eur": 10000,
+    "orders_total": 0,
+    "positions_count": 0
+  }
+}
