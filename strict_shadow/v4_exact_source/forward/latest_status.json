@@ -7,7 +7,7 @@
     "sha256": "a51ad586b52f5bd17547f3e918efa7553afd3d892a159721c8658ce916dfb9cf",
     "status": "REFRESHED"
   },
-  "checked_at_utc": "2026-12-02T17:50:26.881555+00:00",
+  "checked_at_utc": "2026-12-02T18:11:50.782586+00:00",
   "completed_deferred_rotation_count": 0,
   "daily_performance_basis": "UNIQUE_EXCHANGE_CLOSE_SESSION_AFTER_FX_REVISIONS",
   "daily_performance_revision_guard": true,
@@ -150,6 +150,7 @@
       "ticker": "MRK"
     }
   ],
+  "immutable_historical_proposal_preserved": "2026-12-01",
   "indicative_order_test": {
     "actual_fills": 0,
     "decision_session": "2026-12-01",
@@ -158,7 +159,7 @@
   },
   "invested_eur": 3579.8461,
   "last_order_execution_mode": "FROZEN_ORIGINAL_SIGNAL_PREVIOUS_COMPLETED_CLOSE_PROXY",
-  "last_report_recorded_at_utc": "2026-12-02T17:51:23.456407+00:00",
+  "last_report_recorded_at_utc": "2026-12-02T18:12:53.411290+00:00",
   "last_valuation_session": "2026-12-01",
   "latest_available_roster_recorded_date": "2026-12-01",
   "local_eod_quote_audit": {
@@ -865,7 +866,7 @@
         "status": "NOT_ENABLED"
       }
     },
-    "recorded_at_utc": "2026-12-02T17:50:26.881555+00:00",
+    "recorded_at_utc": "2026-12-02T18:11:50.782586+00:00",
     "schema": 1,
     "status": "AUDITED"
   },
@@ -878,14 +879,15 @@
     "any_market_preopen_eligible": false,
     "candidate_count": 300,
     "cutoff_utc": "2026-12-02T14:00:00+00:00",
-    "decision_model_sha256": "325ce49dd3c46a84708ff2a0d454bb73a3b5a2dfbe0d20fdaa5c10b824e8dd33",
+    "decision_model_sha256": "17374f23c338049f3b69cc4da18629f46c52a0c8402196ef3bfa073f914fa326",
     "decision_session": "2026-12-01",
     "earliest_open_utc": "2026-12-02T14:30:00+00:00",
     "engine_id": "ATLAS_UNIFIED_REGION_ROTATE_V4_CONFIDENCE_BETA070_2026-10-07",
     "exchange_execution_policy": "PER_SYMBOL_NEXT_UNOBSERVED_OPEN",
     "execution_session": "2026-12-02",
     "market_data_first_observed_before_open": false,
-    "model_source_sha256": "149338ad69ec783ea4bbd195fc82c7e08cce94af9ad7a36d7550590da2a4849a",
+    "model_source_sha256": "b3492bb9b8d465ff11f9331813665fcb38f2dcf16306ed91242e4ecbea6eaa35",
+    "not_authorized_for_original_past_open": true,
     "per_symbol_exchange_plan": {
       "CB": {
         "attested_before_first_candidate_open": false,
@@ -1080,11 +1082,13 @@
       "LMT",
       "UNP"
     ],
-    "produced_at_utc": "2026-12-02T17:50:26.881555+00:00",
-    "risk_state": 0.4771704797674608,
+    "prior_sha256": "325ce49dd3c46a84708ff2a0d454bb73a3b5a2dfbe0d20fdaa5c10b824e8dd33",
+    "produced_at_utc": "2026-12-02T18:11:50.782586+00:00",
+    "recomputed_sha256": "17374f23c338049f3b69cc4da18629f46c52a0c8402196ef3bfa073f914fa326",
+    "risk_state": 0.47717048468398526,
     "roster_sha256": "d590974e72854ef879e28f3073a27c81f925bfcd89665e6b7ba2fb8d9859700b",
     "signal_published": true,
-    "status": "SIGNAL_PUBLISHED_ALL_EXECUTIONS_DEFERRED"
+    "status": "SIGNAL_REVISION_AFTER_FIRST_OPEN_REQUIRES_FRESH_PROOF"
   },
   "orders_cumulative": 4,
   "ordinary_rotation_min_hold_calendar_days": 35,
@@ -1284,22 +1288,23 @@
     "2026-11-23",
     "2026-11-30"
   ],
+  "proposal_revised_after_recording": true,
   "proxy_ledger_unchanged": true,
   "real_money_orders": 0,
   "reason": "Execution is ASSUMED at previous complete close, not verified market fill.",
   "review_calendar_policy": "FIRST_ACTUAL_US_SESSION_OF_ANCHORED_WEEK_V1",
   "risk_universe_fidelity": "ETF_ACWI_AS_RECORDED_OR_VENDOR_MARKETCAP_PROXY_NOT_HISTORICAL_PIT",
   "shared_input": {
-    "bytes": 12283212,
+    "bytes": 12288476,
     "decision_session": "2026-12-01",
     "frame_count": 383,
     "lossless_roundtrip_verified": true,
     "path": "shared_inputs/latest.zip",
-    "recorded_at_utc": "2026-12-02T17:50:26.881555+00:00",
+    "recorded_at_utc": "2026-12-02T18:11:50.782586+00:00",
     "roster_recorded_date": "2026-12-01",
     "roster_sha256": "d590974e72854ef879e28f3073a27c81f925bfcd89665e6b7ba2fb8d9859700b",
     "schema": 1,
-    "sha256": "d5a14db5987b70dc7d16d55b5636281a72b719294975894e11eb1719c0eb5233"
+    "sha256": "a73c5ac0d37ff123c7f0fbb35eb921e564f98805bc9cadca35d3b192754a55ac"
   },
   "shared_input_status": "PUBLISHED_LOSSLESS",
   "short_history_excluded_from_daily_universe": [
@@ -1308,7 +1313,7 @@
   "signal_engine_error": null,
   "signal_engine_status": "SIGNAL_READY",
   "signal_published": true,
-  "signal_status": "SIGNAL_PUBLISHED_ALL_EXECUTIONS_DEFERRED",
+  "signal_status": "SIGNAL_REVISION_AFTER_FIRST_OPEN_REQUIRES_FRESH_PROOF",
   "source": {
     "active_roster_names": 300,
     "cash_rate_audit": {
@@ -2080,7 +2085,7 @@
       "RTX": "2026-12-01",
       "SBUX": "2026-12-01",
       "SCHW": "2026-12-01",
-      "SNDK": "2026-11-19",
+      "SNDK": "2026-12-01",
       "SO": "2026-12-01",
       "SPGI": "2026-12-01",
       "STX": "2026-12-01",
@@ -2470,21 +2475,21 @@
   "tax_simulator": "FROZEN_T9_WITH_TERMINAL_LIQUIDATION_DISABLED",
   "universe_lock_recorded_date": "2026-11-05",
   "universe_market_cap_pit_certified": false,
-  "universe_observed_capture_at_utc": "2026-12-02T17:50:03.785577+00:00",
+  "universe_observed_capture_at_utc": "2026-12-02T18:11:22.576253+00:00",
   "universe_observed_capture_day": "2026-12-02",
   "universe_observed_is_historical_pit": false,
-  "universe_observed_marketcap_nonusa_count": 320,
+  "universe_observed_marketcap_nonusa_count": 319,
   "universe_observed_marketcap_ready": true,
-  "universe_observed_marketcap_usa_count": 391,
+  "universe_observed_marketcap_usa_count": 392,
   "universe_observed_match_methods": {
     "CURATED_ISSUER_ALIAS_AND_COUNTRY": 10,
-    "EXACT_TICKER_AND_COUNTRY": 603,
+    "EXACT_TICKER_AND_COUNTRY": 604,
     "REVIEWED_EXACT_TICKER_NAME_DIFFERENT_DOMICILE": 4,
-    "UNIQUE_NORMALIZED_ISSUER_NAME_AND_COUNTRY": 94
+    "UNIQUE_NORMALIZED_ISSUER_NAME_AND_COUNTRY": 93
   },
   "universe_observed_nonusa_fragile": false,
   "universe_observed_nonusa_quality": "QUALIFIED_WITH_NONUSA_REPLACEMENT_BUFFER",
-  "universe_observed_nonusa_spare_count": 120,
+  "universe_observed_nonusa_spare_count": 119,
   "universe_policy": "DAILY_CAUSAL_AS_RECORDED_ROSTERS_WITH_GAP_REPLAY",
   "universe_transition_audit": {
     "activation_not_before": "2026-11-30",
