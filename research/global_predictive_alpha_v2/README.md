@@ -2,19 +2,19 @@
 
 ## Stato
 
-Implementati il controllo della baseline recuperata e l'adattatore di sola lettura per il ranking di ricerca. La classifica del 1° dicembre 2026 è stata calcolata sui 300 titoli dell'universo ampliato. L'attivazione PAPER richiede un replay indipendente, la validazione dei prezzi e del calendario, la riconciliazione contabile e una revisione esplicita. Il workflow di questo ramo esegue test con fixture sintetiche.
+Implementati il controllo della baseline recuperata e l'adattatore di sola lettura per il ranking di ricerca. La classifica del 1° dicembre 2026 è stata calcolata sui 300 titoli dell'universo ampliato. L'attivazione PAPER richiede un replay indipendente, la validazione dei prezzi e del calendario, la riconciliazione contabile e una revisione esplicita. Il workflow di questo ramo esegue i test con fixture sintetiche e il replay storico del seed congelato pubblicato.
 
 ### Origine della strategia
 
-Il commit `166747349ca356bd7e8957086f6c84f99e6f745d` fornisce i sorgenti recuperati, la configurazione `risk=free`, gli hash e il confronto storico. Il manifest riporta una parità ottenuta durante il recupero. Il dataset privato necessario per ripeterla in questo workspace è ancora indisponibile. [Materiale recuperato](recovered/README.md)
+Il commit `166747349ca356bd7e8957086f6c84f99e6f745d` fornisce i sorgenti recuperati, la configurazione `risk=free`, gli hash e il confronto storico. Il manifest riporta una parità ottenuta durante il recupero. Il seed ridotto esatto è ora nel ramo in 47 blocchi binari verificabili, senza necessità di allegati esterni. Il pannello derivato riproduce la baseline; gli archivi raw restano separati. [Materiale recuperato](recovered/README.md)
 
-Il CSV recuperato riporta un CAGR del 14,958286%, un drawdown massimo del −30,313418% e 604 ordini nel periodo completo. In quella tabella il confronto SPY usa esposizione allineata e rendimento lordo. Per verificare anche il dato SPY buy and hold netto della specifica servono la sua serie e le sue ipotesi contabili.
+Il CSV recuperato riporta un CAGR del 14,958286%, un drawdown massimo del −30,313418% e 604 ordini nel periodo completo. In quella tabella il confronto SPY usa esposizione allineata e rendimento lordo. La serie e i risultati del confronto ETF/SPY precedente sono ora archiviati in `recovered/reference/`; la loro verifica indipendente richiede l'audit delle ipotesi contabili.
 
 ```sh
 python -m research.global_predictive_alpha_v2.recovered_audit baseline
 ```
 
-Il comando verifica gli SHA-256 dei cinque file indicati dal manifest e del CSV pubblicato. L'opzione `--seed /percorso/Atlas_V2_Replay_Seed.npz` verifica anche dimensione e SHA-256 del file privato. Per ripetere il confronto esatto delle 3.478 righe NAV usare i comandi in `recovered/README.md` con Python 3.13.5 e le versioni dichiarate. Il seed verifica il replay numerico. La verifica indipendente dei prezzi raw e dei cambi richiede gli archivi originali.
+Il comando verifica gli SHA-256 dei cinque file indicati dal manifest e del CSV pubblicato. L'opzione `--seed` verifica anche dimensione e SHA-256 del seed ricostruito. Per eseguire il replay completo direttamente dal checkout, usare `python research/global_predictive_alpha_v2/recovered/run_frozen_replay.py` dopo aver installato le dipendenze dichiarate. Per ripetere il confronto esatto delle 3.478 righe NAV usare i comandi in `recovered/README.md` con Python 3.13.5 e le versioni dichiarate. Il seed verifica il replay numerico. La verifica indipendente dei prezzi raw e dei cambi richiede gli archivi originali.
 
 ## Verificare i file del backtest originale
 

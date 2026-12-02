@@ -29,7 +29,7 @@ jobs:
   recovered:
     if: github.ref == 'refs/heads/research/atlas-global-alpha-v2-recovered'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 30
     env:
       NUMBA_NUM_THREADS: 2
     steps:
@@ -45,3 +45,12 @@ jobs:
         run: |
           python -m research.global_predictive_alpha_v2.recovered_audit baseline
           python -m unittest discover -s research/global_predictive_alpha_v2/tests -p test_recovered.py -v
+      - name: Replay original frozen seed and verify exact historical outputs
+        run: python research/global_predictive_alpha_v2/recovered/run_frozen_replay.py
+      - name: Preserve historical replay results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-alpha-v2-frozen-replay
+          path: research/global_predictive_alpha_v2/recovered/replay_check/results/
+          if-no-files-found: warn
