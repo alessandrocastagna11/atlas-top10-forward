@@ -16,12 +16,12 @@
     },
     "CORE": {
       "basis_eur": 498.7506246876562,
-      "cash_eur": 0,
+      "cash_eur": 125.0,
       "units": 3.9381786719401517
     },
     "SATELLITE": {
       "basis_eur": 0.0,
-      "cash_eur": 500.0,
+      "cash_eur": 625.0,
       "units": 0.0
     }
   },
@@ -57,15 +57,21 @@
       "session": "2026-11-20"
     }
   ],
-  "cash_eur": 500.0,
-  "contributions": [],
+  "cash_eur": 750.0,
+  "contributions": [
+    {
+      "amount_eur": 250.0,
+      "date": "2026-12-01",
+      "mode": "VIRTUAL_PAC_CONTRIBUTION"
+    }
+  ],
   "data_digest": null,
-  "last_deposit_month": "2026-11",
-  "last_price_session": "2026-11-30",
-  "last_processed_session": "2026-11-30",
+  "last_deposit_month": "2026-12",
+  "last_price_session": "2026-12-01",
+  "last_processed_session": "2026-12-01",
   "last_quotes": {
-    "BOND": 116.88999938964844,
-    "EQUITY": 128.6999969482422
+    "BOND": 116.76000213623047,
+    "EQUITY": 129.97500610351562
   },
   "last_status": "SIGNAL_PRECOMMITTED_FOR_FUTURE_CLOSE",
   "mode": "PAPER_ONLY_ORIGINAL_V23",
@@ -239,6 +245,19 @@
       "source_status": "OBSERVED_COMPLETED_EUR_ETF_CLOSE",
       "twr_day_pct": 0.589358,
       "twr_index": 1.0068245871
+    },
+    {
+      "bond_eur": 0.0,
+      "cash_eur": 750.0,
+      "contribution_eur": 250.0,
+      "date": "2026-12-01",
+      "drawdown_pct": 0.0,
+      "equity_eur": 511.8648,
+      "holdings_eur": 511.8648,
+      "nav_eur": 1261.84303,
+      "source_status": "OBSERVED_COMPLETED_EUR_ETF_CLOSE",
+      "twr_day_pct": 0.498442,
+      "twr_index": 1.0118430232
     }
   ],
   "orders": [
@@ -259,7 +278,22 @@
       "units": 3.9381786719
     }
   ],
-  "pending": null,
+  "pending": {
+    "created_at_utc": "2026-12-02T12:25:48.391442+00:00",
+    "decision_session": "2026-12-01",
+    "input_session": "2026-12-01",
+    "policy": "NEXT_COMPLETED_SESSION_CLOSE_PRECOMMITTED_PAPER",
+    "proposed_orders": [
+      {
+        "kind": "STRATEGIC",
+        "pac_only": true,
+        "reason": "V23_CORE_IN",
+        "side": "BUY",
+        "sleeve": "CORE"
+      }
+    ],
+    "signal_method": "ATLAS_V23_OCT_01_2026_ORIGINAL_LIVE_UNMODIFIED"
+  },
   "schema": 2,
   "signal_history": [
     {
@@ -791,7 +825,51 @@
         "term_spread": 2.438108801230893
       },
       "target_equity_fraction": 0.5
+    },
+    {
+      "bull": true,
+      "core_in": true,
+      "data_mode": "OBSERVED_EQUITY_ETF_EOD",
+      "decision_session": "2026-12-01",
+      "defensive": {
+        "momentum_126": 0.00672529,
+        "recommendation": "BOND",
+        "source": "OBSERVED_BOND_ADJUSTED_CLOSE",
+        "ticker": "CSBGE3.MI"
+      },
+      "equity_eod": 129.97500610351562,
+      "fast10_pct": 2.2781,
+      "market_drawdown_pct": -1.7202,
+      "method": "ATLAS_V23_OCT_01_2026_ORIGINAL_LIVE_UNMODIFIED",
+      "original_live_sha256": "703e4ecc9509ec8278ecd39e008cdc12f53091cdf8c833e3f7aadc4032cb196e",
+      "pending_original_actions": [],
+      "satellite_in": false,
+      "signal_ticker": "EUNL.DE",
+      "state_label": "CORE_ONLY",
+      "stress": {
+        "breadth": true,
+        "breadth_healthy": 1,
+        "credit": false,
+        "credit_change_3m": -0.040000000000000924,
+        "credit_p80": 1.042,
+        "credit_spread": 0.4399999999999995,
+        "missing_inputs": [
+          "FRED_AAA",
+          "FRED_BAA",
+          "FRED_GS10",
+          "FF_RF",
+          "FF_BREADTH_3M"
+        ],
+        "month": "2026-11",
+        "observed_macro_month": "2026-09",
+        "rates": false,
+        "score": 1,
+        "source": "CARRIED_OBSERVED_2026-09",
+        "term_p20": -0.89022352948323,
+        "term_spread": 2.438108801230893
+      },
+      "target_equity_fraction": 0.5
     }
   ],
-  "stamp_accrued_eur": 0.018995444709103353
+  "stamp_accrued_eur": 0.021770768898015058
 }
