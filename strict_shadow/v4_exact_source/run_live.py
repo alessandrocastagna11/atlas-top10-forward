@@ -652,9 +652,13 @@ def main(now=None):
     status.setdefault('orders_cumulative',len(old.get('orders',[])))
     status.setdefault('new_orders',0)
     status.setdefault('min_hold_calendar_days',35)
-    status.update(policy_metadata(status.get('decision_session')))
-    status.setdefault('nav_eur',portfolio.get('nav_net_liquidation_eur',10000.))
     status['portfolio_report_session']=portfolio.get('valuation_session')
+    # A provider failure can occur before the decision session is known.
+    # Report the policy of the last verified portfolio in that case.
+    policy_session = status.get('decision_session') or status['portfolio_report_session']
+    status.update(policy_metadata(policy_session))
+    status['holding_policy_reference_session'] = policy_session
+    status.setdefault('nav_eur',portfolio.get('nav_net_liquidation_eur',10000.))
     if not STATE.is_file():
         write_json(STATE,{'schema_version':1,'engine_id':ENGINE,'portfolio':'EXACT_V4_ORIGINAL_35DAY_PAPER',
                           'initial_cash_eur':INITIAL,'orders':[],'latest_nav_eur':10000.,
