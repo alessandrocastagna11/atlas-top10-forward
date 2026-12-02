@@ -11,10 +11,11 @@ from .preflight import (
     PreflightError, file_sha256, normalized_sha, object_value, read_document, require,
     session_date, symbol_list, timestamp, verify_shared_input,
 )
+from .research_inputs import BENCHMARK, ResearchInputs, confirmed_nse_closes, load_research_inputs
 
 
 RECOVERED = Path(__file__).with_name("recovered")
-BENCHMARK_SYMBOLS = {"SPY", "EFA", "EEM"}
+BENCHMARK_SYMBOLS = set(BENCHMARK)
 FROZEN_SOURCE = {"prepare.py", "replay_v2.py", "config_free.json", "requirements.txt", "input_hashes.json"}
 
 
@@ -47,7 +48,8 @@ def roster_symbols(rows: object, label: str) -> list[str]:
     return symbol_list([object_value(row, label).get("symbol") for row in rows], label)
 
 
-def audit_shared(status_path: Path, bundle: Path, session, observed_at, cutoff, roster_sha: str) -> dict:
+def audit_shared(status_path: Path, bundle: Path, session, observed_at, cutoff, roster_sha: str,
+                 evidence: ResearchInputs | None = None) -> dict:
     upstream = verify_shared_input(status_path, bundle, session, observed_at, cutoff, roster_sha)
     status, _ = read_document(status_path)
     audit = object_value(status.get("universe_transition_audit"), "Universe audit")
@@ -60,7 +62,10 @@ def audit_shared(status_path: Path, bundle: Path, session, observed_at, cutoff, 
     members = set(usa) | set(nonusa)
     require(len(usa) == 100 and len(nonusa) == 200 and not set(usa) & set(nonusa) and
             members == set(audit["active_symbols"]), "Roster partitions disagree with the published universe")
-    available = set(manifest["frame_symbols"])
+    frames = manifest["frame_symbols"]
+    available = set(frames)
+    supplemental = set(evidence.benchmarks) - available if evidence else set()
+    available |= supplemental
     blockers = {}
     missing = sorted(BENCHMARK_SYMBOLS - available)
     if missing:
@@ -68,10 +73,16 @@ def audit_shared(status_path: Path, bundle: Path, session, observed_at, cutoff, 
 
     eod = object_value(status.get("local_eod_quote_audit"), "Local session audit")
     unverified = set(symbol_list(eod.get("calendar_unverified"), "Unverified venue calendars"))
+    confirmed = set()
+    if evidence and evidence.nse_closes:
+        with zipfile.ZipFile(bundle) as archive:
+            confirmed = confirmed_nse_closes(archive, frames, members & unverified, evidence, session, observed_at)
+    unverified -= confirmed
     if unverified & members:
         blockers["unverified_calendar_symbols"] = sorted(unverified & members)
-    expected_sessions = object_value(eod.get("expected_session_by_symbol"), "Expected local sessions")
-    observed_sessions = object_value(eod.get("observed_session_by_symbol"), "Observed local sessions")
+    session_proofs = dict.fromkeys(confirmed | supplemental, session.isoformat())
+    expected_sessions = {**object_value(eod.get("expected_session_by_symbol"), "Expected local sessions"), **session_proofs}
+    observed_sessions = {**object_value(eod.get("observed_session_by_symbol"), "Observed local sessions"), **session_proofs}
     required = members | (BENCHMARK_SYMBOLS & available)
     absent_sessions = required - set(expected_sessions) - unverified
     if absent_sessions:
@@ -87,6 +98,9 @@ def audit_shared(status_path: Path, bundle: Path, session, observed_at, cutoff, 
         **upstream,
         "status": "BLOCKED_SHARED_INPUT" if blockers else "SHARED_METADATA_CHECKS_PASSED",
         "available_benchmark_symbols": sorted(BENCHMARK_SYMBOLS & available),
+        "supplemental_benchmark_symbols": sorted(supplemental),
+        "nse_closes_confirmed": sorted(confirmed),
+        "research_evidence": evidence.sources if evidence else {},
         "blockers": blockers,
         "historical_replay": "NOT_EXECUTED",
         "ranking": "NOT_EXECUTED",
@@ -106,6 +120,7 @@ def main(argv: list[str] | None = None) -> int:
     shared.add_argument("--cutoff", required=True)
     shared.add_argument("--roster-sha", required=True)
     shared.add_argument("--rank", action="store_true", help="Calculate a research ranking after the input checks pass")
+    shared.add_argument("--research-inputs", type=Path, help="Private benchmark and NSE evidence manifest")
     args = parser.parse_args(argv)
     try:
         if args.check == "baseline":
@@ -113,16 +128,18 @@ def main(argv: list[str] | None = None) -> int:
         else:
             session = session_date(args.session, "Expected session")
             observed_at = timestamp(args.observed_at, "Consumer observation")
+            cutoff = timestamp(args.cutoff, "Decision cutoff")
+            evidence = load_research_inputs(args.research_inputs, session, cutoff)
             result = audit_shared(
-                args.status, args.bundle, session, observed_at, timestamp(args.cutoff, "Decision cutoff"), args.roster_sha,
+                args.status, args.bundle, session, observed_at, cutoff, args.roster_sha, evidence,
             )
             if args.rank and not result["blockers"]:
                 from .shared_ranking import rank_shared
 
-                ranking = rank_shared(args.status, args.bundle, session, observed_at)
+                ranking = rank_shared(args.status, args.bundle, session, observed_at, evidence, result["nse_closes_confirmed"])
                 result.update(status="RESEARCH_RANKING_COMPUTED", eligible_count=int(ranking["rank"].notna().sum()),
                               ranking=json.loads(ranking.rename_axis("symbol").reset_index().to_json(orient="records")))
-    except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
+    except (OSError, ValueError, LookupError, TypeError, ArithmeticError, zipfile.BadZipFile) as exc:
         print(json.dumps({"status": "BLOCKED_PREFLIGHT", "reason": str(exc)}), file=sys.stderr)
         return 2
     print(json.dumps(result, indent=2, sort_keys=True))

@@ -4,12 +4,14 @@ import io
 import json
 import tempfile
 import unittest
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
 from zipfile import ZipFile
 
 from research.global_predictive_alpha_v2 import preflight
 from research.global_predictive_alpha_v2.recovered_audit import audit_shared
+from research.global_predictive_alpha_v2.research_inputs import ResearchInputs, load_research_inputs
 
 
 class TestEvidence(unittest.TestCase):
@@ -86,13 +88,14 @@ class TestSharedInput(unittest.TestCase):
         roster = [{"symbol": symbol} for symbol in self.symbols]
         self.manifest["vintages"] = [["2026-11-30", "2026-11-28", self.roster_sha, roster[:100], roster[100:]]]
         self.manifest["frame_symbols"] = self.symbols + ["BENCHMARK"]
+        self.frames = {}
 
     def write_bundle(self, *, extra=False):
         with ZipFile(self.bundle, "w") as archive:
             archive.writestr("manifest.json", json.dumps(self.manifest))
             archive.writestr("cash_rate.json", "{}")
-            for index in range(len(self.manifest["frame_symbols"])):
-                archive.writestr(f"frames/{index}.json", "{}")
+            for index, symbol in enumerate(self.manifest["frame_symbols"]):
+                archive.writestr(f"frames/{index}.json", json.dumps(self.frames.get(symbol, {})))
             if extra:
                 archive.writestr("unexpected.json", "{}")
         self.descriptor["bytes"] = self.bundle.stat().st_size
@@ -197,6 +200,110 @@ class TestSharedInput(unittest.TestCase):
         result = audit_shared(self.status_path, self.bundle, self.session, self.observed_at, self.cutoff, self.roster_sha)
         self.assertEqual(result["status"], "SHARED_METADATA_CHECKS_PASSED")
         self.assertEqual(result["ranking"], "NOT_EXECUTED")
+
+    def test_supplemental_closes_clear_only_matching_blockers(self):
+        matching, mismatch = "MATCH.NS", "DIFFERENT.NS"
+        for index, symbol in enumerate((matching, mismatch), start=200):
+            self.symbols[index] = symbol
+            self.manifest["vintages"][0][4][index - 100]["symbol"] = symbol
+            self.frames[symbol] = {
+                "index": ["2026-11-30T00:00:00"],
+                "columns": ["listing_exchange_vendor", "quote_currency", "quote_unit_scale", "observed_at_utc", "raw_close"],
+                "rows": [["NSI", "INR", 1, self.observed_at.isoformat(), 100.100001]],
+            }
+        names = self.symbols + ["SPY"]
+        self.manifest["frame_symbols"] = names
+        expected = dict.fromkeys(set(names) - {matching, mismatch}, "2026-11-30")
+        self.status["local_eod_quote_audit"] = {
+            "calendar_unverified": [matching, mismatch],
+            "expected_session_by_symbol": expected, "observed_session_by_symbol": expected,
+        }
+        self.status["fx_freshness_audit"] = {"status": "COMPLETE"}
+        self.verify()
+        evidence = ResearchInputs(benchmarks={"EFA": {}, "EEM": {}},
+                                  nse_closes={matching: Decimal("100.10"), mismatch: Decimal("100.11")})
+        result = audit_shared(self.status_path, self.bundle, self.session, self.observed_at, self.cutoff,
+                              self.roster_sha, evidence)
+        self.assertEqual(result["blockers"], {"unverified_calendar_symbols": [mismatch]})
+        self.assertEqual(result["supplemental_benchmark_symbols"], ["EEM", "EFA"])
+        self.assertEqual(result["nse_closes_confirmed"], [matching])
+        self.assertEqual(result["archive_sha256"], self.descriptor["sha256"])
+        self.assertEqual(json.loads(self.status_path.read_text()), self.status)
+
+
+class TestResearchInputs(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.session = date(2026, 12, 1)
+        self.cutoff = datetime.fromisoformat("2026-12-02T18:00:00+00:00")
+        self.chart = {
+            "meta": {"symbol": "EFA", "currency": "USD", "instrumentType": "ETF",
+                     "exchangeTimezoneName": "America/New_York"},
+            "timestamp": [int(datetime.fromisoformat("2026-12-01T14:30:00+00:00").timestamp())],
+            "indicators": {"quote": [{"close": [100.1]}], "adjclose": [{"adjclose": [99.2]}]},
+        }
+        self.source = self.root / "efa.json"
+        self.descriptor = {
+            "path": self.source.name, "observed_at_utc": self.cutoff.isoformat(),
+            "url": "https://query2.finance.yahoo.com/v8/finance/chart/EFA",
+        }
+        self.files = {"EFA": self.descriptor}
+        self.manifest = self.root / "evidence.json"
+
+    def write_evidence(self):
+        self.source.write_text(json.dumps({"chart": {"result": [self.chart], "error": None}}))
+        self.descriptor["sha256"] = preflight.file_sha256(self.source)
+        self.manifest.write_text(json.dumps({"schema": 1, "session": self.session.isoformat(), "files": self.files}))
+
+    def load(self):
+        return load_research_inputs(self.manifest, self.session, self.cutoff)
+
+    def test_dated_benchmark_and_official_session_evidence(self):
+        name = "BhavCopy_NSE_CM_0_0_0_20261201_F_0000.csv"
+        archive = self.root / f"{name}.zip"
+        with ZipFile(archive, "w") as data:
+            data.writestr(name, "TradDt,BizDt,Sgmt,Src,SctySrs,TckrSymb,ClsPric,ISIN\n"
+                          "2026-12-01,2026-12-01,CM,NSE,EQ,SAMPLE,100.10,INE000000000\n")
+        self.files["NSE_CM"] = {
+            "path": archive.name, "observed_at_utc": self.cutoff.isoformat(),
+            "url": f"https://archives.nseindia.com/content/cm/{archive.name}", "sha256": preflight.file_sha256(archive),
+        }
+        self.write_evidence()
+        result = self.load()
+        self.assertEqual(result.benchmarks["EFA"]["index"], ["2026-12-01"])
+        self.assertEqual(result.benchmarks["EFA"]["rows"][0][:2], [99.2, 100.1])
+        self.assertEqual(result.nse_closes, {"SAMPLE.NS": Decimal("100.10")})
+
+    def test_blocks_changed_source_bytes(self):
+        self.write_evidence()
+        self.source.write_text("{}")
+        with self.assertRaisesRegex(preflight.PreflightError, "source hash mismatch"):
+            self.load()
+
+    def test_blocks_late_observation(self):
+        self.descriptor["observed_at_utc"] = (self.cutoff + timedelta(seconds=1)).isoformat()
+        self.write_evidence()
+        with self.assertRaisesRegex(preflight.PreflightError, "source not observed by the cutoff"):
+            self.load()
+
+    def test_blocks_a_chart_seen_before_the_close(self):
+        self.descriptor["observed_at_utc"] = "2026-12-01T20:59:59+00:00"
+        self.write_evidence()
+        with self.assertRaisesRegex(preflight.PreflightError, "regular New York close"):
+            self.load()
+
+    def test_blocks_different_instrument_and_future_session(self):
+        self.chart["meta"]["symbol"] = "EEM"
+        self.write_evidence()
+        with self.assertRaisesRegex(preflight.PreflightError, "unexpected instrument metadata"):
+            self.load()
+        self.chart["meta"]["symbol"] = "EFA"
+        self.chart["timestamp"][0] += 86_400
+        self.write_evidence()
+        with self.assertRaisesRegex(preflight.PreflightError, "missing, duplicate or future chart session"):
+            self.load()
 
 
 if __name__ == "__main__":

@@ -7,9 +7,7 @@ import pandas as pd
 from .preflight import require
 from .recovered.prepare import robust_panel
 from .recovered.replay_v2 import pct
-
-
-BENCHMARK = {"SPY": 0.6, "EFA": 0.3, "EEM": 0.1}
+from .research_inputs import BENCHMARK
 
 
 def rank_as_of(prices: pd.DataFrame, benchmarks: pd.DataFrame, session: pd.Timestamp) -> pd.DataFrame:

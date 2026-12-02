@@ -10,11 +10,16 @@ import numpy as np
 import pandas as pd
 
 from .preflight import read_document, require, timestamp
-from .ranking import BENCHMARK, rank_as_of
+from .ranking import rank_as_of
+from .research_inputs import BENCHMARK, ResearchInputs
 
 
 def read_price_frame(archive: ZipFile, frame_number: int, symbol: str, as_of: pd.Timestamp, observed_at: datetime):
     payload = json.loads(archive.read(f"frames/{frame_number}.json"))
+    return parse_price_frame(payload, symbol, as_of, observed_at)
+
+
+def parse_price_frame(payload: dict, symbol: str, as_of: pd.Timestamp, observed_at: datetime) -> pd.DataFrame:
     dates = pd.DatetimeIndex(payload["index"])
     require(len(dates) > 0 and not dates.hasnans and dates.tz is None and dates.is_unique and
             dates.is_monotonic_increasing and dates.equals(dates.normalize()) and dates[-1] <= as_of,
@@ -40,11 +45,13 @@ def to_eur(frame: pd.DataFrame, per_euro: pd.Series | None, expected_day: pd.Tim
     return eur
 
 
-def rank_shared(status_path: Path, bundle: Path, session: date, observed_at: datetime) -> pd.DataFrame:
+def rank_shared(status_path: Path, bundle: Path, session: date, observed_at: datetime,
+                evidence: ResearchInputs | None = None, nse_confirmed: list[str] | None = None) -> pd.DataFrame:
     """Rank the expanded roster after the archive, calendar and benchmark checks."""
     status, _ = read_document(status_path)
     roster = sorted(status["universe_transition_audit"]["active_symbols"])
-    expected = status["local_eod_quote_audit"]["expected_session_by_symbol"]
+    expected = {**status["local_eod_quote_audit"]["expected_session_by_symbol"],
+                **dict.fromkeys(nse_confirmed or [], session.isoformat())}
     fx_audit = status["fx_audit"]
     as_of = pd.Timestamp(session)
     with ZipFile(bundle) as archive:
@@ -53,7 +60,14 @@ def rank_shared(status_path: Path, bundle: Path, session: date, observed_at: dat
         fx_cache: dict[str, pd.Series] = {}
 
         def eur_close(symbol: str) -> pd.Series:
-            frame = read_price_frame(archive, numbers[symbol], symbol, as_of, observed_at)
+            if symbol in numbers:
+                frame = read_price_frame(archive, numbers[symbol], symbol, as_of, observed_at)
+                expected_day = pd.Timestamp(expected[symbol])
+            else:
+                require(evidence is not None and symbol in evidence.benchmarks, f"{symbol}: missing closing prices")
+                captured = timestamp(evidence.sources[symbol]["observed_at_utc"], f"{symbol} observation")
+                frame = parse_price_frame(evidence.benchmarks[symbol], symbol, as_of, captured)
+                expected_day = as_of
             currencies = frame["quote_currency"].unique().tolist()
             require(len(currencies) == 1 and isinstance(currencies[0], str) and len(currencies[0]) == 3 and
                     currencies[0].isalpha() and currencies[0].isupper(), f"{symbol}: missing or variable quote currency")
@@ -72,7 +86,7 @@ def rank_shared(status_path: Path, bundle: Path, session: date, observed_at: dat
                         np.isclose(observed_rate, fx_audit["fx_rates"][currency], rtol=1e-8, atol=1e-10),
                         f"{pair}: rate differs from the FX audit or session")
                 fx_cache[currency] = rates
-            return to_eur(frame, fx_cache.get(currency), pd.Timestamp(expected[symbol]), symbol)
+            return to_eur(frame, fx_cache.get(currency), expected_day, symbol)
 
         benchmarks = pd.DataFrame({symbol: eur_close(symbol) for symbol in BENCHMARK})
         calendar = benchmarks["SPY"].dropna().index

@@ -2,7 +2,7 @@
 
 ## Stato
 
-Implementati il controllo della baseline recuperata e l'adattatore di sola lettura per il ranking di ricerca. L'attivazione PAPER richiede un replay indipendente, la validazione dei prezzi e del calendario, la riconciliazione contabile e una revisione esplicita. Il workflow di questo ramo esegue test con fixture sintetiche.
+Implementati il controllo della baseline recuperata e l'adattatore di sola lettura per il ranking di ricerca. La classifica del 1° dicembre 2026 è stata calcolata sui 300 titoli dell'universo ampliato. L'attivazione PAPER richiede un replay indipendente, la validazione dei prezzi e del calendario, la riconciliazione contabile e una revisione esplicita. Il workflow di questo ramo esegue test con fixture sintetiche.
 
 ### Origine della strategia
 
@@ -63,13 +63,35 @@ Per verificare le dipendenze specifiche del V2 usare `python -m research.global_
 - Il controllo confronta le partizioni del roster con lo stato pubblicato. Per il benchmark richiede SPY, EFA ed EEM. Verifica gli audit di calendario, la corrispondenza delle sedute previste e osservate e lo stato FX.
 - Il calcolo usa il calendario SPY, gli orari di osservazione dei frame, le chiusure rettificate e il cambio della stessa data. Il cambio è espresso in unità di valuta locale per euro. Il moltiplicatore del feed normalizza le quotazioni in unità minori. Le lacune storiche possono produrre fattori indisponibili. Il valore riportato dopo il riempimento di massimo cinque sedute viene usato solo per le feature, come nella preparazione recuperata.
 - La classifica riusa la regressione Huber recuperata e applica il peso 50/50 sul percentile Huber e sul percentile della media dei due momentum grezzi. L'ordine alfabetico del ticker risolve i pari merito nell'universo live sperimentale. La classifica riguarda soltanto la seduta e i dati verificati. L'adattatore produce osservazioni di ricerca, senza transazioni o scritture su registri.
-- Sul pacchetto reale del 30 novembre ci sono 381 frame e tutti i 300 simboli attivi. Mancano EFA ed EEM e il produttore segnala calendari non verificati per 12 titoli NSE. Il risultato è `BLOCKED_SHARED_INPUT`, anche richiedendo `--rank`.
+- Sul pacchetto reale del 30 novembre ci sono 381 frame e tutti i 300 simboli attivi. Senza evidenze aggiuntive, l'assenza di EFA ed EEM e i calendari non verificati di 12 titoli NSE producono `BLOCKED_SHARED_INPUT`.
+
+### Aggiungere prove per una seduta
+
+Per una verifica offline si può passare `--research-inputs /percorso/evidence.json`. Tenere il manifesto e le risposte originali dei fornitori in una cartella privata. Per ogni file usare il percorso relativo, l'hash SHA-256, l'URL effettivo e il timestamp UTC di acquisizione. Il timestamp deve provenire dalla registrazione della raccolta. Un hash verifica i byte acquisiti, mentre la disponibilità a una certa ora si dimostra con i registri di acquisizione. Un dato raccolto in seguito è utilizzabile per un'analisi retrospettiva con cutoff successivo.
+
+```json
+{
+  "schema": 1,
+  "session": "2026-12-01",
+  "files": {
+    "EFA": {
+      "path": "EFA.json",
+      "sha256": "<hash dei byte scaricati>",
+      "observed_at_utc": "<timestamp UTC effettivo di acquisizione>",
+      "url": "https://query2.finance.yahoo.com/v8/finance/chart/EFA?interval=1d&period1=1727740800&period2=1796169600"
+    }
+  }
+}
+```
+
+Le voci ammesse sono `EFA`, `EEM` e `NSE_CM`. EFA ed EEM integrano soltanto serie assenti dal pacchetto. Il bollettino `NSE_CM` attesta una singola seduta per i titoli già presenti nell'archivio, purché mercato, valuta e chiusura coincidano. Il ranking continua a usare le quotazioni del pacchetto per questi titoli. L'archivio e il suo report vengono solo letti.
 
 ### Verifiche svolte
 
-- Suite locale di preflight, controllo del workflow con `actionlint) e verifiche numeriche sintetiche. I casi coprono regressione Huber con outlier, blend dei momentum, invarianza rispetto a righe future, uso del ranking precedente, EUR e quotazioni in unità minori, commissioni, slippage, compensazione delle minusvalenze, bollo e NAV liquidabile. Per ripeterli installare `recovered/requirements.txt` nell'ambiente Python 3.13.5 e usare `python -m unittest discover -s research/global_predictive_alpha_v2/tests -v`.
+- Suite locale di preflight, controllo del workflow con `actionlint` e verifiche numeriche sintetiche. I casi coprono integrità e data delle fonti, corrispondenza delle chiusure, regressione Huber con outlier, blend dei momentum, invarianza rispetto a righe future, uso del ranking precedente, EUR e quotazioni in unità minori, commissioni, slippage, compensazione delle minusvalenze, bollo e NAV liquidabile. Per ripeterli installare `recovered/requirements.txt` nell'ambiente Python 3.13.5 e usare `python -m unittest discover -s research/global_predictive_alpha_v2/tests -v`.
 - Archivio reale del **30 novembre 2026**, verificato in lettura dal commit `66274e922e1f3c6a980cbcc9171cea8e7dfe3134`. Roster 100 USA e 200 non-USA, copertura di tutti i 300 simboli, 381 frame. L'osservazione usata per la prova è quella del controllo retrospettivo del 2 dicembre, senza anticipare la disponibilità storica. [Stato Confidence70 del 30 novembre](https://github.com/alessandrocastagna11/atlas-top10-forward/blob/66274e922e1f3c6a980cbcc9171cea8e7dfe3134/strict_shadow/v4_exact_source/forward/latest_status.json)
-- Lo stato del commit successivo `c3304b13542358c5037c0bb98400d0e797cfd7d4` segnala chiusure locali obsolete per la seduta del **1° dicembre 2026** e non contiene il descrittore di un nuovo archivio. Il controllo blocca l'uso del pacchetto precedente per la nuova seduta. [Stato Confidence70 del 1° dicembre](https://github.com/alessandrocastagna11/atlas-top10-forward/blob/c3304b13542358c5037c0bb98400d0e797cfd7d4/strict_shadow/v4_exact_source/forward/latest_status.json)
+- Sul commit `c3304b13542358c5037c0bb98400d0e797cfd7d4` il controllo ha bloccato l'uso del pacchetto precedente per il 1° dicembre. Il produttore aveva segnalato chiusure locali obsolete e il nuovo descrittore era assente. [Stato prima della pubblicazione](https://github.com/alessandrocastagna11/atlas-top10-forward/blob/c3304b13542358c5037c0bb98400d0e797cfd7d4/strict_shadow/v4_exact_source/forward/latest_status.json)
+- Sul successivo archivio ufficiale del **1° dicembre 2026** (383 frame, SHA-256 `a73c5ac0d37ff123c7f0fbb35eb921e564f98805bc9cadca35d3b192754a55ac`), la prova retrospettiva del 2 dicembre alle 19:02 UTC ha prodotto `RESEARCH_RANKING_COMPUTED` con 300 titoli classificati su 300. Le evidenze di ricerca hanno integrato EFA ed EEM da Yahoo Finance e confermato 11 chiusure con il bollettino ufficiale NSE. Il risultato copre una seduta e usa l'universo sperimentale 100 USA più 200 extra-USA. [Stato Confidence70 pubblicato](https://github.com/alessandrocastagna11/atlas-top10-forward/blob/04756938059c8130cd8f6042b0b81dec81edcd4f/strict_shadow/v4_exact_source/forward/latest_status.json) · [Bollettino NSE](https://archives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_20261201_F_0000.csv.zip)
 
 ## Criteri per proseguire
 
