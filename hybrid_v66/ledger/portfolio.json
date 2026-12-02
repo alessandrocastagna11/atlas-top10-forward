@@ -14,151 +14,35 @@
   "real_orders": 0,
   "real_money_orders": 0,
   "initial_capital_eur": 10000.0,
-  "cash_eur": 5849.87,
-  "invested_eur": 4108.2545,
-  "nav_mark_to_market_eur": 9958.1245,
-  "nav_net_liquidation_eur": 9949.0162,
-  "hypothetical_liquidation_sale_cost_eur": 9.1083,
+  "cash_eur": 10000.0,
+  "invested_eur": 0.0,
+  "nav_mark_to_market_eur": 10000.0,
+  "nav_net_liquidation_eur": 10000.0,
+  "hypothetical_liquidation_sale_cost_eur": 0.0,
   "hypothetical_liquidation_tax_eur": 0.0,
-  "hypothetical_liquidation_net_gain_eur": -50.9838,
+  "hypothetical_liquidation_net_gain_eur": 0.0,
   "hypothetical_liquidation_assumes_all_lots_mature": false,
   "hypothetical_liquidation_tax_method": "SIMULTANEOUS_COMPENSABLE_EQUITY_GAINS_LOSSES_26PCT",
-  "pnl_mark_to_market_pct": -0.41876,
-  "valuation_session": "2026-12-01",
-  "valuation_recorded_at_utc": "2026-12-02T18:20:26.644073+00:00",
-  "valuation_method": "LAST_CONFIRMED_DAILY_CLOSE_WITH_STALE_FLAG",
+  "pnl_mark_to_market_pct": 0.0,
+  "valuation_session": null,
+  "valuation_recorded_at_utc": "2026-12-02T20:39:27.712587+00:00",
+  "valuation_method": "INITIAL_PAPER_CASH",
   "stale_quote_tickers": [],
-  "positions_count": 5,
-  "holdings": [
-    {
-      "ticker": "CB",
-      "market_symbol": "CB",
-      "shares": 2.3415157049993387,
-      "cost_basis_eur": 765.2,
-      "market_close_eur": 343.35413866,
-      "market_value_eur": 803.9691,
-      "sell_eligible_shares": 2.341515705,
-      "locked_shares": 0.0,
-      "price_source_date": "2026-12-01",
-      "price_quality": "LAST_VERIFIED_LOCAL_EXCHANGE_EOD",
-      "lots": [
-        {
-          "entry_date": "2026-11-10",
-          "shares": 2.3415157049993387,
-          "cost_basis_eur": 765.2,
-          "sale_eligible_date": "2026-12-15",
-          "price_source_date": "2026-11-09",
-          "fill_method": "HYBRID_SHARED_CONFIDENCE70_EOD_PROXY"
-        }
-      ],
-      "portfolio_weight_pct": 8.073
-    },
-    {
-      "ticker": "JNJ",
-      "market_symbol": "JNJ",
-      "shares": 3.0388233931335593,
-      "cost_basis_eur": 770.82,
-      "market_close_eur": 244.24481355,
-      "market_value_eur": 742.2169,
-      "sell_eligible_shares": 3.0388233931,
-      "locked_shares": 0.0,
-      "price_source_date": "2026-12-01",
-      "price_quality": "LAST_VERIFIED_LOCAL_EXCHANGE_EOD",
-      "lots": [
-        {
-          "entry_date": "2026-11-10",
-          "shares": 3.0388233931335593,
-          "cost_basis_eur": 770.82,
-          "sale_eligible_date": "2026-12-15",
-          "price_source_date": "2026-11-09",
-          "fill_method": "HYBRID_SHARED_CONFIDENCE70_EOD_PROXY"
-        }
-      ],
-      "portfolio_weight_pct": 7.453
-    },
-    {
-      "ticker": "KO",
-      "market_symbol": "KO",
-      "shares": 14.830793689223235,
-      "cost_basis_eur": 1279.9,
-      "market_close_eur": 86.355399,
-      "market_value_eur": 1280.7191,
-      "sell_eligible_shares": 14.8307936892,
-      "locked_shares": 0.0,
-      "price_source_date": "2026-12-01",
-      "price_quality": "LAST_VERIFIED_LOCAL_EXCHANGE_EOD",
-      "lots": [
-        {
-          "entry_date": "2026-11-10",
-          "shares": 14.830793689223235,
-          "cost_basis_eur": 1279.9,
-          "sale_eligible_date": "2026-12-15",
-          "price_source_date": "2026-11-09",
-          "fill_method": "HYBRID_SHARED_CONFIDENCE70_EOD_PROXY"
-        }
-      ],
-      "portfolio_weight_pct": 12.861
-    },
-    {
-      "ticker": "MRK",
-      "market_symbol": "MRK",
-      "shares": 5.177452454292283,
-      "cost_basis_eur": 692.62,
-      "market_close_eur": 129.65255257,
-      "market_value_eur": 671.2699,
-      "sell_eligible_shares": 5.1774524543,
-      "locked_shares": 0.0,
-      "price_source_date": "2026-12-01",
-      "price_quality": "LAST_VERIFIED_LOCAL_EXCHANGE_EOD",
-      "lots": [
-        {
-          "entry_date": "2026-11-10",
-          "shares": 5.177452454292283,
-          "cost_basis_eur": 692.62,
-          "sale_eligible_date": "2026-12-15",
-          "price_source_date": "2026-11-09",
-          "fill_method": "HYBRID_SHARED_CONFIDENCE70_EOD_PROXY"
-        }
-      ],
-      "portfolio_weight_pct": 6.741
-    },
-    {
-      "ticker": "PM",
-      "market_symbol": "PM",
-      "shares": 3.6939213342705086,
-      "cost_basis_eur": 641.59,
-      "market_close_eur": 165.15768606,
-      "market_value_eur": 610.0795,
-      "sell_eligible_shares": 3.6939213343,
-      "locked_shares": 0.0,
-      "price_source_date": "2026-12-01",
-      "price_quality": "LAST_VERIFIED_LOCAL_EXCHANGE_EOD",
-      "lots": [
-        {
-          "entry_date": "2026-11-10",
-          "shares": 3.6939213342705086,
-          "cost_basis_eur": 641.59,
-          "sale_eligible_date": "2026-12-15",
-          "price_source_date": "2026-11-09",
-          "fill_method": "HYBRID_SHARED_CONFIDENCE70_EOD_PROXY"
-        }
-      ],
-      "portfolio_weight_pct": 6.126
-    }
-  ],
+  "positions_count": 0,
+  "holdings": [],
   "strict_min_holding_calendar_days": 0,
-  "orders_total": 5,
-  "buy_orders": 5,
+  "orders_total": 0,
+  "buy_orders": 0,
   "sell_orders": 0,
-  "fees_eur_total": 5.0,
-  "estimated_slippage_eur": 4.141,
+  "fees_eur_total": 0.0,
+  "estimated_slippage_eur": 0.0,
   "tax_eur_total": 0.0,
   "blocked_or_partial_sell_requests": 0,
   "universe_market_cap_pit_certified": false,
   "capitalization_shadow_as_recorded": true,
-  "comparison_start": "2026-11-10",
-  "bootstrap_through": "2026-11-24",
-  "forward_started_at_utc": "2026-11-25T16:05:31.721072+00:00",
-  "retrospective_orders": 5,
+  "comparison_start": "2026-12-02",
+  "bootstrap_through": null,
+  "forward_started_at_utc": "2026-12-02T20:39:27.712587+00:00",
+  "retrospective_orders": 0,
   "forward_orders": 0
 }

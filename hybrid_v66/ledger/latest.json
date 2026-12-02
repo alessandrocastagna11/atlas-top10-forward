@@ -1,12 +1,12 @@
 {
-  "status": "PAPER_APPROX_LEDGER_ACTIVE",
+  "status": "WAITING_FIRST_POST_LAUNCH_SIGNAL",
   "engine": "ATLAS_V66_HYBRID_MULTIFACTOR",
-  "session": "2026-12-01",
+  "session": null,
   "review_calendar_policy": "FIRST_ACTUAL_US_SESSION_OF_ANCHORED_WEEK_V1",
-  "next_full_rotation_nominal_date": "2026-12-14",
-  "next_full_rotation_decision_date": "2026-12-14",
+  "next_full_rotation_nominal_date": null,
+  "next_full_rotation_decision_date": null,
   "blocked_review_slots": {},
-  "recorded_at_utc": "2026-12-02T18:20:26.644073+00:00",
+  "recorded_at_utc": "2026-12-02T20:39:27.712587+00:00",
   "shared_input": {
     "bytes": 12288476,
     "decision_session": "2026-12-01",
@@ -35,152 +35,36 @@
     "real_orders": 0,
     "real_money_orders": 0,
     "initial_capital_eur": 10000.0,
-    "cash_eur": 5849.87,
-    "invested_eur": 4108.2545,
-    "nav_mark_to_market_eur": 9958.1245,
-    "nav_net_liquidation_eur": 9949.0162,
-    "hypothetical_liquidation_sale_cost_eur": 9.1083,
+    "cash_eur": 10000.0,
+    "invested_eur": 0.0,
+    "nav_mark_to_market_eur": 10000.0,
+    "nav_net_liquidation_eur": 10000.0,
+    "hypothetical_liquidation_sale_cost_eur": 0.0,
     "hypothetical_liquidation_tax_eur": 0.0,
-    "hypothetical_liquidation_net_gain_eur": -50.9838,
+    "hypothetical_liquidation_net_gain_eur": 0.0,
     "hypothetical_liquidation_assumes_all_lots_mature": false,
     "hypothetical_liquidation_tax_method": "SIMULTANEOUS_COMPENSABLE_EQUITY_GAINS_LOSSES_26PCT",
-    "pnl_mark_to_market_pct": -0.41876,
-    "valuation_session": "2026-12-01",
-    "valuation_recorded_at_utc": "2026-12-02T18:20:26.644073+00:00",
-    "valuation_method": "LAST_CONFIRMED_DAILY_CLOSE_WITH_STALE_FLAG",
+    "pnl_mark_to_market_pct": 0.0,
+    "valuation_session": null,
+    "valuation_recorded_at_utc": "2026-12-02T20:39:27.712587+00:00",
+    "valuation_method": "INITIAL_PAPER_CASH",
     "stale_quote_tickers": [],
-    "positions_count": 5,
-    "holdings": [
-      {
-        "ticker": "CB",
-        "market_symbol": "CB",
-        "shares": 2.3415157049993387,
-        "cost_basis_eur": 765.2,
-        "market_close_eur": 343.35413866,
-        "market_value_eur": 803.9691,
-        "sell_eligible_shares": 2.341515705,
-        "locked_shares": 0.0,
-        "price_source_date": "2026-12-01",
-        "price_quality": "LAST_VERIFIED_LOCAL_EXCHANGE_EOD",
-        "lots": [
-          {
-            "entry_date": "2026-11-10",
-            "shares": 2.3415157049993387,
-            "cost_basis_eur": 765.2,
-            "sale_eligible_date": "2026-12-15",
-            "price_source_date": "2026-11-09",
-            "fill_method": "HYBRID_SHARED_CONFIDENCE70_EOD_PROXY"
-          }
-        ],
-        "portfolio_weight_pct": 8.073
-      },
-      {
-        "ticker": "JNJ",
-        "market_symbol": "JNJ",
-        "shares": 3.0388233931335593,
-        "cost_basis_eur": 770.82,
-        "market_close_eur": 244.24481355,
-        "market_value_eur": 742.2169,
-        "sell_eligible_shares": 3.0388233931,
-        "locked_shares": 0.0,
-        "price_source_date": "2026-12-01",
-        "price_quality": "LAST_VERIFIED_LOCAL_EXCHANGE_EOD",
-        "lots": [
-          {
-            "entry_date": "2026-11-10",
-            "shares": 3.0388233931335593,
-            "cost_basis_eur": 770.82,
-            "sale_eligible_date": "2026-12-15",
-            "price_source_date": "2026-11-09",
-            "fill_method": "HYBRID_SHARED_CONFIDENCE70_EOD_PROXY"
-          }
-        ],
-        "portfolio_weight_pct": 7.453
-      },
-      {
-        "ticker": "KO",
-        "market_symbol": "KO",
-        "shares": 14.830793689223235,
-        "cost_basis_eur": 1279.9,
-        "market_close_eur": 86.355399,
-        "market_value_eur": 1280.7191,
-        "sell_eligible_shares": 14.8307936892,
-        "locked_shares": 0.0,
-        "price_source_date": "2026-12-01",
-        "price_quality": "LAST_VERIFIED_LOCAL_EXCHANGE_EOD",
-        "lots": [
-          {
-            "entry_date": "2026-11-10",
-            "shares": 14.830793689223235,
-            "cost_basis_eur": 1279.9,
-            "sale_eligible_date": "2026-12-15",
-            "price_source_date": "2026-11-09",
-            "fill_method": "HYBRID_SHARED_CONFIDENCE70_EOD_PROXY"
-          }
-        ],
-        "portfolio_weight_pct": 12.861
-      },
-      {
-        "ticker": "MRK",
-        "market_symbol": "MRK",
-        "shares": 5.177452454292283,
-        "cost_basis_eur": 692.62,
-        "market_close_eur": 129.65255257,
-        "market_value_eur": 671.2699,
-        "sell_eligible_shares": 5.1774524543,
-        "locked_shares": 0.0,
-        "price_source_date": "2026-12-01",
-        "price_quality": "LAST_VERIFIED_LOCAL_EXCHANGE_EOD",
-        "lots": [
-          {
-            "entry_date": "2026-11-10",
-            "shares": 5.177452454292283,
-            "cost_basis_eur": 692.62,
-            "sale_eligible_date": "2026-12-15",
-            "price_source_date": "2026-11-09",
-            "fill_method": "HYBRID_SHARED_CONFIDENCE70_EOD_PROXY"
-          }
-        ],
-        "portfolio_weight_pct": 6.741
-      },
-      {
-        "ticker": "PM",
-        "market_symbol": "PM",
-        "shares": 3.6939213342705086,
-        "cost_basis_eur": 641.59,
-        "market_close_eur": 165.15768606,
-        "market_value_eur": 610.0795,
-        "sell_eligible_shares": 3.6939213343,
-        "locked_shares": 0.0,
-        "price_source_date": "2026-12-01",
-        "price_quality": "LAST_VERIFIED_LOCAL_EXCHANGE_EOD",
-        "lots": [
-          {
-            "entry_date": "2026-11-10",
-            "shares": 3.6939213342705086,
-            "cost_basis_eur": 641.59,
-            "sale_eligible_date": "2026-12-15",
-            "price_source_date": "2026-11-09",
-            "fill_method": "HYBRID_SHARED_CONFIDENCE70_EOD_PROXY"
-          }
-        ],
-        "portfolio_weight_pct": 6.126
-      }
-    ],
+    "positions_count": 0,
+    "holdings": [],
     "strict_min_holding_calendar_days": 0,
-    "orders_total": 5,
-    "buy_orders": 5,
+    "orders_total": 0,
+    "buy_orders": 0,
     "sell_orders": 0,
-    "fees_eur_total": 5.0,
-    "estimated_slippage_eur": 4.141,
+    "fees_eur_total": 0.0,
+    "estimated_slippage_eur": 0.0,
     "tax_eur_total": 0.0,
     "blocked_or_partial_sell_requests": 0,
     "universe_market_cap_pit_certified": false,
     "capitalization_shadow_as_recorded": true,
-    "comparison_start": "2026-11-10",
-    "bootstrap_through": "2026-11-24",
-    "forward_started_at_utc": "2026-11-25T16:05:31.721072+00:00",
-    "retrospective_orders": 5,
+    "comparison_start": "2026-12-02",
+    "bootstrap_through": null,
+    "forward_started_at_utc": "2026-12-02T20:39:27.712587+00:00",
+    "retrospective_orders": 0,
     "forward_orders": 0
   },
   "source_data_audit": {
@@ -1347,312 +1231,27 @@
       "status": "EXPANDED_ACTIVE"
     }
   },
-  "comparison_latest": {
-    "session": "2026-12-01",
-    "confidence70_net_eur": 9983.8362,
-    "hybrid_net_eur": 9949.0162,
-    "difference_eur": -34.81999999999971,
-    "difference_return_pp": -0.34819999999999707,
-    "hybrid_phase": "FORWARD_PAPER"
-  },
-  "comparison_sessions": [
-    {
-      "session": "2026-11-11",
-      "confidence70_net_eur": 9999.5389,
-      "hybrid_net_eur": 10005.3769,
-      "difference_eur": 5.837999999999738,
-      "difference_return_pp": 0.05837999999999738,
-      "hybrid_phase": "RETROSPECTIVE_RECONSTRUCTION"
-    },
-    {
-      "session": "2026-11-12",
-      "confidence70_net_eur": 10025.4082,
-      "hybrid_net_eur": 10033.0591,
-      "difference_eur": 7.650900000000547,
-      "difference_return_pp": 0.07650900000000548,
-      "hybrid_phase": "RETROSPECTIVE_RECONSTRUCTION"
-    },
-    {
-      "session": "2026-11-13",
-      "confidence70_net_eur": 10067.1436,
-      "hybrid_net_eur": 10082.9301,
-      "difference_eur": 15.78650000000016,
-      "difference_return_pp": 0.1578650000000016,
-      "hybrid_phase": "RETROSPECTIVE_RECONSTRUCTION"
-    },
-    {
-      "session": "2026-11-16",
-      "confidence70_net_eur": 10066.4429,
-      "hybrid_net_eur": 10075.9639,
-      "difference_eur": 9.52100000000064,
-      "difference_return_pp": 0.0952100000000064,
-      "hybrid_phase": "RETROSPECTIVE_RECONSTRUCTION"
-    },
-    {
-      "session": "2026-11-17",
-      "confidence70_net_eur": 10043.7628,
-      "hybrid_net_eur": 10052.0718,
-      "difference_eur": 8.308999999999287,
-      "difference_return_pp": 0.08308999999999286,
-      "hybrid_phase": "RETROSPECTIVE_RECONSTRUCTION"
-    },
-    {
-      "session": "2026-11-18",
-      "confidence70_net_eur": 9995.5759,
-      "hybrid_net_eur": 10003.5053,
-      "difference_eur": 7.929400000000896,
-      "difference_return_pp": 0.07929400000000897,
-      "hybrid_phase": "RETROSPECTIVE_RECONSTRUCTION"
-    },
-    {
-      "session": "2026-11-19",
-      "confidence70_net_eur": 9935.5066,
-      "hybrid_net_eur": 9923.6993,
-      "difference_eur": -11.807300000000396,
-      "difference_return_pp": -0.11807300000000395,
-      "hybrid_phase": "RETROSPECTIVE_RECONSTRUCTION"
-    },
-    {
-      "session": "2026-11-20",
-      "confidence70_net_eur": 9965.5392,
-      "hybrid_net_eur": 9945.5812,
-      "difference_eur": -19.95799999999872,
-      "difference_return_pp": -0.19957999999998718,
-      "hybrid_phase": "RETROSPECTIVE_RECONSTRUCTION"
-    },
-    {
-      "session": "2026-11-23",
-      "confidence70_net_eur": 9951.6217,
-      "hybrid_net_eur": 9925.3462,
-      "difference_eur": -26.275499999999738,
-      "difference_return_pp": -0.2627549999999974,
-      "hybrid_phase": "RETROSPECTIVE_RECONSTRUCTION"
-    },
-    {
-      "session": "2026-11-24",
-      "confidence70_net_eur": 10043.7745,
-      "hybrid_net_eur": 10028.6706,
-      "difference_eur": -15.103900000000067,
-      "difference_return_pp": -0.15103900000000067,
-      "hybrid_phase": "RETROSPECTIVE_RECONSTRUCTION"
-    },
-    {
-      "session": "2026-11-25",
-      "confidence70_net_eur": 10029.1437,
-      "hybrid_net_eur": 10012.4397,
-      "difference_eur": -16.703999999999724,
-      "difference_return_pp": -0.16703999999999725,
-      "hybrid_phase": "FORWARD_PAPER"
-    },
-    {
-      "session": "2026-11-27",
-      "confidence70_net_eur": 10033.4034,
-      "hybrid_net_eur": 10024.0395,
-      "difference_eur": -9.363899999998466,
-      "difference_return_pp": -0.09363899999998467,
-      "hybrid_phase": "FORWARD_PAPER"
-    },
-    {
-      "session": "2026-11-30",
-      "confidence70_net_eur": 10015.4213,
-      "hybrid_net_eur": 9994.5043,
-      "difference_eur": -20.91699999999946,
-      "difference_return_pp": -0.2091699999999946,
-      "hybrid_phase": "FORWARD_PAPER"
-    },
-    {
-      "session": "2026-12-01",
-      "confidence70_net_eur": 9983.8362,
-      "hybrid_net_eur": 9949.0162,
-      "difference_eur": -34.81999999999971,
-      "difference_return_pp": -0.34819999999999707,
-      "hybrid_phase": "FORWARD_PAPER"
-    }
-  ],
+  "comparison_latest": null,
+  "comparison_sessions": [],
   "new_orders": [],
   "bootstrap": false,
   "pending": null,
-  "proposal": {
-    "status": "INDICATIVE_ONLY_NO_ORDER_NO_FILL",
-    "source_original_engine": false,
-    "decision_session": "2026-12-01",
-    "computed_from_last_complete_close": true,
-    "execution_price_is_not_yesterdays_close": true,
-    "capital_eur": 9958.1245,
-    "existing_position_count": 5,
-    "existing_equity_value_eur": 4108.2545,
-    "target_total_equity_value_eur": 4751.7231,
-    "exposure_room_before_buys_eur": 643.4686,
-    "cash_room_before_buys_eur": 5749.87,
-    "unused_budget_after_planned_buys_eur": 0.0,
-    "selection_considers_existing_lots": true,
-    "proposal_budget_is_incremental": true,
-    "engine_source": "V6.6 Hybrid score + original RegionSlotAtlas callbacks",
-    "regime_multiplier": 0.4771705,
-    "unscaled_risky_volatility": 0.1464191,
-    "min_order_eur": 597.49,
-    "possible_buys_meeting_threshold": 1,
-    "possible_candidates": [
-      {
-        "market_symbol": "KO",
-        "ticker": "KO",
-        "weight_pct": 8.8345,
-        "indicative_allocation_eur": 879.75,
-        "existing_position_value_eur": 1280.72,
-        "increment_required_to_reach_target_eur": 0.0,
-        "indicative_new_buy_eur": 0.0,
-        "reference_previous_close_eur": 86.355399,
-        "indicative_shares_at_previous_close": 10.18755136,
-        "indicative_new_shares_at_previous_close": 0.0,
-        "trade_threshold_eur": 597.49,
-        "meets_minimum_order_threshold": false,
-        "proposed_action": "HOLD_OR_TOO_SMALL_NO_ORDER"
-      },
-      {
-        "market_symbol": "DE",
-        "ticker": "DE",
-        "weight_pct": 7.17218,
-        "indicative_allocation_eur": 714.21,
-        "existing_position_value_eur": 0.0,
-        "increment_required_to_reach_target_eur": 714.21,
-        "indicative_new_buy_eur": 643.47,
-        "reference_previous_close_eur": 600.1507188,
-        "indicative_shares_at_previous_close": 1.1900587,
-        "indicative_new_shares_at_previous_close": 1.07217833,
-        "trade_threshold_eur": 597.49,
-        "meets_minimum_order_threshold": true,
-        "proposed_action": "POTENTIAL_INCREMENTAL_BUY_ONLY_NOT_ORDER"
-      },
-      {
-        "market_symbol": "MO",
-        "ticker": "MO",
-        "weight_pct": 6.40316,
-        "indicative_allocation_eur": 637.63,
-        "existing_position_value_eur": 0.0,
-        "increment_required_to_reach_target_eur": 637.63,
-        "indicative_new_buy_eur": 0.0,
-        "reference_previous_close_eur": 69.50332086,
-        "indicative_shares_at_previous_close": 9.17416023,
-        "indicative_new_shares_at_previous_close": 0.0,
-        "trade_threshold_eur": 597.49,
-        "meets_minimum_order_threshold": false,
-        "proposed_action": "HOLD_OR_TOO_SMALL_NO_ORDER"
-      },
-      {
-        "market_symbol": "LMT",
-        "ticker": "LMT",
-        "weight_pct": 5.57807,
-        "indicative_allocation_eur": 555.47,
-        "existing_position_value_eur": 0.0,
-        "increment_required_to_reach_target_eur": 555.47,
-        "indicative_new_buy_eur": 0.0,
-        "reference_previous_close_eur": 550.63280487,
-        "indicative_shares_at_previous_close": 1.00878631,
-        "indicative_new_shares_at_previous_close": 0.0,
-        "trade_threshold_eur": 597.49,
-        "meets_minimum_order_threshold": false,
-        "proposed_action": "HOLD_OR_TOO_SMALL_NO_ORDER"
-      },
-      {
-        "market_symbol": "CB",
-        "ticker": "CB",
-        "weight_pct": 5.32245,
-        "indicative_allocation_eur": 530.02,
-        "existing_position_value_eur": 803.97,
-        "increment_required_to_reach_target_eur": 0.0,
-        "indicative_new_buy_eur": 0.0,
-        "reference_previous_close_eur": 343.35413866,
-        "indicative_shares_at_previous_close": 1.54364177,
-        "indicative_new_shares_at_previous_close": 0.0,
-        "trade_threshold_eur": 597.49,
-        "meets_minimum_order_threshold": false,
-        "proposed_action": "HOLD_OR_TOO_SMALL_NO_ORDER"
-      },
-      {
-        "market_symbol": "CRWD",
-        "ticker": "CRWD",
-        "weight_pct": 3.85313,
-        "indicative_allocation_eur": 383.7,
-        "existing_position_value_eur": 0.0,
-        "increment_required_to_reach_target_eur": 383.7,
-        "indicative_new_buy_eur": 0.0,
-        "reference_previous_close_eur": 214.06912845,
-        "indicative_shares_at_previous_close": 1.79240853,
-        "indicative_new_shares_at_previous_close": 0.0,
-        "trade_threshold_eur": 597.49,
-        "meets_minimum_order_threshold": false,
-        "proposed_action": "HOLD_OR_TOO_SMALL_NO_ORDER"
-      },
-      {
-        "market_symbol": "PM",
-        "ticker": "PM",
-        "weight_pct": 3.36002,
-        "indicative_allocation_eur": 334.6,
-        "existing_position_value_eur": 610.08,
-        "increment_required_to_reach_target_eur": 0.0,
-        "indicative_new_buy_eur": 0.0,
-        "reference_previous_close_eur": 165.15768606,
-        "indicative_shares_at_previous_close": 2.02591259,
-        "indicative_new_shares_at_previous_close": 0.0,
-        "trade_threshold_eur": 597.49,
-        "meets_minimum_order_threshold": false,
-        "proposed_action": "HOLD_OR_TOO_SMALL_NO_ORDER"
-      },
-      {
-        "market_symbol": "JNJ",
-        "ticker": "JNJ",
-        "weight_pct": 2.88596,
-        "indicative_allocation_eur": 287.39,
-        "existing_position_value_eur": 742.22,
-        "increment_required_to_reach_target_eur": 0.0,
-        "indicative_new_buy_eur": 0.0,
-        "reference_previous_close_eur": 244.24481355,
-        "indicative_shares_at_previous_close": 1.17663748,
-        "indicative_new_shares_at_previous_close": 0.0,
-        "trade_threshold_eur": 597.49,
-        "meets_minimum_order_threshold": false,
-        "proposed_action": "HOLD_OR_TOO_SMALL_NO_ORDER"
-      },
-      {
-        "market_symbol": "TXN",
-        "ticker": "TXN",
-        "weight_pct": 2.17851,
-        "indicative_allocation_eur": 216.94,
-        "existing_position_value_eur": 0.0,
-        "increment_required_to_reach_target_eur": 216.94,
-        "indicative_new_buy_eur": 0.0,
-        "reference_previous_close_eur": 271.06662901,
-        "indicative_shares_at_previous_close": 0.80031571,
-        "indicative_new_shares_at_previous_close": 0.0,
-        "trade_threshold_eur": 597.49,
-        "meets_minimum_order_threshold": false,
-        "proposed_action": "HOLD_OR_TOO_SMALL_NO_ORDER"
-      },
-      {
-        "market_symbol": "MRK",
-        "ticker": "MRK",
-        "weight_pct": 2.12908,
-        "indicative_allocation_eur": 212.02,
-        "existing_position_value_eur": 671.27,
-        "increment_required_to_reach_target_eur": 0.0,
-        "indicative_new_buy_eur": 0.0,
-        "reference_previous_close_eur": 129.65255257,
-        "indicative_shares_at_previous_close": 1.63526561,
-        "indicative_new_shares_at_previous_close": 0.0,
-        "trade_threshold_eur": 597.49,
-        "meets_minimum_order_threshold": false,
-        "proposed_action": "HOLD_OR_TOO_SMALL_NO_ORDER"
-      }
-    ],
-    "real_paper_orders_created": 0,
-    "note": "Only INCREMENTAL buy budgets, reflecting existing positions. Final fills require completed local-exchange session evidence.",
-    "regime": "lateral"
-  },
-  "proposal_status": "READY",
+  "proposal": null,
+  "proposal_status": "WAITING_POST_RESET_SESSION",
   "limitations": [
     "Prospective rotations require verified post-publication local closes and a real runner-date market opening; blocked rotations remain pending.",
     "Retrospective bootstrap uses later-ingested historical bars and observed dated rosters, not contemporaneously recorded Hybrid signals.",
     "Shared universe not certified historical PIT; previous completed close proxy, no broker fills.",
     "Same forward ledger adapter as Confidence70, no SPY sleeve, cash interest or dividend cash flows; not exact historical simulator parity."
-  ]
+  ],
+  "simulation": {
+    "request_id": "b2a456e6-b9ba-4dd5-a538-9d8585ae77ec",
+    "created_at": "2026-12-02T20:39:27.712587+00:00",
+    "after_decision_session": "2026-12-01",
+    "first_decision_session": "2026-12-02",
+    "capital_eur": 10000.0,
+    "engine": "hybrid",
+    "archived_commit": "66ac716290e84cd787f49caa9016f3a2500a57c5",
+    "archive_tag": "atlas-paper-before-sync-20261202T203927Z-hybrid"
+  }
 }

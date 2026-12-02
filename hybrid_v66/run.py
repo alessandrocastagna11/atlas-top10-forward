@@ -173,11 +173,16 @@ def run(source):
     sys.path.insert(0,str(source))
     import live_model as lm
     import paper_account as pa
+    from paper_epoch import permits
     from shared_inputs import load as load_inputs
     from model_proposal import proposal as planner
     from run_live import listing_calendar
     from review_calendar import review_slot,next_full_review,processed_review_weeks,POLICY as REVIEW_POLICY
     pa.ENGINE=ENGINE;pa.POLICY=POLICY
+    state=load(OUT/"state.json")
+    simulation=state.get("simulation") if state is not None else None
+    if not permits(simulation,asof,desc.get("recorded_at_utc")):
+        return load(OUT/"latest.json")
     vintages,frames,cash=load_inputs(forward,desc,desc["decision_session"],desc["roster_sha256"])
     m,meta=lm.build_model(vintages,asof.date(),frames,shared_cash_rate=cash)
     if asof.date()>=dt.date(2026,11,30):
@@ -190,7 +195,7 @@ def run(source):
     # Keep original alpha calibration; only replace ranking score.
     m.path_score,reg=hybrid_score(m.path_score,m.features.close_eur,m.membership,
         {t:lm.v1.TICKER_TO_SECTOR[t] for t in m.path_score.columns},m.pr_regime,m.pr_t8,lm.v1.robust_cross_sectional_z)
-    state=load(OUT/"state.json");bootstrap=state is None
+    bootstrap=state is None
     if bootstrap:
         state=initial(now)
         if FIRST not in m.path_score.index or not m.membership.loc[FIRST].any():
@@ -209,9 +214,10 @@ def run(source):
     else:
         pa.validate_state(state)
         if state["engine_id"]!=ENGINE:raise ValueError("Wrong ledger")
-        if asof<pd.Timestamp(state["last_valuation_session"]):raise ValueError("Source session regressed")
+        last_session=state.get("last_valuation_session")
+        if last_session and asof<pd.Timestamp(last_session):raise ValueError("Source session regressed")
         # Never recreate missed prospective signals. Reuse only frozen proposals.
-        sessions=[asof] if asof>=pd.Timestamp(state["last_valuation_session"]) else []
+        sessions=[asof]
     previous=copy.deepcopy(state["orders"])
     for date in sessions:
         date=pd.Timestamp(date)
@@ -287,7 +293,7 @@ def run(source):
     pa.validate_state(state)
     port=pa.generate_portfolio(state,q,state.get("last_proposal",{}),now)
     port["variant"]=ENGINE
-    port["comparison_start"]="2026-11-10"
+    port["comparison_start"]=state["comparison_start"]
     port["bootstrap_through"]=state["bootstrap_through"]
     port["forward_started_at_utc"]=state["start_recorded_at_utc"]
     port["retrospective_orders"]=sum(o.get("phase")=="RETROSPECTIVE_RECONSTRUCTION" for o in state["orders"])
@@ -302,7 +308,7 @@ def run(source):
         a=float(common[d]["net_liquidation_nav_eur"]);b=float(x["net_liquidation_nav_eur"])
         pairs.append({"session":d,"confidence70_net_eur":a,"hybrid_net_eur":b,
                       "difference_eur":b-a,"difference_return_pp":(b-a)/100.,
-                      "hybrid_phase":"RETROSPECTIVE_RECONSTRUCTION" if d<=state["bootstrap_through"] else "FORWARD_PAPER"})
+                      "hybrid_phase":"RETROSPECTIVE_RECONSTRUCTION" if d<=(state["bootstrap_through"] or "") else "FORWARD_PAPER"})
     next_slot=next_full_review(asof.date(),state["processed_decision_dates"],FIRST.date())
     result={"status":"PAPER_APPROX_LEDGER_ACTIVE","engine":ENGINE,"session":str(asof.date()),
         "review_calendar_policy":REVIEW_POLICY,
@@ -319,6 +325,8 @@ def run(source):
         "Retrospective bootstrap uses later-ingested historical bars and observed dated rosters, not contemporaneously recorded Hybrid signals.",
         "Shared universe not certified historical PIT; previous completed close proxy, no broker fills.",
         "Same forward ledger adapter as Confidence70, no SPY sleeve, cash interest or dividend cash flows; not exact historical simulator parity."]}
+    if simulation:
+        result["simulation"]=simulation
     save(OUT/"state.json",state);save(OUT/"portfolio.json",port);save(OUT/"latest.json",result)
     print(json.dumps({"status":result["status"],"session":result["session"],"nav":port["nav_net_liquidation_eur"],"orders":len(state["orders"]),"comparison":result["comparison_latest"]}))
 
