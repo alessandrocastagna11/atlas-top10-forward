@@ -18,7 +18,7 @@
 **Candidati segnalati (NON ORDINI):** PANW, DELL, CRWD, LMT, DE, CB, KO, UNP, 1303.TW, 4502.T; verifica: SIGNAL_REVISION_AFTER_FIRST_OPEN_REQUIRES_FRESH_PROOF
 **Segnale originale pubblicato:** SÌ; esito: SIGNAL_REVISION_AFTER_FIRST_OPEN_REQUIRES_FRESH_PROOF
 **Contabilità paper:** FROZEN_ORIGINAL_SIGNAL_PREVIOUS_COMPLETED_CLOSE_PROXY — prezzi degli ordini APPROSSIMATI; nessun ordine reale.
-**Ultimo aggiornamento portafoglio:** 2026-12-03T21:50:13.406986+00:00; fonte ultimo prezzo 2026-12-02.
+**Ultimo aggiornamento portafoglio:** 2026-12-03T22:07:58.118129+00:00; fonte ultimo prezzo 2026-12-02.
 **Recuperi dopo interruzioni:** 0 sedute; in attesa
 
 ## Segnali, proposte e ordini: tre cose diverse
