@@ -23,7 +23,12 @@ def main():
         if not np.isfinite(v).all():return dict(cagr=np.nan,max_dd=np.nan,final=np.nan)
         x=np.r_[10000.,v];dur=(days[e]-days[s]).days/365.25
         return dict(cagr=100*((x[-1]/10000)**(1/dur)-1),max_dd=100*np.min(x/np.maximum.accumulate(x)-1),final=x[-1])
-    for universe in ('USA100','Atlas100plus100','Atlas100plus200'):
+    wanted=('USA100','Atlas100plus100','Atlas100plus200')
+    available=[k for k in wanted if k in d]
+    missing_universes=[k for k in wanted if k not in d]
+    (a.out/'coverage.txt').write_text('Available masks: '+str(available)+'\nUnavailable masks: '+str(missing_universes)+'\n')
+    assert 'Atlas100plus200' in available
+    for universe in available:
         mask=d[universe]
         score=.5*base.pct(d['H'],mask)+.5*base.pct(mom,mask)
         rank=pd.DataFrame(np.where(mask,score,np.nan)).rank(axis=1,ascending=False,method='first').to_numpy()
