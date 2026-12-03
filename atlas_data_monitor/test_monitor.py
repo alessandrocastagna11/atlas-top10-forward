@@ -1,7 +1,7 @@
 import datetime as dt
 import unittest
 import json
-from monitor import decode_quote, indicative_nav, fetch, preserve_confirmed
+from monitor import decode_quote, indicative_nav, fetch, preserve_confirmed, snapshot_timing
 import market_sessions
 
 UTC=dt.timezone.utc
@@ -94,6 +94,25 @@ class MonitorTests(unittest.TestCase):
     def test_no_previous_observation(self):
         row={"currency":"USD","last_confirmed_daily_bar":None}
         self.assertEqual(preserve_confirmed(row,None),row)
+
+    def test_provider_error_preserves_the_previous_bar_with_its_provenance(self):
+        old={"symbol":"KO","currency":"USD","last_confirmed_daily_bar":{"session":"2026-11-17","price":100},
+             "source_sha256":"older-audit","observed_at_utc":"2026-11-18T01:00:00+00:00"}
+        row={"symbol":"KO","quote_status":"PENDING_PROVIDER_ERROR","daily_status":"PENDING_PROVIDER_ERROR",
+             "quote_price":None,"last_confirmed_daily_bar":None}
+        result=preserve_confirmed(row,old)
+        self.assertEqual(result["last_confirmed_daily_bar"],old["last_confirmed_daily_bar"])
+        self.assertEqual(result["daily_bar_original_source_sha256"],"older-audit")
+        self.assertEqual(result["daily_status"],"PENDING_PROVIDER_ERROR")
+        self.assertIsNone(result["quote_price"])
+        self.assertIsNone(indicative_nav({"cash_eur":500,"holdings":[{"ticker":"KO","shares":1}]},{"KO":result})["nav_eur"])
+
+    def test_monitor_gap_counts_until_the_new_snapshot_finishes(self):
+        times=snapshot_timing(utc(18,9).isoformat(),utc(18,9,28),utc(18,9,33))
+        self.assertEqual(times["seconds_since_previous_snapshot"],33*60)
+        self.assertEqual(times["capture_duration_seconds"],5*60)
+        self.assertTrue(times["prior_gap_over_30_minutes"])
+        self.assertIsNone(snapshot_timing(None,utc(18,9),utc(18,9,1))["seconds_since_previous_snapshot"])
 
     def test_dictionary_holdings_and_positions(self):
         row={"currency":"EUR","quote_price":10,"quote_at_utc":"2026-11-16T19:00:00+00:00","vendor_session_open":True,"quote_status":"INDICATIVE_INTRADAY"}
