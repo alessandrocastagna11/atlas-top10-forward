@@ -1,6 +1,11 @@
 name: Atlas verified EOD recovery (PAPER)
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/atlas-eod-recovery.yml'
+      - 'atlas_operational/eod_recovery.py'
   schedule:
     # Early release in US daylight time, a retry before Tokyo opens, and
     # daytime recovery when a venue or provider published after that window.
