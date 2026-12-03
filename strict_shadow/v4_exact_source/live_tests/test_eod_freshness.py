@@ -2,11 +2,14 @@
 from __future__ import annotations
 
 import datetime as dt
+import io
+import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
+from urllib.parse import parse_qs, urlsplit
 
 import pandas as pd
 
@@ -87,6 +90,41 @@ class ExactUSPriceFreshnessTests(unittest.TestCase):
                 received=live_model._chart('PANW',dt.date(2026,11,19),
                                            require_current_us=True)
                 self.assertEqual(str(received.index[-1].date()),'2026-11-19')
+
+    def test_strict_equity_feed_retries_with_a_fresh_url_and_keeps_the_date_gate(self):
+        day=dt.date(2026,11,19)
+        def chart(last):
+            dates=pd.date_range(end=last,periods=350,freq='B',tz='UTC')
+            prices=[100.]*len(dates)
+            data={'timestamp':[int(t.timestamp()) for t in dates],
+                  'meta':{'currency':'GBP','exchangeName':'LSE','exchangeTimezoneName':'Europe/London'},
+                  'indicators':{'quote':[{'open':prices,'close':prices,'volume':prices}],
+                                'adjclose':[{'adjclose':prices}]}}
+            return io.BytesIO(json.dumps({'chart':{'result':[data]}}).encode())
+        for recovered in (True,False):
+            with self.subTest(recovered=recovered), tempfile.TemporaryDirectory() as folder:
+                cache=Path(folder)
+                requests=[]
+                def respond(request,**kwargs):
+                    requests.append(urlsplit(request.full_url))
+                    return chart(day if recovered and len(requests)==3 else day-dt.timedelta(days=1))
+                with mock.patch.object(live_model,'CACHE',cache), mock.patch.object(
+                    live_model.urllib.request,'urlopen',side_effect=respond
+                ), mock.patch.object(live_model,'expected_local_close',return_value=day), mock.patch.object(
+                    live_model,'is_final_bar',return_value=True
+                ), mock.patch.object(live_model.time,'sleep'):
+                    if recovered:
+                        data=live_model._chart('AZN.L',day,require_current_us=True)
+                        self.assertEqual(data.index[-1].date(),day)
+                    else:
+                        with self.assertRaisesRegex(RuntimeError,'STALE_REQUIRED_LOCAL_EOD'):
+                            live_model._chart('AZN.L',day,require_current_us=True)
+                        self.assertFalse((cache/live_model._cache_filename('AZN.L')).exists())
+                original=parse_qs(requests[0].query)
+                retried=parse_qs(requests[2].query)
+                self.assertEqual(requests[0].hostname,requests[2].hostname)
+                self.assertEqual(original['period1'],retried['period1'])
+                self.assertNotEqual(original['period2'],retried['period2'])
 
 
 if __name__=='__main__':

@@ -43,6 +43,16 @@ def file_hash(path):
         for block in iter(lambda:src.read(1024*1024),b''):h.update(block)
     return h.hexdigest()
 
+def snapshot_matches(forward,descriptor):
+    if not isinstance(descriptor,dict) or descriptor.get('schema')!=SCHEMA or descriptor.get('path')!=RELATIVE_PATH:
+        return False
+    path=Path(forward)/RELATIVE_PATH
+    try:
+        return (path.is_file() and path.stat().st_size==descriptor.get('bytes')
+                and file_hash(path)==descriptor.get('sha256'))
+    except OSError:
+        return False
+
 def publish(forward,asof,vintages,frames,cash_rate,meta,recorded_at):
     path=Path(forward)/RELATIVE_PATH
     path.parent.mkdir(parents=True,exist_ok=True)
@@ -77,7 +87,7 @@ def load(forward,descriptor,expected_session,expected_roster_sha):
     if descriptor.get('decision_session')!=str(expected_session) or descriptor.get('roster_sha256')!=expected_roster_sha:
         raise ValueError('Shared input descriptor session/universe mismatch')
     path=Path(forward)/RELATIVE_PATH
-    if not path.is_file() or path.stat().st_size!=descriptor['bytes'] or file_hash(path)!=descriptor['sha256']:
+    if not snapshot_matches(forward,descriptor):
         raise ValueError('Shared input snapshot checksum/size mismatch')
     with zipfile.ZipFile(path,'r') as z:
         m=json.loads(z.read('manifest.json'))

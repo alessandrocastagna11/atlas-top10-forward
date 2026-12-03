@@ -343,13 +343,19 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
     # revise old rows after ex-dates. Do NOT mix changed bases silently.
     beg=int(dt.datetime(2023,1,1,tzinfo=dt.timezone.utc).timestamp())
     end=int((dt.datetime.combine(end_day,dt.time(0),dt.timezone.utc)+dt.timedelta(days=3)).timestamp())
-    params=urllib.parse.urlencode({'period1':beg,'period2':end,'interval':'1d','events':'div,splits','includeAdjustedClose':'true'})
+    params={'period1':beg,'period2':end,'interval':'1d','events':'div,splits','includeAdjustedClose':'true'}
     last=None
     fx_pair=venue(symbol)[0]=='FOREX_NY_ROLLOVER'
     recent_fx=None
+    stale_close_seen=False
     for attempt in range(4):
         host='query1.finance.yahoo.com' if attempt%2==0 else 'query2.finance.yahoo.com'
-        url=f'https://{host}/v8/finance/chart/{urllib.parse.quote(symbol,safe="")}?{params}'
+        # A new end bound retries the full window without reusing the URL
+        # that returned stale data. The local close checks remain identical.
+        if attempt>=2 and stale_close_seen and not fx_pair:
+            params['period2']=end-2*86400
+        query=urllib.parse.urlencode(params)
+        url=f'https://{host}/v8/finance/chart/{urllib.parse.quote(symbol,safe="")}?{query}'
         try:
             req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0 (compatible; AtlasV4ExactPaper/1.0)','Accept':'application/json','Cache-Control':'no-cache','Pragma':'no-cache'})
             with urllib.request.urlopen(req,timeout=22) as f: body=f.read(12_000_001)
@@ -416,6 +422,7 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
                 if latest!=expected:
                     if fx_pair and fx_missed_weekdays(latest,expected)==1:
                         recent_fx=frame
+                    stale_close_seen=True
                     raise RuntimeError('STALE_REQUIRED_LOCAL_EOD '+symbol+
                                        ' expected='+str(expected)+' observed='+str(latest)+
                                        ' provider='+host)
@@ -430,7 +437,7 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
             if getattr(exc,'code',None)==429:
                 try:retry_after=min(30,max(0,int(exc.headers.get('Retry-After','0'))))
                 except (TypeError,ValueError,AttributeError):pass
-            time.sleep(max(retry_after,min(12,2**attempt+random.random())))
+            if attempt<3:time.sleep(max(retry_after,min(12,2**attempt+random.random())))
     if recent_fx is not None:
         temporary=path.with_suffix('.tmp')
         recent_fx.to_csv(temporary,compression='gzip',float_format='%.10g')
