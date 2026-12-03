@@ -15,6 +15,23 @@ MODES={'ensemble40':'ATLAS_ENSEMBLE40','robust':'ATLAS_ROBUST_ALLOCATION'}
 spec=importlib.util.spec_from_file_location('hybrid_adapter',ROOT.parent/'hybrid_v66'/'run.py')
 hybrid=importlib.util.module_from_spec(spec);spec.loader.exec_module(hybrid)
 
+class UpstreamInputUnavailable(ValueError):
+    """The producer reported that the current decision is blocked."""
+
+
+def verified_input_descriptor(status):
+    if status.get('status')=='PENDING_EXACT_DATA_OR_PARITY' and status.get('signal_engine_status')=='FAILED':
+        last=(status.get('last_verified_shared_input') or {}).get('decision_session')
+        detail=f'; last verified archive {last} is for reference only' if last else ''
+        raise UpstreamInputUnavailable('Confidence70 has no verified input for the current decision'+detail)
+    desc=status.get('shared_input') or {}
+    if status.get('shared_input_status')!='PUBLISHED_LOSSLESS' or not desc:
+        raise ValueError('Missing shared input')
+    if status.get('signal_engine_status')!='SIGNAL_READY' or status.get('decision_session')!=desc.get('decision_session'):
+        raise ValueError('Source signal not ready or session mismatch')
+    return desc
+
+
 def verify_quote_evidence(tickers,quote,model,meta,asof,now,expected_close,*,require_all):
     """Check prices and their dates against the same lossless input snapshot.
 
@@ -52,6 +69,9 @@ def run(source,mode,now=None):
     out=ROOT/'ledger'/mode
     engine=MODES[mode];policy=engine+'_SHARED_EOD_PROXY'
     load,save=hybrid.load,hybrid.save
+    forward=source/'forward'
+    status=load(forward/'latest_status.json',{})
+    desc=verified_input_descriptor(status)
     sys.path.insert(0,str(source))
     import live_model as lm
     import paper_account as pa
@@ -62,12 +82,6 @@ def run(source,mode,now=None):
     from run_live import listing_calendar
     from review_calendar import review_slot,next_full_review,processed_review_weeks,POLICY as REVIEW_POLICY
     pa.ENGINE=engine;pa.POLICY=policy
-    forward=source/'forward'
-    status=load(forward/'latest_status.json',{})
-    desc=status.get('shared_input') or {}
-    if status.get('shared_input_status')!='PUBLISHED_LOSSLESS' or not desc:raise ValueError('Missing shared input')
-    if status.get('signal_engine_status')!='SIGNAL_READY' or status.get('decision_session')!=desc.get('decision_session'):
-        raise ValueError('Source signal not ready or session mismatch')
     asof=pd.Timestamp(desc['decision_session']);ds=str(asof.date())
     if asof.date()>now.date():raise ValueError('Future source decision session')
     audit={k:status.get(k) for k in ('local_eod_quote_audit','fx_freshness_audit','cash_rate_audit','multisource_audit','fx_recovery_audit','universe_transition_audit')}
