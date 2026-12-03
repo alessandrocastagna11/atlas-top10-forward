@@ -1,0 +1,74 @@
+"""Requeue Confidence70 only when its latest due PAPER input is missing."""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
+
+import exchange_calendars as calendars
+
+NEW_YORK = ZoneInfo("America/New_York")
+PRODUCER = "atlas-v4-exact-forward.yml"
+BRANCH = "atlas-v4-confidence70-live-paper"
+FORWARD = "strict_shadow/v4_exact_source/forward"
+ACTIVE_RUN_STATES = {"queued", "in_progress", "requested", "waiting", "pending"}
+
+
+def due_session(now):
+    local = now.astimezone(NEW_YORK)
+    eligible_day = local.date()
+    if local.time() < dt.time(17, 30):
+        eligible_day -= dt.timedelta(days=1)
+    calendar = calendars.get_calendar("XNYS")
+    return calendar.date_to_session(eligible_day, direction="previous").date().isoformat()
+
+
+def ready(status, session):
+    latest = status.get("shared_input") or {}
+    audit = status.get("local_eod_quote_audit") or {}
+    return (status.get("signal_engine_status") == "SIGNAL_READY"
+            and status.get("decision_session") == latest.get("decision_session") == session
+            and status.get("shared_input_status") == "PUBLISHED_LOSSLESS"
+            and latest.get("lossless_roundtrip_verified") is True
+            and audit.get("status") in {"COMPLETE", "PARTIAL_CALENDAR_COVERAGE"}
+            and not audit.get("stale_or_missing"))
+
+
+def reconcile(now, status, read_runs, dispatch):
+    session = due_session(now)
+    if ready(status, session):
+        return "VERIFIED", session
+    if any(run["status"] in ACTIVE_RUN_STATES for run in read_runs()):
+        return "ALREADY_RUNNING", session
+    dispatch()
+    return "RECOVERY_REQUESTED", session
+
+
+def main():
+    repo = os.environ["GITHUB_REPOSITORY"]
+    token = os.environ["GH_TOKEN"]
+    api = f"https://api.github.com/repos/{repo}/actions/workflows/{PRODUCER}"
+
+    def request(url, data=None, github_api=False):
+        headers = {"User-Agent": "Atlas-PAPER-EOD"}
+        if github_api:
+            headers.update(Authorization=f"Bearer {token}", Accept="application/vnd.github+json")
+        if data:
+            headers["Content-Type"] = "application/json"
+        with urlopen(Request(url, data=data, headers=headers), timeout=20) as response:
+            body = response.read()
+        return json.loads(body) if body else {}
+
+    status = request(f"https://raw.githubusercontent.com/{repo}/{BRANCH}/{FORWARD}/latest_status.json")
+    outcome, session = reconcile(
+        dt.datetime.now(dt.timezone.utc), status,
+        lambda: request(api + "/runs?branch=main&per_page=12", github_api=True)["workflow_runs"],
+        lambda: request(api + "/dispatches", data=b'{"ref":"main"}', github_api=True),
+    )
+    print(outcome, session, flush=True)
+
+
+if __name__ == "__main__":
+    main()
