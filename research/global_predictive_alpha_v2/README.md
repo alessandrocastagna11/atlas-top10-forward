@@ -116,3 +116,40 @@ python -m research.global_predictive_alpha_v2.live_observer
 Quando disponibili, le righe della classifica includono un andamento percentuale sulle ultime 20 chiusure osservate, o meno quando la serie è più breve. La serie è ribasata a zero sulla prima chiusura rettificata in valuta locale e termina sulla chiusura locale verificata per il segnale. La fonte è lo stesso archivio già verificato per il ranking. Il report pubblica variazioni percentuali, con le date effettive, senza valorizzare i prezzi assoluti.
 
 Il workflow `atlas-alpha-v2-observe.yml` gira sui push del solo ramo dedicato, inclusi gli aggiornamenti di `alpha_v2_live/trigger.json`. GitHub Actions esegue le pianificazioni cron dal ramo predefinito. Il runner su questo ramo può quindi essere risvegliato da uno scheduler esterno tramite quel file. Il risultato viene salvato con un unico commit del ramo di osservazione.
+
+## Alpha V2 PAPER forward
+
+The Alpha branch activates virtual execution with `alpha_v2_live/execution.json`.
+The Git publication time of that file is the activation cutoff. The account
+carries forward the observation balance and waits for a verified signal
+computed after activation. Starting this workflow again preserves the ledger.
+
+Each decision pins its Confidence70 producer commit and shared ZIP hash.
+The ranking is unchanged. The plan reserves the cash amount of each buy and
+fixes the quantity of each sell with the latest verified references. Sale
+proceeds are available to later plans once the sale is recorded. Buy quantity
+is calculated at execution, with the frozen budget including fees and slippage.
+The original concentration trigger, Top 10 entry and rank persistence rules
+apply. This forward sizing convention differs from historical sizing with the
+future execution-day prices.
+
+Plans are published on the Alpha branch before the eligible local close.
+A five-minute publication margin and a 35-minute delay before acquisition
+allow for data publication. The runner matches the exact local date, quote
+denomination, positive price and volume. It records the target close time,
+acquisition and processing times, quote hash, price, exchange rate, fees and
+taxes. A late plan moves to a later close. A missing verified bar leaves the
+order pending and ends the attempt after four days. Re-running a settled order
+leaves cash and positions unchanged. An exchange without a verified execution
+calendar or an unapplied corporate action raises a diagnostic. Corporate
+actions currently require reconciliation, and missing prices never write off
+a position. The stamp duty proxy is kept as a liability in the estimated net NAV.
+
+From the Alpha branch root, the default command requires Git history and reads
+the published Confidence70 inputs. For local testing, use the test suite or
+a separate fixture-based repository.
+
+```bash
+python -m pip install -r research/global_predictive_alpha_v2/live-requirements.txt
+python -m unittest discover -s research/global_predictive_alpha_v2/tests -v
+```
