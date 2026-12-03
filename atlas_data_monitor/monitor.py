@@ -145,17 +145,29 @@ def preserve_confirmed(row, previous):
     previous=previous or {}
     old=previous.get("last_confirmed_daily_bar") or {}
     new=row.get("last_confirmed_daily_bar") or {}
-    if (row.get("currency") and row.get("currency")==previous.get("currency")
+    provider_error=row.get("quote_status")=="PENDING_PROVIDER_ERROR"
+    currency=row.get("currency")
+    if provider_error and row.get("symbol")==previous.get("symbol"):
+        currency=previous.get("currency")
+    if (currency and currency==previous.get("currency")
         and old.get("session","")>new.get("session","")
         and positive(old.get("price"))):
         row=dict(row)
+        row["currency"]=currency
         row["last_confirmed_daily_bar"]=old
         row["daily_bar_carried_from_prior_observation"]=True
         row["daily_bar_original_source_sha256"]=previous.get("daily_bar_original_source_sha256",previous.get("source_sha256"))
         row["daily_bar_original_observed_at_utc"]=previous.get("daily_bar_original_observed_at_utc",previous.get("observed_at_utc"))
-        if row.get("expected_normal_session") and old["session"]>=row["expected_normal_session"]:
+        if not provider_error and row.get("expected_normal_session") and old["session"]>=row["expected_normal_session"]:
             row["daily_status"]="LATEST_EXPECTED_NORMAL_CLOSE_PRESENT"
     return row
+
+def snapshot_timing(previous_finished, started, finished):
+    gap=(finished-dt.datetime.fromisoformat(previous_finished)).total_seconds() if previous_finished else None
+    return {"started_at_utc":started.isoformat(),"finished_at_utc":finished.isoformat(),
+            "capture_duration_seconds":(finished-started).total_seconds(),
+            "previous_finished_at_utc":previous_finished,"seconds_since_previous_snapshot":gap,
+            "schedule_target_seconds":900,"prior_gap_over_30_minutes":gap is not None and gap>1800}
 
 def indicative_nav(portfolio, quotes, symbol_map=None):
     if not portfolio:
@@ -290,14 +302,11 @@ def main():
     for r in quotes:
         key=r["quote_status"];counts[key]=counts.get(key,0)+1
     expected_pending=[r["symbol"] for r in quotes if r["daily_status"]!="LATEST_EXPECTED_NORMAL_CLOSE_PRESENT"]
-    previous_finished=previous.get("finished_at_utc")
-    gap=(before-dt.datetime.fromisoformat(previous_finished)).total_seconds() if previous_finished else None
+    timing=snapshot_timing(previous.get("finished_at_utc"),before,dt.datetime.now(UTC))
     save("latest_status.json",{"monitor_only":True,"not_decision_input":True,
         "provider":"Yahoo Chart public unofficial; delay not guaranteed",
-        "started_at_utc":before.isoformat(),"finished_at_utc":dt.datetime.now(UTC).isoformat(),
+        **timing,
         "symbols_requested":len(symbols),"quote_counts":counts,"expected_close_pending":expected_pending,
-        "previous_finished_at_utc":previous_finished,"seconds_since_previous_snapshot":gap,
-        "schedule_target_seconds":900,"prior_gap_over_30_minutes":gap is not None and gap>1800,
         "daily_bars_preserved_from_prior_observation":sum(bool(r.get("daily_bar_carried_from_prior_observation")) for r in quotes),
         "normal_session_calendar_only":True,"acwi_roster_sha256":hashlib.sha256(roster.read_bytes()).hexdigest(),
         "acwi_members":len(members),"expanded_candidate_members":len(expanded_members),

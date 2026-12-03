@@ -60,6 +60,7 @@ jobs:
       - name: Update adjusted global market and generate original-engine PAPER
         env:
           ATLAS_EXACT_DEBUG: '1'
+          ATLAS_EOD_RETRY_SECONDS: '45,90'
           ATLAS_MULTISOURCE_OPT_IN: ${{ vars.ATLAS_MULTISOURCE_OPT_IN }}
           MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
           TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
@@ -84,7 +85,9 @@ jobs:
                  '- New orders: '+str(j.get('new_orders',0)),
                  '- Cash: '+str(j.get('cash_eur','not yet valued')),
                  '- Positions: '+str(j.get('positions_count','not yet valued')),
-                 '- Holding limit: **35 calendar days per lot, including defensive sales**',
+                 '- Holding policy: '+str(j.get('holding_policy') or 'not verified'),
+                 '- Holding policy reference: '+str(j.get('holding_policy_reference_session') or 'not available'),
+                 '- Latest verified shared input: '+str((j.get('last_verified_shared_input') or {}).get('decision_session') or 'not available'),
                  '- Portfolio report: strict_shadow/v4_exact_source/forward/latest.md',
                  '- NAV: '+str(j.get('nav_eur','unchanged')),
                  '- Original 2026 PIT-market-cap membership certified: **NO**',

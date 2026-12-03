@@ -90,10 +90,14 @@ jobs:
           from pathlib import Path
           s=json.loads(Path('output/atlas_market_data/latest_status.json').read_text())
           if s.get('prior_gap_over_30_minutes'):
-              print('::warning::Monitor schedule gap: '+str(s.get('seconds_since_previous_snapshot'))+' seconds')
+              print('::warning::Gap between completed snapshots: '+str(s.get('seconds_since_previous_snapshot'))
+                    +' seconds, including capture time '+str(s.get('capture_duration_seconds'))+' seconds')
           failures=s.get('quote_counts',{}).get('PENDING_PROVIDER_ERROR',0)
           if failures:
               print('::warning::Provider errors for '+str(failures)+' symbols; do not treat as live prices')
+          stale=s.get('quote_counts',{}).get('STALE_DURING_REPORTED_SESSION',0)
+          if stale:
+              print('::warning::Stale quotes during trading for '+str(stale)+' symbols')
           PY
       - name: Publish monitor snapshots only; no account branch pushes
         working-directory: output

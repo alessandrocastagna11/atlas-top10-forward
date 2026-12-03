@@ -1,0 +1,37 @@
+name: Atlas verified EOD recovery (PAPER)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/atlas-eod-recovery.yml'
+      - 'atlas_operational/eod_recovery.py'
+  schedule:
+    # Early release in US daylight time, a retry before Tokyo opens, and
+    # daytime recovery when a venue or provider published after that window.
+    - cron: '42 21 * * 1-5'
+    - cron: '19 23 * * 1-5'
+    - cron: '47 5,8,12 * * 1-6'
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: atlas-eod-recovery
+  cancel-in-progress: false
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install exchange-calendars==4.13.1
+      - run: python -m unittest discover -s atlas_operational -p 'test_eod_recovery.py' -v
+      - name: Retry the official PAPER workflow only for a missing due session
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python atlas_operational/eod_recovery.py
