@@ -6,18 +6,18 @@
   "next_full_rotation_nominal_date": "2026-12-14",
   "next_full_rotation_decision_date": "2026-12-14",
   "blocked_review_slots": {},
-  "recorded_at_utc": "2026-12-03T14:03:36.141288+00:00",
+  "recorded_at_utc": "2026-12-03T14:47:20.130739+00:00",
   "shared_input": {
-    "bytes": 12337705,
+    "bytes": 12336512,
     "decision_session": "2026-12-02",
     "frame_count": 384,
     "lossless_roundtrip_verified": true,
     "path": "shared_inputs/latest.zip",
-    "recorded_at_utc": "2026-12-03T14:01:41.073789+00:00",
+    "recorded_at_utc": "2026-12-03T14:46:03.766420+00:00",
     "roster_recorded_date": "2026-12-02",
     "roster_sha256": "0b745efb36c6dda8c8008de8b1007784d4fa782d0655ffc403ca5b53aca9190c",
     "schema": 1,
-    "sha256": "5ce0e787fdf07cb572a84351d56f4db1ac4deb5c1bc3131e0d4d51f3f40a087d"
+    "sha256": "9aa08da04a1e37803d0a2656029009382ee1c3709cefcc45ba737f05c6371062"
   },
   "portfolio": {
     "schema_version": 3,
@@ -46,7 +46,7 @@
     "hypothetical_liquidation_tax_method": "SIMULTANEOUS_COMPENSABLE_EQUITY_GAINS_LOSSES_26PCT",
     "pnl_mark_to_market_pct": 0.0,
     "valuation_session": "2026-12-02",
-    "valuation_recorded_at_utc": "2026-12-03T14:03:36.141288+00:00",
+    "valuation_recorded_at_utc": "2026-12-03T14:47:20.130739+00:00",
     "valuation_method": "LAST_CONFIRMED_DAILY_CLOSE_WITH_STALE_FLAG",
     "stale_quote_tickers": [],
     "positions_count": 0,
@@ -769,9 +769,8 @@
     },
     "cash_rate_audit": {
       "last_observation": "2026-12-02",
-      "refresh_error": "HTTP Error 503: Service Temporarily Unavailable",
-      "sha256": "a51ad586b52f5bd17547f3e918efa7553afd3d892a159721c8658ce916dfb9cf",
-      "status": "VERIFIED_CACHE"
+      "sha256": "f8205f2f528f76521a44455c9777ec6401dd1efd50d3de1b2b6a6de224160976",
+      "status": "REFRESHED"
     },
     "multisource_audit": {
       "alternative_available_for_missing": [],
@@ -837,7 +836,7 @@
           "status": "NOT_ENABLED"
         }
       },
-      "recorded_at_utc": "2026-12-03T14:01:41.073789+00:00",
+      "recorded_at_utc": "2026-12-03T14:45:55.337404+00:00",
       "schema": 1,
       "status": "AUDITED"
     },
