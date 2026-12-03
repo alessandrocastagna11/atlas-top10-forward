@@ -67,4 +67,28 @@ class DailyReportTests(unittest.TestCase):
             finally:
                 for x,v in old.items():setattr(run_live,x,v)
 
+    def test_failed_feed_preserves_policy_of_the_last_verified_portfolio(self):
+        examples = {"2026-11-27": "LEGACY_ABSOLUTE_FIFO35", "2026-11-30": "FLEX35_ROTATION_ONLY"}
+        for day, expected_policy in examples.items():
+            with self.subTest(day=day), tempfile.TemporaryDirectory() as t:
+                root = Path(t)
+                portfolio_path = root / 'portfolio.json'
+                state_path = root / 'state.json'
+                portfolio_path.write_text(json.dumps({**initial_portfolio(), 'valuation_session': day,
+                                                      **run_live.policy_metadata(day)}))
+                state_path.write_text(json.dumps({'orders': [], 'last_valuation_session': day}))
+                original_portfolio = portfolio_path.read_bytes()
+                original_state = state_path.read_bytes()
+                with patch.multiple(run_live, FORWARD=root, STATE=state_path, STATUS=root / 'latest_status.json',
+                                    PREOPEN=root / 'preopen'), patch.object(
+                                        run_live, 'get_adjusted', return_value=({}, {'SPY': 'SOURCE_UNAVAILABLE'})):
+                    status = run_live.main(dt.datetime(2026, 12, 2, tzinfo=dt.timezone.utc))
+                self.assertEqual(status['signal_engine_status'], 'FAILED')
+                self.assertIsNone(status.get('decision_session'))
+                self.assertEqual(status['holding_policy_reference_session'], day)
+                self.assertEqual(status['holding_policy'], expected_policy)
+                self.assertEqual(status['new_orders'], 0)
+                self.assertEqual(portfolio_path.read_bytes(), original_portfolio)
+                self.assertEqual(state_path.read_bytes(), original_state)
+
 if __name__=='__main__':unittest.main()
