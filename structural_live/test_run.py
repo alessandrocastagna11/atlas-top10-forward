@@ -5,10 +5,35 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import pandas as pd
 import run as runner
+from smoke import smoke
 
 def tm(s):return dt.datetime.fromisoformat(s)
 def quote(day,price=100.,mark_day=None):
     return {'decision_session':day,'close_eur':{'KO':price},'ticker_price_dates':{'KO':mark_day or day}}
+
+class SharedInputAvailabilityTests(unittest.TestCase):
+    def test_upstream_failure_defers_smoke_and_preserves_existing_ledger(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            source=root/'source'
+            forward=source/'forward'
+            forward.mkdir(parents=True)
+            status={'status':'PENDING_EXACT_DATA_OR_PARITY','signal_engine_status':'FAILED',
+                    'last_verified_shared_input':{'decision_session':'2026-12-01'}}
+            (forward/'latest_status.json').write_text(json.dumps(status))
+            state=root/'ledger'/'robust'/'state.json'
+            state.parent.mkdir(parents=True)
+            state.write_text('{"orders":[]}')
+            with patch.object(runner,'ROOT',root):
+                smoke(source)
+                with self.assertRaisesRegex(runner.UpstreamInputUnavailable,'2026-12-01'):
+                    runner.run(source,'robust',tm('2026-12-03T08:30:00+00:00'))
+            self.assertEqual(state.read_text(),'{"orders":[]}')
+            self.assertEqual(sorted(p.name for p in state.parent.iterdir()),['state.json'])
+
+    def test_missing_descriptor_in_success_report_remains_an_error(self):
+        with self.assertRaisesRegex(ValueError,'Missing shared input'):
+            runner.verified_input_descriptor({'signal_engine_status':'SIGNAL_READY'})
 
 class QuoteEvidenceTests(unittest.TestCase):
     def setUp(self):
