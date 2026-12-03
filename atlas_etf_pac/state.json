@@ -67,13 +67,13 @@
   ],
   "data_digest": null,
   "last_deposit_month": "2026-12",
-  "last_price_session": "2026-12-02",
-  "last_processed_session": "2026-12-02",
+  "last_price_session": "2026-12-03",
+  "last_processed_session": "2026-12-03",
   "last_quotes": {
-    "BOND": 116.87000274658203,
-    "EQUITY": 130.52000427246094
+    "BOND": 116.91000366210938,
+    "EQUITY": 130.96499633789062
   },
-  "last_status": "PAPER_ORDERS_EXECUTED",
+  "last_status": "SIGNAL_PRECOMMITTED_FOR_FUTURE_CLOSE",
   "mode": "PAPER_ONLY_ORIGINAL_V23",
   "model": "ATLAS_ETF_PAC_V23_ORIGINAL_LIVE_V1",
   "nav": [
@@ -271,6 +271,19 @@
       "source_status": "OBSERVED_COMPLETED_EUR_ETF_CLOSE",
       "twr_day_pct": 0.164919,
       "twr_index": 1.0135117493
+    },
+    {
+      "bond_eur": 0.0,
+      "cash_eur": 625.0,
+      "contribution_eur": 0.0,
+      "date": "2026-12-03",
+      "drawdown_pct": 0.0,
+      "equity_eur": 641.12705,
+      "holdings_eur": 641.12705,
+      "nav_eur": 1266.09897,
+      "source_status": "OBSERVED_COMPLETED_EUR_ETF_CLOSE",
+      "twr_day_pct": 0.172077,
+      "twr_index": 1.0152557707
     }
   ],
   "orders": [
@@ -927,7 +940,51 @@
         "term_spread": 2.438108801230893
       },
       "target_equity_fraction": 0.5
+    },
+    {
+      "bull": true,
+      "core_in": true,
+      "data_mode": "OBSERVED_EQUITY_ETF_EOD",
+      "decision_session": "2026-12-03",
+      "defensive": {
+        "momentum_126": 0.00784486,
+        "recommendation": "BOND",
+        "source": "OBSERVED_BOND_ADJUSTED_CLOSE",
+        "ticker": "CSBGE3.MI"
+      },
+      "equity_eod": 130.96499633789062,
+      "fast10_pct": 3.2928,
+      "market_drawdown_pct": -0.9716,
+      "method": "ATLAS_V23_OCT_01_2026_ORIGINAL_LIVE_UNMODIFIED",
+      "original_live_sha256": "703e4ecc9509ec8278ecd39e008cdc12f53091cdf8c833e3f7aadc4032cb196e",
+      "pending_original_actions": [],
+      "satellite_in": false,
+      "signal_ticker": "EUNL.DE",
+      "state_label": "CORE_ONLY",
+      "stress": {
+        "breadth": true,
+        "breadth_healthy": 1,
+        "credit": false,
+        "credit_change_3m": -0.040000000000000924,
+        "credit_p80": 1.042,
+        "credit_spread": 0.4399999999999995,
+        "missing_inputs": [
+          "FRED_AAA",
+          "FRED_BAA",
+          "FRED_GS10",
+          "FF_RF",
+          "FF_BREADTH_3M"
+        ],
+        "month": "2026-11",
+        "observed_macro_month": "2026-09",
+        "rates": false,
+        "score": 1,
+        "source": "CARRIED_OBSERVED_2026-09",
+        "term_p20": -0.89022352948323,
+        "term_spread": 2.438108801230893
+      },
+      "target_equity_fraction": 0.5
     }
   ],
-  "stamp_accrued_eur": 0.02457358778918549
+  "stamp_accrued_eur": 0.028072279808350444
 }
