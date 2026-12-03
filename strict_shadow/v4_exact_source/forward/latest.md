@@ -9,14 +9,16 @@
 **Titoli sostituiti per storico insufficiente:** ANT, SPCX
 
 **Ultima sessione decisionale:** 2026-12-02
+**Seduta verificata sul benchmark:** 2026-12-02
+**Ultimo pacchetto condiviso verificato:** 2026-12-02; stato acquisizione: PUBLISHED_LOSSLESS
 **Ultima sessione valorizzata:** 2026-12-02
 **Dati mercato / universo:** MARKET_CAP_USD_AS_RECORDED_WITHIN_ACWI_NOT_HISTORICAL_PIT; fotografia utilizzata al 2026-12-02
 **Universo dinamico:** 25 fotografie cronologiche, ultima disponibile 2026-12-02; nuove società eleggibili SOLO dalla data registrata
 **Primo segnale / apertura successiva:** 2026-12-02 / 2026-12-03
-**Candidati segnalati (NON ORDINI):** PANW, DELL, CRWD, LMT, DE, CB, KO, UNP, 1303.TW, 4502.T; verifica: SIGNAL_PUBLISHED_ALL_EXECUTIONS_DEFERRED
-**Segnale originale pubblicato:** SÌ; esito: SIGNAL_PUBLISHED_ALL_EXECUTIONS_DEFERRED
+**Candidati segnalati (NON ORDINI):** PANW, DELL, CRWD, LMT, DE, CB, KO, UNP, 1303.TW, 4502.T; verifica: SIGNAL_REVISION_AFTER_FIRST_OPEN_REQUIRES_FRESH_PROOF
+**Segnale originale pubblicato:** SÌ; esito: SIGNAL_REVISION_AFTER_FIRST_OPEN_REQUIRES_FRESH_PROOF
 **Contabilità paper:** FROZEN_ORIGINAL_SIGNAL_PREVIOUS_COMPLETED_CLOSE_PROXY — prezzi degli ordini APPROSSIMATI; nessun ordine reale.
-**Ultimo aggiornamento portafoglio:** 2026-12-03T14:02:31.680810+00:00; fonte ultimo prezzo 2026-12-02.
+**Ultimo aggiornamento portafoglio:** 2026-12-03T14:46:12.167650+00:00; fonte ultimo prezzo 2026-12-02.
 **Recuperi dopo interruzioni:** 0 sedute; in attesa
 
 ## Segnali, proposte e ordini: tre cose diverse
