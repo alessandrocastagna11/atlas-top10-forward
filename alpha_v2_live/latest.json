@@ -11488,8 +11488,15 @@
   "real_money_authorized": false,
   "portfolio": {
     "cash_eur": 10000,
+    "cash_reserved_eur": 0,
+    "invested_eur": 0,
+    "nav_mark_to_market_eur": 10000,
+    "nav_net_liquidation_eur": 10000.0,
+    "stamp_eur": 0.0,
+    "holdings": [],
+    "positions_count": 0,
     "orders_total": 0,
-    "positions_count": 0
+    "valuation_session": "2026-12-03"
   },
   "simulation": {
     "request_id": "b2a456e6-b9ba-4dd5-a538-9d8585ae77ec",
@@ -11500,5 +11507,15 @@
     "engine": "alpha",
     "archived_commit": "45f5b7438bf5bc685e8930d2735d6b8cb1f24183",
     "archive_tag": "atlas-paper-before-sync-20261202T203927Z-alpha"
-  }
+  },
+  "execution_mode": "PAPER_FORWARD",
+  "activated_at_utc": "2026-12-03T16:28:04+00:00",
+  "paper_status": "WAITING_FRESH_SIGNAL",
+  "pending_orders": [],
+  "paper_orders": [],
+  "cancelled_orders": [],
+  "equity": {
+    "2026-12-03": 10000
+  },
+  "execution_alerts": []
 }
