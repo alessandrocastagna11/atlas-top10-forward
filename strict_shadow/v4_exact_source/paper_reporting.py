@@ -99,6 +99,8 @@ def write_report(out_dir,status,portfolio,orders):
         f"**Capitalizzazione osservata:** {status.get('universe_observed_capture_day') or 'non disponibile'}; copertura USA/RoW: {status.get('universe_observed_marketcap_usa_count','n/d')}/{status.get('universe_observed_marketcap_nonusa_count','n/d')}; NON PIT storico",
         f"**Titoli sostituiti per storico insufficiente:** {', '.join(status.get('short_history_excluded_from_daily_universe',[])) or 'nessuno'}",
         '',f"**Ultima sessione decisionale:** {status.get('decision_session') or 'non disponibile'}",
+        f"**Seduta verificata sul benchmark:** {status.get('requested_session') or 'non disponibile'}",
+        f"**Ultimo pacchetto condiviso verificato:** {(status.get('last_verified_shared_input') or {}).get('decision_session') or 'non disponibile'}; stato acquisizione: {status.get('shared_input_status','n/d')}",
         f"**Ultima sessione valorizzata:** {asof or 'non ancora avviata'}",
         f"**Dati mercato / universo:** {source.get('universe_kind') or 'in attesa'}; fotografia utilizzata al {source.get('roster_recorded_date') or 'n/d'}",
         f"**Universo dinamico:** {status.get('historical_universe_vintages',0)} fotografie cronologiche, ultima disponibile {status.get('latest_available_roster_recorded_date') or 'n/d'}; nuove società eleggibili SOLO dalla data registrata",

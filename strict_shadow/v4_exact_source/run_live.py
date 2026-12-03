@@ -6,7 +6,7 @@ accepted only if all prior orders match the committed ledger exactly.
 Never submits broker orders and never writes the Cohort Proxy or strict inbox.
 """
 from __future__ import annotations
-import datetime as dt, hashlib,json,math,os,sys,traceback
+import datetime as dt, hashlib,json,math,os,re,subprocess,sys,time,traceback
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import pandas as pd
@@ -18,7 +18,7 @@ from paper import earliest_open_utc
 from market_sessions import venue
 import exchange_calendars as xcals
 from paper_reporting import to_portfolio,initial_portfolio,write_report
-from shared_inputs import publish as publish_shared_inputs
+from shared_inputs import publish as publish_shared_inputs, snapshot_matches
 from multisource import audit as independent_data_audit
 
 UTC=dt.timezone.utc
@@ -33,6 +33,30 @@ def write_json(path,obj):
     tmp=path.with_suffix(path.suffix+'.tmp')
     tmp.write_text(json.dumps(obj,indent=2,ensure_ascii=False,sort_keys=True,default=str,allow_nan=False)+'\n',encoding='utf8')
     tmp.replace(path)
+
+def read_report(path):
+    try:
+        data=json.loads(path.read_text(encoding='utf8'))
+        return data if isinstance(data,dict) else {}
+    except (OSError,ValueError):
+        return {}
+
+def archived_input_descriptor(forward,simulation):
+    # At a reset the last verified report is in the recorded archive commit.
+    # Its descriptor must still match the on-disk snapshot before disclosure.
+    revision=simulation.get('archived_commit')
+    if not isinstance(revision,str) or not re.fullmatch(r'[0-9a-f]{40}',revision):
+        return None
+    try:
+        result=subprocess.run(
+            ['git','show',revision+':strict_shadow/v4_exact_source/forward/latest_status.json'],
+            cwd=forward,capture_output=True,check=True,timeout=5)
+        report=json.loads(result.stdout)
+    except (OSError,ValueError,subprocess.SubprocessError):
+        return None
+    if isinstance(report,dict) and report.get('shared_input_status')=='PUBLISHED_LOSSLESS':
+        return report.get('shared_input')
+    return None
 
 
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -337,12 +361,33 @@ def order_timecheck(rows,last_orders,model,now,asof):
     return fresh,sorted(recovered_dates)
 
 
-def main(now=None):
-    now=now or dt.datetime.now(UTC)
+def fetch_closes(symbols,asof,delays,audit,**options):
+    frames,errors=get_adjusted(symbols,asof,**options)
+    required=options.get('require_current_us',set())
+    for delay in delays:
+        retry={symbol for symbol,reason in errors.items() if symbol in required and
+               ('STALE_REQUIRED_LOCAL_EOD' in reason or re.search(r'HTTP Error (429|5\d\d)|timed out',reason,re.I))}
+        if not retry:break
+        time.sleep(delay)
+        recovered,remaining=get_adjusted(retry,asof,**options)
+        frames.update(recovered)
+        for symbol in recovered:errors.pop(symbol,None)
+        errors.update(remaining)
+        audit.append({'session':str(asof),'delay_seconds':delay,'retried':sorted(retry),
+                      'recovered':sorted(recovered),'still_missing':sorted(retry-set(recovered))})
+    return frames,errors
+
+def main(now=None,retry_delays=()):
+    observation=now
+    clock=(lambda:dt.datetime.now(UTC)) if observation is None else (lambda:observation)
+    now=clock()
     if now.tzinfo is None:raise ValueError('UTC-aware current time required')
     now=now.astimezone(UTC)
     FORWARD.mkdir(parents=True,exist_ok=True)
     status=status_base(now)
+    status['close_feed_retries']=[]
+    previous_report=read_report(STATUS)
+    simulation=read_report(FORWARD/'simulation.json')
     old=json.loads(STATE.read_text()) if STATE.is_file() else {'orders':[]}
     prior_portfolio_path=FORWARD/'portfolio.json'
     portfolio=(json.loads(prior_portfolio_path.read_text()) if prior_portfolio_path.is_file()
@@ -352,12 +397,14 @@ def main(now=None):
         ny=now.astimezone(NY)
         candidate=ny.date() if (ny.hour,ny.minute)>=(17,30) else ny.date()-dt.timedelta(days=1)
         # SPY completed EOD is authoritative for US calendar closure, not a guessed weekday.
-        base,fail=get_adjusted(['SPY'],candidate,max_workers=1,require_current_us={'SPY'})
+        base,fail=fetch_closes(['SPY'],candidate,retry_delays,status['close_feed_retries'],
+                               max_workers=1,require_current_us={'SPY'})
         if 'SPY' not in base:raise ValueError('US EOD benchmark unavailable: '+str(fail))
         spy=base['SPY'];dates=[d.date() for d in spy.index if d.date()<=candidate]
         if not dates:raise ValueError('No completed benchmark history')
         asof=max(dates)
         if (candidate-asof).days>4:raise ValueError('Stale SPY benchmark')
+        status['requested_session']=str(asof)
         # Use the latest dated ranking, but never let one newly listed issuer
         # without sufficient calibration history veto the entire 300-name model.
         # Deterministically replace it with the next ranked eligible issuer.
@@ -390,9 +437,10 @@ def main(now=None):
             previous_audit=check_required_local_closes(frames,active_local,asof,now)
             previous_fx=check_fx_freshness(frames,fx_symbols,asof,now)
             refresh=(required-set(frames))|set(previous_audit['stale_or_missing'])|set(previous_fx['blocked'])
-            fetched,failed=get_adjusted(refresh,asof,max_workers=8,
-                                        require_current_us=active_local|fx_symbols)
+            fetched,failed=fetch_closes(refresh,asof,retry_delays,status['close_feed_retries'],
+                                        max_workers=8,require_current_us=active_local|fx_symbols)
             frames.update(fetched)
+            now=clock().astimezone(UTC)
             status['local_eod_quote_audit']=check_required_local_closes(frames,active_local,asof,now)
             status['local_eod_quote_audit']['provider_errors']={k:v for k,v in failed.items() if k in active_local}
             status['fx_freshness_audit']=check_fx_freshness(frames,fx_symbols,asof,now)
@@ -492,6 +540,7 @@ def main(now=None):
         status['universe_policy']='DAILY_CAUSAL_AS_RECORDED_ROSTERS_WITH_GAP_REPLAY'
         status['historical_universe_vintages']=len(vintages)
         m,meta=build_model(vintages,asof,frames)
+        now=clock().astimezone(UTC)
         meta['listing_exchange_by_symbol']={symbol:str(frame['listing_exchange_vendor'].iloc[-1])
             for symbol,frame in frames.items() if not frame.empty and 'listing_exchange_vendor' in frame}
         status.update({'decision_session':str(asof),'source':meta,'cash_rate_audit':meta.get('cash_rate_audit')})
@@ -532,6 +581,7 @@ def main(now=None):
         status['exchange_local_eod_enforced']=meta.get('exchange_local_eod_enforced',False)
         status['signal_engine_status']='SIGNAL_READY'
         status['signal_engine_error']=None
+        now=clock().astimezone(UTC)
         evidence=preview(m,meta,asof,now,old.get('orders',[]))
         status['next_preopen']=evidence
         status['signal_status']=evidence.get('status')
@@ -652,9 +702,24 @@ def main(now=None):
     status.setdefault('orders_cumulative',len(old.get('orders',[])))
     status.setdefault('new_orders',0)
     status.setdefault('min_hold_calendar_days',35)
-    status.update(policy_metadata(status.get('decision_session')))
-    status.setdefault('nav_eur',portfolio.get('nav_net_liquidation_eur',10000.))
     status['portfolio_report_session']=portfolio.get('valuation_session')
+    policy_session=status.get('decision_session') or status['portfolio_report_session']
+    if not policy_session:
+        policy_session=simulation.get('first_decision_session')
+    status['holding_policy_reference_session']=policy_session
+    status.update(policy_metadata(policy_session))
+    status.setdefault('nav_eur',portfolio.get('nav_net_liquidation_eur',10000.))
+    if status.get('shared_input_status')=='PUBLISHED_LOSSLESS':
+        status['last_verified_shared_input']=status['shared_input']
+    else:
+        status.setdefault('shared_input_status','WAITING_FOR_VERIFIED_INPUT')
+        last_verified=previous_report.get('last_verified_shared_input')
+        if not last_verified and previous_report.get('shared_input_status')=='PUBLISHED_LOSSLESS':
+            last_verified=previous_report.get('shared_input')
+        if not last_verified:
+            last_verified=archived_input_descriptor(FORWARD,simulation)
+        if snapshot_matches(FORWARD,last_verified):
+            status['last_verified_shared_input']=last_verified
     if not STATE.is_file():
         write_json(STATE,{'schema_version':1,'engine_id':ENGINE,'portfolio':'EXACT_V4_ORIGINAL_35DAY_PAPER',
                           'initial_cash_eur':INITIAL,'orders':[],'latest_nav_eur':10000.,
@@ -673,6 +738,9 @@ def main(now=None):
     return status
 
 if __name__=='__main__':
-    report=main()
+    delays=tuple(int(value) for value in os.environ.get('ATLAS_EOD_RETRY_SECONDS','').split(',') if value)
+    if len(delays)>2 or any(not 1<=value<=120 for value in delays):
+        raise ValueError('ATLAS_EOD_RETRY_SECONDS expects at most two delays between 1 and 120 seconds')
+    report=main(retry_delays=delays)
     if report.get('signal_engine_status')!='SIGNAL_READY':
         raise SystemExit(1)
