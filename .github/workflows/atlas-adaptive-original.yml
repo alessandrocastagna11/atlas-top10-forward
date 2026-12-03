@@ -1,0 +1,36 @@
+name: Atlas Adaptive original panel retry
+on:
+  push:
+    branches: ['research/atlas-alpha-v2-adaptive-crisis']
+    paths: ['.github/workflows/atlas-adaptive-original.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  original:
+    if: github.ref == 'refs/heads/research/atlas-alpha-v2-adaptive-crisis'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install dependencies
+        run: pip install -r research/global_predictive_alpha_v2/recovered/requirements.txt
+      - name: Verify synthetic causality and exact baseline, then replay
+        run: |
+          python research/global_predictive_alpha_v2/long_history/adaptive_crisis.py
+          python research/global_predictive_alpha_v2/recovered/run_frozen_replay.py --out frozen_check
+          python -u research/global_predictive_alpha_v2/long_history/run_original_adaptive.py --panel frozen_check/reduced_panel.npz --out adaptive_original
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-adaptive-original
+          path: adaptive_original/
+          if-no-files-found: warn
+          retention-days: 30
