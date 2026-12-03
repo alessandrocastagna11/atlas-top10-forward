@@ -9,6 +9,7 @@ from run_us1972 import market_series, extended_kernel, metric
 def main():
  p=argparse.ArgumentParser()
  for k in ('panel','fx-archive','ff-zip','coverage','historical-results','out'):p.add_argument('--'+k,type=Path,required=True)
+ p.add_argument('--all-modes',action='store_true')
  a=p.parse_args()
  assert hashlib.sha256(a.ff_zip.read_bytes()).hexdigest()=='96c23b88e651cbfff3740a53f8225e59ee39893371e96385a1d8125ec2cd9c89'
  sys.path.insert(0,str(Path(__file__).resolve().parent.parent/'recovered'))
@@ -21,7 +22,7 @@ def main():
   fx=pd.read_csv(z.open(next(n for n in z.namelist() if n.endswith('DEXUSEU.csv'))),parse_dates=['observation_date']).set_index('observation_date').DEXUSEU.reindex(days).ffill(limit=5)
  assert np.isfinite(fx).all() and (fx>0).all()
  P=x['P']*fx.to_numpy()[:,None]
- valid=np.isfinite(x['raw']);P=np.where(valid,P,np.nan)
+ P=np.where(np.isfinite(x['raw']),P,np.nan);valid=np.isfinite(P)
  W=market_series(a.ff_zip).reindex(days).to_numpy(float)
  assert np.isfinite(W).all() and (W>0).all()
  s=days.searchsorted('2012-02-01');e=days.searchsorted('2025-11-28',side='right')-1
@@ -32,7 +33,7 @@ def main():
  years=days.year.to_numpy()+28;ex=np.ones(len(days));kernel=extended_kernel(base)
  union=x['Atlas100plus200']|x['Global100']|x['USA100']|x['Atlas100plus100']
  rows=[]
- for mode in ('original_fill','strict_observed'):
+ for mode in (('original_fill','strict_observed') if a.all_modes else ('original_fill',)):
   F=pd.DataFrame(P).ffill(limit=5) if mode=='original_fill' else pd.DataFrame(P)
   R=np.diff(np.log(F.to_numpy()),axis=0,prepend=np.nan)
   if mode=='strict_observed':R[1:]=np.where(valid[1:]&valid[:-1],R[1:],np.nan)
@@ -40,7 +41,7 @@ def main():
   H,_=robust_panel(R,np.diff(np.log(W),prepend=np.nan),union)
   for uni in ('USA100','Global100','Atlas100plus100','Atlas100plus200'):
    mask=x[uni];h=base.pct(H,mask);m=base.pct(M,mask)
-   for wt in (.3,.5,.7):
+   for wt in ((.3,.5,.7) if a.all_modes else (.5,)):
     score=wt*h+(1-wt)*m
     if mode=='strict_observed':score=np.where(valid,score,np.nan)
     rank=pd.DataFrame(np.where(mask,score,np.nan)).rank(axis=1,ascending=False,method='first').to_numpy()
