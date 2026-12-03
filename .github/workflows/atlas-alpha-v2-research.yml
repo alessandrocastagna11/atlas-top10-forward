@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - research/atlas-global-predictive-alpha-v2
+      - research/atlas-global-alpha-v2-recovered
     paths:
       - '.github/workflows/atlas-alpha-v2-research.yml'
       - 'research/global_predictive_alpha_v2/**'
@@ -23,4 +24,33 @@ jobs:
         with:
           python-version: '3.11'
       - name: Run integrity and cutoff tests
-        run: python -m unittest discover -s research/global_predictive_alpha_v2/tests -v
+        run: python -m unittest discover -s research/global_predictive_alpha_v2/tests -p test_preflight.py -v
+
+  recovered:
+    if: github.ref == 'refs/heads/research/atlas-global-alpha-v2-recovered'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NUMBA_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - name: Install recovered runtime dependencies
+        run: python -m pip install -r research/global_predictive_alpha_v2/recovered/requirements.txt
+      - name: Verify recovered artifacts and synthetic calculations
+        run: |
+          python -m research.global_predictive_alpha_v2.recovered_audit baseline
+          python -m unittest discover -s research/global_predictive_alpha_v2/tests -p test_recovered.py -v
+      - name: Replay original frozen seed and verify exact historical outputs
+        run: python research/global_predictive_alpha_v2/recovered/run_frozen_replay.py
+      - name: Preserve historical replay results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-alpha-v2-frozen-replay
+          path: research/global_predictive_alpha_v2/recovered/replay_check/results/
+          if-no-files-found: warn

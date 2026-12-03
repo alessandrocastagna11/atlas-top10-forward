@@ -1,0 +1,49 @@
+name: Atlas Alpha V2 1972 historical recovery
+on:
+  push:
+    branches: ['research/atlas-global-alpha-v2-recovered']
+    paths:
+      - 'research/global_predictive_alpha_v2/long_history/run_us1972.py'
+      - '.github/workflows/atlas-alpha-v2-us1972.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: atlas-alpha-v2-us1972
+  cancel-in-progress: false
+jobs:
+  research:
+    if: github.ref == 'refs/heads/research/atlas-global-alpha-v2-recovered'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install frozen dependencies
+        run: |
+          python -m pip install -r research/global_predictive_alpha_v2/recovered/requirements.txt 'pyarrow==20.0.0'
+          python -m py_compile research/global_predictive_alpha_v2/long_history/run_us1972.py
+      - name: Download frozen public source snapshot (temporary only)
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/atlas-us1972"
+          for f in membership_intervals.parquet prices.parquet recycled_tickers.csv verification_report.txt; do
+            curl --fail --location --retry 3 --max-time 300 "https://github.com/Johnbrick123/sp500-data/releases/download/snapshot-2026-12/$f" -o "${RUNNER_TEMP}/atlas-us1972/$f"
+          done
+          curl --fail --location --retry 3 --max-time 120 'https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip' -o "${RUNNER_TEMP}/atlas-us1972/ff_daily.zip"
+      - name: Execute historical audit
+        run: |
+          python -u research/global_predictive_alpha_v2/long_history/run_us1972.py --data "${RUNNER_TEMP}/atlas-us1972" --out research_us1972_output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-alpha-v2-us1972-audit
+          path: research_us1972_output/
+          if-no-files-found: warn
+          retention-days: 30

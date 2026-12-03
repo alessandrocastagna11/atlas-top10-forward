@@ -1,0 +1,9 @@
+# Keep private market inputs and generated outputs outside public Git history.
+*.npz
+*.zip
+*.pkl
+*.pkl.gz
+replay/
+replay_check/
+sensitivity_check/
+__pycache__/

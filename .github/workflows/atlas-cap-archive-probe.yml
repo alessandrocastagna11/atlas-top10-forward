@@ -1,0 +1,26 @@
+name: Atlas cap archive schema acquisition
+on:
+  push:
+    branches: ['research/atlas-global-alpha-v2-recovered']
+    paths: ['.github/workflows/atlas-cap-archive-probe.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/research/atlas-global-alpha-v2-recovered'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Attempt anonymous public archive download and inspect CSV schema
+        run: python research/global_predictive_alpha_v2/long_history/probe_cap_archive.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cap-archive-schema
+          path: cap_archive_probe/schema.json
+          if-no-files-found: warn

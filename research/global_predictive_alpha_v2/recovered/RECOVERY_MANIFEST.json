@@ -1,0 +1,65 @@
+{
+  "status": "LOCAL_REPLAY_VERIFIED_EXACT_REDUCED_SEED_PUBLISHED",
+  "original_source_recovery": "Transcribed from execution records, standalone path adaptations; numeric parity, not byte-identical to lost original temporary scripts.",
+  "runtime": {
+    "python": "3.13.5",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "numba": "0.65.1",
+    "llvmlite": "0.47.0"
+  },
+  "source_sha256": {
+    "prepare.py": "283af57be499705c2f3668af6317dc540da64898d584f935169d848ee8c25995",
+    "replay_v2.py": "064ebc23836e94c7ca0f33f8c413ee4d150e9e2542529653556167a0c31f9faf",
+    "config_free.json": "1fac13b8092b330602f9b53e41aee73c1c859574f90c53d79f5ec003bd6925d5",
+    "requirements.txt": "bc8d3b856238d80bc32cced8f13cf2af00701aa8e17dea59203084a781f4f9fa",
+    "input_hashes.json": "412b121d5250900580540ce2494363a958c2693cc61dec5628bbd5224f29949f"
+  },
+  "frozen_panel": {
+    "name": "frozen_panel.npz",
+    "sha256": "23fd0f04c8e89b244ce70dc94279221f3f17305c4966095201119dc108d07c34",
+    "published": false
+  },
+  "reduced_seed": {
+    "name": "Atlas_V2_Replay_Seed.npz",
+    "bytes": 18281775,
+    "sha256": "446b7ed02beec7a739e26bd82fd3819a2d8ce3712bf37de6cd321878bce31a20",
+    "published": true,
+    "description": "Exact P, dates, symbols, raw finite mask, frozen H, Atlas100plus200 and Global100 membership, W, SPY and ex. Derived C and momentum reconstructed. Raw price magnitudes intentionally not included: the original kernel checks only finiteness. Not equivalent for independent audit of raw prices/FX.",
+    "parts_manifest": "seed_chunks.json",
+    "parts_count": 47
+  },
+  "expected_output_sha256": {
+    "comparison.csv": "f4dd29866f569ab216b0a6395ddb2b5a488c360afa95d85ddc2516a1f9914631",
+    "nav.csv": "01d3d056dfea671f6e2890065f600d0c5f343bd36a56e1d26f5d1bf36e67036a"
+  },
+  "local_verified": {
+    "config": "risk=free",
+    "windows": 4,
+    "nav_rows": 3478,
+    "max_abs_nav_delta_eur": 0,
+    "max_abs_metric_difference": 0,
+    "cagr": 14.958285532331828,
+    "maxdd": -30.31341769125807,
+    "orders": 604,
+    "final": 68686.75567370452,
+    "seed_output_byte_hashes_match": true
+  },
+  "github_replay": "FROZEN_SEED_AVAILABLE_CI_REPLAY_REQUIRED",
+  "limitations": [
+    "Derived reduced seed published at the user's express request; raw source archives and full original panel not published. Independent audit of raw prices/FX requires original source archives; redistribution rights for those source archives not established.",
+    "Global membership reconstructed, FX approximations, corporate actions and delistings incomplete, simplified tax and stamp, calendar aligned to US sessions, same-close sizing approximation.",
+    "Sensitivity grid not fully replayed; variations predominantly around progressive exposure, not free variant. No independent OOS certification.",
+    "Historical universe USA100 + worldwide Global200 (includes USA) differs from live 100 USA + 200 non-USA."
+  ],
+  "published_reference_sha256": {
+    "coverage_final.csv": "bab53002f78cb13d9e63f6f24cd241c98b6a2c6d8d2f7c1a5281795090f0be40",
+    "v2_etf_comparison_nav.csv": "07dfa76c7e9a1eedf6ff926887688d316df8b0f2d34d606214b6b2d1f72d3f8e",
+    "v2_etf_comparison.csv": "604e8fb8baae4f7bdd9be79dba50a823056958f9117e008d9a97be8a65017317",
+    "v2_sensitivity.csv": "25310d0f65e058d3f5232281098a3f78b9b66fb30a8f8d2ba40cf76fad92b494",
+    "comparison_final.csv": "90c7e4926e52cc00c5d49ee7c22ca34cb83405098cbfacbe73924bc7e4114976",
+    "factor_ic_final.csv": "5ee0c1b33c06edc3641ab7f0a23b96e9aa1c2d8f5e957d38106ef8307aee06ce",
+    "nav.csv": "01d3d056dfea671f6e2890065f600d0c5f343bd36a56e1d26f5d1bf36e67036a",
+    "MANIFEST_SHA256.json": "cfb7cba195215d4f501c60c32f226e0dee3f87847c8b3c6430b08a4303af7db6"
+  }
+}
