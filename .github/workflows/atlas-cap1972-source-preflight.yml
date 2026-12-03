@@ -1,0 +1,50 @@
+name: Atlas 1972 cap source preflight
+on:
+  push:
+    branches: ['research/atlas-global-alpha-v2-recovered']
+    paths: ['.github/workflows/atlas-cap1972-source-preflight.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/research/atlas-global-alpha-v2-recovered'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Validate code and cap gate
+        run: |
+          pip install numpy==2.3.5 pandas==2.2.3
+          cd research/global_predictive_alpha_v2/long_history
+          python -m py_compile run_us1972_topcaps.py cap_universe.py
+          python -m unittest -v test_cap_universe.py
+      - name: Probe public source metadata only (no proprietary data download)
+        run: |
+          mkdir -p cap_source_audit
+          python - <<'PY'
+          import json, urllib.request, urllib.error
+          from pathlib import Path
+          url='https://www.kaggle.com/api/v1/datasets/view/meliodaz/crsp-with-mkt-ret-68-24'
+          result={'url':url,'status':'UNVERIFIED','raw_data_downloaded':False}
+          try:
+              with urllib.request.urlopen(urllib.request.Request(url,headers={'Accept':'application/json','User-Agent':'Atlas historical research preflight'}),timeout=30) as r:
+                  result['http_status']=r.status
+                  result['content_type']=r.headers.get('Content-Type')
+                  j=json.loads(r.read(2_000_000))
+                  result['metadata']={k:j[k] for k in ('title','id','ref','licenseName','licenses','isPrivate','totalBytes','lastUpdated','description') if k in j}
+                  result['status']='METADATA_ONLY_LICENSE_AND_COVERAGE_REVIEW_REQUIRED'
+          except Exception as e:
+              result['error']=str(e)
+          Path('cap_source_audit/metadata.json').write_text(json.dumps(result,indent=2))
+          print(json.dumps(result,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cap1972-source-preflight
+          path: cap_source_audit/
+          if-no-files-found: warn
