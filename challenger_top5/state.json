@@ -4,24 +4,26 @@
   "capital_initial_eur": 10000.0,
   "cash_eur": 10000.0,
   "engine": "ATLAS_TOP5_ALWAYS_RANK_MOM10_V1",
-  "equity_history": {},
+  "equity_history": {
+    "2026-12-02": 10000.0
+  },
   "exposure": 0.0,
   "fees_eur": 0.0,
   "nav_eur": 10000.0,
   "nav_net_liquidation_eur": 10000.0,
   "orders": [],
   "positions": {},
+  "simulation": {
+    "after_decision_session": "2026-12-01",
+    "archive_tag": "atlas-paper-before-sync-20261202T203927Z-top5",
+    "archived_commit": "b1100ce988670cf01380ea39e065a94dc5fd14a5",
+    "capital_eur": 10000.0,
+    "created_at": "2026-12-02T20:39:27.712587+00:00",
+    "engine": "top5",
+    "first_decision_session": "2026-12-02",
+    "request_id": "b2a456e6-b9ba-4dd5-a538-9d8585ae77ec"
+  },
   "slippage_eur": 0.0,
   "tax_eur": 0.0,
-  "valuation_session": null,
-  "simulation": {
-    "request_id": "b2a456e6-b9ba-4dd5-a538-9d8585ae77ec",
-    "created_at": "2026-12-02T20:39:27.712587+00:00",
-    "after_decision_session": "2026-12-01",
-    "first_decision_session": "2026-12-02",
-    "capital_eur": 10000.0,
-    "engine": "top5",
-    "archived_commit": "b1100ce988670cf01380ea39e065a94dc5fd14a5",
-    "archive_tag": "atlas-paper-before-sync-20261202T203927Z-top5"
-  }
+  "valuation_session": "2026-12-02"
 }
