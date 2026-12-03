@@ -26,7 +26,7 @@ class TestSuspension(unittest.TestCase):
  def test_delayed_sale(self):
   b=self.k(*self.panel(True,True));self.assertEqual(b[4],0);self.assertEqual(b[8][0],1);self.assertEqual(b[10][0],1);self.assertEqual(b[13][0],0);self.assertFalse(b[18][0])
  def test_no_forced_sale_from_suspension_alone(self):
-  b=self.k(*self.panel(True));self.assertEqual(b[4],0);self.assertEqual(b[8][0],0);self.assertEqual(b[9][0],1);self.assertGreater(b[13][0],0);self.assertEqual(b[2],1)
+  b=self.k(*self.panel(True));self.assertEqual(b[4],0);self.assertEqual(b[8][0],0);self.assertEqual(b[9][0],1);self.assertGreater(b[13][0],0);self.assertFalse(b[18][0])
  def test_pocket_no_cash_release(self):
   args=self.panel(True,True,False);a=self.k(*args);b=self.k(*args,pocket=True)
   self.assertTrue(b[19][0]);self.assertEqual(a[2],b[2]);np.testing.assert_array_equal(a[0],b[0]);self.assertGreater(b[14][0],0)

@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Install dependencies
+      - name: Install dependencies and verify suspension invariants
         run: |
           pip install -r research/global_predictive_alpha_v2/recovered/requirements.txt pyarrow==20.0.0
           python -m py_compile research/global_predictive_alpha_v2/long_history/{extract_security_caps,security_cap_universe,run_us1972_suspensions,suspension_execution,test_suspension_execution}.py
