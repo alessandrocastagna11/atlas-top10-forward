@@ -7,7 +7,7 @@
     "sha256": "f8205f2f528f76521a44455c9777ec6401dd1efd50d3de1b2b6a6de224160976",
     "status": "REFRESHED"
   },
-  "checked_at_utc": "2026-12-03T14:45:19.868546+00:00",
+  "checked_at_utc": "2026-12-03T21:49:25.610311+00:00",
   "close_feed_retries": [],
   "completed_deferred_rotation_count": 0,
   "daily_performance_basis": "UNIQUE_EXCHANGE_CLOSE_SESSION_AFTER_FX_REVISIONS",
@@ -135,6 +135,7 @@
   "holding_policy_effective_decision_date": "2026-11-30",
   "holding_policy_reference_session": "2026-12-02",
   "holdings_summary": [],
+  "immutable_historical_proposal_preserved": "2026-12-02",
   "indicative_order_test": {
     "actual_fills": 0,
     "decision_session": "2026-12-02",
@@ -143,19 +144,19 @@
   },
   "invested_eur": 0.0,
   "last_order_execution_mode": "FROZEN_ORIGINAL_SIGNAL_PREVIOUS_COMPLETED_CLOSE_PROXY",
-  "last_report_recorded_at_utc": "2026-12-03T14:46:12.167650+00:00",
+  "last_report_recorded_at_utc": "2026-12-03T21:50:13.406986+00:00",
   "last_valuation_session": "2026-12-02",
   "last_verified_shared_input": {
-    "bytes": 12336512,
+    "bytes": 12336221,
     "decision_session": "2026-12-02",
     "frame_count": 384,
     "lossless_roundtrip_verified": true,
     "path": "shared_inputs/latest.zip",
-    "recorded_at_utc": "2026-12-03T14:46:03.766420+00:00",
+    "recorded_at_utc": "2026-12-03T21:50:07.514536+00:00",
     "roster_recorded_date": "2026-12-02",
     "roster_sha256": "0b745efb36c6dda8c8008de8b1007784d4fa782d0655ffc403ca5b53aca9190c",
     "schema": 1,
-    "sha256": "9aa08da04a1e37803d0a2656029009382ee1c3709cefcc45ba737f05c6371062"
+    "sha256": "8672870bbd97294269e13d042fd7c340af3d2dce1a4d8df645856c21e46f5ce4"
   },
   "latest_available_roster_recorded_date": "2026-12-02",
   "local_eod_quote_audit": {
@@ -862,7 +863,7 @@
         "status": "NOT_ENABLED"
       }
     },
-    "recorded_at_utc": "2026-12-03T14:45:55.337404+00:00",
+    "recorded_at_utc": "2026-12-03T21:49:55.295987+00:00",
     "schema": 1,
     "status": "AUDITED"
   },
@@ -875,14 +876,14 @@
     "any_market_preopen_eligible": false,
     "candidate_count": 300,
     "cutoff_utc": "2026-12-02T23:30:00+00:00",
-    "decision_model_sha256": "18e3b118e1f41fda06fcf01009a48ea044f24649551ad93138ccfa0862f6fafa",
+    "decision_model_sha256": "c4e2ec8a1882d94a4baf6943193af72597612a5eff45a3d81583bb5f6f5835d2",
     "decision_session": "2026-12-02",
     "earliest_open_utc": "2026-12-03T00:00:00+00:00",
     "engine_id": "ATLAS_UNIFIED_REGION_ROTATE_V4_CONFIDENCE_BETA070_2026-10-07",
     "exchange_execution_policy": "PER_SYMBOL_NEXT_UNOBSERVED_OPEN",
     "execution_session": "2026-12-03",
     "market_data_first_observed_before_open": false,
-    "model_source_sha256": "182d78db5c23ab03e8ad84cd29d6c289e3ffee585b559d5a3073e965079b185b",
+    "model_source_sha256": "46f999a9fa44c44baeda80ad3776737d498494359b35379d5c5b4cc7b4edba6d",
     "not_authorized_for_original_past_open": true,
     "per_symbol_exchange_plan": {
       "1303.TW": {
@@ -1079,9 +1080,9 @@
       "4502.T"
     ],
     "prior_sha256": "e5bbf31271a5410d76a61d667a6ed76c6c4af346b7185439e54ebbb024d4229f",
-    "produced_at_utc": "2026-12-03T14:46:10.691373+00:00",
-    "recomputed_sha256": "18e3b118e1f41fda06fcf01009a48ea044f24649551ad93138ccfa0862f6fafa",
-    "risk_state": 0.48696353727426855,
+    "produced_at_utc": "2026-12-03T21:50:12.317363+00:00",
+    "recomputed_sha256": "c4e2ec8a1882d94a4baf6943193af72597612a5eff45a3d81583bb5f6f5835d2",
+    "risk_state": 0.48696354382637436,
     "roster_sha256": "0b745efb36c6dda8c8008de8b1007784d4fa782d0655ffc403ca5b53aca9190c",
     "signal_published": true,
     "status": "SIGNAL_REVISION_AFTER_FIRST_OPEN_REQUIRES_FRESH_PROOF"
@@ -1281,6 +1282,7 @@
   "processed_review_dates": [
     "2026-12-02"
   ],
+  "proposal_revised_after_recording": true,
   "proxy_ledger_unchanged": true,
   "real_money_orders": 0,
   "reason": "Execution is ASSUMED at previous complete close, not verified market fill.",
@@ -1288,16 +1290,16 @@
   "review_calendar_policy": "FIRST_ACTUAL_US_SESSION_OF_ANCHORED_WEEK_V1",
   "risk_universe_fidelity": "ETF_ACWI_AS_RECORDED_OR_VENDOR_MARKETCAP_PROXY_NOT_HISTORICAL_PIT",
   "shared_input": {
-    "bytes": 12336512,
+    "bytes": 12336221,
     "decision_session": "2026-12-02",
     "frame_count": 384,
     "lossless_roundtrip_verified": true,
     "path": "shared_inputs/latest.zip",
-    "recorded_at_utc": "2026-12-03T14:46:03.766420+00:00",
+    "recorded_at_utc": "2026-12-03T21:50:07.514536+00:00",
     "roster_recorded_date": "2026-12-02",
     "roster_sha256": "0b745efb36c6dda8c8008de8b1007784d4fa782d0655ffc403ca5b53aca9190c",
     "schema": 1,
-    "sha256": "9aa08da04a1e37803d0a2656029009382ee1c3709cefcc45ba737f05c6371062"
+    "sha256": "8672870bbd97294269e13d042fd7c340af3d2dce1a4d8df645856c21e46f5ce4"
   },
   "shared_input_status": "PUBLISHED_LOSSLESS",
   "short_history_excluded_from_daily_universe": [
@@ -2482,7 +2484,7 @@
   "tax_simulator": "FROZEN_T9_WITH_TERMINAL_LIQUIDATION_DISABLED",
   "universe_lock_recorded_date": "2026-11-05",
   "universe_market_cap_pit_certified": false,
-  "universe_observed_capture_at_utc": "2026-12-03T14:44:45.352175+00:00",
+  "universe_observed_capture_at_utc": "2026-12-03T21:48:48.004466+00:00",
   "universe_observed_capture_day": "2026-12-03",
   "universe_observed_is_historical_pit": false,
   "universe_observed_marketcap_nonusa_count": 320,

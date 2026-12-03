@@ -1,6 +1,6 @@
 # Atlas V4 daily research dataset
 
-Checked: 2026-12-03T14:44:45.252427+00:00
+Checked: 2026-12-03T21:48:47.932473+00:00
 Original symbols cached: 287/288
 Originals accounted incl. delistings: 288/288
 Inactive verified delistings: WBD
@@ -9,7 +9,7 @@ FX cached: 17 / 17
 Provider errors: 0
 Unique symbols with a quote dated within 7 days: 555/557
 Cache status: ALL_ACTIVE_SYMBOLS_HAVE_SOME_DATA
-Forward universe: Dec 01, 2026
+Forward universe: Dec 02, 2026
 La qualita del dataset indipendente non sostituisce lo stato del motore ufficiale: consultare v4_exact_source/forward/latest_status.json.
 iShares universe ranks are holding-value proxies, not historical market cap ranks.
 Raw Yahoo Chart quotes are unofficial; adjusted/dividend total-return data are NOT claimed.
