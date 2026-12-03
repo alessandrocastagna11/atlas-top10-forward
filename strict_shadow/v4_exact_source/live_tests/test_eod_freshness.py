@@ -17,6 +17,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 sys.path.insert(0,str(ROOT.parent/'live_v4'))
 import live_model
+import run_live
 
 
 def frame(last):
@@ -125,6 +126,25 @@ class ExactUSPriceFreshnessTests(unittest.TestCase):
                 self.assertEqual(requests[0].hostname,requests[2].hostname)
                 self.assertEqual(original['period1'],retried['period1'])
                 self.assertNotEqual(original['period2'],retried['period2'])
+
+    def test_batch_retries_only_required_late_closes_and_keeps_unrecovered_errors(self):
+        day=dt.date(2026,11,19)
+        accepted=frame('2026-11-19')
+        audit=[]
+        missed="STALE_REQUIRED_LOCAL_EOD expected=2026-11-19 observed=2026-11-18"
+        required={'KO','AZN.L','AIR.PA','SPCX'}
+        first=({'KO':accepted},{'AZN.L':missed,'AIR.PA':missed,'SPCX':'insufficient history','OLD':missed})
+        with mock.patch.object(run_live,'get_adjusted',side_effect=[
+            first,({'AZN.L':accepted},{'AIR.PA':'supplier unavailable'})
+        ]) as get, mock.patch.object(run_live.time,'sleep') as sleep:
+            data,errors=run_live.fetch_closes([*required,'OLD'],day,(45,90),audit,
+                                             max_workers=8,require_current_us=required)
+        self.assertEqual(set(data),{'KO','AZN.L'})
+        self.assertEqual(set(errors),{'AIR.PA','SPCX','OLD'})
+        self.assertEqual(get.call_args.args,({'AZN.L','AIR.PA'},day))
+        sleep.assert_called_once_with(45)
+        self.assertEqual(audit,[{'session':str(day),'delay_seconds':45,'retried':['AIR.PA','AZN.L'],
+                                 'recovered':['AZN.L'],'still_missing':['AIR.PA']}])
 
 
 if __name__=='__main__':

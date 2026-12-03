@@ -6,7 +6,7 @@ accepted only if all prior orders match the committed ledger exactly.
 Never submits broker orders and never writes the Cohort Proxy or strict inbox.
 """
 from __future__ import annotations
-import datetime as dt, hashlib,json,math,os,re,subprocess,sys,traceback
+import datetime as dt, hashlib,json,math,os,re,subprocess,sys,time,traceback
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import pandas as pd
@@ -361,12 +361,31 @@ def order_timecheck(rows,last_orders,model,now,asof):
     return fresh,sorted(recovered_dates)
 
 
-def main(now=None):
-    now=now or dt.datetime.now(UTC)
+def fetch_closes(symbols,asof,delays,audit,**options):
+    frames,errors=get_adjusted(symbols,asof,**options)
+    required=options.get('require_current_us',set())
+    for delay in delays:
+        retry={symbol for symbol,reason in errors.items() if symbol in required and
+               ('STALE_REQUIRED_LOCAL_EOD' in reason or re.search(r'HTTP Error (429|5\d\d)|timed out',reason,re.I))}
+        if not retry:break
+        time.sleep(delay)
+        recovered,remaining=get_adjusted(retry,asof,**options)
+        frames.update(recovered)
+        for symbol in recovered:errors.pop(symbol,None)
+        errors.update(remaining)
+        audit.append({'session':str(asof),'delay_seconds':delay,'retried':sorted(retry),
+                      'recovered':sorted(recovered),'still_missing':sorted(retry-set(recovered))})
+    return frames,errors
+
+def main(now=None,retry_delays=()):
+    observation=now
+    clock=(lambda:dt.datetime.now(UTC)) if observation is None else (lambda:observation)
+    now=clock()
     if now.tzinfo is None:raise ValueError('UTC-aware current time required')
     now=now.astimezone(UTC)
     FORWARD.mkdir(parents=True,exist_ok=True)
     status=status_base(now)
+    status['close_feed_retries']=[]
     previous_report=read_report(STATUS)
     simulation=read_report(FORWARD/'simulation.json')
     old=json.loads(STATE.read_text()) if STATE.is_file() else {'orders':[]}
@@ -378,7 +397,8 @@ def main(now=None):
         ny=now.astimezone(NY)
         candidate=ny.date() if (ny.hour,ny.minute)>=(17,30) else ny.date()-dt.timedelta(days=1)
         # SPY completed EOD is authoritative for US calendar closure, not a guessed weekday.
-        base,fail=get_adjusted(['SPY'],candidate,max_workers=1,require_current_us={'SPY'})
+        base,fail=fetch_closes(['SPY'],candidate,retry_delays,status['close_feed_retries'],
+                               max_workers=1,require_current_us={'SPY'})
         if 'SPY' not in base:raise ValueError('US EOD benchmark unavailable: '+str(fail))
         spy=base['SPY'];dates=[d.date() for d in spy.index if d.date()<=candidate]
         if not dates:raise ValueError('No completed benchmark history')
@@ -417,9 +437,10 @@ def main(now=None):
             previous_audit=check_required_local_closes(frames,active_local,asof,now)
             previous_fx=check_fx_freshness(frames,fx_symbols,asof,now)
             refresh=(required-set(frames))|set(previous_audit['stale_or_missing'])|set(previous_fx['blocked'])
-            fetched,failed=get_adjusted(refresh,asof,max_workers=8,
-                                        require_current_us=active_local|fx_symbols)
+            fetched,failed=fetch_closes(refresh,asof,retry_delays,status['close_feed_retries'],
+                                        max_workers=8,require_current_us=active_local|fx_symbols)
             frames.update(fetched)
+            now=clock().astimezone(UTC)
             status['local_eod_quote_audit']=check_required_local_closes(frames,active_local,asof,now)
             status['local_eod_quote_audit']['provider_errors']={k:v for k,v in failed.items() if k in active_local}
             status['fx_freshness_audit']=check_fx_freshness(frames,fx_symbols,asof,now)
@@ -519,6 +540,7 @@ def main(now=None):
         status['universe_policy']='DAILY_CAUSAL_AS_RECORDED_ROSTERS_WITH_GAP_REPLAY'
         status['historical_universe_vintages']=len(vintages)
         m,meta=build_model(vintages,asof,frames)
+        now=clock().astimezone(UTC)
         meta['listing_exchange_by_symbol']={symbol:str(frame['listing_exchange_vendor'].iloc[-1])
             for symbol,frame in frames.items() if not frame.empty and 'listing_exchange_vendor' in frame}
         status.update({'decision_session':str(asof),'source':meta,'cash_rate_audit':meta.get('cash_rate_audit')})
@@ -559,6 +581,7 @@ def main(now=None):
         status['exchange_local_eod_enforced']=meta.get('exchange_local_eod_enforced',False)
         status['signal_engine_status']='SIGNAL_READY'
         status['signal_engine_error']=None
+        now=clock().astimezone(UTC)
         evidence=preview(m,meta,asof,now,old.get('orders',[]))
         status['next_preopen']=evidence
         status['signal_status']=evidence.get('status')
@@ -715,6 +738,9 @@ def main(now=None):
     return status
 
 if __name__=='__main__':
-    report=main()
+    delays=tuple(int(value) for value in os.environ.get('ATLAS_EOD_RETRY_SECONDS','').split(',') if value)
+    if len(delays)>2 or any(not 1<=value<=120 for value in delays):
+        raise ValueError('ATLAS_EOD_RETRY_SECONDS expects at most two delays between 1 and 120 seconds')
+    report=main(retry_delays=delays)
     if report.get('signal_engine_status')!='SIGNAL_READY':
         raise SystemExit(1)
