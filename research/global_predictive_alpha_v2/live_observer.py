@@ -181,7 +181,7 @@ def complete_existing_signal(day: date, frozen: dict, previous: dict | None) -> 
         return frozen
 
 
-def observe(directory: Path, instant: datetime) -> dict:
+def observe(directory: Path, instant: datetime, *, publish: bool = True) -> dict:
     day = closed_session(instant)
     latest = directory / "latest.json"
     previous, _ = read_document(latest) if latest.exists() else ({}, "")
@@ -202,7 +202,7 @@ def observe(directory: Path, instant: datetime) -> dict:
                       "portfolio": {"cash_eur": 10000, "orders_total": 0, "positions_count": 0}}
             if simulation:
                 report["simulation"] = simulation
-            if report != previous:
+            if publish and report != previous:
                 save(latest, report)
             return report
         save(archived, signal)
@@ -211,7 +211,7 @@ def observe(directory: Path, instant: datetime) -> dict:
               "portfolio": {"cash_eur": 10000, "orders_total": 0, "positions_count": 0}}
     if simulation:
         report["simulation"] = simulation
-    if report != previous:
+    if publish and report != previous:
         save(latest, report)
     return report
 
@@ -220,7 +220,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("alpha_v2_live"))
     args = parser.parse_args()
-    report = observe(args.output, utc_now())
+    from .paper_runner import run_paper
+
+    report = run_paper(args.output, utc_now())
     print(json.dumps({key: report[key] for key in ("status", "requested_session", "portfolio")}))
     if report.get("reason"):
         print(report["reason"])
