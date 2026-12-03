@@ -441,7 +441,7 @@
     "vendor_rankings_fetched": 3498,
     "vendor_requested_pages": 35
   },
-  "capture_duration_seconds": 16.304387,
+  "capture_duration_seconds": 11.834908,
   "challenger_top5": {
     "cash_eur": 10000.0,
     "holdings": [],
@@ -449,14 +449,14 @@
     "nav_eur": 10000.0,
     "status": "INDICATIVE_MIXED_TIMESTAMP_NOT_LEDGER"
   },
-  "daily_bars_preserved_from_prior_observation": 126,
+  "daily_bars_preserved_from_prior_observation": 127,
   "expanded_candidate_members": 750,
   "expanded_candidate_roster_sha256": "d82af4427eae22754b9ea2ce78e517f2850973c2cb9638a1b370e3e59a543439",
   "expected_close_pending": [
     "BBD.B.TO",
     "TECK.B.TO"
   ],
-  "finished_at_utc": "2026-12-03T17:31:20.960404+00:00",
+  "finished_at_utc": "2026-12-03T17:33:10.566590+00:00",
   "monitor_only": true,
   "normal_session_calendar_only": true,
   "not_decision_input": true,
@@ -467,8 +467,8 @@
     "nav_eur": 10000.0,
     "status": "INDICATIVE_MIXED_TIMESTAMP_NOT_LEDGER"
   },
-  "previous_finished_at_utc": "2026-12-03T16:34:20.617325+00:00",
-  "prior_gap_over_30_minutes": true,
+  "previous_finished_at_utc": "2026-12-03T17:31:20.960404+00:00",
+  "prior_gap_over_30_minutes": false,
   "provider": "Yahoo Chart public unofficial; delay not guaranteed",
   "quote_counts": {
     "INDICATIVE_INTRADAY": 470,
@@ -478,7 +478,7 @@
     "STALE_DURING_REPORTED_SESSION": 1
   },
   "schedule_target_seconds": 900,
-  "seconds_since_previous_snapshot": 3420.343079,
-  "started_at_utc": "2026-12-03T17:31:04.656017+00:00",
+  "seconds_since_previous_snapshot": 109.606186,
+  "started_at_utc": "2026-12-03T17:32:58.731682+00:00",
   "symbols_requested": 771
 }
