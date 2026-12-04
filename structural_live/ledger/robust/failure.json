@@ -1,0 +1,6 @@
+{
+  "status": "BLOCKED",
+  "recorded_at_utc": "2026-12-04T06:22:33.549061+00:00",
+  "reason": "Confidence70 has no verified input for the current decision; last verified archive 2026-12-02 is for reference only",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/atlas-top10-forward/atlas-top10-forward/challenger/structural_live/run.py\", line 188, in <module>\n    try:run(args.source.resolve(),args.mode)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/atlas-top10-forward/atlas-top10-forward/challenger/structural_live/run.py\", line 74, in run\n    desc=verified_input_descriptor(status)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/atlas-top10-forward/atlas-top10-forward/challenger/structural_live/run.py\", line 26, in verified_input_descriptor\n    raise UpstreamInputUnavailable('Confidence70 has no verified input for the current decision'+detail)\nUpstreamInputUnavailable: Confidence70 has no verified input for the current decision; last verified archive 2026-12-02 is for reference only\n"
+}
