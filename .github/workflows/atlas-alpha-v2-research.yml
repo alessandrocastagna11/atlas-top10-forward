@@ -1,0 +1,26 @@
+name: Atlas Alpha V2 research preflight
+
+on:
+  push:
+    branches:
+      - research/atlas-global-predictive-alpha-v2
+    paths:
+      - '.github/workflows/atlas-alpha-v2-research.yml'
+      - 'research/global_predictive_alpha_v2/**'
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run integrity and cutoff tests
+        run: python -m unittest discover -s research/global_predictive_alpha_v2/tests -v
