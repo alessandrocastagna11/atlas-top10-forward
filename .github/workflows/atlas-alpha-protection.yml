@@ -1,0 +1,86 @@
+name: Atlas Alpha protection hysteresis research
+on:
+  push:
+    branches: ['research/atlas-alpha-protection-hysteresis']
+    paths: ['.github/workflows/atlas-alpha-protection.yml','research/global_predictive_alpha_v2/long_history/*protection*.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  research:
+    if: github.ref == 'refs/heads/research/atlas-alpha-protection-hysteresis'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        universe: [top100, top200, full]
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install dependencies and verify synthetic invariants
+        run: |
+          pip install -r research/global_predictive_alpha_v2/recovered/requirements.txt pyarrow==20.0.0
+          python -m py_compile research/global_predictive_alpha_v2/long_history/{hybrid_1972_factors,hybrid_calendar_execution,run_us1972_hybrid_matched,test_hybrid_matched}.py
+          python research/global_predictive_alpha_v2/long_history/test_hybrid_matched.py
+          python research/global_predictive_alpha_v2/long_history/alpha_protection.py
+          python -m py_compile research/global_predictive_alpha_v2/long_history/{alpha_protection,run_us1972_protection,run_original_protection}.py
+      - name: Acquire frozen historical source assets in temporary storage
+        run: |
+          set -euo pipefail
+          D="${RUNNER_TEMP}/atlas-cap"
+          mkdir -p "$D"
+          for f in membership_intervals.parquet prices.parquet recycled_tickers.csv verification_report.txt; do
+            curl --fail --location --retry 2 --max-time 300 "https://github.com/Johnbrick123/sp500-data/releases/download/snapshot-2026-12/$f" -o "$D/$f"
+          done
+          curl --fail --location --retry 2 --max-time 180 'https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip' -o "$D/ff_daily.zip"
+          echo "96c23b88e651cbfff3740a53f8225e59ee39893371e96385a1d8125ec2cd9c89  $D/ff_daily.zip" | sha256sum -c -
+          curl --fail --location --retry 2 --max-time 180 'https://github.com/Johnbrick123/sp500-data/releases/download/data/full_check_permno_map.csv' -o "$D/identity.csv"
+          echo "368dee9787cf50d2c6db4cad7c25979c8c0d4431ca8ac2e7db8313c639f589f3  $D/identity.csv" | sha256sum -c -
+          curl --fail --location --retry 1 --max-time 900 'https://www.kaggle.com/api/v1/datasets/download/meliodaz/crsp-with-mkt-ret-68-24' -o "$D/crsp.zip"
+          python -u research/global_predictive_alpha_v2/long_history/extract_security_caps.py --data "$D" --archive "$D/crsp.zip" --map "$D/identity.csv" --out protection_output
+      - name: Run fixed protection challengers and reset cohorts
+        run: |
+          D="${RUNNER_TEMP}/atlas-cap"
+          python -u research/global_predictive_alpha_v2/long_history/run_us1972_protection.py --data "$D" --cap-csv "$D/security_caps.csv" --out protection_output --universe ${{ matrix.universe }} --weekly-stride 13
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-protection-${{ matrix.universe }}
+          path: protection_output/
+          if-no-files-found: warn
+          retention-days: 30
+  original:
+    if: github.ref == 'refs/heads/research/atlas-alpha-protection-hysteresis'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install dependencies and verify fixed-rule causality
+        run: |
+          pip install -r research/global_predictive_alpha_v2/recovered/requirements.txt
+          python research/global_predictive_alpha_v2/long_history/alpha_protection.py
+      - name: Reproduce frozen EUR baseline and run original universe protection
+        run: |
+          python research/global_predictive_alpha_v2/recovered/run_frozen_replay.py --out frozen_check
+          python -u research/global_predictive_alpha_v2/long_history/run_original_protection.py --panel frozen_check/reduced_panel.npz --out protection_original
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-protection-original-eur
+          path: protection_original/
+          if-no-files-found: warn
+          retention-days: 30
