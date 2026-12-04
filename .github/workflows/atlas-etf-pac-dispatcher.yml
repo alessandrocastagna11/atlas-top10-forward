@@ -37,7 +37,15 @@ jobs:
       - name: Verify original V2.3 live code, causal macro and prospective paper accounting
         run: python -m unittest discover -s atlas_etf_pac/tests -p 'test_*.py' -v
       - name: Update original V2.3 EOD dataset, signals and paper account
-        run: python atlas_etf_pac/engine.py
+        id: original
+        env:
+          PYTHONPATH: atlas_etf_pac
+        run: |
+          python - <<'PY'
+          from engine import main
+
+          raise SystemExit(main())
+          PY
       - name: Validate zero real-broker access and no historical backfill
         run: |
           python - <<'PY'
@@ -53,6 +61,24 @@ jobs:
           assert all(x['mode']=='VIRTUAL_ONLY' for x in s['orders'])
           print('PAPER ONLY; last NAV',r['last_nav_session'],'orders',r['orders_total'])
           PY
+      - name: Refresh independent macro shadow
+        if: ${{ !cancelled() && (steps.original.outcome == 'success' || steps.original.outcome == 'failure') }}
+        run: |
+          result=0
+          python atlas_etf_pac/macro_keyless.py || result=$?
+          if [[ "$result" == 3 ]]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path('atlas_etf_pac/reports/latest_macro_keyless.json').read_text())
+          if report['status'] != 'DEGRADED_SHADOW' or report['mode'] != 'SHADOW_ONLY_NO_ORDER_INFLUENCE':
+              raise SystemExit(3)
+          print('::warning::Macro shadow has missing or stale inputs. See its independent report.')
+          PY
+          else
+            exit "$result"
+          fi
       - name: Show actual status
         if: always()
         run: |
