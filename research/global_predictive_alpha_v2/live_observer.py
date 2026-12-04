@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import tempfile
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -47,12 +48,32 @@ def fetch(url: str, limit: int) -> bytes:
     return body
 
 
-def get_shared(root: Path, day: date) -> tuple[str, Path, Path, datetime, str]:
-    url = f"https://api.github.com/repos/{REPOSITORY}/git/ref/heads/{SOURCE_BRANCH}"
-    ref = json.loads(fetch(url, 80_000))
-    commit = ref["object"]["sha"]
-    require(ref["ref"] == "refs/heads/" + SOURCE_BRANCH and ref["object"]["type"] == "commit" and
+def producer_head() -> str:
+    target = "refs/heads/" + SOURCE_BRANCH
+    try:
+        # Git transport resolves the same live ref without using the runner's
+        # shared anonymous REST quota. The value pins both subsequent downloads.
+        output = subprocess.check_output(
+            ["git", "-c", "credential.interactive=false", "ls-remote", "--exit-code", "--refs",
+             f"https://github.com/{REPOSITORY}.git", target],
+            timeout=20, text=True, stderr=subprocess.DEVNULL,
+        )
+    except (OSError, subprocess.SubprocessError):
+        url = f"https://api.github.com/repos/{REPOSITORY}/git/ref/heads/{SOURCE_BRANCH}"
+        ref = json.loads(fetch(url, 80_000))
+        require(ref["object"]["type"] == "commit", "Unexpected producer branch reference")
+        commit, resolved = ref["object"]["sha"], ref["ref"]
+    else:
+        rows = output.splitlines()
+        require(len(rows) == 1, "Unexpected producer branch reference")
+        commit, _, resolved = rows[0].partition("\t")
+    require(resolved == target and isinstance(commit, str) and
             len(commit) == 40 and all(c in "0123456789abcdef" for c in commit), "Unexpected producer branch reference")
+    return commit
+
+
+def get_shared(root: Path, day: date) -> tuple[str, Path, Path, datetime, str]:
+    commit = producer_head()
     base = f"https://raw.githubusercontent.com/{REPOSITORY}/{commit}/{SOURCE_DIR}/"
     status_path = root / "latest_status.json"
     status_path.write_bytes(fetch(base + status_path.name, 2_000_000))
