@@ -32,3 +32,21 @@ class RecoveryTests(unittest.TestCase):
         read_runs.return_value = [{"status": "completed", "conclusion": "failure"}]
         self.assertEqual(reconcile(now, status, read_runs, dispatch), ("RECOVERY_REQUESTED", "2026-12-02"))
         dispatch.assert_called_once_with()
+
+    def test_extra_triggers_wait_before_retrying_the_same_session(self):
+        now = dt.datetime.fromisoformat("2026-12-04T09:17:00+00:00")
+        status = {"requested_session": "2026-12-03", "checked_at_utc": "2026-12-04T08:47:00Z"}
+        runs = Mock(return_value=[{"status": "completed", "conclusion": "failure"}])
+        dispatch = Mock()
+        self.assertEqual(reconcile(now, status, runs, dispatch), ("WAITING_FOR_PROVIDER", "2026-12-03"))
+        dispatch.assert_not_called()
+        self.assertEqual(reconcile(now + dt.timedelta(minutes=15), status, runs, dispatch),
+                         ("RECOVERY_REQUESTED", "2026-12-03"))
+        dispatch.assert_called_once_with()
+
+    def test_a_different_session_is_never_delayed_by_an_old_attempt(self):
+        now = dt.datetime.fromisoformat("2026-12-04T09:17:00+00:00")
+        status = {"requested_session": "2026-12-02", "checked_at_utc": "2026-12-04T09:16:00Z"}
+        dispatch = Mock()
+        self.assertEqual(reconcile(now, status, lambda: [], dispatch), ("RECOVERY_REQUESTED", "2026-12-03"))
+        dispatch.assert_called_once_with()
