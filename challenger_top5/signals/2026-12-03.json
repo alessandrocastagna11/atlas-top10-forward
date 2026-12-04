@@ -1,0 +1,79 @@
+{
+  "candidate_exchange_opens": {
+    "CRWD": {
+      "calendar": "XNYS",
+      "calendar_verified": true,
+      "date": "2026-12-04",
+      "utc": "2026-12-04T14:30:00+00:00"
+    },
+    "KO": {
+      "calendar": "XNYS",
+      "calendar_verified": true,
+      "date": "2026-12-04",
+      "utc": "2026-12-04T14:30:00+00:00"
+    },
+    "LMT": {
+      "calendar": "XNYS",
+      "calendar_verified": true,
+      "date": "2026-12-04",
+      "utc": "2026-12-04T14:30:00+00:00"
+    },
+    "PANW": {
+      "calendar": "XNYS",
+      "calendar_verified": true,
+      "date": "2026-12-04",
+      "utc": "2026-12-04T14:30:00+00:00"
+    },
+    "TXN": {
+      "calendar": "XNYS",
+      "calendar_verified": true,
+      "date": "2026-12-04",
+      "utc": "2026-12-04T14:30:00+00:00"
+    }
+  },
+  "decision_session": "2026-12-03",
+  "engine": "ATLAS_TOP5_ALWAYS_RANK_MOM10_V1",
+  "execution_session": "2026-12-04",
+  "first_recorded_at_utc": "2026-12-04T09:21:19.785126+00:00",
+  "preopen_eligible": true,
+  "roster_sha256": "1679dd2c2d2b13cb4acbfc80f14ef5307a0cecbf5eb15b5d42031ef525158e03",
+  "shared_input_sha256": "aa966d78cb50b43f35fca5abd3e18d078643385e6cb0d3752f89650016ad42d2",
+  "source_commit": "33415334090e052077c6539b27787a6846236f8b",
+  "targets": [
+    {
+      "rank": 4.0,
+      "score": 1.88208009,
+      "sector": "XLK",
+      "target_weight": 0.17717423,
+      "ticker": "CRWD"
+    },
+    {
+      "rank": 5.0,
+      "score": 1.76983674,
+      "sector": "XLK",
+      "target_weight": 0.1184362,
+      "ticker": "PANW"
+    },
+    {
+      "rank": 7.0,
+      "score": 1.4134779,
+      "sector": "XLK",
+      "target_weight": 0.10438957,
+      "ticker": "TXN"
+    },
+    {
+      "rank": 9.0,
+      "score": 1.38918398,
+      "sector": "XLI",
+      "target_weight": 0.2,
+      "ticker": "LMT"
+    },
+    {
+      "rank": 15.0,
+      "score": 1.18652671,
+      "sector": "XLP",
+      "target_weight": 0.2,
+      "ticker": "KO"
+    }
+  ]
+}
