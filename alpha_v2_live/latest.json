@@ -1,8 +1,9 @@
 {
   "schema": 1,
   "engine": "ATLAS_GLOBAL_PREDICTIVE_ALPHA_V2",
-  "status": "OBSERVING_SIGNALS",
-  "requested_session": "2026-12-03",
+  "status": "WAITING_FOR_INPUT",
+  "requested_session": "2026-12-04",
+  "reason": "HTTP Error 403: rate limit exceeded",
   "signal": {
     "session": "2026-12-03",
     "cutoff_utc": "2026-12-04T09:24:07.845465+00:00",
