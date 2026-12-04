@@ -2,14 +2,15 @@
   "any_market_preopen_eligible": true,
   "candidate_count": 300,
   "cutoff_utc": "2026-12-04T14:00:00+00:00",
-  "decision_model_sha256": "fbf871aaea5db0f4cdad4fa4a40b54488c86ae7f61ecb04d09f38ee3f603d6fd",
+  "decision_model_sha256": "d28f967e98d73dc6a2b19df53d58fe32e8985bca6e707b022a57705f2bd76f5c",
   "decision_session": "2026-12-03",
   "earliest_open_utc": "2026-12-04T14:30:00+00:00",
   "engine_id": "ATLAS_UNIFIED_REGION_ROTATE_V4_CONFIDENCE_BETA070_2026-10-07",
   "exchange_execution_policy": "PER_SYMBOL_NEXT_UNOBSERVED_OPEN",
   "execution_session": "2026-12-04",
   "market_data_first_observed_before_open": true,
-  "model_source_sha256": "be00e958ef4ccaa4c5aab205a54a8589c24b774e6a280c45650237dfdf5f1524",
+  "model_source_sha256": "c648e54afeea2131fc00fa5ce98f70bf29b53c21075db4b9ceb1eda218af8fe1",
+  "original_proof_archived": true,
   "per_symbol_exchange_plan": {
     "CB": {
       "attested_before_first_candidate_open": true,
@@ -204,9 +205,12 @@
     "UNP",
     "GILD"
   ],
-  "produced_at_utc": "2026-12-04T09:20:06.129706+00:00",
-  "risk_state": 0.49234097634882684,
+  "produced_at_utc": "2026-12-04T11:18:13.674370+00:00",
+  "revision_reason": "CORRECTED_CAUSAL_ROSTER_AND_INITIAL_ALPHA",
+  "risk_state": 0.49234097634882773,
   "roster_sha256": "1679dd2c2d2b13cb4acbfc80f14ef5307a0cecbf5eb15b5d42031ef525158e03",
   "signal_published": true,
-  "status": "SIGNAL_PUBLISHED_PER_EXCHANGE"
+  "status": "ATTESTED_CORRECTION_BEFORE_OPEN",
+  "superseded_archive": "superseded/2026-12-03_fbf871aaea5db0f4.json",
+  "supersedes_sha256": "fbf871aaea5db0f4cdad4fa4a40b54488c86ae7f61ecb04d09f38ee3f603d6fd"
 }

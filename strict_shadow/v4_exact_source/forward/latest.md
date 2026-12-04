@@ -5,7 +5,7 @@
 **Stato:** `PAPER_APPROX_LEDGER_ACTIVE` — **Validità della valutazione:** `PAPER_LAST_EOD_CLOSE_APPROXIMATE_FILLS_NOT_REAL_BROKER_ORDERS`
 
 **Motore segnali:** SIGNAL_READY; errore: nessuno
-**Capitalizzazione osservata:** 2026-12-04; copertura USA/RoW: 391/320; NON PIT storico
+**Capitalizzazione osservata:** 2026-12-04; copertura USA/RoW: 390/321; NON PIT storico
 **Titoli sostituiti per storico insufficiente:** ANT, SPCX
 
 **Ultima sessione decisionale:** 2026-12-03
@@ -15,10 +15,10 @@
 **Dati mercato / universo:** MARKET_CAP_USD_AS_RECORDED_WITHIN_ACWI_NOT_HISTORICAL_PIT; fotografia utilizzata al 2026-12-03
 **Universo dinamico:** 26 fotografie cronologiche, ultima disponibile 2026-12-03; nuove società eleggibili SOLO dalla data registrata
 **Primo segnale / apertura successiva:** 2026-12-03 / 2026-12-04
-**Candidati segnalati (NON ORDINI):** PANW, CRWD, DELL, LMT, KO, DE, CB, V, UNP, GILD; verifica: SIGNAL_PUBLISHED_PER_EXCHANGE
-**Segnale originale pubblicato:** SÌ; esito: SIGNAL_PUBLISHED_PER_EXCHANGE
+**Candidati segnalati (NON ORDINI):** PANW, CRWD, DELL, LMT, KO, DE, CB, V, UNP, GILD; verifica: ATTESTED_CORRECTION_BEFORE_OPEN
+**Segnale originale pubblicato:** SÌ; esito: ATTESTED_CORRECTION_BEFORE_OPEN
 **Contabilità paper:** FROZEN_ORIGINAL_SIGNAL_PREVIOUS_COMPLETED_CLOSE_PROXY — prezzi degli ordini APPROSSIMATI; nessun ordine reale.
-**Ultimo aggiornamento portafoglio:** 2026-12-04T09:20:07.131863+00:00; fonte ultimo prezzo 2026-12-03.
+**Ultimo aggiornamento portafoglio:** 2026-12-04T11:18:14.842081+00:00; fonte ultimo prezzo 2026-12-03.
 **Recuperi dopo interruzioni:** 0 sedute; in attesa
 
 ## Segnali, proposte e ordini: tre cose diverse
