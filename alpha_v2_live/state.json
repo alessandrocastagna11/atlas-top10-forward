@@ -2,7 +2,7 @@
   "schema": 1,
   "activated_at_utc": "2026-12-03T16:28:04+00:00",
   "initial_eur": 10000,
-  "cash_eur": 9000.0,
+  "cash_eur": 3000.0,
   "positions": {
     "EQNR.OL": {
       "quantity": 27.184837299279415,
@@ -12,29 +12,63 @@
       "mark_session": "2026-12-04",
       "currency": "NOK",
       "unit_scale": 1.0
+    },
+    "CNQ.TO": {
+      "quantity": 22.985177446645896,
+      "cost_eur": 1000.0,
+      "rank_misses": 0,
+      "mark_eur": 43.419373216439155,
+      "mark_session": "2026-12-04",
+      "currency": "CAD",
+      "unit_scale": 1.0
+    },
+    "COP": {
+      "quantity": 7.880607007692285,
+      "cost_eur": 1000.0,
+      "rank_misses": 0,
+      "mark_eur": 126.64024446693575,
+      "mark_session": "2026-12-04",
+      "currency": "USD",
+      "unit_scale": 1.0
+    },
+    "CVE.TO": {
+      "quantity": 38.223054205287255,
+      "cost_eur": 1000.0,
+      "rank_misses": 0,
+      "mark_eur": 26.109949054357568,
+      "mark_session": "2026-12-04",
+      "currency": "CAD",
+      "unit_scale": 1.0
+    },
+    "CVX": {
+      "quantity": 5.097469677552627,
+      "cost_eur": 1000.0,
+      "rank_misses": 0,
+      "mark_eur": 195.78380277509646,
+      "mark_session": "2026-12-04",
+      "currency": "USD",
+      "unit_scale": 1.0
+    },
+    "SU.TO": {
+      "quantity": 15.95035567321235,
+      "cost_eur": 1000.0,
+      "rank_misses": 0,
+      "mark_eur": 62.569262933621076,
+      "mark_session": "2026-12-04",
+      "currency": "CAD",
+      "unit_scale": 1.0
+    },
+    "TD.TO": {
+      "quantity": 9.613626727351935,
+      "cost_eur": 1000.0,
+      "rank_misses": 0,
+      "mark_eur": 103.8111865902346,
+      "mark_session": "2026-12-04",
+      "currency": "CAD",
+      "unit_scale": 1.0
     }
   },
   "pending": {
-    "2026-12-03:SU.TO:BUY": {
-      "id": "2026-12-03:SU.TO:BUY",
-      "symbol": "SU.TO",
-      "side": "BUY",
-      "reason": "Ingresso nella Top 10",
-      "local_session": "2026-12-04",
-      "close_at_utc": "2026-12-04T21:00:00+00:00",
-      "reference": {
-        "session": "2026-12-03",
-        "currency": "CAD",
-        "currency_per_eur": 1.5430899858,
-        "unit_scale": 1.0,
-        "eur": 62.73775246386785
-      },
-      "budget_eur": 1000.0,
-      "plan_session": "2026-12-03",
-      "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
-      "eligible_session": "2026-12-04",
-      "eligible_close_at_utc": "2026-12-04T21:00:00+00:00"
-    },
     "2026-12-03:6098.T:BUY": {
       "id": "2026-12-03:6098.T:BUY",
       "symbol": "6098.T",
@@ -54,46 +88,6 @@
       "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
       "eligible_session": "2026-12-07",
       "eligible_close_at_utc": "2026-12-07T06:30:00+00:00"
-    },
-    "2026-12-03:CNQ.TO:BUY": {
-      "id": "2026-12-03:CNQ.TO:BUY",
-      "symbol": "CNQ.TO",
-      "side": "BUY",
-      "reason": "Ingresso nella Top 10",
-      "local_session": "2026-12-04",
-      "close_at_utc": "2026-12-04T21:00:00+00:00",
-      "reference": {
-        "session": "2026-12-03",
-        "currency": "CAD",
-        "currency_per_eur": 1.5430899858,
-        "unit_scale": 1.0,
-        "eur": 43.54250436443099
-      },
-      "budget_eur": 1000.0,
-      "plan_session": "2026-12-03",
-      "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
-      "eligible_session": "2026-12-04",
-      "eligible_close_at_utc": "2026-12-04T21:00:00+00:00"
-    },
-    "2026-12-03:COP:BUY": {
-      "id": "2026-12-03:COP:BUY",
-      "symbol": "COP",
-      "side": "BUY",
-      "reason": "Ingresso nella Top 10",
-      "local_session": "2026-12-04",
-      "close_at_utc": "2026-12-04T21:00:00+00:00",
-      "reference": {
-        "session": "2026-12-03",
-        "currency": "USD",
-        "currency_per_eur": 1.084410429,
-        "unit_scale": 1.0,
-        "eur": 126.80622652591248
-      },
-      "budget_eur": 1000.0,
-      "plan_session": "2026-12-03",
-      "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
-      "eligible_session": "2026-12-04",
-      "eligible_close_at_utc": "2026-12-04T21:00:00+00:00"
     },
     "2026-12-03:O39.SI:BUY": {
       "id": "2026-12-03:O39.SI:BUY",
@@ -115,46 +109,6 @@
       "eligible_session": "2026-12-07",
       "eligible_close_at_utc": "2026-12-07T09:00:00+00:00"
     },
-    "2026-12-03:CVX:BUY": {
-      "id": "2026-12-03:CVX:BUY",
-      "symbol": "CVX",
-      "side": "BUY",
-      "reason": "Ingresso nella Top 10",
-      "local_session": "2026-12-04",
-      "close_at_utc": "2026-12-04T21:00:00+00:00",
-      "reference": {
-        "session": "2026-12-03",
-        "currency": "USD",
-        "currency_per_eur": 1.084410429,
-        "unit_scale": 1.0,
-        "eur": 195.80224991644255
-      },
-      "budget_eur": 1000.0,
-      "plan_session": "2026-12-03",
-      "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
-      "eligible_session": "2026-12-04",
-      "eligible_close_at_utc": "2026-12-04T21:00:00+00:00"
-    },
-    "2026-12-03:CVE.TO:BUY": {
-      "id": "2026-12-03:CVE.TO:BUY",
-      "symbol": "CVE.TO",
-      "side": "BUY",
-      "reason": "Ingresso nella Top 10",
-      "local_session": "2026-12-04",
-      "close_at_utc": "2026-12-04T21:00:00+00:00",
-      "reference": {
-        "session": "2026-12-03",
-        "currency": "CAD",
-        "currency_per_eur": 1.5430899858,
-        "unit_scale": 1.0,
-        "eur": 26.310843079622746
-      },
-      "budget_eur": 1000.0,
-      "plan_session": "2026-12-03",
-      "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
-      "eligible_session": "2026-12-04",
-      "eligible_close_at_utc": "2026-12-04T21:00:00+00:00"
-    },
     "2026-12-03:4502.T:BUY": {
       "id": "2026-12-03:4502.T:BUY",
       "symbol": "4502.T",
@@ -174,26 +128,6 @@
       "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
       "eligible_session": "2026-12-07",
       "eligible_close_at_utc": "2026-12-07T06:30:00+00:00"
-    },
-    "2026-12-03:TD.TO:BUY": {
-      "id": "2026-12-03:TD.TO:BUY",
-      "symbol": "TD.TO",
-      "side": "BUY",
-      "reason": "Ingresso nella Top 10",
-      "local_session": "2026-12-04",
-      "close_at_utc": "2026-12-04T21:00:00+00:00",
-      "reference": {
-        "session": "2026-12-03",
-        "currency": "CAD",
-        "currency_per_eur": 1.5430899858,
-        "unit_scale": 1.0,
-        "eur": 104.0056036718815
-      },
-      "budget_eur": 1000.0,
-      "plan_session": "2026-12-03",
-      "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
-      "eligible_session": "2026-12-04",
-      "eligible_close_at_utc": "2026-12-04T21:00:00+00:00"
     }
   },
   "orders": [
@@ -222,6 +156,174 @@
       "execution_price_eur": 36.74842666895344,
       "commission_eur": 1.0,
       "slippage_eur": 0.9980019980018787,
+      "tax_eur": 0.0,
+      "cash_change_eur": -1000.0
+    },
+    {
+      "id": "2026-12-03:CNQ.TO:BUY",
+      "symbol": "CNQ.TO",
+      "side": "BUY",
+      "reason": "Ingresso nella Top 10",
+      "decision_session": "2026-12-03",
+      "local_session": "2026-12-04",
+      "close_at_utc": "2026-12-04T21:00:00+00:00",
+      "processed_at_utc": "2026-12-04T23:53:09.051273+00:00",
+      "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
+      "quote": {
+        "local_session": "2026-12-04",
+        "currency": "CAD",
+        "unit_scale": 1.0,
+        "native_close": 67.0,
+        "observed_at_utc": "2026-12-04T23:53:09.051169+00:00",
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/CNQ.TO?interval=1d&period1=1796083200&period2=1796515200&events=div%2Csplits%2CcapitalGains",
+        "sha256": "f97bb09e7afba5803480677b405078207501d19332d3dc89fb9bf3d85a0013d3"
+      },
+      "currency_per_eur": 1.5430899858,
+      "quantity": 22.985177446645896,
+      "price_eur": 43.419373216439155,
+      "execution_price_eur": 43.46279258965559,
+      "commission_eur": 1.0,
+      "slippage_eur": 0.998001998001958,
+      "tax_eur": 0.0,
+      "cash_change_eur": -1000.0
+    },
+    {
+      "id": "2026-12-03:COP:BUY",
+      "symbol": "COP",
+      "side": "BUY",
+      "reason": "Ingresso nella Top 10",
+      "decision_session": "2026-12-03",
+      "local_session": "2026-12-04",
+      "close_at_utc": "2026-12-04T21:00:00+00:00",
+      "processed_at_utc": "2026-12-04T23:53:09.051343+00:00",
+      "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
+      "quote": {
+        "local_session": "2026-12-04",
+        "currency": "USD",
+        "unit_scale": 1.0,
+        "native_close": 137.3300018310547,
+        "observed_at_utc": "2026-12-04T23:53:09.049144+00:00",
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/COP?interval=1d&period1=1796083200&period2=1796515200&events=div%2Csplits%2CcapitalGains",
+        "sha256": "c541267af4e7f41db410d9d787019cd7f6d3d4b17a09e8df22af06fee9bd45a9"
+      },
+      "currency_per_eur": 1.084410429,
+      "quantity": 7.880607007692285,
+      "price_eur": 126.64024446693575,
+      "execution_price_eur": 126.76688471140268,
+      "commission_eur": 1.0,
+      "slippage_eur": 0.9980019980019275,
+      "tax_eur": 0.0,
+      "cash_change_eur": -1000.0
+    },
+    {
+      "id": "2026-12-03:CVE.TO:BUY",
+      "symbol": "CVE.TO",
+      "side": "BUY",
+      "reason": "Ingresso nella Top 10",
+      "decision_session": "2026-12-03",
+      "local_session": "2026-12-04",
+      "close_at_utc": "2026-12-04T21:00:00+00:00",
+      "processed_at_utc": "2026-12-04T23:53:09.051364+00:00",
+      "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
+      "quote": {
+        "local_session": "2026-12-04",
+        "currency": "CAD",
+        "unit_scale": 1.0,
+        "native_close": 40.290000915527344,
+        "observed_at_utc": "2026-12-04T23:53:09.037239+00:00",
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/CVE.TO?interval=1d&period1=1796083200&period2=1796515200&events=div%2Csplits%2CcapitalGains",
+        "sha256": "1fa2905b3e7cfd4dcfac676a304b20c6191b97e287dcf8736740ebe67975cff7"
+      },
+      "currency_per_eur": 1.5430899858,
+      "quantity": 38.223054205287255,
+      "price_eur": 26.109949054357568,
+      "execution_price_eur": 26.136059003411923,
+      "commission_eur": 1.0,
+      "slippage_eur": 0.9980019980019015,
+      "tax_eur": 0.0,
+      "cash_change_eur": -1000.0
+    },
+    {
+      "id": "2026-12-03:CVX:BUY",
+      "symbol": "CVX",
+      "side": "BUY",
+      "reason": "Ingresso nella Top 10",
+      "decision_session": "2026-12-03",
+      "local_session": "2026-12-04",
+      "close_at_utc": "2026-12-04T21:00:00+00:00",
+      "processed_at_utc": "2026-12-04T23:53:09.070969+00:00",
+      "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
+      "quote": {
+        "local_session": "2026-12-04",
+        "currency": "USD",
+        "unit_scale": 1.0,
+        "native_close": 212.30999755859375,
+        "observed_at_utc": "2026-12-04T23:53:09.070866+00:00",
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/CVX?interval=1d&period1=1796083200&period2=1796515200&events=div%2Csplits%2CcapitalGains",
+        "sha256": "3476dfb53cda132f0367edfbbd74677e5410505376bd30ff513b98ab62f346a4"
+      },
+      "currency_per_eur": 1.084410429,
+      "quantity": 5.097469677552627,
+      "price_eur": 195.78380277509646,
+      "execution_price_eur": 195.97958657787154,
+      "commission_eur": 1.0,
+      "slippage_eur": 0.9980019980019266,
+      "tax_eur": 0.0,
+      "cash_change_eur": -1000.0
+    },
+    {
+      "id": "2026-12-03:SU.TO:BUY",
+      "symbol": "SU.TO",
+      "side": "BUY",
+      "reason": "Ingresso nella Top 10",
+      "decision_session": "2026-12-03",
+      "local_session": "2026-12-04",
+      "close_at_utc": "2026-12-04T21:00:00+00:00",
+      "processed_at_utc": "2026-12-04T23:53:09.071000+00:00",
+      "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
+      "quote": {
+        "local_session": "2026-12-04",
+        "currency": "CAD",
+        "unit_scale": 1.0,
+        "native_close": 96.55000305175781,
+        "observed_at_utc": "2026-12-04T23:53:09.053897+00:00",
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/SU.TO?interval=1d&period1=1796083200&period2=1796515200&events=div%2Csplits%2CcapitalGains",
+        "sha256": "b6960a66394bbd5ad1a390fc76ce7c688db4be4153793b09c97e669b2f67d4f5"
+      },
+      "currency_per_eur": 1.5430899858,
+      "quantity": 15.95035567321235,
+      "price_eur": 62.569262933621076,
+      "execution_price_eur": 62.63183219655469,
+      "commission_eur": 1.0,
+      "slippage_eur": 0.9980019980018903,
+      "tax_eur": 0.0,
+      "cash_change_eur": -1000.0
+    },
+    {
+      "id": "2026-12-03:TD.TO:BUY",
+      "symbol": "TD.TO",
+      "side": "BUY",
+      "reason": "Ingresso nella Top 10",
+      "decision_session": "2026-12-03",
+      "local_session": "2026-12-04",
+      "close_at_utc": "2026-12-04T21:00:00+00:00",
+      "processed_at_utc": "2026-12-04T23:53:09.155008+00:00",
+      "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
+      "quote": {
+        "local_session": "2026-12-04",
+        "currency": "CAD",
+        "unit_scale": 1.0,
+        "native_close": 160.19000244140625,
+        "observed_at_utc": "2026-12-04T23:53:09.154866+00:00",
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/TD.TO?interval=1d&period1=1796083200&period2=1796515200&events=div%2Csplits%2CcapitalGains",
+        "sha256": "8334ed9e91db1db3270e1649863fbda9e362ee61a2998a2fb32b354e252f2538"
+      },
+      "currency_per_eur": 1.5430899858,
+      "quantity": 9.613626727351935,
+      "price_eur": 103.8111865902346,
+      "execution_price_eur": 103.91499777682482,
+      "commission_eur": 1.0,
+      "slippage_eur": 0.9980019980018667,
       "tax_eur": 0.0,
       "cash_change_eur": -1000.0
     }
