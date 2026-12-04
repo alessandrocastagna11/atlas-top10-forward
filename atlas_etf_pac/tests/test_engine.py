@@ -269,7 +269,8 @@ class TestOriginalV23(unittest.TestCase):
                     if which=='AAA':raise TimeoutError('test offline FRED AAA')
                     return {**past[which.lower()],
                             '2026-10':synthetic[which.lower()]['2026-10']}
-                with mock.patch.object(pac.v23,'fred_monthly',side_effect=fred), \
+                with mock.patch.object(pac,'table_monthly',side_effect=TimeoutError('test offline table')), \
+                     mock.patch.object(pac.v23,'fred_monthly',side_effect=fred), \
                      mock.patch.object(pac.v23,'french_daily_rf_monthly',
                                        return_value=past['rf_annualized']), \
                      mock.patch.object(pac.v23,'french_six_monthly',

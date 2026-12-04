@@ -1,0 +1,40 @@
+name: Atlas V2.3 macro recovery validation (read only)
+on:
+  push:
+    branches: ['fix/atlas-v23-original-macro-20261201']
+    paths: ['atlas_etf_pac/**', '.github/workflows/atlas-v23-macro-pr-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'numpy==1.26.4' 'pandas==2.2.3' 'exchange-calendars==4.13.1'
+      - name: Regression tests
+        run: python -m unittest discover -s atlas_etf_pac/tests -p 'test_*.py' -v
+      - name: Probe official fallback with no ledger updates
+        run: |
+          PYTHONPATH=atlas_etf_pac python - <<'PY'
+          from fred_recovery import table_monthly
+          from concurrent.futures import ThreadPoolExecutor
+          import json
+          def one(k):
+              try:
+                  d=table_monthly(k)
+                  print('FRED_PROBE',json.dumps({'series':k,'last_month':max(d),'observations':len(d)}))
+                  return True
+              except Exception as e:
+                  print('FRED_PROBE',json.dumps({'series':k,'error':str(e)}))
+                  return False
+          with ThreadPoolExecutor(max_workers=3) as pool:
+              result=list(pool.map(one,['AAA','BAA','GS10']))
+          assert all(result), 'Official FRED fallback unavailable; retain prior cache'
+          PY
