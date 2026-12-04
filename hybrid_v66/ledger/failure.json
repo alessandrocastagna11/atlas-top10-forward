@@ -1,6 +1,0 @@
-{
-  "status": "BLOCKED",
-  "recorded_at_utc": "2026-12-04T06:17:04.040758+00:00",
-  "reason": "Confidence70 shared input not published",
-  "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/atlas-top10-forward/atlas-top10-forward/hybrid/hybrid_v66/run.py\", line 337, in <module>\n    try:run(args.source.resolve())\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/atlas-top10-forward/atlas-top10-forward/hybrid/hybrid_v66/run.py\", line 162, in run\n    raise ValueError(\"Confidence70 shared input not published\")\nValueError: Confidence70 shared input not published\n"
-}
