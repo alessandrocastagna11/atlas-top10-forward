@@ -1,3 +1,5 @@
+import json
+import subprocess
 import tempfile
 import unittest
 from datetime import date, datetime
@@ -8,6 +10,40 @@ from research.global_predictive_alpha_v2 import live_observer as live
 
 
 class ObservationTests(unittest.TestCase):
+    def test_git_transport_pins_the_status_and_bundle_without_rest_access(self):
+        day = date(2026, 12, 3)
+        commit = "a" * 40
+        target = "refs/heads/" + live.SOURCE_BRANCH
+        status = {"decision_session": day.isoformat(),
+                  "shared_input": {"path": "shared_inputs/latest.zip"},
+                  "universe_transition_audit": {"active_roster_sha256": "b" * 64}}
+        with tempfile.TemporaryDirectory() as temp, patch.object(
+            live.subprocess, "check_output", return_value=f"{commit}\t{target}\n",
+        ) as git, patch.object(live, "fetch", side_effect=[json.dumps(status).encode(), b"bundle"]) as fetch:
+            received, _, bundle, _, _ = live.get_shared(Path(temp), day)
+            self.assertEqual(received, commit)
+            self.assertEqual(bundle.read_bytes(), b"bundle")
+            self.assertEqual(git.call_args.args[0][-1], target)
+            self.assertEqual(fetch.call_count, 2)
+            for call in fetch.call_args_list:
+                self.assertIn(f"/{commit}/", call.args[0])
+                self.assertTrue(call.args[0].startswith("https://raw.githubusercontent.com/"))
+
+    def test_invalid_ref_is_rejected_and_rest_is_only_a_transport_fallback(self):
+        with patch.object(live.subprocess, "check_output", return_value="a" * 40 + "\trefs/heads/main\n"), patch.object(
+            live, "fetch",
+        ) as fetch:
+            with self.assertRaisesRegex(ValueError, "Unexpected producer branch reference"):
+                live.producer_head()
+            fetch.assert_not_called()
+        commit = "b" * 40
+        reference = {"ref": "refs/heads/" + live.SOURCE_BRANCH, "object": {"type": "commit", "sha": commit}}
+        with patch.object(live.subprocess, "check_output", side_effect=subprocess.TimeoutExpired("git", 20)), patch.object(
+            live, "fetch", return_value=json.dumps(reference).encode(),
+        ) as fetch:
+            self.assertEqual(live.producer_head(), commit)
+            self.assertTrue(fetch.call_args.args[0].startswith("https://api.github.com/"))
+
     def test_calendar_excludes_in_progress_session_weekends_and_holidays(self):
         examples = {
             "2026-12-02T20:59:59+00:00": date(2026, 12, 1),
