@@ -11487,16 +11487,28 @@
   },
   "real_money_authorized": false,
   "portfolio": {
-    "cash_eur": 10000,
-    "cash_reserved_eur": 10000.0,
-    "invested_eur": 0,
-    "nav_mark_to_market_eur": 10000,
-    "nav_net_liquidation_eur": 10000.0,
+    "cash_eur": 9000.0,
+    "cash_reserved_eur": 9000.0,
+    "invested_eur": 998.001998001998,
+    "nav_mark_to_market_eur": 9998.001998001999,
+    "nav_net_liquidation_eur": 9996.003996003996,
     "stamp_eur": 0.0,
-    "holdings": [],
-    "positions_count": 0,
-    "orders_total": 0,
-    "valuation_session": "2026-12-03"
+    "holdings": [
+      {
+        "ticker": "EQNR.OL",
+        "quantity": 27.184837299279415,
+        "cost_eur": 1000.0,
+        "rank_misses": 0,
+        "mark_eur": 36.71171495399945,
+        "mark_session": "2026-12-04",
+        "currency": "NOK",
+        "unit_scale": 1.0,
+        "value_eur": 998.001998001998
+      }
+    ],
+    "positions_count": 1,
+    "orders_total": 1,
+    "valuation_session": "2026-12-04"
   },
   "simulation": {
     "request_id": "b2a456e6-b9ba-4dd5-a538-9d8585ae77ec",
@@ -11512,26 +11524,6 @@
   "activated_at_utc": "2026-12-03T16:28:04+00:00",
   "paper_status": "ORDERS_PENDING",
   "pending_orders": [
-    {
-      "id": "2026-12-03:EQNR.OL:BUY",
-      "symbol": "EQNR.OL",
-      "side": "BUY",
-      "reason": "Ingresso nella Top 10",
-      "local_session": "2026-12-04",
-      "close_at_utc": "2026-12-04T15:20:00+00:00",
-      "reference": {
-        "session": "2026-12-03",
-        "currency": "NOK",
-        "currency_per_eur": 10.6423797607,
-        "unit_scale": 1.0,
-        "eur": 37.06877680279771
-      },
-      "budget_eur": 1000.0,
-      "plan_session": "2026-12-03",
-      "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
-      "eligible_session": "2026-12-04",
-      "eligible_close_at_utc": "2026-12-04T15:20:00+00:00"
-    },
     {
       "id": "2026-12-03:SU.TO:BUY",
       "symbol": "SU.TO",
@@ -11713,7 +11705,36 @@
       "eligible_close_at_utc": "2026-12-04T21:00:00+00:00"
     }
   ],
-  "paper_orders": [],
+  "paper_orders": [
+    {
+      "id": "2026-12-03:EQNR.OL:BUY",
+      "symbol": "EQNR.OL",
+      "side": "BUY",
+      "reason": "Ingresso nella Top 10",
+      "decision_session": "2026-12-03",
+      "local_session": "2026-12-04",
+      "close_at_utc": "2026-12-04T15:20:00+00:00",
+      "processed_at_utc": "2026-12-04T17:02:59.117720+00:00",
+      "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
+      "quote": {
+        "local_session": "2026-12-04",
+        "currency": "NOK",
+        "unit_scale": 1.0,
+        "native_close": 390.70001220703125,
+        "observed_at_utc": "2026-12-04T17:02:59.117526+00:00",
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/EQNR.OL?interval=1d&period1=1796083200&period2=1796515200&events=div%2Csplits%2CcapitalGains",
+        "sha256": "313237307d44275edfe993c1ec02d09a4f3396632294e69e5d241c6bfa2e50a9"
+      },
+      "currency_per_eur": 10.6423797607,
+      "quantity": 27.184837299279415,
+      "price_eur": 36.71171495399945,
+      "execution_price_eur": 36.74842666895344,
+      "commission_eur": 1.0,
+      "slippage_eur": 0.9980019980018787,
+      "tax_eur": 0.0,
+      "cash_change_eur": -1000.0
+    }
+  ],
   "cancelled_orders": [],
   "equity": {
     "2026-12-03": 10000
