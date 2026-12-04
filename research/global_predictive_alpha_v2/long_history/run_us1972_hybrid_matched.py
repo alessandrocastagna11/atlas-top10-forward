@@ -68,6 +68,8 @@ def main():
     ap.add_argument('--preflight-only',action='store_true')
     ap.add_argument('--cap-csv',required=True,type=Path)
     ap.add_argument('--weekly-stride',type=int,default=13)
+    ap.add_argument('--universe',choices=('all','top100','top200','full'),default='all')
+    ap.add_argument('--smoke-only',action='store_true')
     a=ap.parse_args();a.out.mkdir(parents=True,exist_ok=True)
     manifest={'status':'PREFLIGHT','snapshot':'snapshot-2026-12','currency':'USD nominal research account','benchmark':'Fama-French US market total return, not original global blend or historical SPY','calendar':'Fama-French US daily calendar','inputs':{},'limitations':['Different vintage and universe from original Alpha V2 and prior 1972 run','Same S&P source, nested Top100/200 securities by cap among mapped observations; NOT consolidated company cap or certified PIT; missing observations may change ranks','Hypothetical frozen fees, tax and stamp duty, not historic tax law; no FX','No sector or global-sleeve factor because unavailable on consistent historical basis','Estimated terminal recovery is not actual merger settlement; recovery may be lower, higher, delayed, or zero; no verified terminal-event ledger','Overlapping windows not independent OOS']}
     def save(): (a.out/'manifest.json').write_text(json.dumps(manifest,indent=2,allow_nan=False)+'\n')
@@ -174,10 +176,12 @@ def main():
             end=days[i]+pd.DateOffset(years=3)
             if end<=days[-1] and i not in sampled:
                 windows.append(('stress_weekly','3',i,days.searchsorted(end,side='right')-1))
+    if a.smoke_only:windows=[('full','full',s,len(days)-1),('cohort','1',s,days.searchsorted(days[s]+pd.DateOffset(years=1),side='right')-1)]
     manifest.update({'status':'RUNNING','weekly_stride':a.weekly_stride,'windows':len(windows),'method':'rank comparisons on common execution kernel, not original Confidence70 engine; C70 reconstructed price-only path score and regime; blend = equal percentiles; calendar arm = fixed 25 trading-session ordinary review, not exact original calendar; no cash yield; 35 calendar days in all matched arms except original Alpha reference','rank_diagnostics':'5/20/60 sessions from next close, finite endpoints only, complete cases; rank not same as realised portfolio','settlement_stress':'80% and 100% for full account; 100% for reset cohorts','all_cohorts_reset':True})
     save()
     rows=[];daily=[];quality=[];ones=np.ones(len(days))
-    for universe,roster in [('SP500_top100_security_cap_PROXY',m100),('SP500_top200_security_cap_PROXY',m200),('SP500_full',mask)]:
+    for key,universe,roster in [('top100','SP500_top100_security_cap_PROXY',m100),('top200','SP500_top200_security_cap_PROXY',m200),('full','SP500_full',mask)]:
+        if a.universe not in ('all',key):continue
         ar=.5*base.pct(H,roster)+.5*base.pct(M,roster)
         cr,screen=rank_confidence(parts,roster)
         common=roster&np.isfinite(ar)&np.isfinite(cr)
@@ -196,13 +200,32 @@ def main():
                 for recovery in ((1.,.8) if typ=='full' else (1.,)):
                     nv,xp,oc,_,wo,miss,events,qty,basis,last,lastday,stale=revised(P,rawP,rank,order,roster,target,years,i,j,10,True,full_member=mask,recovery=recovery,review_every=review,dayord=ordinals,hold_calendar=hold)
                     assert wo==0 and np.isfinite(nv).all()
+                    if tag=='Alpha_original_reference' and typ=='full' and recovery==1.:
+                        reference={'top100':(10.3443,-58.4810),'top200':(10.5094,-63.9928),'full':(11.5950,-66.2758)}[key]
+                        metrics=metric(nv,i,j,days)
+                        if not np.allclose([metrics['cagr'],metrics['max_dd']],reference,atol=.0002,rtol=0):raise RuntimeError('Alpha baseline parity failed: '+str(metrics))
                     rows.append(dict(universe=universe,strategy=tag,window=typ,horizon=h,start=str(days[i].date()),end=str(days[j].date()),recovery=recovery,**metric(nv,i,j,days),orders=int(oc),exposure_mean=float(xp.mean()),missing_execution_attempts=int(miss),estimated_settlements=len(events),unresolved_end=int(((qty>0)&~valid[j]).sum())))
                     if typ=='full':daily.append(pd.DataFrame(dict(universe=universe,strategy=tag,recovery=recovery,date=days[i:j+1],nav=nv,exposure=xp)))
             pd.DataFrame(rows).to_csv(a.out/'cohorts.csv',index=False)
             pd.concat(daily,ignore_index=True).to_csv(a.out/'full_daily_nav.csv.gz',index=False,compression='gzip')
             print('DONE',universe,tag,flush=True)
             del rank,order;gc.collect()
-        del ar,cr,screen,common,apct,cpct,blend,arms;gc.collect()
+        # Equal initial capital in two independent accounts, common ranking support,
+        # no transfer/rebalancing between sleeves. Fixed fees charged on each sleeve.
+        rA=pd.DataFrame(np.where(common,ar,np.nan)).rank(axis=1,ascending=False,method='first').to_numpy(np.float32)
+        rC=pd.DataFrame(np.where(common,cr,np.nan)).rank(axis=1,ascending=False,method='first').to_numpy(np.float32)
+        oA=np.argsort(np.where(np.isfinite(rA),rA,np.inf),axis=1).astype(np.int32)
+        oC=np.argsort(np.where(np.isfinite(rC),rC,np.inf),axis=1).astype(np.int32)
+        for typ,h,i,j in windows:
+            for recovery in ((1.,.8) if typ=='full' else (1.,)):
+                ax=revised(P,rawP,rA,oA,roster,ones,years,i,j,10,True,initial=5000.,full_member=mask,recovery=recovery,review_every=1,dayord=ordinals,hold_calendar=35)
+                cx=revised(P,rawP,rC,oC,roster,ex,years,i,j,10,True,initial=5000.,full_member=mask,recovery=recovery,review_every=1,dayord=ordinals,hold_calendar=35)
+                nv=ax[0]+cx[0];xp=(ax[0]*ax[1]+cx[0]*cx[1])/nv
+                rows.append(dict(universe=universe,strategy='Two_sleeves_50_50',window=typ,horizon=h,start=str(days[i].date()),end=str(days[j].date()),recovery=recovery,**metric(nv,i,j,days),orders=int(ax[2]+cx[2]),exposure_mean=float(xp.mean()),missing_execution_attempts=int(ax[5]+cx[5]),estimated_settlements=len(ax[6])+len(cx[6]),unresolved_end=int(((ax[7]>0)&~valid[j]).sum()+((cx[7]>0)&~valid[j]).sum())))
+                if typ=='full':daily.append(pd.DataFrame(dict(universe=universe,strategy='Two_sleeves_50_50',recovery=recovery,date=days[i:j+1],nav=nv,exposure=xp)))
+        pd.DataFrame(rows).to_csv(a.out/'cohorts.csv',index=False)
+        pd.concat(daily,ignore_index=True).to_csv(a.out/'full_daily_nav.csv.gz',index=False,compression='gzip')
+        del ar,cr,screen,common,apct,cpct,blend,arms,rA,rC,oA,oC;gc.collect()
     # Passive on precisely the same entry/exit windows and common accounting.
     for typ,h,i,j in windows:
         px=W[i:j+1]
@@ -210,8 +233,7 @@ def main():
         nav=v-.26*np.maximum(0,v-10000)
         rows.append(dict(universe='passive',strategy='passive',window=typ,horizon=h,start=str(days[i].date()),end=str(days[j].date()),recovery=1.,**metric(nav,i,j,days),orders=2,exposure_mean=1.,missing_execution_attempts=0,estimated_settlements=0,unresolved_end=0))
     df=pd.DataFrame(rows);df.to_csv(a.out/'cohorts.csv',index=False)
-    # Equal initial sleeves, no transfers, no extra tax; both sleeves start at half notional.
-    # This is intentionally NOT approximated from 10k reset accounts due to fixed fees.
+    # Aggregate reset cohort results, keeping ordinary and stress samples separate.
     q=df[df.window!='full'].merge(df[df.strategy=='passive'][['window','horizon','start','end','cagr']].rename(columns={'cagr':'passive_cagr'}),on=['window','horizon','start','end'],how='left')
     q['beat']=q.cagr>q.passive_cagr
     q.groupby(['universe','strategy','window','horizon']).agg(n=('cagr','size'),mean_cagr=('cagr','mean'),median_cagr=('cagr','median'),p10=('cagr',lambda v:v.quantile(.1)),p90=('cagr',lambda v:v.quantile(.9)),mean_dd=('max_dd','mean'),worst_dd=('max_dd','min'),mean_orders=('orders','mean'),win_rate=('beat','mean')).reset_index().to_csv(a.out/'summary.csv',index=False)
