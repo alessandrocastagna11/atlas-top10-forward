@@ -74,7 +74,7 @@
       "net_liquidation_nav_eur": 10000.0,
       "approximate_fills": true,
       "first_observed_at_utc": "2026-12-04T09:21:21.956798+00:00",
-      "last_observed_at_utc": "2026-12-04T11:35:08.327978+00:00",
+      "last_observed_at_utc": "2026-12-04T22:45:56.353767+00:00",
       "quote_evidence_sha256": "6b5f7300bc0235ff71a06e4dfc6aecf3877b97f721718ce5af56c0c6eae2ff8b",
       "fx_source_sessions": {
         "AUD": "2026-12-03",
@@ -297,18 +297,10 @@
     "recorded_at_utc": "2026-12-03T14:03:42.988669+00:00",
     "review_week": 0,
     "last_execution_check": {
-      "checked_at_utc": "2026-12-04T11:35:08.327978+00:00",
+      "checked_at_utc": "2026-12-04T22:45:56.353767+00:00",
       "blocked_tickers": {
-        "CB": "LOCAL_MARKET_NOT_OPENED_ON_ORDER_DATE",
-        "CRWD": "LOCAL_MARKET_NOT_OPENED_ON_ORDER_DATE",
         "G::1303.TW": "NO_COMPLETED_POST_PUBLICATION_LOCAL_CLOSE",
-        "G::6098.T": "NO_COMPLETED_POST_PUBLICATION_LOCAL_CLOSE",
-        "GILD": "LOCAL_MARKET_NOT_OPENED_ON_ORDER_DATE",
-        "KO": "LOCAL_MARKET_NOT_OPENED_ON_ORDER_DATE",
-        "LMT": "LOCAL_MARKET_NOT_OPENED_ON_ORDER_DATE",
-        "PANW": "LOCAL_MARKET_NOT_OPENED_ON_ORDER_DATE",
-        "TXN": "LOCAL_MARKET_NOT_OPENED_ON_ORDER_DATE",
-        "V": "LOCAL_MARKET_NOT_OPENED_ON_ORDER_DATE"
+        "G::6098.T": "NO_COMPLETED_POST_PUBLICATION_LOCAL_CLOSE"
       }
     }
   },
