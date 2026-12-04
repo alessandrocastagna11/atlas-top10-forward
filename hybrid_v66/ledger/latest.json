@@ -6,18 +6,18 @@
   "next_full_rotation_nominal_date": "2026-12-14",
   "next_full_rotation_decision_date": "2026-12-14",
   "blocked_review_slots": {},
-  "recorded_at_utc": "2026-12-04T09:21:22.521280+00:00",
+  "recorded_at_utc": "2026-12-04T11:19:20.765482+00:00",
   "shared_input": {
-    "bytes": 12364630,
+    "bytes": 12363251,
     "decision_session": "2026-12-03",
     "frame_count": 384,
     "lossless_roundtrip_verified": true,
     "path": "shared_inputs/latest.zip",
-    "recorded_at_utc": "2026-12-04T09:20:01.575934+00:00",
+    "recorded_at_utc": "2026-12-04T11:18:08.553383+00:00",
     "roster_recorded_date": "2026-12-03",
     "roster_sha256": "1679dd2c2d2b13cb4acbfc80f14ef5307a0cecbf5eb15b5d42031ef525158e03",
     "schema": 1,
-    "sha256": "aa966d78cb50b43f35fca5abd3e18d078643385e6cb0d3752f89650016ad42d2"
+    "sha256": "289a195a7edc74a0457f1dafb6026dcd4c725b0e110c4c1bf0c77eedca8cbad8"
   },
   "portfolio": {
     "schema_version": 3,
@@ -46,7 +46,7 @@
     "hypothetical_liquidation_tax_method": "SIMULTANEOUS_COMPENSABLE_EQUITY_GAINS_LOSSES_26PCT",
     "pnl_mark_to_market_pct": 0.0,
     "valuation_session": "2026-12-03",
-    "valuation_recorded_at_utc": "2026-12-04T09:21:22.521280+00:00",
+    "valuation_recorded_at_utc": "2026-12-04T11:19:20.765482+00:00",
     "valuation_method": "LAST_CONFIRMED_DAILY_CLOSE_WITH_STALE_FLAG",
     "stale_quote_tickers": [],
     "positions_count": 0,
@@ -836,7 +836,7 @@
           "status": "NOT_ENABLED"
         }
       },
-      "recorded_at_utc": "2026-12-04T09:19:43.258254+00:00",
+      "recorded_at_utc": "2026-12-04T11:18:01.131322+00:00",
       "schema": 1,
       "status": "AUDITED"
     },
