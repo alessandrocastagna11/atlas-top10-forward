@@ -1,97 +1,97 @@
 {
   "caveat": "Retroactive ECB history is not evidence of a historical timestamped PIT archive",
-  "checked_at_utc": "2026-12-04T11:32:51.595424+00:00",
+  "checked_at_utc": "2026-12-05T03:09:01.082403+00:00",
   "currencies_with_history": 16,
   "currency_coverage": {
     "AUD": {
-      "count": 3819,
+      "count": 3820,
       "first": "2012-01-02",
-      "last": "2026-12-03",
-      "new": 0,
+      "last": "2026-12-04",
+      "new": 1,
       "revisions": 0
     },
     "BRL": {
-      "count": 3819,
+      "count": 3820,
       "first": "2012-01-02",
-      "last": "2026-12-03",
-      "new": 0,
+      "last": "2026-12-04",
+      "new": 1,
       "revisions": 0
     },
     "CAD": {
-      "count": 3819,
+      "count": 3820,
       "first": "2012-01-02",
-      "last": "2026-12-03",
-      "new": 0,
+      "last": "2026-12-04",
+      "new": 1,
       "revisions": 0
     },
     "CHF": {
-      "count": 3819,
+      "count": 3820,
       "first": "2012-01-02",
-      "last": "2026-12-03",
-      "new": 0,
+      "last": "2026-12-04",
+      "new": 1,
       "revisions": 0
     },
     "DKK": {
-      "count": 3819,
+      "count": 3820,
       "first": "2012-01-02",
-      "last": "2026-12-03",
-      "new": 0,
+      "last": "2026-12-04",
+      "new": 1,
       "revisions": 0
     },
     "GBP": {
-      "count": 3819,
+      "count": 3820,
       "first": "2012-01-02",
-      "last": "2026-12-03",
-      "new": 0,
+      "last": "2026-12-04",
+      "new": 1,
       "revisions": 0
     },
     "HKD": {
-      "count": 3819,
+      "count": 3820,
       "first": "2012-01-02",
-      "last": "2026-12-03",
-      "new": 0,
+      "last": "2026-12-04",
+      "new": 1,
       "revisions": 0
     },
     "INR": {
-      "count": 3819,
+      "count": 3820,
       "first": "2012-01-02",
-      "last": "2026-12-03",
-      "new": 0,
+      "last": "2026-12-04",
+      "new": 1,
       "revisions": 0
     },
     "JPY": {
-      "count": 3819,
+      "count": 3820,
       "first": "2012-01-02",
-      "last": "2026-12-03",
-      "new": 0,
+      "last": "2026-12-04",
+      "new": 1,
       "revisions": 0
     },
     "KRW": {
-      "count": 3819,
+      "count": 3820,
       "first": "2012-01-02",
-      "last": "2026-12-03",
-      "new": 0,
+      "last": "2026-12-04",
+      "new": 1,
       "revisions": 0
     },
     "NOK": {
-      "count": 3819,
+      "count": 3820,
       "first": "2012-01-02",
-      "last": "2026-12-03",
-      "new": 0,
+      "last": "2026-12-04",
+      "new": 1,
       "revisions": 0
     },
     "SEK": {
-      "count": 3819,
+      "count": 3820,
       "first": "2012-01-02",
-      "last": "2026-12-03",
-      "new": 0,
+      "last": "2026-12-04",
+      "new": 1,
       "revisions": 0
     },
     "SGD": {
-      "count": 3819,
+      "count": 3820,
       "first": "2012-01-02",
-      "last": "2026-12-03",
-      "new": 0,
+      "last": "2026-12-04",
+      "new": 1,
       "revisions": 0
     },
     "TWD": {
@@ -102,17 +102,17 @@
       "revisions": 0
     },
     "USD": {
-      "count": 3819,
+      "count": 3820,
       "first": "2012-01-02",
-      "last": "2026-12-03",
-      "new": 0,
+      "last": "2026-12-04",
+      "new": 1,
       "revisions": 0
     },
     "ZAR": {
-      "count": 3819,
+      "count": 3820,
       "first": "2012-01-02",
-      "last": "2026-12-03",
-      "new": 0,
+      "last": "2026-12-04",
+      "new": 1,
       "revisions": 0
     }
   },
@@ -120,10 +120,10 @@
   "historical_revisions_time_versioned": false,
   "no_annual_interpolation": true,
   "original_confidence70_pit_certified": false,
-  "raw_sha256": "e4a323ff2fbfff5957f5c125815a87f863dc80e5207b70efcec96cd056477c85",
+  "raw_sha256": "8d16a9445f3914a93681e58a8aca3ac84d1be8487e8865c4930c8ba4b0515503",
   "reference_only": true,
-  "request_end": "2026-12-04",
-  "request_start": "2026-10-20",
+  "request_end": "2026-12-05",
+  "request_start": "2026-10-21",
   "source": "ECB EXR daily reference, fetched retrospectively",
   "status": "ECB_REFERENCE_UPDATED"
 }
