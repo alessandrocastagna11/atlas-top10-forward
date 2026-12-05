@@ -17,7 +17,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   challenger:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # A completed producer can publish valid data before a downstream strategy fails.
+    # The challenger independently validates the current snapshot before any PAPER state change.
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
