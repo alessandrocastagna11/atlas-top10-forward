@@ -2,7 +2,7 @@
   "status": "PAPER_APPROX_LEDGER_ACTIVE",
   "engine": "ATLAS_ROBUST_ALLOCATION",
   "session": "2026-12-04",
-  "recorded_at_utc": "2026-12-05T09:13:36.242688+00:00",
+  "recorded_at_utc": "2026-12-05T14:21:02.670897+00:00",
   "portfolio": {
     "schema_version": 3,
     "type": "PAPER_ONLY",
@@ -30,7 +30,7 @@
     "hypothetical_liquidation_tax_method": "SIMULTANEOUS_COMPENSABLE_EQUITY_GAINS_LOSSES_26PCT",
     "pnl_mark_to_market_pct": 0.0,
     "valuation_session": "2026-12-04",
-    "valuation_recorded_at_utc": "2026-12-05T09:13:36.242688+00:00",
+    "valuation_recorded_at_utc": "2026-12-05T14:21:02.670897+00:00",
     "valuation_method": "LAST_CONFIRMED_DAILY_CLOSE_WITH_STALE_FLAG",
     "stale_quote_tickers": [],
     "positions_count": 0,
@@ -48,16 +48,16 @@
     "comparison_start": "2026-12-02"
   },
   "shared_input": {
-    "bytes": 12400862,
+    "bytes": 12400184,
     "decision_session": "2026-12-04",
     "frame_count": 385,
     "lossless_roundtrip_verified": true,
     "path": "shared_inputs/latest.zip",
-    "recorded_at_utc": "2026-12-05T09:12:10.054406+00:00",
+    "recorded_at_utc": "2026-12-05T14:19:35.204326+00:00",
     "roster_recorded_date": "2026-12-04",
     "roster_sha256": "47cf9ed1348080728ed7e298f29900ec9119fe2d8c56b9263e9516e8e4dccabe",
     "schema": 1,
-    "sha256": "ce0516eeffc14f5ecad121f318def8144ded409d7699f7b3fdbb1dc79281ba20"
+    "sha256": "474a5dce38446ef70cf04aa22294664dca9df46862a89b8d697448d95d4e37fd"
   },
   "source_data_audit": {
     "local_eod_quote_audit": {
@@ -828,7 +828,7 @@
           "status": "NOT_ENABLED"
         }
       },
-      "recorded_at_utc": "2026-12-05T09:12:01.576170+00:00",
+      "recorded_at_utc": "2026-12-05T14:19:27.665045+00:00",
       "schema": 1,
       "status": "AUDITED"
     },
@@ -1582,7 +1582,7 @@
     "recorded_at_utc": "2026-12-03T14:03:48.324028+00:00",
     "review_week": 0,
     "last_execution_check": {
-      "checked_at_utc": "2026-12-05T09:13:36.242688+00:00",
+      "checked_at_utc": "2026-12-05T14:21:02.670897+00:00",
       "blocked_tickers": {
         "CB": "LOCAL_MARKET_NOT_OPENED_ON_ORDER_DATE",
         "CRWD": "LOCAL_MARKET_NOT_OPENED_ON_ORDER_DATE",
