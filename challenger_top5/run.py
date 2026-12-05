@@ -71,22 +71,38 @@ def setup(m,vintages):
     m.bundle['cfg']=cfg
     return cfg
 
+def validate_input_status(source_status, now):
+    """Gate on today's verified common data, not another strategy's decision."""
+    descriptor=source_status.get('shared_input') or {}
+    if (source_status.get('shared_input_status')!='PUBLISHED_LOSSLESS'
+            or descriptor.get('lossless_roundtrip_verified') is not True):
+        raise ValueError('No verified common input snapshot')
+    day=source_status.get('decision_session')
+    if not day or day!=descriptor.get('decision_session') or day!=source_status.get('requested_session'):
+        raise ValueError('Common input session mismatch')
+    asof=dt.date.fromisoformat(day)
+    ny=now.astimezone(rl.NY)
+    candidate=ny.date() if (ny.hour,ny.minute)>=(17,30) else ny.date()-dt.timedelta(days=1)
+    calendar,_=rl.listing_calendar('SPY')
+    due=calendar.date_to_session(pd.Timestamp(candidate),direction='previous').date()
+    if asof!=due:
+        raise ValueError('Common input not current: expected '+str(due)+' observed '+day)
+    local=source_status.get('local_eod_quote_audit') or {}
+    fx=source_status.get('fx_freshness_audit') or {}
+    if (local.get('status') not in ('COMPLETE','PARTIAL_CALENDAR_COVERAGE')
+            or not local.get('expected_session_by_symbol') or local.get('stale_or_missing')):
+        raise ValueError('Source data freshness failed: local_eod_quote_audit')
+    if fx.get('status') not in ('COMPLETE','DEGRADED') or not fx.get('pairs') or fx.get('blocked'):
+        raise ValueError('Source data freshness failed: fx_freshness_audit')
+    multi=source_status.get('multisource_audit') or {}
+    if multi and multi.get('decision_session')!=day:
+        raise ValueError('Source multisource audit session mismatch')
+    return asof
+
 def load_model():
     source_status=read(SOURCE/'forward'/'latest_status.json',{})
-    if source_status.get('signal_engine_status')!='SIGNAL_READY':
-        raise ValueError('Confidence70 signal not ready')
-    asof=dt.date.fromisoformat(source_status['decision_session'])
-    if (dt.datetime.now(UTC).date()-asof).days>4:
-        raise ValueError('Confidence70 source too stale')
-    for key in ('local_eod_quote_audit','fx_freshness_audit'):
-        item=source_status.get(key) or {}
-        if item.get('status')=='BLOCKED' or item.get('stale_or_missing') or item.get('blocked'):
-            raise ValueError('Source data freshness failed: '+key)
-    multi=source_status.get('multisource_audit') or {}
-    if multi and multi.get('decision_session')!=str(asof):raise ValueError('Source multisource audit session mismatch')
+    asof=validate_input_status(source_status,dt.datetime.now(UTC))
     source_meta=source_status.get('source',{})
-    if source_status.get('shared_input_status')!='PUBLISHED_LOSSLESS':
-        raise ValueError('No verified common input snapshot from Confidence70')
     descriptor=source_status.get('shared_input')
     vintages,frames,cash_rate=load_shared_inputs(SOURCE/'forward',descriptor,asof,source_meta.get('roster_sha256'))
     lm.START_PAPER=START
@@ -305,6 +321,8 @@ def main():
             return 0
         status.update({'decision_session':str(asof.date()),'source':meta,'universe_same_hash':True,'shared_input_sha256':meta['shared_input']['sha256'],'shared_input_verified':True,'same_price_dates_and_fx':True,'universe_kind':meta['universe_kind'],'original_nav_eur':original.get('nav_eur')})
         status['source_data_audit']={k:original.get(k) for k in ('local_eod_quote_audit','fx_freshness_audit','cash_rate_audit','multisource_audit','fx_recovery_audit','universe_transition_audit')}
+        status['source_strategy_signal_status']=original.get('signal_engine_status')
+        status['source_gate']='VERIFIED_CURRENT_COMMON_INPUT_NOT_SOURCE_STRATEGY_SIGNAL'
         # Do not revalue a live US holding with yesterday's carried close.
         # A successful source run or common SHA alone is not a freshness proof.
         # Non-US holdings use their exchange-specific session policy.

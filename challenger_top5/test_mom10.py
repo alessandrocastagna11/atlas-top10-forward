@@ -2,7 +2,7 @@ import unittest
 import datetime as dt
 import numpy as np
 import pandas as pd
-from run import score_mom10, same_targets, reconcile_orders, exchange_plan, holiday_correction, signal_provenance
+from run import score_mom10, same_targets, reconcile_orders, exchange_plan, holiday_correction, signal_provenance, validate_input_status
 
 class TestRankMom10(unittest.TestCase):
     def setUp(self):
@@ -131,3 +131,30 @@ class TestSignalProvenance(unittest.TestCase):
         self.assertEqual(signal_provenance(signal,'new',[{'ticker':'A','target_weight':.1}])['status'],'TARGET_DIVERGENCE_KEEP_FROZEN')
         self.assertEqual(signal_provenance({},'new',p)['status'],'MISSING_INPUT_PROVENANCE')
         self.assertEqual(signal['shared_input_sha256'],'old')
+
+
+class TestCommonInputIndependence(unittest.TestCase):
+    def setUp(self):
+        self.now=dt.datetime(2026,12,5,10,tzinfo=dt.timezone.utc)
+        self.status={'signal_engine_status':'FAILED','decision_session':'2026-12-04',
+            'requested_session':'2026-12-04','shared_input_status':'PUBLISHED_LOSSLESS',
+            'shared_input':{'decision_session':'2026-12-04','lossless_roundtrip_verified':True},
+            'local_eod_quote_audit':{'status':'COMPLETE','expected_session_by_symbol':{'SPY':'2026-12-04'},'stale_or_missing':{}},
+            'fx_freshness_audit':{'status':'COMPLETE','pairs':{'EURUSD=X':{}},'blocked':[]}}
+    def test_strategy_failure_does_not_veto_verified_inputs(self):
+        self.assertEqual(validate_input_status(self.status,self.now),dt.date(2026,12,4))
+    def test_missing_current_snapshot_still_blocks(self):
+        self.status['shared_input_status']='WAITING_FOR_VERIFIED_INPUT'
+        with self.assertRaisesRegex(ValueError,'No verified common input'):
+            validate_input_status(self.status,self.now)
+    def test_old_snapshot_cannot_be_reused_on_new_session(self):
+        with self.assertRaisesRegex(ValueError,'Common input not current'):
+            validate_input_status(self.status,dt.datetime(2026,12,8,10,tzinfo=dt.timezone.utc))
+    def test_stale_local_quote_still_blocks(self):
+        self.status['local_eod_quote_audit']['stale_or_missing']={'SAP.DE':{}}
+        with self.assertRaisesRegex(ValueError,'local_eod_quote_audit'):
+            validate_input_status(self.status,self.now)
+    def test_missing_fx_audit_still_blocks(self):
+        self.status.pop('fx_freshness_audit')
+        with self.assertRaisesRegex(ValueError,'fx_freshness_audit'):
+            validate_input_status(self.status,self.now)
