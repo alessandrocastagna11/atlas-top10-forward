@@ -1,0 +1,18 @@
+name: Atlas DataHub V2 shadow checks
+on:
+  push:
+    branches: [research/atlas-datahub-v2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  shadow:
+    if: github.ref == 'refs/heads/research/atlas-datahub-v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s atlas_datahub/tests -v
