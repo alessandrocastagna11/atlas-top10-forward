@@ -49,3 +49,27 @@ Per una ripresa, reimportare lo stesso input o acquisire le sessioni mancanti co
 5. Introdurre adattatori sui rami dei singoli motori con idempotenza riferita a motore, sessione e ruolo decisione/esecuzione. Includere posizioni detenute, benchmark, FX, cash rate e stato contabile come input distinti. Un errore di strategia produce `STRATEGY_ERROR` separato dallo snapshot.
 6. Eseguire fault injection, replay di parità e almeno 30 sedute consecutive in parallelo. Ogni sessione tardiva richiede etichetta di ricostruzione e nessun ordine retrodatato.
 7. Presentare una proposta di cutover con approvazione esplicita, baseline di rollback e snapshot/ledger di riferimento.
+
+## Acquisizione nativa EOD
+
+`capture-yahoo` usa il normalizzatore di valute del modulo `market_sessions` fissato nel workflow. Il calendario è risolto a partire dal MIC dichiarato nel piano con `exchange-calendars==4.13.1`. XNAS usa il calendario XNYS come proxy di orario per lo SHADOW. Venue fuori mappa, NSE compreso, espongono `CALENDAR_UNVERIFIED`. Un piano specifica listing, sessione locale attesa e requisiti azionari per motore. Un listing può sovrascrivere la sessione globale con la propria sessione locale. L'assenza di una barra e una festività di calendario producono stati distinti.
+
+```json
+{
+  "session": "2025-11-28",
+  "listings": {
+    "IBM: XNYS": {
+      "ticker": "IBM", "mic": "XNYS", "exchange": "NYQ",
+      "timezone": "America/New_York", "currency": "USD", "unit": "USD"
+    }
+  },
+  "requirements": {"probe": ["IBM: XNYS"]}
+}
+```
+
+```bash
+PYTHONPATH=/path/to/pinned/strict_shadow/live_v4 \
+  python -m atlas_datahub --db /persistent/atlas-shadow.db capture-yahoo --plan plan.json
+```
+
+Ogni snapshot nativo contiene hash del piano listing e dei requisiti, cutoff osservato, stati del calendario, conteggi per motore e hash delle osservazioni. Leggere le righe con `Store.read` in ambienti autorizzati. Le righe mantengono OHLCV riportati, unità di quotazione originale e corporate actions dichiarate. In GBp i valori sono in pence, con valuta GBP. La barra giornaliera Yahoo ha finalità non certificata. Una barra storica acquisita oggi assume disponibilità osservata oggi. Lo snapshot resta `EXECUTION_BLOCKED`. Il percorso funziona senza leggere status, output o ZIP dei motori finanziari. Mancano ancora piani completi per i sette motori, FX, macro, failover qualificato e una fonte che certifichi finalità e basis.

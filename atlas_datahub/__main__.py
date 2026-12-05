@@ -1,5 +1,6 @@
 """Read verified status or ingest a legacy bundle into an isolated SQLite file."""
 import argparse
+import asyncio
 import importlib
 import json
 from pathlib import Path
@@ -19,12 +20,27 @@ def main():
     load.add_argument("--descriptor", required=True, type=Path)
     load.add_argument("--session", required=True)
     load.add_argument("--roster-sha256", required=True)
+    acquire = commands.add_parser("capture-yahoo")
+    acquire.add_argument("--plan", required=True, type=Path)
     args = parser.parse_args()
     store = Store(args.db)
-    key = args.sha256 if args.command == "status" else ingest(
-        store, args.forward, json.loads(args.descriptor.read_text()), args.session,
-        args.roster_sha256, importlib.import_module("shared_inputs"),
-    )
+    if args.command == "status":
+        key = args.sha256
+    elif args.command == "capture-yahoo":
+        from .calendars import ExchangeCalendars
+        from .native import capture
+        from .yahoo import Yahoo
+
+        plan = json.loads(args.plan.read_text())
+        normalize = importlib.import_module("market_sessions").normalize_currency
+        key = asyncio.run(capture(
+            store, Yahoo(plan["listings"], normalize), ExchangeCalendars(), plan,
+        ))
+    else:
+        key = ingest(
+            store, args.forward, json.loads(args.descriptor.read_text()), args.session,
+            args.roster_sha256, importlib.import_module("shared_inputs"),
+        )
     print(json.dumps(store.status(key), sort_keys=True, indent=2))
 
 

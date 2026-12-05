@@ -18,3 +18,9 @@ CREATE TABLE IF NOT EXISTS observations (
 );
 CREATE INDEX IF NOT EXISTS observation_lookup
     ON observations(instrument, provider, session, available_at);
+
+CREATE TABLE IF NOT EXISTS native_publications (
+    digest TEXT PRIMARY KEY REFERENCES objects(digest),
+    session TEXT NOT NULL,
+    published_at TEXT NOT NULL
+);

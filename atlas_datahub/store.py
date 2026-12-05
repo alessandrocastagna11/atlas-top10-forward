@@ -87,6 +87,22 @@ class Store:
                 raise ValueError("Conflicting observations with identical availability")
         return first
 
+    def publish_native(self, manifest):
+        with self.transaction() as con:
+            for reference in manifest["observations"].values():
+                row = con.execute(
+                    "SELECT payload FROM objects JOIN observations USING(digest) WHERE digest=?",
+                    (reference,),
+                ).fetchone()
+                if row is None or digest(row[0]) != reference:
+                    raise ValueError("Invalid snapshot observation reference")
+            key = self._put(con, encode(manifest))
+            con.execute(
+                "INSERT OR IGNORE INTO native_publications VALUES (?, ?, ?)",
+                (key, manifest["session"], datetime.now(timezone.utc).isoformat()),
+            )
+        return key
+
     def read(self, key):
         with self.transaction() as con:
             row = con.execute("SELECT payload FROM objects WHERE digest=?", (key,)).fetchone()
@@ -101,6 +117,14 @@ class Store:
             row = con.execute(
                 "SELECT legacy_digest, published_at FROM publications WHERE digest=?", (key,)
             ).fetchone()
+            native = con.execute(
+                "SELECT published_at FROM native_publications WHERE digest=?", (key,)
+            ).fetchone() if row is None else None
+        if native is not None:
+            manifest = json.loads(self.read(key))
+            for reference in manifest["observations"].values():
+                self.read(reference)
+            return dict(manifest, snapshot_sha256=key, published_at=native[0])
         if row is None:
             raise KeyError(key)
         legacy, published_at = row

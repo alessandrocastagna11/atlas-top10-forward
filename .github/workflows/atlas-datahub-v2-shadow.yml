@@ -29,11 +29,13 @@ jobs:
           ref: 5e3bd001b655b2269c3d73a9e000c12c05cb7126
           path: legacy
           persist-credentials: false
-          sparse-checkout: strict_shadow/v4_exact_source
+          sparse-checkout: |
+            strict_shadow/v4_exact_source
+            strict_shadow/live_v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install pandas==2.2.3 numpy==2.2.6
+      - run: python -m pip install pandas==2.2.3 numpy==2.2.6 exchange-calendars==4.13.1
       - name: Verify the original bundle in an isolated database
         env:
           PYTHONPATH: legacy/strict_shadow/v4_exact_source
@@ -61,3 +63,25 @@ jobs:
           assert status['state'] == 'EXECUTION_BLOCKED'
           print(f"Snapshot {key} verified with 385 series")
           PY
+      - name: Probe Yahoo for one historical session
+        id: yahoo
+        continue-on-error: true
+        env:
+          PYTHONPATH: legacy/strict_shadow/live_v4
+        run: |
+          cat > "$RUNNER_TEMP/yahoo-plan.json" <<'JSON'
+          {"session":"2025-11-28","listings":{"IBM: XNYS":{"ticker":"IBM","mic":"XNYS","exchange":"NYQ","timezone":"America/New_York","currency":"USD","unit":"USD"}},"requirements":{"probe":["IBM: XNYS"]}}
+          JSON
+          python -m atlas_datahub --db "$RUNNER_TEMP/yahoo.db" capture-yahoo --plan "$RUNNER_TEMP/yahoo-plan.json" > "$RUNNER_TEMP/yahoo-status.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          status = json.loads((Path(os.environ['RUNNER_TEMP']) / 'yahoo-status.json').read_text())
+          print('Listing states:', status['listing_states'])
+          assert status['coverage']['received'] == 1, 'Yahoo did not supply the exact requested listing and session'
+          assert status['state'] == 'EXECUTION_BLOCKED'
+          print('Native snapshot:', status['snapshot_sha256'])
+          PY
+      - name: Record Yahoo probe outcome
+        if: always()
+        run: echo "Yahoo historical data probe outcome is ${{ steps.yahoo.outcome }}. This probe measures data access separately from the required tests." >> "$GITHUB_STEP_SUMMARY"
