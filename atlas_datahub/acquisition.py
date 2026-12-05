@@ -1,7 +1,7 @@
 """Bounded shadow EOD acquisition. Providers supply observations for an exact listing."""
 import asyncio
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime, timezone
 from math import isfinite
 import random
 from time import monotonic
@@ -45,6 +45,8 @@ def validate(request, row, as_of):
         if not isfinite(value) or value <= 0:
             return "DATA_QUARANTINED"
     if utc(row["available_at"]) < utc(request.close_at):
+        return "DATA_QUARANTINED"
+    if utc(row["available_at"]) > utc(datetime.now(timezone.utc).isoformat()):
         return "DATA_QUARANTINED"
     if utc(row["available_at"]) > utc(as_of):
         return "WAITING_FOR_PROVIDER_PUBLICATION"
@@ -121,8 +123,9 @@ class Acquisition:
             state = validate(request, row, cutoff)
         except (KeyError, TypeError, ValueError):
             return "DATA_QUARANTINED"
-        if state in ("HEALTHY", "DATA_QUARANTINED") and row["instrument"] == request.instrument:
-            self.store.observe(dict(row, provider=self.provider.name), state)
+        if row["instrument"] == request.instrument and state != "STALE_REQUIRED_DATA":
+            persisted = "HEALTHY" if state == "WAITING_FOR_PROVIDER_PUBLICATION" else state
+            self.store.observe(dict(row, provider=self.provider.name), persisted)
         return state
 
     async def acquire(self, request, cutoff):

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from urllib.error import HTTPError
 from zipfile import ZipFile
 
@@ -169,7 +170,11 @@ class AcquisitionTests(unittest.IsolatedAsyncioTestCase):
         client = EODHD("fixture", {"TEST": {
             "ticker": "TEST.LSE", "mic": "XLON", "currency": "GBP", "unit": "GBp",
         }}, opener=opener)
-        row = await client.fetch(self.request)
+        async def run_transport(call):
+            return call()
+
+        with patch("atlas_datahub.eodhd.asyncio.to_thread", run_transport):
+            row = await client.fetch(self.request)
         self.assertEqual(("XLON", "GBp", 100, 98), (
             row["mic"], row["unit"], row["raw_close"], row["adjusted_close"],
         ))

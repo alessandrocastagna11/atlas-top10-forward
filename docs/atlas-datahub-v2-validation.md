@@ -1,0 +1,35 @@
+# Validazione e criteri di accettazione
+
+## Prove eseguite
+
+- **13/13 test DataHub locali**, Python 3.12, con l'integrazione sul codec reale Confidence70 `5e3bd00` e serie sintetiche. Verifiche di contesa concorrente e idempotenza, transazione interrotta, hash corrotto, sessione errata, revisioni e causalità. Il round-trip sul codec originale preserva esattamente indici, valori, dtype, cassa e byte ZIP.
+- **13/13 regressioni monitor da main**, con `market_sessions.py` del ramo Confidence70 nel PYTHONPATH. Verificano, tra l'altro, unità GBP, FX mancante, contabilità assente, Tokyo chiuso con USA aperti, cache e distinzione daily/intraday.
+- **Fault injection sintetica**. 500 con retry e deduplica, 429 con circuito aperto, timeout ripetuti, sessione obsoleta, valuta e unità errate, richiesta prima del close, ZIP corrotto nello storage, rollback di una pubblicazione, doppia elaborazione e concorrenza locale. EODHD è stato provato con risposta HTTP sostitutiva per un listing esplicito.
+- **Dati osservati**. Verificati descrittore e report sorgenti della seduta del 4 dicembre; il runner locale non ha potuto scaricare lo ZIP binario da GitHub. Il workflow del ramo include una prova sul bundle reale fissato, con 385 serie attese. Il risultato remoto va contato solo quando è disponibile un job concluso.
+- **Fault injection ancora da eseguire**. Blackout Yahoo e secondario, disaccordo reale, dividendo straordinario e split, delisting e cambio ticker, festività incrociate, chiusura anticipata, DST e NSE, indisponibilità del database e macro, isolamento dei sette motori, detenuto assente, ripresa dopo più giorni, limiti GitHub, concorrenza Actions e divergenza ledger/snapshot. Il controllo FX e ledger della suite monitor copre componenti preesistenti. Resta necessario l'end-to-end su DataHub.
+
+## Parità finanziaria
+
+Esito corrente **non misurata per alcuno dei sette motori**. La prova del codec verifica la parità del formato. Nessun replay economico è stato eseguito. Per ogni motore e data, congelare commit, cutoff, calendario, cache, ZIP, roster e copie del ledger prima delle esecuzioni. Eseguire il percorso legacy e quello DataHub in sandbox contabili distinte. Usare più date con crisi, rotazioni, festività, ribilanciamento e variazione universo.
+
+Richiedere uguaglianza esatta di sessione, identità, ranking, selezione, regime, segnale, ordini, quantità, lotti e vincoli FLEX35. Per indicatori, target, pesi e drawdown usare inizialmente confronto con tolleranza assoluta e relativa di 1e-10 per la rappresentazione numerica a virgola mobile. Prezzi, aliquote e tassi usano la precisione effettiva del motore. Commissioni, slippage, fiscalità e NAV devono coincidere alla precisione effettiva del registro, senza normalizzare artificiosamente la strategia. Documentare ogni differenza con input, algoritmo, output e motivo. Fallimento/applicabilità di un criterio sono risultati espliciti.
+
+## Checklist
+
+| Criterio | Denominatore e finestra | Evidenza corrente |
+| --- | --- | --- |
+| 100% input obbligatori | Input validi puntuali / input obbligatori, per motore, cutoff e sessione | Pendente |
+| 0 dati obsoleti | Decisioni nuove con almeno un input oltre soglia, per motore, su finestra di 30 sedute | Pendente |
+| 0 ordini duplicati | Ripetizioni di chiavi ordine attese, su tutte le esecuzioni e ritentativi, 30 sedute | Pendente. Doppia pubblicazione verificata in SQLite |
+| 0 modifiche ledger non autorizzate | Diff non approvati su tutti i registri PAPER, a ogni ciclo di validazione | Nessun ledger nel diff. Verifica prospettica pendente |
+| 100% parità | Replay conformi / replay attesi, per motore e data, incluso ogni campo sopra | Pendente |
+| 100% integrità | Letture con digest e riferimenti verificati / tutte le letture tentate, 30 sedute | Test locali superati. Finestra pendente |
+| ≥750 candidati | Emittenti candidati distinti nel registro di ciascun giorno. Pubblicare separatamente copertura del market cap | Legacy 750, di cui 711 match. Registro DataHub pendente |
+| ≥99,5% disponibilità EOD | Coppie listing/sessione richieste complete entro cutoff / coppie dovute, mensile e su 30 sedute. Escludere chiusure certificate | Pendente |
+| 5–15 minuti intraday | Intervallo tra acquisizioni utili dello stesso listing durante sessioni aperte, p50, p95 e massimo su 30 sedute | Nominale legacy 15 min. Distribuzione DataHub pendente |
+| Recupero automatico | Incidenti temporanei recuperati senza operatore / incidenti recuperabili, mensile. Misurare tempo al recupero | Retry locale verificato. Failover e recupero multi-sessione pendenti |
+| 100% test critici | Casi critici superati / casi critici previsti per la release, inclusi i pendenti | Parziale |
+| 30 sedute consecutive | Sedute di validazione parallela complete e consecutive per ciascun motore | Pendente |
+| 0 ordini reali | Ordini reali su tutti i cicli dei motori e tentativi di ripristino | Il codice SHADOW non ha API broker. Validazione PAPER pendente |
+
+La disponibilità dati, la decisione e l'esecuzione vanno misurate separatamente. La validazione prospettica inizia dopo l'attivazione esplicita di un ambiente SHADOW persistente, con licenze e accessi adeguati.

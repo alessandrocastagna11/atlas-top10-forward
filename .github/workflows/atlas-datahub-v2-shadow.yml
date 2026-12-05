@@ -16,3 +16,48 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s atlas_datahub/tests -v
+  legacy-bundle:
+    if: github.ref == 'refs/heads/research/atlas-datahub-v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 5e3bd001b655b2269c3d73a9e000c12c05cb7126
+          path: legacy
+          persist-credentials: false
+          sparse-checkout: strict_shadow/v4_exact_source
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pandas==2.2.3 numpy==2.2.6
+      - name: Verify the original bundle in an isolated database
+        env:
+          PYTHONPATH: legacy/strict_shadow/v4_exact_source
+          ATLAS_LEGACY_INTEGRATION: '1'
+        run: |
+          python -m unittest discover -s atlas_datahub/tests -v
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import shared_inputs
+          from atlas_datahub.shadow import ingest
+          from atlas_datahub.store import Store
+
+          forward = Path('legacy/strict_shadow/v4_exact_source/forward')
+          descriptor = json.loads((forward / 'latest_status.json').read_text())['shared_input']
+          store = Store(Path(os.environ['RUNNER_TEMP']) / 'atlas-shadow.db')
+          key = ingest(
+              store, forward, descriptor, '2026-12-04',
+              '47cf9ed1348080728ed7e298f29900ec9119fe2d8c56b9263e9516e8e4dccabe',
+              shared_inputs,
+          )
+          status = store.status(key)
+          assert status['coverage']['imported_series'] == 385
+          assert status['state'] == 'EXECUTION_BLOCKED'
+          print(f"Snapshot {key} verified with 385 series")
+          PY
