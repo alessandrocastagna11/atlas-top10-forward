@@ -350,10 +350,13 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
     stale_close_seen=False
     for attempt in range(4):
         host='query1.finance.yahoo.com' if attempt%2==0 else 'query2.finance.yahoo.com'
-        # A new end bound retries the full window without reusing the URL
-        # that returned stale data. The local close checks remain identical.
-        if attempt>=2 and stale_close_seen and not fx_pair:
-            params['period2']=end-2*86400
+        # A midnight-only period2 produces identical cache keys across every
+        # scheduled retry of the same session. Use a second-granularity bound
+        # (as the PAC feed does), staying after the requested local session.
+        # Full adjusted history, source validation and exact date gates remain.
+        if not fx_pair:
+            offset=(int(time.time())+attempt)%86400
+            params['period2']=end-(2 if attempt>=2 and stale_close_seen else 1)*86400+offset
         query=urllib.parse.urlencode(params)
         url=f'https://{host}/v8/finance/chart/{urllib.parse.quote(symbol,safe="")}?{query}'
         try:

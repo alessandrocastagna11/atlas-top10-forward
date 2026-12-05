@@ -127,6 +127,30 @@ class ExactUSPriceFreshnessTests(unittest.TestCase):
                 self.assertEqual(original['period1'],retried['period1'])
                 self.assertNotEqual(original['period2'],retried['period2'])
 
+    def test_equity_cache_key_changes_between_runs_for_same_session(self):
+        day=dt.date(2026,12,4)
+        with tempfile.TemporaryDirectory() as folder:
+            requests=[]
+            def respond(request,**kwargs):
+                requests.append(urlsplit(request.full_url))
+                raise RuntimeError('vendor unavailable')
+            with mock.patch.object(live_model,'CACHE',Path(folder)), mock.patch.object(
+                live_model.urllib.request,'urlopen',side_effect=respond
+            ), mock.patch.object(live_model,'expected_local_close',return_value=day), mock.patch.object(
+                live_model.time,'sleep'
+            ), mock.patch.object(live_model.time,'time',return_value=1796457600) as clock:
+                for timestamp in (1796457600,1796457720):
+                    clock.return_value=timestamp
+                    with self.assertRaisesRegex(RuntimeError,'Yahoo adjusted chart unavailable'):
+                        live_model._chart('SAP.DE',day,require_current_us=True)
+            self.assertEqual(len(requests),8)
+            self.assertEqual(requests[0].hostname,requests[4].hostname)
+            first,second=(parse_qs(requests[i].query) for i in (0,4))
+            self.assertEqual(first['period1'],second['period1'])
+            self.assertNotEqual(first['period2'],second['period2'])
+            minimum=int(dt.datetime.combine(day+dt.timedelta(days=1),dt.time.min,dt.timezone.utc).timestamp())
+            self.assertTrue(all(int(parse_qs(req.query)['period2'][0])>=minimum for req in requests))
+
     def test_batch_retries_only_required_late_closes_and_keeps_unrecovered_errors(self):
         day=dt.date(2026,11,19)
         accepted=frame('2026-11-19')
