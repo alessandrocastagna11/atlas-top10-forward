@@ -73,3 +73,15 @@ PYTHONPATH=/path/to/pinned/strict_shadow/live_v4 \
 ```
 
 Ogni snapshot nativo contiene hash del piano listing e dei requisiti, cutoff osservato, stati del calendario, conteggi per motore e hash delle osservazioni. Leggere le righe con `Store.read` in ambienti autorizzati. Le righe mantengono OHLCV riportati, unità di quotazione originale e corporate actions dichiarate. In GBp i valori sono in pence, con valuta GBP. La barra giornaliera Yahoo ha finalità non certificata. Una barra storica acquisita oggi assume disponibilità osservata oggi. Lo snapshot resta `EXECUTION_BLOCKED`. Il percorso funziona senza leggere status, output o ZIP dei motori finanziari. Mancano ancora piani completi per i sette motori, FX, macro, failover qualificato e una fonte che certifichi finalità e basis.
+
+## Diagnostica macro PAC originale
+
+`capture-pac-macro` carica dal checkout isolato del PAC `7150c02` i parser già usati per FRED AAA, BAA e GS10, Ken French RF e sei portafogli. Ogni acquisizione ha un esito indipendente. SQLite conserva le curve osservate e gli hash. L'export contiene stato, ultimo mese eleggibile e copertura degli input per credit, term e breadth. Il mese richiesto e i parametri minimi derivano dal codice e dalla configurazione PAC fissati. La diagnostica conserva la data di acquisizione e lascia esplicita l'assenza di vintage PIT. Il comando evita il percorso legacy che ripiega sull'intera cache quando una singola sorgente fallisce. Utilizzare un checkout isolato perché l'import del modulo legacy inizializza directory locali.
+
+```bash
+PYTHONPATH=/path/to/isolated/atlas_etf_pac/v23_original \
+  python -m atlas_datahub --db /persistent/atlas-shadow.db capture-pac-macro \
+  --session 2026-12-04 --config /path/to/isolated/atlas_etf_pac/v23_original/live_config.json
+```
+
+`INPUTS_OBSERVED` indica la presenza delle serie minime, senza convalida della pubblicazione storica o equivalenza dei regimi. `MACRO_DEGRADED` segnala input assenti o mancanti nella finestra. Macro Keyless Shadow resta un percorso separato.

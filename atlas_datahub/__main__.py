@@ -22,6 +22,9 @@ def main():
     load.add_argument("--roster-sha256", required=True)
     acquire = commands.add_parser("capture-yahoo")
     acquire.add_argument("--plan", required=True, type=Path)
+    macro = commands.add_parser("capture-pac-macro")
+    macro.add_argument("--session", required=True)
+    macro.add_argument("--config", required=True, type=Path)
     args = parser.parse_args()
     store = Store(args.db)
     if args.command == "status":
@@ -36,6 +39,11 @@ def main():
         key = asyncio.run(capture(
             store, Yahoo(plan["listings"], normalize), ExchangeCalendars(), plan,
         ))
+    elif args.command == "capture-pac-macro":
+        from .macro import capture_original
+
+        pac = importlib.import_module("atlas_v23_live")
+        key = capture_original(store, pac, json.loads(args.config.read_text()), args.session)
     else:
         key = ingest(
             store, args.forward, json.loads(args.descriptor.read_text()), args.session,

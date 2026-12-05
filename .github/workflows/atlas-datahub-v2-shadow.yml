@@ -85,3 +85,34 @@ jobs:
       - name: Record Yahoo probe outcome
         if: always()
         run: echo "Yahoo historical data probe outcome is ${{ steps.yahoo.outcome }}. This probe measures data access separately from the required tests." >> "$GITHUB_STEP_SUMMARY"
+  pac-macro-probe:
+    if: github.ref == 'refs/heads/research/atlas-datahub-v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 7150c028f6c4256fcf9eaf5fa26a9408ef2baabe
+          path: pac
+          persist-credentials: false
+          sparse-checkout: atlas_etf_pac/v23_original
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Observe original PAC macro sources independently
+        env:
+          PYTHONPATH: pac/atlas_etf_pac/v23_original
+        run: |
+          python -m atlas_datahub --db "$RUNNER_TEMP/pac-shadow.db" capture-pac-macro --session 2026-12-04 --config pac/atlas_etf_pac/v23_original/live_config.json > "$RUNNER_TEMP/pac-status.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          status = json.loads((Path(os.environ['RUNNER_TEMP']) / 'pac-status.json').read_text())
+          assert status['state'] == 'EXECUTION_BLOCKED'
+          print(status['macro_state'], status['required_month'], status['component_coverage'])
+          for name, result in status['sources'].items():
+              print(name, result['status'], result.get('latest_eligible_month'), result.get('error_type'))
+          PY
