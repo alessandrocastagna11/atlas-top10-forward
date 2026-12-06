@@ -221,18 +221,24 @@ def run(root,out):
     if set(ref)!=set(frames):raise ValueError('INCOMPLETE_INDEPENDENT_HISTORY')
     # Preserve the original exact audit; pilot acceptance is a separate
     # conservative quality guard. No relaxation of parity report tolerance.
+    violations=[]
     for s,a in audit.items():
         fields=a.get('fields')
         if not fields or any(v['missingness_mismatch'] for v in fields.values()):
-            raise ValueError('HISTORY_SESSION_OR_MISSINGNESS_DIFFERENCE')
+            violations.append({'symbol':s,'reason':'HISTORY_SESSION_OR_MISSINGNESS_DIFFERENCE'});continue
         if any(fields[k]['different_cells'] for k in ('raw_close','volume')):
-            raise ValueError('RAW_OR_VOLUME_RECONCILIATION_REQUIRED')
+            violations.append({'symbol':s,'reason':'RAW_OR_VOLUME_RECONCILIATION_REQUIRED','raw_close':fields['raw_close'],'volume':fields['volume']})
         if any(fields[k]['relative_over_1ppm'] for k in ('adj_close','adj_open')):
-            raise ValueError('ADJUSTED_HISTORY_REVIEW_REQUIRED')
+            violations.append({'symbol':s,'reason':'ADJUSTED_HISTORY_REVIEW_REQUIRED','adj_close':fields['adj_close'],'adj_open':fields['adj_open']})
         # The bounded pilot accepts the already measured dividend discrepancy
         # envelope only; anything larger remains explicitly quarantined.
         if (fields['dividend']['max_relative_delta'] or 0)>0.0003 or (fields['dividend']['max_abs_delta'] or 0)>0.00015:
-            raise ValueError('DIVIDEND_RECONCILIATION_REQUIRED')
+            violations.append({'symbol':s,'reason':'DIVIDEND_RECONCILIATION_REQUIRED','dividend':fields['dividend']})
+    if violations:
+        save(out/'equity_latest.json',{'mode':'ISOLATED_EQUITY_PAPER_PILOTS','status':'BLOCKED','session':target,
+          'reason':'DATA_RECONCILIATION_REQUIRED','violations':violations,'coverage':len(frames),
+          'checked_at_utc':dt.datetime.now(UTC).isoformat(),'real_money_orders':0,'formal_30_session_window_started':False})
+        raise SystemExit(2)
     sha=digest(encode({s:a['source_sha256'] for s,a in audit.items()}))
     summary={'schema':1,'mode':'ISOLATED_EQUITY_PAPER_PILOTS','session':target,'input_sha256':sha,
          'reference_sha256':desc['sha256'],'coverage':len(frames),'roster_control':'LEGACY_AS_RECORDED',
