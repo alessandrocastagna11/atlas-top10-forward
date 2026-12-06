@@ -5,7 +5,10 @@ class EquityParityTests(unittest.TestCase):
     def test_compare_full_history_not_only_last(self):
         a=pd.DataFrame([[1,1,1,1,0],[2,2,2,2,0]],columns=NUMERIC,index=pd.to_datetime(['2026-12-03','2026-12-04']))
         b=a.copy();b.iloc[0,0]=1.01
-        self.assertEqual(compare_history(a,b)['status'],'VALUES_DIFFER')
+        result=compare_history(a,b)
+        self.assertEqual(result['status'],'VALUES_DIFFER')
+        self.assertEqual(result['fields']['adj_open']['relative_over_1bp'],1)
+        self.assertEqual(result['fields']['raw_close']['different_cells'],0)
         self.assertEqual(compare_history(a,a)['status'],'MATCH')
     def test_minimum_trade_is_not_relaxed(self):
         a={'min_order_eur':600,'target_total_equity_value_eur':1000,'targets':[]}

@@ -110,8 +110,19 @@ def compare_history(ref,new):
     if not a.index.equals(b.index):return {'status':'SESSION_INDEX_DIFFERS','ref_rows':len(a),'native_rows':len(b)}
     x=a.to_numpy(dtype=float);y=b.to_numpy(dtype=float)
     equal=np.isclose(x,y,rtol=1e-8,atol=1e-8,equal_nan=True)
+    fields={}
+    for i,name in enumerate(NUMERIC):
+        u=x[:,i];v=y[:,i];valid=np.isfinite(u)&np.isfinite(v)
+        delta=np.abs(u[valid]-v[valid]);relative=delta/np.maximum(np.maximum(np.abs(u[valid]),np.abs(v[valid])),1e-12)
+        fields[name]={'different_cells':int((~equal[:,i]).sum()),
+          'missingness_mismatch':int((np.isfinite(u)!=np.isfinite(v)).sum()),
+          'max_abs_delta':float(delta.max()) if len(delta) else None,
+          'max_relative_delta':float(relative.max()) if len(relative) else None,
+          'relative_over_1ppm':int((relative>1e-6).sum()),
+          'relative_over_1bp':int((relative>1e-4).sum()),
+          'last_cell_matches':bool(equal[-1,i]) if len(u) else None}
     return {'status':'MATCH' if equal.all() else 'VALUES_DIFFER','rows':len(a),
-        'different_cells':int((~equal).sum())}
+        'different_cells':int((~equal).sum()),'fields':fields}
 
 def rank_hash(model,day):
     eligible=(model.eligible.loc[day]&model.membership.loc[day]).fillna(False)
@@ -148,7 +159,10 @@ def run(root,out,work):
       'cash_rate_control':'SHARED_LEGACY_CASH_SERIES_NOT_INDEPENDENT','roster_control':'LEGACY_AS_RECORDED_VINTAGES_NOT_INDEPENDENT',
       'real_money_orders':0,'formal_30_session_window_started':False,'engines':{},
       'started_at_utc':now.isoformat(),'status':'BLOCKED'}
-    if str(session)!=target:raise ValueError('STALE_REFERENCE_NO_CURRENT_PARITY')
+    if str(session)>target:raise ValueError('FUTURE_REFERENCE_NO_PARITY')
+    result['reference_is_current']=str(session)==target
+    result['qualification_scope']='CURRENT_BASELINE' if str(session)==target else 'HISTORICAL_BASELINE_RECHECK_NOT_LIVE'
+    result['historical_pit_certified']=False
     vintages,ref,cash=shared_inputs.load(forward,desc,str(session),desc['roster_sha256'])
     gate=RateGate();frames={};audit={}
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
@@ -158,6 +172,18 @@ def run(root,out,work):
             if f is not None:frames[s]=f;a.update(compare_history(ref[s],f))
     result['coverage']={'required':len(ref),'received':len(frames),'full_history_matches':sum(a['status']=='MATCH' for a in audit.values())}
     result['history_audit']=audit
+    result['field_summary']={}
+    for k in NUMERIC:
+        records=[a['fields'][k] for a in audit.values() if 'fields' in a]
+        result['field_summary'][k]={'series_compared':len(records),
+            'series_with_differences':sum(x['different_cells']>0 for x in records),
+            'different_cells':sum(x['different_cells'] for x in records),
+            'missingness_mismatch':sum(x['missingness_mismatch'] for x in records),
+            'relative_over_1ppm':sum(x['relative_over_1ppm'] for x in records),
+            'relative_over_1bp':sum(x['relative_over_1bp'] for x in records),
+            'max_relative_delta':max((x['max_relative_delta'] for x in records if x['max_relative_delta'] is not None),default=None)}
+    result['autonomous_release_gate']={'status':'BLOCKED_PENDING_REVIEW','required':['COMPLETE_VALID_HISTORY','REVIEW_HISTORICAL_DIFFERENCES','FULL_RANK_AND_TARGET_PARITY','ISOLATED_LEDGER_REPLAY','PREOPEN_PROVENANCE','APPEND_ONLY_ACCOUNTING'],
+        'tolerance_unchanged':True,'authorization':'NO_AUTOMATIC_PROMOTION'}
     if set(ref)!=set(frames):
         result['reason']='INCOMPLETE_INDEPENDENT_HISTORY'
         save(out/'latest.json',result);return
@@ -186,7 +212,7 @@ def run(root,out,work):
         legacy,legacy_rank=calc_conf(ref);native,native_rank=calc_conf(frames)
         published=confidence_signature(read(forward/'proposal_last_close.json'))
         same=confidence_match(legacy,native);pub=confidence_match(legacy,published)
-        result['engines']['confidence70']={'status':'SIGNAL_PARITY_VERIFIED' if same and pub else 'REVIEW_REQUIRED',
+        result['engines']['confidence70']={'status':'SIGNAL_PARITY_VERIFIED' if same and pub and legacy_rank['rank_sha256']==native_rank['rank_sha256'] else 'REVIEW_REQUIRED',
           'reference_replay_matches_published':pub,'targets_match':same,'ranking_match':legacy_rank['rank_sha256']==native_rank['rank_sha256'],
           'legacy':legacy,'native':native,'legacy_rank':legacy_rank,'native_rank':native_rank,
           'independent_ledger':'NOT_RUNNING','new_orders':0}
@@ -201,7 +227,7 @@ def run(root,out,work):
         native,nr,m,meta,cfg=calc_top(frames)
         published=read(root/'top5_code/challenger_top5/latest_status.json')['current_indicative_targets']
         same=top.same_targets(legacy,native);pub=top.same_targets(legacy,published)
-        result['engines']['top5_mom10']={'status':'SIGNAL_PARITY_VERIFIED' if same and pub else 'REVIEW_REQUIRED',
+        result['engines']['top5_mom10']={'status':'SIGNAL_PARITY_VERIFIED' if same and pub and lr['rank_sha256']==nr['rank_sha256'] else 'REVIEW_REQUIRED',
             'reference_replay_matches_published':pub,'targets_match':same,'ranking_match':lr['rank_sha256']==nr['rank_sha256'],
             'legacy':legacy,'native':native,'legacy_rank':lr,'native_rank':nr,'independent_ledger':'NOT_RUNNING','new_orders':0}
     except Exception as e:result['engines']['top5_mom10']={'status':'BLOCKED','error_type':type(e).__name__}
