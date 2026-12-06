@@ -1,0 +1,187 @@
+{
+  "method": "EXACT_ARCHIVED_HISTORICAL_SIMULATOR_VS_LIVE_LEDGER_PROCESS_WITH_MATCHED_INPUTS",
+  "research_only": true,
+  "assumptions": [
+    "Common ETF date intersection; artificial completed-session calendar for research only",
+    "Revised observed macro history, not historical publication vintage",
+    "Real daily FF RF on dates available, zero on missing US dates",
+    "Synchronized invested 10000 EUR initial state; 250 EUR monthly thereafter",
+    "No modification of frozen strategy, audit instrumentation only exposes pending actions",
+    "Not actual historical live execution; not a certified PIT backtest"
+  ],
+  "source_sha256": {
+    "atlas_etf_pac/engine.py": "6ed27705ac2233ac80a88c75a3e2688b9104c6e8c30c44594686da9dc7cfa843",
+    "atlas_etf_pac/v23_original/atlas_v23_live.py": "703e4ecc9509ec8278ecd39e008cdc12f53091cdf8c833e3f7aadc4032cb196e",
+    "atlas_etf_pac/v23_original/atlas_v23_pac_stress.py": "aef2809b8a3bfe01e3b0fa6b3f0d564b8ad0db90340a04a7480d7266d9141c7a"
+  },
+  "windows": [
+    {
+      "historical": {
+        "sessions": 3394,
+        "start": "2012-01-02",
+        "end": "2025-12-30",
+        "nav_eur": 116629.82512936185,
+        "twr_cagr_pct": 9.365185483863868,
+        "max_dd_pct": -25.33911429872702,
+        "orders": 186,
+        "contributed_eur": 51750.0,
+        "fees": 42.0,
+        "tax": 14162.648736491425,
+        "stamp": 1455.0310778480984
+      },
+      "live": {
+        "sessions": 3394,
+        "start": "2012-01-02",
+        "end": "2025-12-30",
+        "nav_eur": 115705.41981,
+        "twr_cagr_pct": 9.320051664480777,
+        "max_dd_pct": -26.396835875233283,
+        "orders": 339,
+        "contributed_eur": 51750.0,
+        "fees": 22.0,
+        "tax": 13754.922159,
+        "stamp": 1341.3337697629463,
+        "blocked_actions": 0
+      },
+      "signal_mismatches": 0,
+      "first_signal_differences": [],
+      "max_daily_nav_difference_eur": 1257.9370596623194,
+      "historical_zero_rf": {
+        "sessions": 3394,
+        "start": "2012-01-02",
+        "end": "2025-12-30",
+        "nav_eur": 114589.19975048464,
+        "twr_cagr_pct": 9.208319167778068,
+        "max_dd_pct": -25.424149658061555,
+        "orders": 186,
+        "contributed_eur": 51750.0
+      }
+    },
+    {
+      "historical": {
+        "sessions": 2510,
+        "start": "2016-01-04",
+        "end": "2025-12-30",
+        "nav_eur": 70752.1526023094,
+        "twr_cagr_pct": 8.441108101657102,
+        "max_dd_pct": -25.222120659986345,
+        "orders": 133,
+        "contributed_eur": 39750.0,
+        "fees": 34.0,
+        "tax": 5709.458355569144,
+        "stamp": 695.3344017289561
+      },
+      "live": {
+        "sessions": 2510,
+        "start": "2016-01-04",
+        "end": "2025-12-30",
+        "nav_eur": 70003.14808,
+        "twr_cagr_pct": 8.320105852486549,
+        "max_dd_pct": -25.859280510431958,
+        "orders": 240,
+        "contributed_eur": 39750.0,
+        "fees": 18.0,
+        "tax": 5527.411069,
+        "stamp": 620.5604160602769,
+        "blocked_actions": 0
+      },
+      "signal_mismatches": 0,
+      "first_signal_differences": [],
+      "max_daily_nav_difference_eur": 875.7349445569998,
+      "historical_zero_rf": {
+        "sessions": 2510,
+        "start": "2016-01-04",
+        "end": "2025-12-30",
+        "nav_eur": 69693.57688938825,
+        "twr_cagr_pct": 8.236997264033485,
+        "max_dd_pct": -25.130355167908604,
+        "orders": 136,
+        "contributed_eur": 39750.0
+      }
+    },
+    {
+      "historical": {
+        "sessions": 1523,
+        "start": "2020-01-02",
+        "end": "2025-12-30",
+        "nav_eur": 42220.27795302628,
+        "twr_cagr_pct": 10.240066534075032,
+        "max_dd_pct": -20.724419279902474,
+        "orders": 88,
+        "contributed_eur": 27750.0,
+        "fees": 24.0,
+        "tax": 1978.2661900087924,
+        "stamp": 290.271547791197
+      },
+      "live": {
+        "sessions": 1523,
+        "start": "2020-01-02",
+        "end": "2025-12-30",
+        "nav_eur": 41630.22808,
+        "twr_cagr_pct": 9.898591911349119,
+        "max_dd_pct": -20.205720246834947,
+        "orders": 148,
+        "contributed_eur": 27750.0,
+        "fees": 13.0,
+        "tax": 1950.763737,
+        "stamp": 255.51545710914866,
+        "blocked_actions": 0
+      },
+      "signal_mismatches": 0,
+      "first_signal_differences": [],
+      "max_daily_nav_difference_eur": 591.4756251896397,
+      "historical_zero_rf": {
+        "sessions": 1523,
+        "start": "2020-01-02",
+        "end": "2025-12-30",
+        "nav_eur": 41692.01384994391,
+        "twr_cagr_pct": 9.946635836357043,
+        "max_dd_pct": -20.787165815760822,
+        "orders": 86,
+        "contributed_eur": 27750.0
+      }
+    },
+    {
+      "historical": {
+        "sessions": 1014,
+        "start": "2022-01-03",
+        "end": "2025-12-30",
+        "nav_eur": 26217.229110380733,
+        "twr_cagr_pct": 3.6040064758579016,
+        "max_dd_pct": -23.48685130414896,
+        "orders": 60,
+        "contributed_eur": 21750.0,
+        "fees": 22.0,
+        "tax": 391.0516498990853,
+        "stamp": 127.12461771740719
+      },
+      "live": {
+        "sessions": 1014,
+        "start": "2022-01-03",
+        "end": "2025-12-30",
+        "nav_eur": 25963.80863,
+        "twr_cagr_pct": 3.214748049083016,
+        "max_dd_pct": -24.135480147360866,
+        "orders": 97,
+        "contributed_eur": 21750.0,
+        "fees": 12.0,
+        "tax": 366.597758,
+        "stamp": 106.80917301441889,
+        "blocked_actions": 0
+      },
+      "signal_mismatches": 0,
+      "first_signal_differences": [],
+      "max_daily_nav_difference_eur": 255.86565358851294,
+      "historical_zero_rf": {
+        "sessions": 1014,
+        "start": "2022-01-03",
+        "end": "2025-12-30",
+        "nav_eur": 25954.747089523928,
+        "twr_cagr_pct": 3.220751713789416,
+        "max_dd_pct": -23.973472990805135,
+        "orders": 60,
+        "contributed_eur": 21750.0
+      }
+    }
+  ]
+}
