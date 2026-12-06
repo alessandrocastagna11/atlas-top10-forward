@@ -82,7 +82,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 6f32c8c6a03c1698f95668667bfda5b59ff8da2d
+          ref: 2458121d0bca1af9df7f0b1cc736220e50db8702
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
