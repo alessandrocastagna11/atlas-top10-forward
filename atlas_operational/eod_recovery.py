@@ -17,12 +17,13 @@ ACTIVE_RUN_STATES = {"queued", "in_progress", "requested", "waiting", "pending"}
 
 
 def due_session(now):
-    local = now.astimezone(NEW_YORK)
-    eligible_day = local.date()
-    if local.time() < dt.time(17, 30):
-        eligible_day -= dt.timedelta(days=1)
+    if now.tzinfo is None:
+        raise ValueError("Timezone-aware timestamp required")
     calendar = calendars.get_calendar("XNYS")
-    return calendar.date_to_session(eligible_day, direction="previous").date().isoformat()
+    session = calendar.date_to_session(now.astimezone(NEW_YORK).date(), direction="previous")
+    if now < calendar.session_close(session).to_pydatetime() + dt.timedelta(minutes=90):
+        session = calendar.previous_session(session)
+    return session.date().isoformat()
 
 
 def ready(status, session):

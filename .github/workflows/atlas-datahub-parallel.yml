@@ -1,0 +1,98 @@
+name: Atlas DataHub — independent EOD SHADOW audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/atlas-datahub-parallel.yml']
+  schedule:
+    - cron: '48 22 * * 1-5'
+    - cron: '12 6 * * 2-6'
+permissions:
+  contents: write
+concurrency:
+  group: atlas-datahub-parallel-only
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c616a1255f5ee720b76b58790378f9e889ca3e0a
+          path: hub
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-v4-confidence70-live-paper
+          path: original
+          persist-credentials: false
+          sparse-checkout: |
+            strict_shadow/v4_exact_source/shared_inputs.py
+            strict_shadow/v4_exact_source/forward
+            strict_shadow/live_v4/market_sessions.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-v66-hybrid-live-paper
+          path: hybrid
+          persist-credentials: false
+          sparse-checkout: hybrid_v66/ledger
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-top5-mom10-live-paper
+          path: top5
+          persist-credentials: false
+          sparse-checkout: challenger_top5
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-structural-live-paper
+          path: structural
+          persist-credentials: false
+          sparse-checkout: structural_live/ledger
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-global-alpha-v2-live-paper
+          path: alpha
+          persist-credentials: false
+          sparse-checkout: alpha_v2_live
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-etf-pac-paper
+          path: pac
+          persist-credentials: false
+          sparse-checkout: |
+            atlas_etf_pac/state.json
+            atlas_etf_pac/reports
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-datahub-shadow-live
+          path: output
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'numpy==1.26.4' 'pandas==2.2.3' 'exchange-calendars==4.13.1'
+      - name: Test shadow comparison guardrails
+        env:
+          PYTHONPATH: hub
+        run: python -m unittest discover -s hub/atlas_datahub/tests -p test_parallel.py -v
+      - name: Acquire native quotes and compare frozen legacy holdings
+        env:
+          PYTHONPATH: hub:original/strict_shadow/live_v4:original/strict_shadow/v4_exact_source
+        run: python -m atlas_datahub.parallel --root . --out output/datahub_shadow --db "$RUNNER_TEMP/atlas-shadow.db"
+      - name: Persist aggregate audit only (no raw market data or financial orders)
+        if: always()
+        working-directory: output
+        run: |
+          if [ ! -f datahub_shadow/latest.json ]; then
+            echo "::error::Shadow did not generate a current audit"
+            exit 1
+          fi
+          git config user.name "Atlas DataHub Shadow Bot"
+          git config user.email "atlas-datahub-shadow@users.noreply.github.com"
+          git add -A datahub_shadow
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "DataHub SHADOW audit $(date -u +%FT%TZ)"
+          git pull --rebase origin atlas-datahub-shadow-live
+          git push origin HEAD:atlas-datahub-shadow-live
