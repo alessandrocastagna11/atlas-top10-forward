@@ -2,39 +2,39 @@
   "archived_signal_input_sha256": "ce0516eeffc14f5ecad121f318def8144ded409d7699f7b3fdbb1dc79281ba20",
   "archived_signal_matches_current_input": false,
   "cash_eur": 10000.810442440801,
-  "checked_at_utc": "2026-12-06T15:38:43.552369+00:00",
+  "checked_at_utc": "2026-12-06T23:02:50.173357+00:00",
   "current_indicative_targets": [
     {
       "rank": 4.0,
-      "score": 1.47907776,
+      "score": 1.47907938,
       "sector": "XLK",
       "target_weight": 0.17905898,
       "ticker": "CRWD"
     },
     {
       "rank": 13.0,
-      "score": 1.13126777,
+      "score": 1.13126877,
       "sector": "XLK",
       "target_weight": 0.1024637,
       "ticker": "TXN"
     },
     {
       "rank": 15.0,
-      "score": 1.09087042,
+      "score": 1.09087157,
       "sector": "XLI",
       "target_weight": 0.2,
       "ticker": "DE"
     },
     {
       "rank": 6.0,
-      "score": 1.37578142,
+      "score": 1.37578295,
       "sector": "XLK",
       "target_weight": 0.11847733,
       "ticker": "PANW"
     },
     {
       "rank": 20.0,
-      "score": 0.99314456,
+      "score": 0.99314408,
       "sector": "XLF",
       "target_weight": 0.2,
       "ticker": "V"
@@ -63,7 +63,7 @@
   },
   "real_money_orders": 0,
   "same_price_dates_and_fx": true,
-  "shared_input_sha256": "3dc6b7b73a4d95fca953f7ed7507c89757a237af4b7266571af81b48a472e38e",
+  "shared_input_sha256": "4c9b3371c30592c2d695a67df6897123bae5c11bccf55f95397b3f641a2d6c12",
   "shared_input_verified": true,
   "signal": {
     "candidate_exchange_opens": {
@@ -146,7 +146,7 @@
   },
   "signal_provenance_audit": {
     "archived_input_sha256": "ce0516eeffc14f5ecad121f318def8144ded409d7699f7b3fdbb1dc79281ba20",
-    "current_input_sha256": "3dc6b7b73a4d95fca953f7ed7507c89757a237af4b7266571af81b48a472e38e",
+    "current_input_sha256": "4c9b3371c30592c2d695a67df6897123bae5c11bccf55f95397b3f641a2d6c12",
     "frozen_signal_retained": true,
     "input_hash_match": false,
     "status": "REVISED_INPUT_SAME_FROZEN_TARGETS",
@@ -212,16 +212,16 @@
     "roster_sha256": "47cf9ed1348080728ed7e298f29900ec9119fe2d8c56b9263e9516e8e4dccabe",
     "roster_source_asof": "2026-12-04",
     "shared_input": {
-      "bytes": 12401187,
+      "bytes": 12403327,
       "decision_session": "2026-12-04",
       "frame_count": 385,
       "lossless_roundtrip_verified": true,
       "path": "shared_inputs/latest.zip",
-      "recorded_at_utc": "2026-12-06T03:30:57.756020+00:00",
+      "recorded_at_utc": "2026-12-06T23:01:34.679192+00:00",
       "roster_recorded_date": "2026-12-04",
       "roster_sha256": "47cf9ed1348080728ed7e298f29900ec9119fe2d8c56b9263e9516e8e4dccabe",
       "schema": 1,
-      "sha256": "3dc6b7b73a4d95fca953f7ed7507c89757a237af4b7266571af81b48a472e38e"
+      "sha256": "4c9b3371c30592c2d695a67df6897123bae5c11bccf55f95397b3f641a2d6c12"
     },
     "ticker_price_dates": {
       "AAPL": "2026-12-04",
@@ -1699,7 +1699,7 @@
         "massive": {
           "available_when_primary_missing": [],
           "basis": "US_GROUPED_SPLIT_UNADJUSTED_CLOSE_DIAGNOSTIC_1_PERCENT",
-          "configured": false,
+          "configured": true,
           "counts": {},
           "errors": {},
           "requests": 0,
@@ -1717,7 +1717,7 @@
           "status": "NOT_ENABLED"
         }
       },
-      "recorded_at_utc": "2026-12-06T03:30:47.837851+00:00",
+      "recorded_at_utc": "2026-12-06T23:01:27.950462+00:00",
       "schema": 1,
       "status": "AUDITED"
     },
