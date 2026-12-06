@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 7dbc24420bac2b6fd3b36327a0e9cf0f5b7412f2
+          ref: fd9e520a72eb24f827ab5147576958cc957d9d0b
           path: hub
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -67,7 +67,7 @@ jobs:
           sparse-checkout-cone-mode: false
       - uses: actions/checkout@v4
         with:
-          ref: c8dde68035752a4e0664fd7d2c71485c73b9bdd4
+          ref: 2c625a688f00ce267fc99a042a9fc7daf6879baa
           path: pac_seed
           persist-credentials: false
           sparse-checkout: atlas_etf_pac
