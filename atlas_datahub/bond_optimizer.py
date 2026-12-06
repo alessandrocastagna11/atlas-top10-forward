@@ -122,8 +122,38 @@ def optimize(raw):
                 terminal_net=str(money(D(str(terminal)))),annualized_terminal_pct=round(annual,6),
                 cashflows=[{"date":d,**{k:str(D(v)/100) for k,v in f.items()}} for d,f in sorted(cashflows.items())])
 
+def screen(raw):
+    budget,settle,horizon,rate,cashrate,fee,k,concentration,items,excluded=prepare(raw)
+    out=[]
+    for item in items:
+        # Comparable per EUR1000 nominal, with explicit order fee.
+        sim=simulate(dict(item["params"],fee=str(D(fee)/100)))
+        out.append({"isin":sim["isin"],"kind":sim["kind"],"maturity":sim["maturity"],
+                    "net_outlay_per_lot":sim["net_outlay"],
+                    "gross_xirr_pct":sim["gross_xirr_pct"],"net_xirr_pct":sim["net_xirr_pct"],
+                    "modified_duration":sim["modified_duration_act365_scenario"],
+                    "coupon_net_total_per_lot":str(D(item["coupon"])/100),
+                    "terminal_net_per_lot":str(money(D(str(final_cashflows(sim,horizon,rate))))),
+                    "price_basis":item["quote"]["basis"],"price_source":item["quote"]["source"],
+                    "quote_session":raw["quote_session"]})
+    return {"state":"SCENARIO_ONLY","execution_state":"EXECUTION_BLOCKED","excluded":excluded,
+            "tax_basis":"SIMPLIFIED_12_5_PERCENT_NOT_FISCAL_CERTIFIED",
+            "rows":sorted(out,key=lambda r:(-r["net_xirr_pct"],r["isin"]))}
+
+def annual_calendar(result):
+    if result.get("status")!="OPTIMAL_IN_PER_LOT_MODEL_REPRICED":
+        raise ValueError("No completed scenario")
+    years=defaultdict(lambda:{"coupon_net":0,"principal_net":0,"net":0})
+    for f in result["cashflows"]:
+        year=iso(f["date"]).year
+        for key in years[year]:years[year][key]+=cents(f[key])
+    return [{"year":year,**{key:str(D(value)/100) for key,value in flows.items()}}
+            for year,flows in sorted(years.items())]
+
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("input",type=Path);p.add_argument("--db",type=Path,required=True)
-    a=p.parse_args();r=optimize(json.loads(a.input.read_text()));r["snapshot_sha256"]=BondStore(a.db).save("OPTIMIZER",r)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("input",type=Path);p.add_argument("--db",type=Path,required=True);p.add_argument("--screen",action="store_true")
+    a=p.parse_args();raw=json.loads(a.input.read_text());r=screen(raw) if a.screen else optimize(raw)
+    if r.get("status")=="OPTIMAL_IN_PER_LOT_MODEL_REPRICED":r["annual_calendar"]=annual_calendar(r)
+    r["snapshot_sha256"]=BondStore(a.db).save("SCREENER" if a.screen else "OPTIMIZER",r)
     print(json.dumps(r,sort_keys=True,indent=2))
 if __name__=="__main__":main()

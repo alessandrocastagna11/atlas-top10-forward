@@ -16,3 +16,9 @@ class CatalogTests(unittest.TestCase):
         r=["10/11/2026","13/11/2026","IT0005744930",1,"O","BOT","12/11/2027",1,"BOT",0,0,0,0,0,97,3.1,"",10]
         data,_=auctions([r],0,"2026-11-30")
         self.assertEqual(data[0]["basis"],"AUCTION_RESULT_NOT_SECONDARY_QUOTE")
+
+    def test_explicit_zero_coupon_label(self):
+        r=[["IT0005744930","BOT","BOT","13/11/2026","12/11/2027","",1000000,"zero coupon"]]
+        data,stats=catalog(r,0,"2026-11-30")
+        self.assertEqual(stats["supported_counts"],{"BOT":1})
+        self.assertEqual(data[0]["current_semester_coupon_source_value"],"0")

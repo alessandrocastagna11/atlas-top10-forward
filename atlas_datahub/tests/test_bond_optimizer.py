@@ -39,3 +39,17 @@ class OptimizerTests(unittest.TestCase):
     def test_no_candidates(self):
         a=fixture();a["candidates"]=[]
         self.assertEqual(optimize(a)["status"],"NO_ELIGIBLE_CANDIDATES")
+
+class ScreenerTests(unittest.TestCase):
+    def test_screen_sorted_and_fee(self):
+        from atlas_datahub.bond_optimizer import screen
+        r=screen(fixture())
+        self.assertEqual(len(r["rows"]),2)
+        self.assertGreaterEqual(r["rows"][0]["net_xirr_pct"],r["rows"][1]["net_xirr_pct"])
+        self.assertEqual(r["state"],"SCENARIO_ONLY")
+    def test_annual_calendar(self):
+        from atlas_datahub.bond_optimizer import annual_calendar
+        r=annual_calendar({"status":"OPTIMAL_IN_PER_LOT_MODEL_REPRICED","cashflows":[
+            {"date":"2027-01-01","coupon_net":"20","principal_net":"0","net":"20"},
+            {"date":"2027-12-01","coupon_net":"20","principal_net":"1000","net":"1020"}]})
+        self.assertEqual(r,[{"year":2027,"coupon_net":"40","principal_net":"1000","net":"1040"}])

@@ -88,7 +88,8 @@ def catalog(rows,datemode,published):
         if ident in seen:raise ValueError("Duplicate catalog ISIN")
         seen.add(ident)
         try:
-            amount=num(r[6]);coupon=num(r[7],nullable=True)
+            amount=num(r[6]);coupon="0" if kind=="BOT" and text(r[7])=="zero coupon" else num(r[7],nullable=True)
+            if kind=="BOT" and coupon is not None and Decimal(coupon)!=0:raise ValueError("Unexpected BOT coupon")
             if Decimal(amount)<=0:raise ValueError("Nonpositive circulating amount")
         except ValueError:
             skips["invalid_source_number"]+=1;continue

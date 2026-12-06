@@ -298,7 +298,7 @@ jobs:
           python -m atlas_datahub.bond_catalog "$RUNNER_TEMP/bonds.db"
       - name: Test integer optimizer and delayed file importer
         run: |
-          python -m pip install scipy==1.15.3
-          python -m unittest atlas_datahub.tests.test_bond_optimizer atlas_datahub.tests.test_bond_feed -v
+          python -m pip install scipy==1.15.3 numpy==2.2.6
+          python -m unittest atlas_datahub.tests.test_bond_optimizer atlas_datahub.tests.test_bond_feed atlas_datahub.tests.test_bond_catalog -v
       - name: Check official Euronext download page availability
         run: python -m atlas_datahub.bond_feed --db "$RUNNER_TEMP/bonds.db"
