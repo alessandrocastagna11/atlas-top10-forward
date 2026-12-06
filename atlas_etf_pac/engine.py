@@ -694,6 +694,21 @@ def correct_cash_only_stamp(st,now):
     return True
 
 
+def is_regular_pac_buy(st,action,deposit,sig,executed):
+    sleeve=action['sleeve']
+    if deposit<=0 or sleeve not in ('CORE','SATELLITE') or not st['contributions']:
+        return False
+    if st['contributions'][-1].get('allocated_sleeve')!=sleeve:
+        return False
+    if st['balances'][sleeve]['units']<=1e-12:
+        return False
+    if any(x['side']=='SELL' for x in executed):
+        return False
+    if ('BUY_'+sleeve+'_NEXT_SESSION') in sig['pending_original_actions']:
+        return False
+    return True
+
+
 def ledger_process(cfg,state,session,feeds,sig,now):
     st=copy.deepcopy(state)
     if st['last_processed_session'] is not None and session<=st['last_processed_session']:
@@ -744,8 +759,11 @@ def ledger_process(cfg,state,session,feeds,sig,now):
         kind='INITIAL' if not st['orders'] and not st['contributions'] else 'STRATEGIC'
         for a in acts:
             a['kind']=kind
-            if a['side']=='BUY' and st['contributions'] and a['sleeve'] in ('CORE','SATELLITE'):
-                a['pac_only']=len([q for q in executed if q['side']=='SELL'])==0
+            if a['side']=='BUY' and a['sleeve'] in ('CORE','SATELLITE'):
+                # A contribution must actually be uninvested in this sleeve.
+                # A past deposit must not turn a future strategy re-entry into
+                # a fee-free PAC order. Re-entries and initial buys always pay.
+                a['pac_only']=is_regular_pac_buy(st,a,deposit,sig,executed)
         st['pending']={'decision_session':session,
             'created_at_utc':now.astimezone(dt.timezone.utc).isoformat(),
             'proposed_orders':acts,'policy':cfg['execution_policy'],
