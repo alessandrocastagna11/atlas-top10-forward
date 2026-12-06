@@ -739,7 +739,10 @@ def main(now=None,retry_delays=()):
         status.update(active_execution=active,portfolio_account_status='LEGACY_ARCHIVED_T9_ROUTED',
             portfolio_values_are_archived=True,producer_only=True,
             authoritative_financial_status_path=active['status_path'],
-            authoritative_financial_branch=active['execution_branch'])
+            authoritative_financial_branch=active['execution_branch'],
+            last_report_recorded_at_utc=dt.datetime.now(UTC).isoformat())
+        if status.get('signal_engine_status')=='SIGNAL_READY' and status.get('shared_input_status')=='PUBLISHED_LOSSLESS':
+            status['status']='T9_ROUTED_SHARED_INPUT_PRODUCER_READY'
     write_json(STATUS,status)
     write_report(FORWARD,status,portfolio,
                  json.loads(STATE.read_text()).get('orders',[]))
