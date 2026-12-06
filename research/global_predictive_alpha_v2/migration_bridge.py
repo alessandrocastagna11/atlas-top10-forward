@@ -12,7 +12,7 @@ from .forward_kernel import empty_state,serialize
 def fingerprint(obj):
     return hashlib.sha256(json.dumps(obj,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
 
-def bridge(ledger,symbols,adjusted_marks,session,session_index,*,verified=False):
+def bridge(ledger,symbols,adjusted_marks,session,session_index,*,verified=False,allow_deferred_stamp=False):
     """Produce a synthetic candidate seed only, with identical marked wealth.
 
     adjusted_marks contains verified *same-session EUR* total-return prices.
@@ -28,9 +28,10 @@ def bridge(ledger,symbols,adjusted_marks,session,session_index,*,verified=False)
     year=int(session[:4])
     if not 2000<=year<2040:raise ValueError('UNSUPPORTED_TAX_YEAR')
     cash=float(ledger['cash_eur']);stamp=float(ledger['stamp_eur'])
-    if not all(math.isfinite(x) and x>=0 for x in (cash,stamp)) or stamp>cash:
+    if not all(math.isfinite(x) and x>=0 for x in (cash,stamp)) or (stamp>cash and not allow_deferred_stamp):
         raise ValueError('ACCRUED_STAMP_REQUIRES_EXPLICIT_RECONCILIATION')
-    state=empty_state(len(symbols),cash-stamp)
+    paid=min(cash,stamp);deferred=stamp-paid
+    state=empty_state(len(symbols),cash-paid)
     state['last_index']=session_index;state['orders']=len(ledger['orders'])
     positions=ledger['positions']
     gross=cash;net_proceeds=0.;gains=0.;conversion={}
@@ -58,14 +59,15 @@ def bridge(ledger,symbols,adjusted_marks,session,session_index,*,verified=False)
     old_net=cash+net_proceeds-.26*max(0.,gains-available)-stamp
     values=state['q']*state['last']
     proc=np.where(state['q']>0,np.maximum(0.,values*.999-1),0.)
-    new_net=state['cash']+float(proc.sum())-.26*max(0.,float((proc-state['basis']).sum())-available)
-    new_gross=state['cash']+float(values.sum())
+    new_net=state['cash']+float(proc.sum())-.26*max(0.,float((proc-state['basis']).sum())-available)-deferred
+    new_gross=state['cash']+float(values.sum())-deferred
     if not math.isclose(new_net,old_net,rel_tol=1e-12,abs_tol=1e-8) or not math.isclose(new_gross,gross-stamp,rel_tol=1e-12,abs_tol=1e-8):
         raise ValueError('MIGRATION_NAV_RECONCILIATION_FAILED')
     if fingerprint(original)!=fingerprint(ledger):raise ValueError('SOURCE_LEDGER_MUTATED')
     return {'mode':'SYNTHETIC_TOTAL_RETURN_RESEARCH_SEED_ONLY','source_ledger_sha256':fingerprint(original),
         'source_orders_sha256':fingerprint(original['orders']),'session':session,'symbols':symbols,
-        'state':serialize(state),'conversion':conversion,'stamp_paid_in_seed_eur':stamp,
+        'state':serialize(state),'conversion':conversion,'stamp_paid_in_seed_eur':paid,
+        'legacy_stamp_liability_eur':deferred,'stamp_policy':'SEGREGATED_LEGACY_LIABILITY_NO_UNIT_OR_TAX_BASIS_CHANGE',
         'old_nav_net_eur':old_net,'new_nav_net_eur':new_net,'gross_after_stamp_eur':new_gross,
         'nav_delta_eur':new_net-old_net,'real_money_orders':0,'release_authorized':False,
-        'remaining_gate':'FROZEN_ADJUSTED_PRICE_ANCHOR_AND_PROSPECTIVE_EXECUTION_ATTESTATION_REQUIRED'}
+        'remaining_gate':('LEGACY_STAMP_SETTLEMENT_AND_PROSPECTIVE_EXECUTION_ATTESTATION_REQUIRED' if deferred else 'FROZEN_ADJUSTED_PRICE_ANCHOR_AND_PROSPECTIVE_EXECUTION_ATTESTATION_REQUIRED')}

@@ -27,3 +27,15 @@ class MigrationBridgeTests(unittest.TestCase):
             bridge(a,['A','B'],{'A':160.},'2026-12-04',10,verified=True)
         with self.assertRaises(ValueError):
             bridge(a,['A','B'],{'A':160.,'B':25.},'2026-12-04',10)
+    def test_explicit_deferred_stamp_preserves_synthetic_units_basis_and_nav(self):
+        a=self.account();a["cash_eur"]=0.;a["stamp_eur"]=.0554445554
+        old=copy.deepcopy(a)
+        r=bridge(a,['A','B'],{'A':160.,'B':25.},'2026-12-04',10,verified=True,allow_deferred_stamp=True)
+        self.assertAlmostEqual(r['legacy_stamp_liability_eur'],a['stamp_eur'])
+        self.assertEqual(r['state']['cash'],0.)
+        self.assertEqual(r['state']['q'],[10.,20.])
+        self.assertEqual(r['state']['basis'],[1000.,800.])
+        self.assertAlmostEqual(r['nav_delta_eur'],0.)
+        self.assertAlmostEqual(r['old_nav_net_eur'],portfolio(a,'2026-12-04')['nav_net_liquidation_eur'])
+        self.assertEqual(a,old)
+        self.assertFalse(r['release_authorized'])

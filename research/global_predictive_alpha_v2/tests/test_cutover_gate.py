@@ -83,6 +83,9 @@ class CutoverGateTests(unittest.TestCase):
         self.assertAlmostEqual(r["stamp_reconciliation"]["stamp_shortfall_eur"],0.05)
         self.assertEqual(a,before)
         a["pending"]={};a["cash_eur"]=0.
-        r=prepare_seed(a,sig,{})
-        self.assertEqual(r["reason"],"ACCRUED_STAMP_REQUIRES_EXPLICIT_RECONCILIATION")
+        refs={"X":{"session":"2026-12-04","eur":50.,"adjusted_eur":40.}}
+        r=prepare_seed(a,sig,refs)
+        self.assertEqual(r["status"],"SEED_RECONCILED_WITH_LIABILITY_NOT_PROMOTED")
+        self.assertAlmostEqual(r["legacy_stamp_liability_eur"],0.05)
+        self.assertAlmostEqual(r["nav_delta_eur"],0.)
         self.assertFalse(r["release_authorized"])

@@ -45,10 +45,8 @@ def prepare_seed(state,signal,references):
     obligations=stamp_reconciliation(state)
     if state["pending"]:return {"status":"WAITING_PREEXISTING_PENDING_ORDERS",
             "pending_ids":sorted(state["pending"]),"stamp_reconciliation":obligations,"release_authorized":False}
-    if obligations["stamp_shortfall_eur"]>0:
-        return {"status":"BLOCKED_SEED_RECONCILIATION",
-                "reason":"ACCRUED_STAMP_REQUIRES_EXPLICIT_RECONCILIATION",
-                "stamp_reconciliation":obligations,"release_authorized":False}
+    # The candidate can preserve a legacy stamp liability explicitly, but
+    # a real forward release must still qualify the settlement policy.
     day=signal["session"]
     if state.get("last_signal_session")!=day:
         return {"status":"WAITING_VERIFIED_CURRENT_MARKS","release_authorized":False}
@@ -63,9 +61,10 @@ def prepare_seed(state,signal,references):
                     "release_authorized":False}
         adjusted[s]=ref["adjusted_eur"]
     try:
-        seed=bridge(state,symbols,adjusted,day,0,verified=True)
+        seed=bridge(state,symbols,adjusted,day,0,verified=True,allow_deferred_stamp=True)
     except ValueError as exc:
         return {"status":"BLOCKED_SEED_RECONCILIATION","reason":str(exc),"release_authorized":False}
-    seed.update(status="SEED_RECONCILED_NOT_PROMOTED",producer_commit=signal["producer_commit"],
+    seed.update(status="SEED_RECONCILED_WITH_LIABILITY_NOT_PROMOTED" if seed["legacy_stamp_liability_eur"]>0 else "SEED_RECONCILED_NOT_PROMOTED",
+                producer_commit=signal["producer_commit"],stamp_reconciliation=obligations,
                 source_archive_sha256=signal["archive_sha256"])
     return seed
