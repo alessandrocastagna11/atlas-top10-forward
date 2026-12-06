@@ -1,0 +1,77 @@
+name: Atlas T9 independent native shadow qualification
+on:
+  push:
+    branches: [research/atlas-dec07-t9-independent-shadow]
+permissions:
+  contents: write
+concurrency:
+  group: atlas-t9-independent-shadow
+  cancel-in-progress: false
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: hub
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 07796266887140709d5f76362255fcdfa5252f3d
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-v4-confidence70-live-paper
+          path: reference
+          persist-credentials: false
+          sparse-checkout: strict_shadow/v4_exact_source/forward
+      - uses: actions/checkout@v4
+        with:
+          ref: research/atlas-live-backtest-equivalence
+          path: authoritative
+          persist-credentials: false
+          sparse-checkout: equivalence_audit/confidence_forward
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-datahub-shadow-live
+          path: output
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r candidate/strict_shadow/v4_exact_source/requirements-live.txt
+      - name: Validate unchanged T9 kernel
+        env:
+          PYTHONPATH: candidate/strict_shadow/v4_exact_source
+        run: python -m unittest discover -s candidate/strict_shadow/v4_exact_source/live_tests -v
+      - name: Independent native baseline and prospective proof
+        id: qualify
+        env:
+          PYTHONPATH: hub
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: python hub/atlas_datahub/t9_independent_shadow.py
+      - name: Publish only qualified shadow account, never old proxy
+        if: steps.qualify.outcome == 'success'
+        working-directory: output
+        run: |
+          git config user.name "Atlas T9 Independent PAPER"
+          git config user.email "atlas-t9-shadow@users.noreply.github.com"
+          git add -- datahub_shadow/pairs/confidence70_t9
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish independent T9 PAPER proof and immutable-origin ledger"
+          git pull --rebase origin atlas-datahub-shadow-live
+          git push origin HEAD:refs/heads/atlas-datahub-shadow-live
+      - name: Publish blocker only
+        if: failure() && steps.qualify.outcome == 'failure'
+        working-directory: output
+        run: |
+          git config user.name "Atlas T9 Independent PAPER"
+          git config user.email "atlas-t9-shadow@users.noreply.github.com"
+          git add -- datahub_shadow/pairs/confidence70_t9/blocked.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Record blocked native T9 qualification without ledger edits"
+          git pull --rebase origin atlas-datahub-shadow-live
+          git push origin HEAD:refs/heads/atlas-datahub-shadow-live
