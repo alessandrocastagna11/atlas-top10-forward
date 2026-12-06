@@ -1,0 +1,44 @@
+name: Atlas — Alpha V2 controlled cutover qualification
+on:
+  push:
+    branches: ['research/atlas-live-backtest-equivalence']
+    paths: ['.github/workflows/atlas-alpha-cutover-qualification.yml']
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4591bec962f98478f3fa73a3606da24ed83c505e
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r candidate/research/global_predictive_alpha_v2/live-requirements.txt
+      - name: Check immutable actual state and pending-plan identities
+        working-directory: candidate
+        run: |
+          python - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          from research.global_predictive_alpha_v2.cutover_gate import validate_request
+          from research.global_predictive_alpha_v2.paper_execution import digest
+          p=Path('alpha_v2_live')
+          raw=(p/'state.json').read_bytes()
+          state=json.loads(raw)
+          req=json.loads((p/'migration_request.json').read_text())
+          assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==req['source_state_blob']
+          assert validate_request(req,state)
+          assert len(state['orders'])==7 and len(state['pending'])==3 and state['cash_eur']==3000
+          for order in state['pending'].values():
+              plan=json.loads((p/'plans'/f"{order['plan_session']}.json").read_text())
+              assert digest(plan)==order['plan_sha256']
+          print('7 committed orders and 3 sealed pending plans verified')
+          PY
+      - name: Full regression including drain and persistent financial core
+        working-directory: candidate
+        run: python -m unittest discover -s research/global_predictive_alpha_v2/tests -v
