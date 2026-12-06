@@ -14,7 +14,7 @@ from .recovered.replay_v2 import sell_num
 def advance_kernel(P,raw,rank,order,mask,ex,years,s,e,n,protect,
                    q,basis,bad,last,stale,entered,loss,cash,
                    buffer=2.5,confirm=10,band=.10,hold_min=0):
- nav=np.zeros(e-s+1);exps=nav.copy();orders=0;writeoffs=0;missing=0;maxw=0.
+ k=P.shape[1];nav=np.zeros(e-s+1);exps=nav.copy();orders=0;writeoffs=0;missing=0;maxw=0.
  for i in range(s,e+1):
   d=i-1;y=years[i];target=ex[d] if protect else 1.;obs=np.isfinite(P[i])&(P[i]>0)&np.isfinite(raw[i]);
   for j in range(k):
