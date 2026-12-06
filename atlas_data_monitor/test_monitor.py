@@ -1,7 +1,7 @@
 import datetime as dt
 import unittest
 import json
-from monitor import decode_quote, indicative_nav, fetch, preserve_confirmed, snapshot_timing
+from monitor import decode_quote, indicative_nav, fetch, preserve_confirmed, snapshot_timing, ProviderCooldown
 import market_sessions
 
 UTC=dt.timezone.utc
@@ -19,6 +19,20 @@ def fixture(zone,ccy,opened,closed,mark,dates,price=100.):
                           "adjclose":[{"adjclose":[price]*len(dates)}]}}
 
 class MonitorTests(unittest.TestCase):
+    def test_wrong_vendor_identity_rejected(self):
+        raw=fixture('America/New_York','USD',utc(16,14,30),utc(16,21),utc(16,18,55),[utc(16,14,30)])
+        raw['meta']['symbol']='WRONG'
+        with self.assertRaises(ValueError):decode_quote('KO',raw,utc(16,19),market_sessions)
+    def test_rate_limit_shared_across_symbols(self):
+        from urllib.error import HTTPError
+        gate=ProviderCooldown();calls=[]
+        def limited(url):
+            calls.append(url);raise HTTPError(url,429,'rate limited',{},None)
+        a=fetch('KO',market_sessions,limited,clock=lambda:utc(16,19),cooldown=gate)
+        b=fetch('MSFT',market_sessions,limited,clock=lambda:utc(16,19),cooldown=gate)
+        self.assertEqual(len(calls),1)
+        self.assertEqual(a['quote_status'],'PENDING_PROVIDER_ERROR')
+        self.assertEqual(b['quote_status'],'PENDING_PROVIDER_ERROR')
     def test_tokyo_final_while_usa_still_open(self):
         observed=utc(16,19)
         japan=fixture("Asia/Tokyo","JPY",utc(16,0),utc(16,6,30),utc(16,6,30),[utc(16,0)])

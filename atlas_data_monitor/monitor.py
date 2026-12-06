@@ -10,6 +10,8 @@ import math
 import os
 from pathlib import Path
 import sys
+import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -30,6 +32,8 @@ def stamp(x):
 
 def decode_quote(symbol, raw, observed, sessions):
     m = raw["meta"]
+    if m.get('symbol') and m['symbol'].upper()!=symbol.upper():
+        raise ValueError('VENDOR_SYMBOL_MISMATCH')
     zone = ZoneInfo(m["exchangeTimezoneName"])
     ccy, scale = sessions.normalize_currency(m.get("currency"))
     clock = m.get("regularMarketTime")
@@ -92,7 +96,20 @@ def decode_quote(symbol, raw, observed, sessions):
             "expected_normal_session":due,"daily_status":eod_status,
             "observed_at_utc":observed.isoformat()}
 
-def fetch(symbol, sessions, request_get=None, clock=None):
+class ProviderCooldown:
+    """One circuit shared by all workers of this capture, never retry 429 per ticker."""
+    def __init__(self):
+        self.lock=threading.Lock()
+        self.until=0.
+    def blocked(self):
+        with self.lock:return time.monotonic()<self.until
+    def trip(self,exc):
+        try:delay=max(60,int(exc.headers.get('Retry-After','60')))
+        except (AttributeError,TypeError,ValueError):delay=60
+        with self.lock:self.until=max(self.until,time.monotonic()+delay)
+
+
+def fetch(symbol, sessions, request_get=None, clock=None, cooldown=None):
     # Explicit periods avoid the rolling-range cache omitting yesterday's
     # candle around midnight. Fallback independently to the other host.
     clock=clock or (lambda:dt.datetime.now(UTC))
@@ -110,6 +127,8 @@ def fetch(symbol, sessions, request_get=None, clock=None):
                 return response.read(2_000_000)
     for host,query in (("query1.finance.yahoo.com",params),("query2.finance.yahoo.com",params),
                        ("query2.finance.yahoo.com",fallback)):
+        if cooldown is not None and cooldown.blocked():
+            last=RuntimeError('PROVIDER_COOLDOWN_AFTER_429');break
         try:
             url="https://"+host+"/v8/finance/chart/"+urllib.parse.quote(symbol,safe="")+"?"+query
             data=request_get(url)
@@ -132,6 +151,7 @@ def fetch(symbol, sessions, request_get=None, clock=None):
         except Exception as exc:
             last=exc
             if isinstance(exc,urllib.error.HTTPError) and exc.code==429:
+                if cooldown is not None:cooldown.trip(exc)
                 break
     if best is not None:
         best["retry_exhausted"]=True
@@ -266,8 +286,9 @@ def main():
             symbols.add(h.get("market_symbol") or symbol_map.get(ticker,ticker))
     before=dt.datetime.now(UTC)
     previous_quotes={r["symbol"]:r for r in (load(args.out/"quotes.json") or [])}
+    cooldown=ProviderCooldown()
     with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
-        quotes=list(pool.map(lambda s:fetch(s,sessions),sorted(symbols)))
+        quotes=list(pool.map(lambda s:fetch(s,sessions,cooldown=cooldown),sorted(symbols)))
     quotes=[preserve_confirmed(r,previous_quotes.get(r["symbol"])) for r in quotes]
     by_symbol={r["symbol"]:r for r in quotes}
     caproot=live/"dataset/marketcap_observed"
