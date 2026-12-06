@@ -25,8 +25,15 @@ def main():
     macro = commands.add_parser("capture-pac-macro")
     macro.add_argument("--session", required=True)
     macro.add_argument("--config", required=True, type=Path)
+    archive = commands.add_parser("import-pac-macro-archive")
+    archive.add_argument("--archive", required=True, type=Path)
+    archive.add_argument("--as-of", required=True)
     args = parser.parse_args()
     store = Store(args.db)
+    if args.command == "import-pac-macro-archive":
+        from .macro_archive import ingest_archive
+        print(json.dumps(ingest_archive(store, args.archive, args.as_of), sort_keys=True, indent=2))
+        return
     if args.command == "status":
         key = args.sha256
     elif args.command == "capture-yahoo":
