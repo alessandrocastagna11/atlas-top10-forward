@@ -269,3 +269,27 @@ jobs:
       - run: python -m unittest atlas_datahub.tests.test_bonds -v
       - name: Discover official Banca d'Italia archives and notices
         run: python -m atlas_datahub.bonds --db "$RUNNER_TEMP/bonds.db" probe
+      - name: Inspect archive workbook schema without publishing security rows
+        run: |
+          python -m pip install xlrd==2.0.2
+          python - <<'PY'
+          from atlas_datahub.bonds import PAGES, get, discover, archive_inventory
+          import io, zipfile, xlrd, json
+          for p in ('circulation','results'):
+              item=discover(get(PAGES[p],3000000).decode('utf-8'),p)[0]
+              raw=get(item['source_url'],5000000)
+              archive_inventory(raw)
+              with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                  members=[x for x in z.infolist() if x.filename.lower().endswith('.xls')]
+                  assert len(members)==1
+                  book=xlrd.open_workbook(file_contents=z.read(members[0]),on_demand=True)
+                  for sheet in book.sheets():
+                      rows=[]
+                      for i in range(min(12,sheet.nrows)):
+                          cells=sheet.row_values(i)
+                          # Print only likely header rows, not financial data rows.
+                          text=[str(v)[:140] for v in cells if isinstance(v,str) and v.strip()]
+                          if any('isin' in v.lower() for v in text) or len(text)>=5 and not any('IT00' in v for v in text):
+                              rows.append({'row':i,'columns':[(j,str(v)[:100]) for j,v in enumerate(cells) if isinstance(v,str) and v.strip()]})
+                      print(json.dumps({'source':p,'sheet':sheet.name,'nrows':sheet.nrows,'ncols':sheet.ncols,'headers':rows},ensure_ascii=False))
+          PY
