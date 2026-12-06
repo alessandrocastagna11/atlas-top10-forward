@@ -76,9 +76,9 @@ class Queue:
                 selected.append((key,payload,attempts+1))
         return owner,selected
     def finish(self,key,owner,result,now,attempts):
-        done=result=="HEALTHY"
+        done=result in ("HEALTHY","FALLBACK_RAW_CORROBORATED_UNCERTIFIED","PRIMARY_RAW_CORROBORATED_UNCERTIFIED")
         # Bounded automatic retries; failed/quarantined work remains visible.
-        terminal=done or attempts>=5 or result in ("DATA_QUARANTINED","CALENDAR_UNVERIFIED")
+        terminal=done or attempts>=5 or result in ("DATA_QUARANTINED","CALENDAR_UNVERIFIED","DISAGREEMENT_QUARANTINED","MAPPING_UNVERIFIED","PRIMARY_QUARANTINED","SINGLE_SOURCE_RAW_UNCERTIFIED")
         state="DONE" if done else "REVIEW" if terminal else "PENDING"
         delay=min(360,15*2**min(attempts-1,5))
         with self.store.transaction() as con:

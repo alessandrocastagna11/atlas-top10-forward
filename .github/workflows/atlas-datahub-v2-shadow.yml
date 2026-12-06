@@ -190,3 +190,25 @@ jobs:
           echo '{"listings":{"IBM":{"ticker":"IBM","mic":"XNYS","exchange":"NYQ","timezone":"America/New_York","currency":"USD","unit":"USD"}}}' > "$RUNNER_TEMP/ibm-plan.json"
           python -m atlas_datahub.scheduler --db "$RUNNER_TEMP/ibm.db" --plan "$RUNNER_TEMP/ibm-plan.json" --start 2025-11-28 --end 2025-11-28 --cap 1
           python -m atlas_datahub.scheduler --db "$RUNNER_TEMP/ibm.db" --plan "$RUNNER_TEMP/ibm-plan.json" --start 2025-11-28 --end 2025-11-28 --cap 1
+  router-shadow:
+    if: github.ref == 'refs/heads/research/atlas-datahub-v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pandas==2.2.3 numpy==2.2.6 exchange-calendars==4.13.1
+      - run: python -m unittest atlas_datahub.tests.test_router -v
+      - name: Simulate primary outage with real alternative providers
+        env:
+          MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          INSIGHTS_API_KEY: ${{ secrets.INSIGHTS_API_KEY }}
+          INSIGHTSENTRY_API_KEY: ${{ secrets.INSIGHTSENTRY_API_KEY }}
+        run: |
+          python -m atlas_datahub.router --db "$RUNNER_TEMP/router.db" --session 2026-12-04
