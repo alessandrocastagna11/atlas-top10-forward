@@ -1,0 +1,46 @@
+name: Atlas — observed Top5 proof compatibility
+on:
+  push:
+    branches: ['research/atlas-live-backtest-equivalence']
+    paths: ['equivalence_audit/top5_attested.py','.github/workflows/atlas-equivalence-proof.yml']
+permissions:
+  contents: read
+jobs:
+  observed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: b750ff41af3c042a6b3c28c0354819c10ecfa25d
+          path: confidence_source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: acfc4955dd0b5d78fe4d036cad9cac20ce99de01
+          path: top5_old
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ddb05f000edee0083e31d6e4c47b0024432ab575
+          path: top5_new
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r confidence_source/strict_shadow/v4_exact_source/requirements-live.txt
+      - name: Compare original and corrected targets on immutable actual proofs
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: python audit/equivalence_audit/top5_attested.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: top5-attested-recheck
+          path: top5_attested_recheck.json
+          retention-days: 7
