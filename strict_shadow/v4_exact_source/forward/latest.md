@@ -1,6 +1,6 @@
 # Atlas V4 Confidence70 — paper originale, vincolo 35 giorni di rotazione
 
-**Stato:** `PAPER_APPROX_LEDGER_HANDOFF` — **Validità della valutazione:** `LAST_VERIFIED_PORTFOLIO_NOT_NEW_VALUATION`
+**Stato:** `T9_ROUTED_SHARED_INPUT_PRODUCER_READY` — **Validità della valutazione:** `LAST_VERIFIED_PORTFOLIO_NOT_NEW_VALUATION`
 
 **Motore segnali:** SIGNAL_READY; errore: nessuno
 **Capitalizzazione osservata:** 2026-12-06; copertura USA/RoW: 327/259; NON PIT storico

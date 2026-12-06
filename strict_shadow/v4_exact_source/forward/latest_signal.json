@@ -2,14 +2,14 @@
   "any_market_preopen_eligible": true,
   "candidate_count": 300,
   "cutoff_utc": "2026-12-07T14:00:00+00:00",
-  "decision_model_sha256": "4179036882956356906c478399cd04d71e032e9e72242c01203cb3d9dc9d3d91",
+  "decision_model_sha256": "79c109a7bf83e4a3b35d4b6cfc613ca8f3c612faafcdd7a3030b4c73dc44c18d",
   "decision_session": "2026-12-04",
   "earliest_open_utc": "2026-12-07T14:30:00+00:00",
   "engine_id": "ATLAS_UNIFIED_REGION_ROTATE_V4_CONFIDENCE_BETA070_2026-10-07",
   "exchange_execution_policy": "PER_SYMBOL_NEXT_UNOBSERVED_OPEN",
   "execution_session": "2026-12-07",
   "market_data_first_observed_before_open": true,
-  "model_source_sha256": "fb049160050305bc6e1b964ffb5c5933492453c68954b2cf9bef7ea1b94696aa",
+  "model_source_sha256": "d9b11eee288ed605372a420a3710ed4afb7172d3dd80c59b376f4d7dfd53d883",
   "original_proof_archived": true,
   "per_symbol_exchange_plan": {
     "AMD": {
@@ -205,12 +205,12 @@
     "UNP",
     "GILD"
   ],
-  "produced_at_utc": "2026-12-06T23:01:41.348087+00:00",
+  "produced_at_utc": "2026-12-06T23:13:01.806611+00:00",
   "revision_reason": "CORRECTED_CAUSAL_ROSTER_AND_INITIAL_ALPHA",
-  "risk_state": 0.5141604276729324,
+  "risk_state": 0.5141604162296095,
   "roster_sha256": "47cf9ed1348080728ed7e298f29900ec9119fe2d8c56b9263e9516e8e4dccabe",
   "signal_published": true,
   "status": "ATTESTED_CORRECTION_BEFORE_OPEN",
-  "superseded_archive": "superseded/2026-12-04_5aba74c1170ca423.json",
-  "supersedes_sha256": "5aba74c1170ca423025ade98488e35d7103ecac7cb77a04ee1d126c858c57ae0"
+  "superseded_archive": "superseded/2026-12-04_4179036882956356.json",
+  "supersedes_sha256": "4179036882956356906c478399cd04d71e032e9e72242c01203cb3d9dc9d3d91"
 }
