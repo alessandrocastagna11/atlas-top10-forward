@@ -1,0 +1,48 @@
+name: Atlas T9 controlled one-time preopen recovery
+on:
+  push:
+    branches: [research/atlas-dec07-t9-preopen-recovery]
+permissions:
+  contents: write
+concurrency:
+  group: atlas-confidence-exact-candidate
+  cancel-in-progress: false
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: repair
+      - uses: actions/checkout@v4
+        with:
+          ref: 07796266887140709d5f76362255fcdfa5252f3d
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: e9482aafc36854d28046e29a85b73a94c9218fd8
+          path: reference
+          persist-credentials: false
+          sparse-checkout: strict_shadow/v4_exact_source/forward
+      - uses: actions/checkout@v4
+        with:
+          ref: research/atlas-live-backtest-equivalence
+          path: output
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r candidate/strict_shadow/v4_exact_source/requirements-live.txt
+      - name: Validate unchanged T9
+        env:
+          PYTHONPATH: candidate/strict_shadow/v4_exact_source
+        run: python -m unittest discover -s candidate/strict_shadow/v4_exact_source/live_tests -v
+      - name: Guarded preopen supersession and unchanged ledger verification
+        env:
+          PYTHONPATH: candidate/strict_shadow/v4_exact_source
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: python repair/equivalence_audit/recover_dec07_preopen.py
