@@ -67,8 +67,13 @@ jobs:
           EODHD_API_KEY: ${{ secrets.EODHD_API_KEY }}
           FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
         run: python strict_shadow/v4_exact_source/run_live.py
-      - name: Advance 35-day FIFO forward PAPER with disclosed previous-close approximation
-        run: python strict_shadow/v4_exact_source/paper_account.py
+      - name: Keep legacy ledger frozen when original T9 route is active
+        run: |
+          if [ -f strict_shadow/v4_exact_source/forward/active_execution.json ]; then
+            echo "Original T9 PAPER is authoritative; old account archived; producer only."
+          else
+            python strict_shadow/v4_exact_source/paper_account.py
+          fi
       - name: Summarize actual state (success never means an order)
         if: always()
         run: |

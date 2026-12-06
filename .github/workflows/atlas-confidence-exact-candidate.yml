@@ -1,6 +1,9 @@
-name: Atlas Confidence70 — prospective exact T9 candidate
+name: Atlas Confidence70 — authoritative T9 PAPER execution
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Atlas V4 ORIGINAL Confidence70 — forward PAPER']
+    types: [completed]
   push:
     branches: [main]
     paths: ['.github/workflows/atlas-confidence-exact-candidate.yml']
@@ -14,6 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qualify:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -41,7 +45,17 @@ jobs:
         env:
           PYTHONPATH: candidate/strict_shadow/v4_exact_source
         run: python -m unittest discover -s candidate/strict_shadow/v4_exact_source/live_tests -v
-      - name: Observe isolated exact T9 PAPER candidate
+      - name: Verify the explicit active route
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('reference/strict_shadow/v4_exact_source/forward/active_execution.json')
+          r=json.loads(p.read_text())
+          assert r['active_financial_engine']=='T9_ORIGINAL_PROSPECTIVE' and r['real_money_authorized'] is False
+          assert r['pinned_execution_code']=='07796266887140709d5f76362255fcdfa5252f3d'
+          PY
+      - name: Advance authoritative original T9 PAPER
         env:
           OPENBLAS_NUM_THREADS: '1'
           OMP_NUM_THREADS: '1'
