@@ -182,6 +182,62 @@ def yahoo_daily_with_secondary_endpoint(cfg,ticker,now):
     return output,source
 
 
+class FredMonthlySeries(dict):
+    """Monthly values plus provenance; compatible with the existing cache format."""
+    def __init__(self, values, acquisition, api_error=None):
+        super().__init__(values)
+        self.acquisition=acquisition
+        self.api_error=api_error
+
+
+def fred_monthly_authenticated(series_id):
+    """Fetch the exact original FRED monthly series, not a substitute.
+    Never log a credential, a signed URL, or an API error response body.
+    """
+    if series_id not in ('AAA','BAA','GS10'):
+        raise ValueError('UNSUPPORTED_FRED_SERIES')
+    key=os.environ.get('FRED_API_KEY','').strip()
+    if not key:
+        return FredMonthlySeries(v23.fred_monthly(series_id),'FRED_CSV_NO_KEY')
+    api_error=None
+    try:
+        query=urllib.parse.urlencode({'series_id':series_id,'api_key':key,
+            'file_type':'json','sort_order':'asc','limit':100000})
+        # Same native monthly observations and units as the original CSV.
+        obj=json.loads(v23.fetch_bytes(
+            'https://api.stlouisfed.org/fred/series/observations?'+query,timeout=25))
+        rows=obj['observations']
+        if not isinstance(rows,list) or not rows or int(obj.get('count',len(rows)))!=len(rows):
+            raise ValueError('INCOMPLETE_FRED_RESPONSE')
+        values={}
+        for row in rows:
+            d=dt.date.fromisoformat(row['date'])
+            if d.day!=1:
+                raise ValueError('NON_MONTHLY_FRED_OBSERVATION')
+            if row['value'] in ('','.'):
+                continue
+            v=float(row['value'])
+            if not math.isfinite(v):
+                raise ValueError('NONFINITE_FRED_OBSERVATION')
+            m=d.isoformat()[:7]
+            if m in values:
+                raise ValueError('DUPLICATE_FRED_MONTH')
+            values[m]=v
+        if not values:
+            raise ValueError('EMPTY_FRED_SERIES')
+        return FredMonthlySeries(values,'FRED_AUTHENTICATED_API')
+    except Exception as exc:
+        # Only class and numeric HTTP code; exception text can contain the key.
+        api_error=type(exc).__name__
+        code=getattr(exc,'code',None)
+        if isinstance(code,int):
+            api_error+=':'+str(code)
+    try:
+        return FredMonthlySeries(v23.fred_monthly(series_id),'FRED_CSV_FALLBACK',api_error)
+    except Exception as exc:
+        raise RuntimeError('FRED_API_'+api_error+'_CSV_'+type(exc).__name__) from None
+
+
 def refresh_macro_independently(now):
     """Refresh each *official* source separately without losing other fresh inputs.
 
@@ -196,9 +252,9 @@ def refresh_macro_independently(now):
     result={}
     allowed=v23.previous_month_key(now.astimezone(ROME).date().isoformat())
     provider_methods={
-        'aaa':lambda:v23.fred_monthly('AAA'),
-        'baa':lambda:v23.fred_monthly('BAA'),
-        'gs10':lambda:v23.fred_monthly('GS10'),
+        'aaa':lambda:fred_monthly_authenticated('AAA'),
+        'baa':lambda:fred_monthly_authenticated('BAA'),
+        'gs10':lambda:fred_monthly_authenticated('GS10'),
         'rf_annualized':v23.french_daily_rf_monthly,
         'six':v23.french_six_monthly,
     }
@@ -220,10 +276,12 @@ def refresh_macro_independently(now):
         if not isinstance(previous,dict):previous={}
         usable={k:v for k,v in previous.items() if isinstance(k,str) and
                 len(k)==7 and k[4]=='-' and k<=allowed}
-        online=False;error=None
+        online=False;error=None;acquisition=None;api_error=None
         try:
             payload,attempts,download_error=downloads[name]
             if download_error is not None:raise download_error
+            acquisition=getattr(payload,'acquisition',None)
+            api_error=getattr(payload,'api_error',None)
             clean={}
             for key,value in payload.items():
                 if not (isinstance(key,str) and len(key)==7 and key[4]=='-' and
@@ -254,7 +312,7 @@ def refresh_macro_independently(now):
                        'status':('ONLINE_LATEST_MONTH_AVAILABLE' if last==allowed else
                                  'ONLINE_UPSTREAM_BEHIND_REQUESTED_MONTH') if online else
                                  ('CACHED_PROVIDER_ERROR' if last else 'UNAVAILABLE'),
-                       'error':error}
+                       'error':error,'acquisition':acquisition,'api_error':api_error}
     if any(not result[key] for key in provider_methods):
         raise InsufficientData('MISSING_REQUIRED_MACRO_SERIES_'+','.join(
             key for key in provider_methods if not result[key]))

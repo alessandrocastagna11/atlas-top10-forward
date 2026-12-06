@@ -31,6 +31,8 @@ jobs:
       - name: Exact original V2.3 source audit and paper account regression
         run: python -m unittest discover -s atlas_etf_pac/tests -p 'test_*.py' -v
       - name: Refresh real EUNL and EuroGov prices, causal macro, and prospective V2.3 virtual ledger
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python -u atlas_etf_pac/engine.py
       - name: Verify no broker and no retroactive execution
         run: |
