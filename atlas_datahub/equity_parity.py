@@ -72,7 +72,11 @@ def parse_chart(raw,symbol,session,expected,clock,sessions):
     frame.index=pd.DatetimeIndex(frame.index,name='Date');frame['dividend']=0.
     for event in (a.get('events',{}).get('dividends') or {}).values():
         day=pd.Timestamp(dt.datetime.fromtimestamp(int(event['date']),UTC).astimezone(zone).date())
-        if day in frame.index:frame.loc[day,'dividend']+=float(event['amount'])*scale
+        amount=float(event['amount'])*scale
+        if not math.isfinite(amount) or amount<0:raise ValueError('INVALID_DIVIDEND_EVENT_AMOUNT')
+        if frame.index[0]<=day<=frame.index[-1] and day not in frame.index:
+            raise ValueError('DIVIDEND_EVENT_WITHOUT_COMPLETED_BAR')
+        if day in frame.index:frame.loc[day,'dividend']+=amount
     frame['adjustment_source']=source
     frame['source_host']='DATAHUB_INDEPENDENT_TRANSPORT'
     frame['source_sha256']=digest(raw);frame['observed_at_utc']=clock.isoformat()
@@ -121,6 +125,18 @@ def compare_history(ref,new):
           'relative_over_1ppm':int((relative>1e-6).sum()),
           'relative_over_1bp':int((relative>1e-4).sum()),
           'last_cell_matches':bool(equal[-1,i]) if len(u) else None}
+        if name=='dividend':
+            # Preserve exact dated evidence, including zero vs nonzero events.
+            # Never round, substitute, or relax the parity threshold.
+            fields[name]['event_differences']=[
+                {'session':str(a.index[j].date()),
+                 'reference':float(u[j]) if np.isfinite(u[j]) else None,
+                 'native':float(v[j]) if np.isfinite(v[j]) else None,
+                 'absolute_delta':float(abs(u[j]-v[j])) if valid[j] else None,
+                 'native_to_reference_ratio':float(v[j]/u[j]) if valid[j] and u[j]!=0 and np.isfinite(v[j]/u[j]) else None}
+                for j in np.flatnonzero(~equal[:,i])]
+            fields[name]['reference_source_sha256']=str(ref['source_sha256'].iloc[-1]) if 'source_sha256' in ref and len(ref) else None
+            fields[name]['native_source_sha256']=str(new['source_sha256'].iloc[-1]) if 'source_sha256' in new and len(new) else None
     return {'status':'MATCH' if equal.all() else 'VALUES_DIFFER','rows':len(a),
         'different_cells':int((~equal).sum()),'fields':fields}
 
