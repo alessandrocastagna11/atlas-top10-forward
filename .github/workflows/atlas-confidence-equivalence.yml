@@ -1,0 +1,41 @@
+name: Atlas — Confidence70 matched financial equivalence
+on:
+  push:
+    branches: ['research/atlas-live-backtest-equivalence']
+    paths: ['equivalence_audit/confidence_matched.py','.github/workflows/atlas-confidence-equivalence.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6f53ca5371270ccf84bb668d1276e6f73bec0b73
+          path: confidence
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r confidence/strict_shadow/v4_exact_source/requirements-live.txt
+      - name: Regression of original simulator and candidate
+        env:
+          PYTHONPATH: confidence/strict_shadow/v4_exact_source
+        run: python -m unittest discover -s confidence/strict_shadow/v4_exact_source/live_tests -v
+      - name: Compare original and live T9 financial paths on frozen actual data
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: python audit/equivalence_audit/confidence_matched.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: confidence-equivalence
+          path: confidence_equivalence.json
+          retention-days: 7
