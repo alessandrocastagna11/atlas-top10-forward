@@ -509,7 +509,14 @@ def write_csv(path,headers,rows):
         writer.writerows(rows)
 
 
+def assert_legacy_account_writable(root):
+    """The cutover is explicit and fail-closed, including manual invocations."""
+    if (root/"active_execution.json").exists():
+        raise ValueError("LEGACY_ACCOUNT_FROZEN_T9_ROUTE_ACTIVE")
+
+
 def run(now=None):
+    assert_legacy_account_writable(ROOT)
     now=now or dt.datetime.now(UTC)
     if now.tzinfo is None:raise ValueError("Aware timestamp required")
     now=now.astimezone(UTC)

@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "mode": "PAPER_ONLY",
+  "active_financial_engine": "T9_ORIGINAL_PROSPECTIVE",
+  "execution_branch": "research/atlas-live-backtest-equivalence",
+  "ledger_path": "equivalence_audit/confidence_forward/ledger.json",
+  "status_path": "equivalence_audit/confidence_forward/latest.json",
+  "proofs_path": "equivalence_audit/confidence_forward/proofs/",
+  "seed_session": "2026-12-04",
+  "seed_legacy_commit": "b750ff41af3c042a6b3c28c0354819c10ecfa25d",
+  "seed_legacy_blob": "a55dcee3e2863af0a587e490f680cead67115985",
+  "seed_candidate_commit": "fe919668aaa810bae3784a9cf6bfe3f088821628",
+  "seed_candidate_blob": "8b2b4a04b5262e5f0417d9e6eed82fe859f8f4f8",
+  "proof_blob": "9466cadf1dc7895f77c198249f20fd6dea65a769",
+  "pinned_execution_code": "07796266887140709d5f76362255fcdfa5252f3d",
+  "qualification_runs": [
+    47710173478,
+    47710639355
+  ],
+  "legacy_state_policy": "ARCHIVED_READ_ONLY_NO_FALLBACK",
+  "producer_policy": "SIGNALS_AND_SHARED_INPUTS_ONLY",
+  "real_money_authorized": false,
+  "first_execution_verified": false,
+  "full_2012_2025_parity_certified": false
+}

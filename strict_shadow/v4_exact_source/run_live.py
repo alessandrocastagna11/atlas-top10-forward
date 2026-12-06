@@ -731,6 +731,15 @@ def main(now=None,retry_delays=()):
         locked_state['universe_lock_recorded_date']=status['universe_lock_recorded_date']
         write_json(STATE,locked_state)
     if not prior_portfolio_path.is_file():write_json(prior_portfolio_path,portfolio)
+    route=FORWARD/'active_execution.json'
+    if route.exists():
+        active=json.loads(route.read_text())
+        if active.get('active_financial_engine')!='T9_ORIGINAL_PROSPECTIVE' or active.get('real_money_authorized') is not False:
+            raise ValueError('INVALID_ACTIVE_EXECUTION_ROUTE')
+        status.update(active_execution=active,portfolio_account_status='LEGACY_ARCHIVED_T9_ROUTED',
+            portfolio_values_are_archived=True,producer_only=True,
+            authoritative_financial_status_path=active['status_path'],
+            authoritative_financial_branch=active['execution_branch'])
     write_json(STATUS,status)
     write_report(FORWARD,status,portfolio,
                  json.loads(STATE.read_text()).get('orders',[]))
