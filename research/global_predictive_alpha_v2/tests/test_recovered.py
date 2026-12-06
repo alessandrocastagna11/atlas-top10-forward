@@ -121,7 +121,8 @@ class RecoveredTests(unittest.TestCase):
 
     def test_fx_division_and_minor_units_use_same_session_rate(self):
         dates = pd.DatetimeIndex(["2026-11-27", "2026-11-30"])
-        frame = pd.DataFrame({"adj_close": [8000.0, 9000.0], "raw_close": [8100.0, 9150.0],
+         # The shared producer already converts GBp to GBP; scale is provenance.
+        frame = pd.DataFrame({"adj_close": [80.0, 90.0], "raw_close": [81.0, 91.5],
                               "quote_unit_scale": [.01, .01]}, index=dates)
         eur = to_eur(frame, pd.Series([.8, .9], index=dates), dates[-1], "TEST.L")
         np.testing.assert_allclose(eur, [100, 100])
