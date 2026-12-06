@@ -88,6 +88,25 @@ def same_origin(ledger,origin,cfgsha,engine_sha):
         raise ValueError('SHADOW_LEDGER_ORIGIN_OR_INTEGRITY_MISMATCH')
     return ledger['state']
 
+# Explicit, one-time approved code-only migration. No financial reseed.
+APPROVED_PAC_MIGRATION=json.loads('{"old_engine_sha256":"6ed27705ac2233ac80a88c75a3e2688b9104c6e8c30c44594686da9dc7cfa843","new_engine_git_blob":"16f996fc6eae8f441a6e02847eeae312d8bb8901","required_state_sha256":"76693910640c15422ad8f2d6a4eb0882ff4d131e87682a930b74b164be4da0ef","last_session":"2026-12-04","release_commit":"2c625a688f00ce267fc99a042a9fc7daf6879baa","qualification_run":47708438168}')
+
+def restore_versioned(ledger,origin,cfgsha,engine_raw,approved=APPROVED_PAC_MIGRATION):
+    engine_sha=digest(engine_raw)
+    history=list(ledger.get('engine_migrations',[]))
+    if ledger['engine_sha256']==engine_sha:
+        return same_origin(ledger,origin,cfgsha,engine_sha),history
+    state=same_origin(ledger,origin,cfgsha,approved['old_engine_sha256'])
+    if (git_blob(engine_raw)!=approved['new_engine_git_blob']
+            or ledger['state_sha256']!=approved['required_state_sha256']
+            or state['last_processed_session']!=approved['last_session']
+            or state.get('pending') is not None):
+        raise ValueError('UNAPPROVED_PAC_ENGINE_MIGRATION')
+    history.append({**approved,'new_engine_sha256':engine_sha,
+        'recorded_at_utc':dt.datetime.now(UTC).isoformat(),
+        'financial_state_changed':False})
+    return state,history
+
 def run(seed,legacy,out):
     now=dt.datetime.now(UTC)
     spec=read(out.parent/'baselines.json')['pairs']['etf_pac']
@@ -97,10 +116,10 @@ def run(seed,legacy,out):
     raw=(root/'state.json').read_bytes()
     if git_blob(raw)!=spec['git_blob_sha1']:raise ValueError('BASELINE_BLOB_MISMATCH')
     initial=json.loads(raw);cfg=read(root/'config.json')
-    cfgsha=digest((root/'config.json').read_bytes());engine_sha=digest((root/'engine.py').read_bytes())
+    cfgsha=digest((root/'config.json').read_bytes());engine_raw=(root/'engine.py').read_bytes();engine_sha=digest(engine_raw)
     origin={'commit':spec['source_commit'],'state_blob':spec['git_blob_sha1'],'session':spec['session']}
     ledger_path=out/'ledger.json';existing=read(ledger_path) if ledger_path.exists() else None
-    state=same_origin(existing,origin,cfgsha,engine_sha) if existing else initial
+    state,migrations=restore_versioned(existing,origin,cfgsha,engine_raw) if existing else (initial,[])
     pac.validate(cfg,state)
     target=pac.completed_cutoff(now,cfg['equity_ticker']).isoformat()
     if not existing and target!=spec['session']:raise ValueError('INITIAL_PARITY_SESSION_MISSED')
@@ -130,7 +149,7 @@ def run(seed,legacy,out):
         updated,executed=pac.ledger_process(cfg,state,target,feeds,sig,dt.datetime.now(UTC))
     validate_append(state,updated)
     envelope={'schema':1,'mode':'AUTONOMOUS_PAPER_SHADOW_PAC_PILOT','origin':origin,
-        'config_sha256':cfgsha,'engine_sha256':engine_sha,'initial_parity':initial_parity,
+        'config_sha256':cfgsha,'engine_sha256':engine_sha,'engine_migrations':migrations,'initial_parity':initial_parity,
         'state_sha256':digest(encode(updated)),'state':updated}
     # Ledger writes are independent of any rolling legacy account data.
     save(ledger_path,envelope)
@@ -139,7 +158,7 @@ def run(seed,legacy,out):
     same=current['last_nav_session']==target
     result={'schema':1,'mode':envelope['mode'],'status':'BASELINE_VERIFIED' if target==spec['session'] else 'ACTIVE',
       'real_broker_orders':0,'session':target,'checked_at_utc':dt.datetime.now(UTC).isoformat(),
-      'origin':origin,'state_sha256':envelope['state_sha256'],'initial_parity':initial_parity,
+      'origin':origin,'state_sha256':envelope['state_sha256'],'initial_parity':initial_parity,'engine_sha256':engine_sha,'engine_migrations':migrations,
       'independent_source':True,'same_vendor_yahoo':True,'source_history':{'equity':eqmeta,'bond':bmeta},
       'seed_history_comparison':seedcmp,'macro_sources':{k:{'last_month':v['last_month'],'online_checked':v['online_checked'],'status':v['status']} for k,v in refresh.items()},
       'stress_score':sig['stress']['score'],'macro_source':sig['stress']['source'],
