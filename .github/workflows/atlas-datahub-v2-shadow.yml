@@ -306,13 +306,6 @@ jobs:
         run: |
           python -m unittest atlas_datahub.tests.test_bond_terms -v
           python -m atlas_datahub.bond_calendar --db "$RUNNER_TEMP/bonds.db" --asof 2026-12-06
-      - name: Download official public Milan fixed income CSV and inspect schema
-        run: |
-          python - <<'PY'
-          from atlas_datahub.bond_feed import download_probe
-          import json
-          print(json.dumps(download_probe(),indent=2,sort_keys=True))
-          PY
       - name: Import observed Milan trade schema in shadow
         run: |
           python -m unittest atlas_datahub.tests.test_bond_euronext -v

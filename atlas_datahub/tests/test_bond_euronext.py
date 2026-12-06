@@ -22,3 +22,10 @@ class EuronextTests(unittest.TestCase):
     def test_venue_and_date(self):
         rows,_=self.parse(self.row(Venue="XPAR"),self.row(TradingDateTime="2026-12-03T15:00:00Z"))
         self.assertEqual(rows,[])
+
+    def test_notional_quantity(self):
+        rows,_=self.parse(self.row(MifidQuantity="",MifidNotionalAmount="10000"))
+        self.assertEqual(len(rows),1)
+    def test_compact_timestamp(self):
+        rows,_=self.parse(self.row(TradingDateTime="20261204-15:00:00.123456789Z"))
+        self.assertEqual(len(rows),1)

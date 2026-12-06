@@ -1,5 +1,5 @@
 """Observed public Euronext Milan post-trade schema: diagnostic only."""
-import csv,io,json
+import csv,io,json,re
 from collections import Counter
 from datetime import datetime,timezone,timedelta
 from pathlib import Path
@@ -10,6 +10,10 @@ from .store import digest,utc
 
 HEADER="TradingDateTime,PublicationDateTime,MifidInstrumentID,MifidPrice,MifidQuantity,MifidPriceNotation,MifidCurrency,MifidQtyInMeasurementUnitNotation,MifidQuantityMeasurementUnit,MifidNotionalAmount,NotionalCurrency,MifidClearingFlag,MmtPostTradeDeferral,NumberOfTransactions,MmtMarketMechanism,MmtNegotiationIndicator,MmtModificationIndicator,MmtBenchMarkIndicator,MmtContributionToPrice,MmtAlgorithmicIndicator,MmtPublicationMode,Venue,ThirdCountryTradingVenueExecution,TradeUniqueIdentifier,MissingPrice,MmtContingentTransactionIndicator,VenueOfPublication".split(",")
 def stamp(s):
+    s=s.strip()
+    # ISO-8601 and compact calendar dates. Reject ambiguous locale date formats.
+    if re.fullmatch(r"\d{8}-\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z?",s):
+        s=s[:4]+"-"+s[4:6]+"-"+s[6:8]+"T"+s[9:]
     t=datetime.fromisoformat(s.replace("Z","+00:00"))
     # Euronext explicitly states file timestamps are UTC; preserve source assumption.
     return t.replace(tzinfo=timezone.utc) if t.tzinfo is None else t.astimezone(timezone.utc)
@@ -22,7 +26,7 @@ def parse(raw,catalog,asof,expected):
     reader=csv.DictReader(text)
     if reader.fieldnames!=HEADER:raise ValueError("Header drift")
     candidates={x["isin"]:x for x in catalog}
-    seen={};blocked=set();last={};stats=Counter();flags={k:Counter() for k in ("Venue","MifidPriceNotation","MifidCurrency","NotionalCurrency","MmtModificationIndicator","MmtNegotiationIndicator","MissingPrice","MmtContributionToPrice","MmtContingentTransactionIndicator")}
+    seen={};blocked=set();last={};stats=Counter();formats=Counter();flags={k:Counter() for k in ("Venue","MifidPriceNotation","MifidCurrency","NotionalCurrency","MmtModificationIndicator","MmtNegotiationIndicator","MissingPrice","MmtContributionToPrice","MmtContingentTransactionIndicator")}
     for row in reader:
         stats["rows"]+=1
         if None in row or any(v is None for v in row.values()):raise ValueError("Row width drift")
@@ -42,14 +46,22 @@ def parse(raw,catalog,asof,expected):
             stats["nonordinary_or_missing"]+=1;continue
         if row["NumberOfTransactions"] not in ("1","","-"):
             stats["aggregated_trade"]+=1;continue
+        for k in ("TradingDateTime","PublicationDateTime","MifidQuantity","MifidNotionalAmount","MifidPrice"):
+            formats[k+":"+re.sub(r"\d","#",row[k])[:60]]+=1
         try:
             t=stamp(row["TradingDateTime"]);pub=stamp(row["PublicationDateTime"])
+        except (ValueError,TypeError):
+            stats["invalid_timestamp"]+=1;continue
+        try:
             if not t<=pub<=asof or asof-pub<timedelta(minutes=15) or t.date().isoformat()!=expected:
                 stats["wrong_session_or_publication"]+=1;continue
-            p=dec(row["MifidPrice"]);qty=dec(row["MifidQuantity"])
+            p=dec(row["MifidPrice"])
+            # Bonds can report nominal in the notional amount rather than quantity.
+            quantity=row["MifidQuantity"].strip()
+            qty=dec(quantity if quantity not in ("","-") else row["MifidNotionalAmount"])
             if not 0<p<=200 or qty<=0:raise ValueError("Price or quantity")
-            key=(row["Venue"],row["TradeUniqueIdentifier"])
-            if not key[1]:raise ValueError("Missing id")
+            key=(s,expected,row["Venue"],row["TradeUniqueIdentifier"])
+            if not key[-1] or key[-1]=="-":raise ValueError("Missing id")
             item={"isin":s,"kind":candidates[s]["kind"],"price":str(p),"trade_at":utc(t.isoformat()),
                   "publication_at":utc(pub.isoformat()),"venue":"MOTX","session":expected,
                   "basis":"DELAYED_LAST_TRADE_UNQUALIFIED","currency":"EUR","state":"REFERENCE_ONLY"}
@@ -62,7 +74,7 @@ def parse(raw,catalog,asof,expected):
         except (ValueError,TypeError,KeyError):stats["invalid_trade"]+=1
     for s in blocked:last.pop(s,None)
     return list(last.values()),{"counts":dict(stats),"flag_counts":{k:dict(v) for k,v in flags.items()},
-        "quarantined_isins":len(blocked),"coverage":dict(Counter(r["kind"] for r in last.values())),
+        "format_counts":dict(formats),"quarantined_isins":len(blocked),"coverage":dict(Counter(r["kind"] for r in last.values())),
         "catalog_size":len(candidates),"source_sha256":digest(raw)}
 
 def run(store,expected):
