@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 10538606dd390586c4719ece63ba16eeea3de549
+          ref: 5bbc0c0696b41766e0223b747e46ec59931e2d0b
           path: hub
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -67,6 +67,12 @@ jobs:
           sparse-checkout-cone-mode: false
       - uses: actions/checkout@v4
         with:
+          ref: c8dde68035752a4e0664fd7d2c71485c73b9bdd4
+          path: pac_seed
+          persist-credentials: false
+          sparse-checkout: atlas_etf_pac
+      - uses: actions/checkout@v4
+        with:
           ref: atlas-datahub-shadow-live
           path: output
       - uses: actions/setup-python@v5
@@ -76,12 +82,19 @@ jobs:
       - name: Test shadow comparison guardrails
         env:
           PYTHONPATH: hub
-        run: python -m unittest discover -s hub/atlas_datahub/tests -p test_parallel.py -v
+        run: |
+          python -m unittest atlas_datahub.tests.test_parallel atlas_datahub.tests.test_data_quality atlas_datahub.tests.test_pac_pair -v
       - name: Acquire native quotes and compare frozen legacy holdings
         env:
           PYTHONPATH: hub:original/strict_shadow/live_v4:original/strict_shadow/v4_exact_source
         run: python -m atlas_datahub.parallel --root . --out output/datahub_shadow --db "$RUNNER_TEMP/atlas-shadow.db"
-      - name: Persist aggregate audit only (no raw market data or financial orders)
+      - name: Run independent prospective PAC ledger pilot
+        if: always()
+        env:
+          PYTHONPATH: hub
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python -m atlas_datahub.pac_pair --seed pac_seed --legacy pac --out output/datahub_shadow/pairs/etf_pac
+      - name: Persist aggregate audit and isolated PAPER ledger only (no raw market histories)
         if: always()
         working-directory: output
         run: |
