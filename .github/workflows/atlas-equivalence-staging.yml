@@ -1,0 +1,91 @@
+name: Atlas — four-engine equivalence staging qualification
+on:
+  push:
+    branches: ['research/atlas-live-backtest-equivalence']
+    paths: ['.github/workflows/atlas-equivalence-staging.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pac:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: cad42b38538ee54223099844908daad108c1d4cc
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'numpy==1.26.4' 'pandas==2.2.3' 'exchange-calendars==4.13.1'
+      - run: python -m unittest discover -s candidate/atlas_etf_pac/tests -v
+      - name: Replay candidate on identical inputs
+        run: |
+          mkdir -p candidate/equivalence_audit
+          cp audit/equivalence_audit/pac_matched.py candidate/equivalence_audit/
+          python candidate/equivalence_audit/pac_matched.py
+          python - <<'PY'
+          import json
+          b=json.load(open('audit/equivalence_audit/pac_matched.json'))
+          c=json.load(open('candidate/equivalence_audit/pac_matched.json'))
+          for old,new in zip(b['windows'],c['windows']):
+              assert old['historical']==new['historical'], 'Historical control changed'
+              assert new['signal_mismatches']==0
+              print(json.dumps({'start':new['live']['start'],'historical':new['historical'],'before':old['live'],'candidate':new['live']}))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pac-candidate-matched
+          path: candidate/equivalence_audit/pac_matched.json
+          retention-days: 7
+  confidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6a23515ebff8c43fd357f08ed973290f4a45c0b4
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r strict_shadow/v4_exact_source/requirements-live.txt
+      - name: Test frozen simulator and migration guardrails
+        env:
+          PYTHONPATH: strict_shadow/v4_exact_source
+        run: python -m unittest discover -s strict_shadow/v4_exact_source/live_tests -v
+  top5:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ddb05f000edee0083e31d6e4c47b0024432ab575
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: b750ff41af3c042a6b3c28c0354819c10ecfa25d
+          path: confidence_source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r confidence_source/strict_shadow/v4_exact_source/requirements-live.txt
+      - run: python -m unittest discover -s challenger_top5 -p 'test_*.py' -v
+  alpha:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6f32c8c6a03c1698f95668667bfda5b59ff8da2d
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r research/global_predictive_alpha_v2/live-requirements.txt
+      - run: python -m unittest discover -s research/global_predictive_alpha_v2/tests -v
