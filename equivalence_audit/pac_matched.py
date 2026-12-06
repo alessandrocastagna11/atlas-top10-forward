@@ -75,6 +75,8 @@ def run_window(days,E,B,macro,rf,cfg0,hcfg0,variant):
     if variant=='zero_rf':return metric(hnav,hr['orders_total'],10000,hr['total_contributions_eur']-10000)
     stress=live.CausalStress(cfg,macro)
     traced=trace_original_signal(eq,cfg,stress)
+    from pac_historical_accounting import audit as accounting_audit
+    exact_accounting=accounting_audit(h,histrows,traced,signal.replay_strategy(eq,cfg,stress).events,hnav)
     calendar=CommonCalendar(days)
     state=live.seed(cfg)
     # Synchronize invested starting state, not the different real launch dates.
@@ -109,7 +111,7 @@ def run_window(days,E,B,macro,rf,cfg0,hcfg0,variant):
     live_result.update(fees=sum(x['fee_eur'] for x in state['orders']),tax=sum(x['tax_proxy_eur'] for x in state['orders']),stamp=state['stamp_accrued_eur'],blocked_actions=len(state['blocked_actions']))
     back=metric(hnav,hr['orders_total'],10000,hr['total_contributions_eur']-10000)
     back.update(fees=hr['fixed_fees_eur'],tax=hr['realized_taxes_eur'],stamp=hr['stamp_proxy_eur'])
-    return {'historical':back,'live':live_result,'signal_mismatches':len(differences),'first_signal_differences':differences[:10],
+    return {'historical':back,'live':live_result,'historical_accounting_candidate':exact_accounting,'signal_mismatches':len(differences),'first_signal_differences':differences[:10],
             'max_daily_nav_difference_eur':max(abs(a['nav_eur']-b['nav_eur']) for a,b in zip(hnav,state['nav']))}
 
 def main():

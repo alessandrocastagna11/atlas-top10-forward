@@ -1,0 +1,38 @@
+name: Atlas PAC historical accounting reconstruction
+on:
+  push:
+    branches: [research/atlas-dec07-pac-accounting]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install numpy==1.26.4 pandas==2.2.3 exchange-calendars==4.13.1
+      - name: Replay original signals and separate persistent accounting step
+        run: python equivalence_audit/pac_matched.py
+      - name: Validate daily accounting and exact order parity, not live release
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path('equivalence_audit/pac_matched.json').read_text())
+          assert len(r['windows'])==4
+          for w in r['windows']:
+              a=w['historical_accounting_candidate']
+              print(json.dumps({'start':w['historical']['start'],**a}),flush=True)
+              assert a['order_mismatches']==0 and a['daily_field_mismatches']==0 and a['release_authorized'] is False
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pac-historical-accounting-audit
+          path: equivalence_audit/pac_matched.json
+          retention-days: 7
