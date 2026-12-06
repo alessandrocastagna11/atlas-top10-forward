@@ -849,6 +849,15 @@ def main(now=None):
                     'error':type(exc).__name__,'score':None}
     report['macro_separated_shadow']=diagnostic
     audit['macro_separated_shadow']=diagnostic
+    # Archive exact macro inputs with actual capture time, never backdate.
+    try:
+        from macro_pit import capture
+        pit=capture(v23.CACHE/'macro_pit',feeds['macro'],feeds['session'],
+                    dt.datetime.now(dt.timezone.utc),ORIGINAL_LIVE_SHA) if feeds and feeds['macro'] is not None else {'status':'UNAVAILABLE'}
+    except Exception as exc:
+        pit={'status':'ARCHIVE_FAILED','error_type':type(exc).__name__}
+    report['macro_pit_archive']=pit
+    audit['macro_pit_archive']=pit
     save(AUDIT,audit)
     save(REPORT,report)
     print(json.dumps({'status':status,'model':report['model'],'nav_eur':report['nav_eur'],
