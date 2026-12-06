@@ -62,7 +62,7 @@ def join(catalog,feed,settings,observed_at):
         except ValueError:exclusions["unsupported_cashflow_model"]+=1;continue
         candidates.append(candidate)
     # Caller cannot override the candidate list or the explicit shadow restriction.
-    allowed={"capital","settlement","horizon","quote_session","fee_per_order","max_titles","reinvest_pct","cash_pct","max_cost_fraction","buckets","objective"}
+    allowed={"capital","settlement","horizon","quote_session","fee_per_order","max_titles","reinvest_pct","cash_pct","max_cost_fraction","max_cost_fraction_by_isin","long_term_after","max_long_term_fraction","buckets","objective"}
     if set(settings)-allowed:raise ValueError("Unknown scenario parameters")
     return dict(settings,allow_indicative_shadow=True,candidates=candidates),dict(exclusions)
 
@@ -95,7 +95,9 @@ def run(store,settings,catalog_key,feed_key):
     if result["status"]=="OPTIMAL_IN_PER_LOT_MODEL_REPRICED":
         summary.update(selected_count=len(result["selected"]),remaining_cash=result["remaining_cash"],
             outlay=result["outlay"],terminal_net=result["terminal_net"],annualized_terminal_pct=result["annualized_terminal_pct"],
-            annual_calendar=result["annual_calendar"])
+            annual_calendar=result["annual_calendar"],allocation_limits=result["allocation_limits"],
+            long_term_outlay=result["long_term_outlay"],long_term_capital_fraction=result["long_term_capital_fraction"],
+            max_selected_capital_fraction=result["max_selected_capital_fraction"])
     return summary,payload
 
 def main():

@@ -325,6 +325,9 @@ jobs:
               keys={k:con.execute("SELECT digest FROM bond_snapshots WHERE kind=? ORDER BY observed_at DESC LIMIT 1",(k,)).fetchone()[0] for k in ("OFFICIAL_CIRCULATION","EURONEXT_MOT_DIAGNOSTIC")}
           base={"capital":80000,"settlement":"2026-12-08","quote_session":"2026-12-04","horizon":"2036-12-08","fee_per_order":5,"max_titles":8,"cash_pct":2,"reinvest_pct":2}
           modes={"maximum_terminal":{},"ladder":{"max_cost_fraction":0.25,"buckets":[{"through":f"{y}-12-08","min_nominal":5000} for y in (2028,2030,2032,2034,2036)]}}
+          modes.update({"long_term_only":{"long_term_after":"2033-12-08","max_long_term_fraction":0.4},
+                        "isin_only":{"max_cost_fraction":0.2},
+                        "combined_caps":{"max_cost_fraction":0.2,"long_term_after":"2033-12-08","max_long_term_fraction":0.4}})
           for mode,extra in modes.items():
               result,_=run(s,dict(base,**extra),keys["OFFICIAL_CIRCULATION"],keys["EURONEXT_MOT_DIAGNOSTIC"])
               print(json.dumps({"scenario":mode,**result},sort_keys=True))

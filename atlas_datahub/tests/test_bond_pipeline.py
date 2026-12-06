@@ -34,3 +34,10 @@ class PipelineTests(unittest.TestCase):
         with TemporaryDirectory() as work:
             st=BondStore(Path(work)/"db");ck=st.save("OFFICIAL_CIRCULATION",c);fk=st.save("EURONEXT_MOT_DIAGNOSTIC",dict(f,catalog_sha256="wrong"))
             with self.assertRaises(ValueError):run(st,s,ck,fk)
+
+    def test_user_limits_pass_through(self):
+        c,f,s=fixture();s.update(max_cost_fraction=.2,max_cost_fraction_by_isin={"IT0005416570":.1},
+            long_term_after="2027-01-01",max_long_term_fraction=.3)
+        p,_=join(c,f,s,"2026-12-06T12:00:00+00:00")
+        self.assertEqual(p["max_long_term_fraction"],.3)
+        self.assertEqual(p["max_cost_fraction_by_isin"],{"IT0005416570":.1})
