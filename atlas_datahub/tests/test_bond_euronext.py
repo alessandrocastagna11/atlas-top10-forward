@@ -29,3 +29,14 @@ class EuronextTests(unittest.TestCase):
     def test_compact_timestamp(self):
         rows,_=self.parse(self.row(TradingDateTime="20261204-15:00:00.123456789Z"))
         self.assertEqual(len(rows),1)
+
+    def test_earlier_simultaneous_trades_do_not_block_later_price(self):
+        rows,_=self.parse(self.row(),self.row(TradeUniqueIdentifier="y",MifidPrice="99"),self.row(TradeUniqueIdentifier="z",TradingDateTime="2026-12-04T15:00:01Z",PublicationDateTime="2026-12-04T15:00:02Z",MifidPrice="98"))
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]["price"],"98")
+    def test_latest_simultaneous_price_ambiguity(self):
+        rows,_=self.parse(self.row(),self.row(TradeUniqueIdentifier="y",MifidPrice="99"))
+        self.assertEqual(rows,[])
+    def test_conflicting_id_stays_quarantined(self):
+        rows,_=self.parse(self.row(),self.row(MifidPrice="99"),self.row(TradeUniqueIdentifier="z",TradingDateTime="2026-12-04T15:00:01Z",PublicationDateTime="2026-12-04T15:00:02Z"))
+        self.assertEqual(rows,[])

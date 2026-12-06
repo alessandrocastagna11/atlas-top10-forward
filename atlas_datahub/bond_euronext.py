@@ -26,7 +26,7 @@ def parse(raw,catalog,asof,expected):
     reader=csv.DictReader(text)
     if reader.fieldnames!=HEADER:raise ValueError("Header drift")
     candidates={x["isin"]:x for x in catalog}
-    seen={};blocked=set();last={};stats=Counter();formats=Counter();flags={k:Counter() for k in ("Venue","MifidPriceNotation","MifidCurrency","NotionalCurrency","MmtModificationIndicator","MmtNegotiationIndicator","MissingPrice","MmtContributionToPrice","MmtContingentTransactionIndicator")}
+    seen={};blocked=set();latest_ties=set();last={};stats=Counter();formats=Counter();flags={k:Counter() for k in ("Venue","MifidPriceNotation","MifidCurrency","NotionalCurrency","MmtModificationIndicator","MmtNegotiationIndicator","MissingPrice","MmtContributionToPrice","MmtContingentTransactionIndicator")}
     for row in reader:
         stats["rows"]+=1
         if None in row or any(v is None for v in row.values()):raise ValueError("Row width drift")
@@ -65,16 +65,22 @@ def parse(raw,catalog,asof,expected):
             item={"isin":s,"kind":candidates[s]["kind"],"price":str(p),"trade_at":utc(t.isoformat()),
                   "publication_at":utc(pub.isoformat()),"venue":"MOTX","session":expected,
                   "basis":"DELAYED_LAST_TRADE_UNQUALIFIED","currency":"EUR","state":"REFERENCE_ONLY"}
-            if key in seen and seen[key]!=item:
-                blocked.update((s,seen[key]["isin"]))
-            seen[key]=item
-            if s not in last or item["trade_at"]>last[s]["trade_at"]:last[s]=item
-            elif item["trade_at"]==last[s]["trade_at"] and item["price"]!=last[s]["price"]:blocked.add(s)
+            # Keep genuine conflicting IDs quarantined. Different IDs at the same
+            # timestamp are valid distinct trades; only ambiguity at the latest
+            # timestamp prevents identifying a unique last price.
+            fingerprint=(item,str(qty))
+            if key in seen and seen[key]!=fingerprint:
+                blocked.add(s);stats["conflicting_trade_id"]+=1
+            seen[key]=fingerprint
+            if s not in last or item["trade_at"]>last[s]["trade_at"]:
+                last[s]=item;latest_ties.discard(s)
+            elif item["trade_at"]==last[s]["trade_at"] and dec(item["price"])!=dec(last[s]["price"]):
+                latest_ties.add(s);stats["simultaneous_price_difference"]+=1
             stats["accepted_rows"]+=1
         except (ValueError,TypeError,KeyError):stats["invalid_trade"]+=1
-    for s in blocked:last.pop(s,None)
+    for s in blocked|latest_ties:last.pop(s,None)
     return list(last.values()),{"counts":dict(stats),"flag_counts":{k:dict(v) for k,v in flags.items()},
-        "format_counts":dict(formats),"quarantined_isins":len(blocked),"coverage":dict(Counter(r["kind"] for r in last.values())),
+        "format_counts":dict(formats),"quarantined_isins":len(blocked|latest_ties),"id_or_correction_quarantine":len(blocked),"latest_timestamp_ambiguity":len(latest_ties),"coverage":dict(Counter(r["kind"] for r in last.values())),
         "catalog_size":len(candidates),"source_sha256":digest(raw)}
 
 def run(store,expected):
