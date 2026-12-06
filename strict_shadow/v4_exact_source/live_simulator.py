@@ -39,12 +39,23 @@ def simulate_tax_aware(
     target_weight_builder: Optional[Callable] = None,
     liquidate_on_final_session: bool = False,
     weekly_core_entries: bool = False,
+    # Confidence-only prospective replay: preserve the historical cadence
+    # across a cash-only migration instead of forcing an extra first trade.
+    seed_cash_session: bool = False,
+    prior_weekly_decisions: int = 0,
+    minimum_normal_order_eur: float = 0.0,
 ) -> TaxAwareResult:
     if not 0.0 <= cash_reserve_fraction < 1.0:
         raise ValueError("cash_reserve_fraction must be in [0, 1)")
     index = features.close_eur.index
     sim_index = index[index >= pd.Timestamp(test_start)]
     execution_map = v1._weekly_execution_map(index, pd.Timestamp(test_start))
+    if prior_weekly_decisions < 0 or minimum_normal_order_eur < 0:
+        raise ValueError("Invalid migration execution controls")
+    if seed_cash_session:
+        if not len(sim_index) or sim_index[0] != pd.Timestamp(test_start):
+            raise ValueError("Seed must be an actual market session")
+        execution_map.pop(sim_index[0], None)
     close_values = raw_market.close_eur.ffill(limit=5)
     open_values = raw_market.open_eur
     rank = score.where(eligible & membership).rank(axis=1, ascending=False, method="min")
@@ -71,7 +82,7 @@ def simulate_tax_aware(
     total_fees = total_slippage = total_interest = total_traded = 0.0
     capital_tax = foreign_dividend_tax = italian_dividend_tax = 0.0
     interest_tax = stamp_duty = gross_dividends = gross_interest = 0.0
-    decision_count = 0
+    decision_count = prior_weekly_decisions
     policy = execution_policy or ExecutionPolicy()
     last_weekly_execution_month: Optional[pd.Period] = None
     loss_ledger = LossLedger(tax_config.loss_carry_years)
@@ -275,7 +286,7 @@ def simulate_tax_aware(
         fee = cfg.fixed_fee_eur
         reserve = cash_reserve_fraction * max(0.0, nav_at(date, open_values))
         budget = min(requested_value + fee, max(0.0, cash - reserve))
-        if budget <= fee + 1.0:
+        if budget <= fee + 1.0 or budget + 1e-8 < minimum_normal_order_eur:
             return
         bps = slip_bps(date, ticker)
         execution_price = reference_price * (1.0 + bps / 10_000.0)
@@ -536,6 +547,8 @@ def simulate_tax_aware(
                     policy.core_risk_band_weight * nav_open,
                 )
             )
+            # Do not constrain full exits or defensive risk reductions; the
+            # additional normal-order floor applies only to purchases.
             sleeve_threshold = max(
                 policy.sleeve_minimum_eur,
                 policy.sleeve_band_weight * nav_open,
