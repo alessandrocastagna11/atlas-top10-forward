@@ -95,26 +95,25 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 7150c028f6c4256fcf9eaf5fa26a9408ef2baabe
+          ref: atlas-etf-pac-paper
           path: pac
           persist-credentials: false
-          sparse-checkout: atlas_etf_pac/v23_original
+          sparse-checkout: atlas_etf_pac/live_cache/macro_pit
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Observe original PAC macro sources independently
-        env:
-          PYTHONPATH: pac/atlas_etf_pac/v23_original
+      - name: Import persistent macro snapshots into isolated DataHub store
         run: |
-          python -m atlas_datahub --db "$RUNNER_TEMP/pac-shadow.db" capture-pac-macro --session 2026-12-04 --config pac/atlas_etf_pac/v23_original/live_config.json > "$RUNNER_TEMP/pac-status.json"
+          python -m atlas_datahub --db "$RUNNER_TEMP/pac-shadow.db" import-pac-macro-archive --archive pac/atlas_etf_pac/live_cache/macro_pit --as-of "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)" > "$RUNNER_TEMP/pac-status.json"
           python - <<'PY'
           import json, os
           from pathlib import Path
           status = json.loads((Path(os.environ['RUNNER_TEMP']) / 'pac-status.json').read_text())
-          assert status['state'] == 'EXECUTION_BLOCKED'
-          print(status['macro_state'], status['required_month'], status['component_coverage'])
-          for name, result in status['sources'].items():
-              print(name, result['status'], result.get('latest_eligible_month'), result.get('error_type'))
+          assert status, 'No persisted PAC macro snapshots available'
+          assert all(x['state'] == 'EXECUTION_BLOCKED' and x['historical_pit_certified'] is False for x in status)
+          assert all(len(x['observations']) == 5 for x in status)
+          print('Imported snapshots:', len(status))
+          print('Latest macro archive:', status[-1]['archive_sha256'], status[-1]['macro_state'])
           PY
   provider-qualification:
     if: github.ref == 'refs/heads/research/atlas-datahub-v2' && (github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip provider probe]'))
