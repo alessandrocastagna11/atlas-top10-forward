@@ -18,7 +18,7 @@ UTC=dt.timezone.utc
 SUFFIX={'.T':'XTKS','.HK':'XHKG','.KS':'XKRX','.TW':'XTAI','.L':'XLON',
  '.SW':'XSWX','.TO':'XTSE','.AS':'XAMS','.PA':'XPAR','.DE':'XETR',
  '.AX':'XASX','.MI':'XMIL','.MC':'XMAD','.SI':'XSES',
- '.OL':'XOSL','.CO':'XCSE','.HE':'XHEL','.SR':'XSAU'}
+ '.OL':'XOSL','.CO':'XCSE','.HE':'XHEL','.SR':'XSAU','.NS':'XNSE'}
 US_EXCHANGES={'NYQ':'XNYS','NMS':'XNAS','NGM':'XNAS','NCM':'XNAS','ASE':'XNYS','PCX':'XNYS','BTS':'XNYS'}
 
 def due(now):
@@ -54,7 +54,7 @@ def build_plan(frames,target,cal,sessions):
                    'timezone':market.zone,'currency':currency,'unit':currency,'session':target}
             continue
         mic=US_EXCHANGES.get(exchange) if venue=='USA' else SUFFIX.get(venue)
-        if not mic:unsupported[s]='CALENDAR_UNVERIFIED';continue
+        if not mic or (mic=='XNSE' and exchange!='NSI'):unsupported[s]='CALENDAR_UNVERIFIED';continue
         listing={'ticker':ticker,'exchange':exchange,'mic':mic,'timezone':market.zone,
                  'currency':currency,'unit':'GBp' if scale==.01 else currency}
         # Different exchange holidays use the last actual local session <= US target.

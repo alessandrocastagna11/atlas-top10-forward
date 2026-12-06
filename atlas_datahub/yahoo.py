@@ -8,6 +8,20 @@ from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
 
+def select_daily_bar(sessions, timestamps, fields, adj, target):
+    """Deduplicate only economically identical bars, never pick a conflicting close."""
+    eligible=[i for i,d in enumerate(sessions) if d<=target]
+    if not eligible:return None
+    day=max(sessions[i] for i in eligible)
+    indexes=[i for i in eligible if sessions[i]==day]
+    def signature(i):
+        return tuple((fields.get(k) or [])[i] if i<len(fields.get(k) or []) else None
+                     for k in ('open','high','low','close','volume'))+(adj[i] if i<len(adj) else None,)
+    if len(indexes)>1 and any(signature(i)!=signature(indexes[0]) for i in indexes[1:]):
+        raise ValueError("Duplicate Yahoo session")
+    return day,min(indexes,key=lambda i:timestamps[i]),len(indexes)
+
+
 class Yahoo:
     name = "yahoo"
 
@@ -71,15 +85,13 @@ class Yahoo:
         unit = "GBp" if scale == 0.01 else currency
         timestamps = series.get("timestamp") or []
         sessions = [datetime.fromtimestamp(ts, timezone.utc).astimezone(zone).date() for ts in timestamps]
-        if sessions.count(target)>1:
-            raise ValueError("Duplicate Yahoo session")
-        eligible = [(day, index) for index, day in enumerate(sessions) if day <= target]
-        if not eligible:
-            return None
-        session, index = max(eligible)
         indicators = series["indicators"]
         fields = indicators["quote"][0]
         adj = (indicators.get("adjclose") or [{}])[0].get("adjclose") or []
+        selected=select_daily_bar(sessions,timestamps,fields,adj,target)
+        if selected is None:return None
+        session,index,duplicates=selected
+        if duplicates>1:self.diagnostics[request.instrument]="IDENTICAL_DAILY_BARS_COLLAPSED"
         raw_close = fields["close"][index]
         if raw_close is None:
             return None
@@ -102,6 +114,7 @@ class Yahoo:
             "bar_at": datetime.fromtimestamp(timestamps[index], timezone.utc).isoformat(),
             "source_sha256": sha256(payload).hexdigest(),
             "corporate_actions_reported": actions,
+            "identical_daily_bars": duplicates,
             **{name: fields[name][index] for name in ("open", "high", "low", "volume")
                if fields.get(name) and index < len(fields[name])},
         }
