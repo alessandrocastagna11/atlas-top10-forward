@@ -119,7 +119,7 @@ jobs:
   provider-qualification:
     if: github.ref == 'refs/heads/research/atlas-datahub-v2'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -129,7 +129,9 @@ jobs:
           ref: 5e3bd001b655b2269c3d73a9e000c12c05cb7126
           path: reference
           persist-credentials: false
-          sparse-checkout: strict_shadow/v4_exact_source/forward
+          sparse-checkout: |
+            strict_shadow/v4_exact_source/forward
+            strict_shadow/live_v4/dataset/universe
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -142,7 +144,7 @@ jobs:
           INSIGHTS_API_KEY: ${{ secrets.INSIGHTS_API_KEY }}
           INSIGHTSENTRY_API_KEY: ${{ secrets.INSIGHTSENTRY_API_KEY }}
         run: |
-          python -m atlas_datahub.provider_probe reference/strict_shadow/v4_exact_source/forward > "$RUNNER_TEMP/provider-probe.json"
+          python -m atlas_datahub.extended_probe reference/strict_shadow/v4_exact_source/forward reference/strict_shadow/live_v4/dataset/universe/global750_cap_candidates_latest.csv > "$RUNNER_TEMP/provider-probe.json"
           cat "$RUNNER_TEMP/provider-probe.json"
           echo '### Provider qualification (diagnostic only)' >> "$GITHUB_STEP_SUMMARY"
           echo 'No decisions, no price publication, no broker endpoints.' >> "$GITHUB_STEP_SUMMARY"
@@ -150,6 +152,41 @@ jobs:
           import json, os
           from pathlib import Path
           data = json.loads((Path(os.environ['RUNNER_TEMP']) / 'provider-probe.json').read_text())
-          for name, result in data['providers'].items():
-              print('-', name, result.get('status'), result.get('counts', {}))
+          for row in data['us']:
+              print('-', row['session'], row['status'], row.get('active',{}).get('counts',{}))
+          print('International:', data['international'].get('counts',{}))
           PY
+  scheduler-persistence:
+    if: github.ref == 'refs/heads/research/atlas-datahub-v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 5e3bd001b655b2269c3d73a9e000c12c05cb7126
+          path: legacy
+          persist-credentials: false
+          sparse-checkout: strict_shadow/live_v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pandas==2.2.3 numpy==2.2.6 exchange-calendars==4.13.1
+      - name: Test real calendar plan and persistent restore without network
+        run: |
+          python -m unittest atlas_datahub.tests.test_scheduler -v
+          cat > "$RUNNER_TEMP/scheduler-plan.json" <<'JSON'
+          {"listings":{"IBM":{"ticker":"IBM","mic":"XNYS","exchange":"NYQ","timezone":"America/New_York","currency":"USD","unit":"USD"},"7203.T":{"ticker":"7203.T","mic":"XTKS","exchange":"JPX","timezone":"Asia/Tokyo","currency":"JPY","unit":"JPY"},"TCS.NS":{"ticker":"TCS.NS","mic":"XNSE","timezone":"Asia/Kolkata","currency":"INR","unit":"INR"}}}
+          JSON
+          python -m atlas_datahub.scheduler --db "$RUNNER_TEMP/schedule.db" --plan "$RUNNER_TEMP/scheduler-plan.json" --start 2026-12-03 --end 2026-12-06 --plan-only --backup "$RUNNER_TEMP/restored.db"
+          python -m atlas_datahub.scheduler --db "$RUNNER_TEMP/restored.db" --plan "$RUNNER_TEMP/scheduler-plan.json" --start 2026-12-03 --end 2026-12-06 --plan-only
+      - name: Observe actual native queue for IBM historical close
+        continue-on-error: true
+        env:
+          PYTHONPATH: legacy/strict_shadow/live_v4
+        run: |
+          echo '{"listings":{"IBM":{"ticker":"IBM","mic":"XNYS","exchange":"NYQ","timezone":"America/New_York","currency":"USD","unit":"USD"}}}' > "$RUNNER_TEMP/ibm-plan.json"
+          python -m atlas_datahub.scheduler --db "$RUNNER_TEMP/ibm.db" --plan "$RUNNER_TEMP/ibm-plan.json" --start 2025-11-28 --end 2025-11-28 --cap 1
+          python -m atlas_datahub.scheduler --db "$RUNNER_TEMP/ibm.db" --plan "$RUNNER_TEMP/ibm-plan.json" --start 2025-11-28 --end 2025-11-28 --cap 1

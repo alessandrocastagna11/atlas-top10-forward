@@ -162,13 +162,15 @@ def alpaca(symbols, day, q, key, secret, get=fetch):
             out[ticker] = str(exc) if isinstance(exc, ProbeError) else "INVALID_SCHEMA"
     return summarize(out, requests, "SIP_RAW_DAILY_DIAGNOSTIC")
 
-def insights(expected, unknown, q, token, get=fetch, pause=time.sleep):
-    targets = {s: v for s, v in INSIGHTS.items() if s in expected or s in unknown}
+def insights(expected, unknown, q, token, get=fetch, pause=time.sleep, *, mapping=None, cap=10):
+    if not 1 <= cap <= 20:
+        raise ValueError('Invalid diagnostic request cap')
+    targets = {s: v for s, v in (mapping or INSIGHTS).items() if s in expected or s in unknown}
     if not token:
         return {"status": "NOT_CONFIGURED", "requested": len(targets), "requests": 0}
     out, requests = {}, 0
     for ticker, (code, currency, tz) in targets.items():
-        if requests >= 10:
+        if requests >= cap:
             out[ticker] = "BUDGET_EXHAUSTED"
             continue
         if requests:
