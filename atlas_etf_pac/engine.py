@@ -536,7 +536,7 @@ def trade(st,cfg,sleeve,side,kind,price,session,decision_session,reason):
     b=st['balances'][sleeve];px=num(price)
     if side=='BUY':
         cash=float(b['cash_eur'])
-        fee=0 if kind=='PAC_ORDER' else cfg['strategy_fixed_fee_eur']
+        fee=cfg['pac_fixed_fee_eur'] if kind=='PAC_ORDER' else cfg['strategy_fixed_fee_eur']
         if cash<=max(MIN_CASH,fee):return None
         gross=(cash-fee)/(1+cfg['slippage_each_side'])
         units=gross/px
@@ -575,18 +575,20 @@ def plan(st,cfg,sig,defensive):
     def add(sl,action,why,kind='STRATEGIC'):
         acts.append({'sleeve':sl,'side':action,'reason':why,'kind':kind})
     if not core:
-        if b['CORE']['units']>1e-12:add('CORE','SELL','V23_CORE_EXIT')
-        if defensive['recommendation']=='BOND' and b['BOND']['units']<1e-12:
-            add('BOND','BUY','V23_DEFENSIVE_MOM126')
-        elif b['BOND']['units']>1e-12 and defensive['recommendation']=='CASH':
-            add('BOND','SELL','V23_DEFENSIVE_CASH')
+        # The frozen Simulator selects the defensive asset at CORE EXIT only.
+        # A later momentum change or contribution while CORE is out must not
+        # initiate a new defensive rotation. Keep the existing defensive lot.
+        if b['CORE']['units']>1e-12:
+            add('CORE','SELL','V23_CORE_EXIT')
+            if defensive['recommendation']=='BOND' and b['BOND']['units']<1e-12:
+                add('BOND','BUY','V23_DEFENSIVE_MOM126')
     else:
         if b['BOND']['units']>1e-12:add('BOND','SELL','V23_CORE_REENTRY')
-        if b['CORE']['cash_eur']+b['BOND']['cash_eur']>MIN_CASH or b['CORE']['units']<1e-12:
+        if b['CORE']['cash_eur']+b['BOND']['cash_eur']>MIN_CASH or b['BOND']['units']>1e-12:
             add('CORE','BUY','V23_CORE_IN')
     if not sat:
         if b['SATELLITE']['units']>1e-12:add('SATELLITE','SELL','V23_SATELLITE_EXIT')
-    elif b['SATELLITE']['cash_eur']>MIN_CASH or b['SATELLITE']['units']<1e-12:
+    elif b['SATELLITE']['cash_eur']>MIN_CASH:
         add('SATELLITE','BUY','V23_SATELLITE_IN')
     # No phantom transactions for sleeves which hold zero capital.
     return acts
