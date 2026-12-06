@@ -25,13 +25,19 @@ jobs:
           path: reference
           persist-credentials: false
           sparse-checkout: strict_shadow/v4_exact_source/forward
+      - uses: actions/checkout@v4
+        with:
+          ref: ddb05f000edee0083e31d6e4c47b0024432ab575
+          path: top5_code
+          persist-credentials: false
+          sparse-checkout: challenger_top5
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install -r conf_code/strict_shadow/v4_exact_source/requirements-live.txt
       - name: Compare exact frozen events to independently fetched provider data
         env:
-          PYTHONPATH: hub:conf_code/strict_shadow/v4_exact_source
+          PYTHONPATH: hub:conf_code/strict_shadow/v4_exact_source:top5_code/challenger_top5
         run: |
           python - <<'PY'
           import datetime as dt, json
