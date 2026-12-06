@@ -4,6 +4,7 @@ Yahoo adapter, without invoking or waiting for the financial model.
 """
 import argparse,asyncio,datetime as dt,hashlib,json,math,os
 from pathlib import Path
+from zoneinfo import ZoneInfo
 from collections import Counter
 import pandas as pd
 import exchange_calendars as xc
@@ -22,7 +23,7 @@ US_EXCHANGES={'NYQ':'XNYS','NMS':'XNAS','NGM':'XNAS','NCM':'XNAS','ASE':'XNYS','
 
 def due(now):
     cal=xc.get_calendar('XNYS')
-    day=cal.date_to_session(now.astimezone(dt.timezone.utc).date(),direction='previous')
+    day=cal.date_to_session(now.astimezone(ZoneInfo('America/New_York')).date(),direction='previous')
     if now<cal.session_close(day).to_pydatetime()+dt.timedelta(minutes=90):
         day=cal.previous_session(day)
     return day.date().isoformat()
@@ -146,6 +147,34 @@ def same_holdings_nav(cash,holdings,session,rows,fx,legacy_nav,base):
             'mode':'SAME_HOLDINGS_REVALUATION_ONLY','independent_orders':None,
             'financial_parity':'NOT_TESTED'}
 
+def top5_holdings(state,status):
+    source=status.get('source') or {}
+    dates=source.get('ticker_price_dates') or {}
+    mapping=source.get('ticker_to_market_symbol') or {}
+    return [{'symbol':mapping.get(s,s.removeprefix('G::')),'quantity':x['shares'],
+             'session':dates[s]} for s,x in state['positions'].items()]
+
+def alpha_fx_bridge(state,rows,session,shadow):
+    # For positions still marked at an actual entry-day fill, independently
+    # compare the native close using the exact FX conversion stored in the ledger.
+    # This explains differences without changing the execution/accounting policy.
+    if shadow is None:return None
+    total=state['cash_eur']
+    for symbol,h in state['positions'].items():
+        candidates=[o for o in state['orders'] if o['symbol']==symbol and
+            o['side']=='BUY' and o['local_session']==h['mark_session']]
+        row=rows.get(symbol)
+        if len(candidates)!=1 or not row or row['session']!=h['mark_session']:
+            return None
+        order=candidates[0];rate=order['currency_per_eur'];q=order['quote']
+        if not math.isclose(order['quantity'],h['quantity'],rel_tol=1e-10):return None
+        if not math.isclose(q['native_close']*q['unit_scale']/rate,h['mark_eur'],rel_tol=1e-8):return None
+        if row['currency']!=h['currency']:return None
+        total+=h['quantity']*row['raw_close']*(.01 if row['unit']=='GBp' else 1.)/rate
+    legacy=state['cash_eur']+sum(x['quantity']*x['mark_eur'] for x in state['positions'].values())
+    return {'same_recorded_fx_nav_eur':total,'native_close_delta_eur':total-legacy,
+            'fx_basis_delta_eur':shadow-total,'interpretation':'ENTRY_DAY_RECORDED_FX_BRIDGE_NOT_REACCOUNTING'}
+
 def portfolio_rows(root,session,rows,fx):
     result={}
     specs=[('confidence70','original/strict_shadow/v4_exact_source/forward/portfolio.json',None),
@@ -164,8 +193,9 @@ def portfolio_rows(root,session,rows,fx):
     try:
         a=read(root/'top5/challenger_top5/state.json')
         if a['valuation_session']!=session:raise ValueError('DIFFERENT_SESSION')
-        # Refuse unknown held-position schema rather than invent price dates.
-        h=[{'symbol':x.get('market_symbol',s),'quantity':x['shares'],'session':x['last_price_date']} for s,x in a['positions'].items()]
+        latest=read(root/'top5/challenger_top5/latest_status.json')
+        if a['positions'] and latest.get('nav_valuation_session')!=session:raise ValueError('TOP5_MARK_SESSION_UNVERIFIED')
+        h=top5_holdings(a,latest)
         result['top5_mom10']=same_holdings_nav(a['cash_eur'],h,session,rows,fx,a['nav_eur'],a['capital_initial_eur'])
         result['top5_mom10'].update(orders_legacy=len(a['orders']),state_sha256=digest(encode(a)),session=session)
     except Exception as e:result['top5_mom10']={'status':'PENDING','error_type':type(e).__name__}
@@ -179,7 +209,8 @@ def portfolio_rows(root,session,rows,fx):
         legacy_nav=p['nav_mark_to_market_eur']
         result['alpha_v2']=same_holdings_nav(a['cash_eur'],h,session,rows,fx,legacy_nav,a['initial_eur'])
         result['alpha_v2'].update(orders_legacy=len(a['orders']),state_sha256=digest(encode(a)),session=session,
-                                  legacy_basis='PUBLISHED_GROSS_MARK_TO_MARKET')
+                                  legacy_basis='PUBLISHED_GROSS_MARK_TO_MARKET',
+                                  fx_bridge=alpha_fx_bridge(a,rows,session,result['alpha_v2']['shadow_same_holdings_nav_eur']))
     except Exception as e:result['alpha_v2']={'status':'PENDING','error_type':type(e).__name__}
     try:
         a=read(root/'pac/atlas_etf_pac/state.json');r=read(root/'pac/atlas_etf_pac/reports/latest_status.json')
@@ -208,7 +239,8 @@ async def run(root,out,db):
             if state=='HEALTHY':listings[s]={'ticker':s,'mic':mic,'exchange':exchange,'timezone':zone,'currency':'EUR','unit':'EUR','session':target}
     store=Store(db)
     plan={'session':target,'listings':listings,'requirements':{'comparison_scope':list(listings)}}
-    key=await capture(store,Yahoo(listings,sessions.normalize_currency),cal,plan)
+    adapter=Yahoo(listings,sessions.normalize_currency)
+    key=await capture(store,adapter,cal,plan)
     snap=store.status(key)
     rows={s:json.loads(store.read(k)) for s,k in snap['observations'].items()}
     fx=await fx_observe(fx_list,target,sessions)
@@ -225,6 +257,8 @@ async def run(root,out,db):
       'reference_roster_sha256':desc['roster_sha256'],'reference_series_count':len(frames),
       'independent_acquisition_same_vendor':True,'native_snapshot_sha256':key,
       'native_coverage':snap['coverage'],'fx_received':sum(v is not None for v in fx.values()),
+      'provider_diagnostics':dict(adapter.diagnostics),
+      'fx_source_sha256':{s:v['source_sha256'] for s,v in fx.items() if v},
       'fx_expected':len(fx_list),'fx_calendar_certified':False,
       'comparison_counts':dict(Counter(checks.values())),'comparison_by_symbol':checks,
       'unsupported':unsupported,'portfolios':portfolio_rows(root,target,rows,fx),

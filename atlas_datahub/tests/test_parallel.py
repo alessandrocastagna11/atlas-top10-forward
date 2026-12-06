@@ -1,6 +1,6 @@
 import datetime as dt,unittest
 import pandas as pd
-from atlas_datahub.parallel import same_holdings_nav,compare_frame,due
+from atlas_datahub.parallel import same_holdings_nav,compare_frame,due,top5_holdings
 
 class ParallelTests(unittest.TestCase):
     def test_same_holdings_uses_exact_session_and_fx(self):
@@ -19,5 +19,7 @@ class ParallelTests(unittest.TestCase):
         from atlas_datahub.calendars import ExchangeCalendars
         cal=ExchangeCalendars()
         self.assertEqual(cal.session({'mic':'XSAU','timezone':'Asia/Riyadh'},'2026-12-04')[0],'MARKET_CLOSED')
+    def test_top5_holding_uses_attested_source_date(self):
+        self.assertEqual(top5_holdings({'positions':{'G::X':{'shares':2}}},{'source':{'ticker_price_dates':{'G::X':'2026-12-04'},'ticker_to_market_symbol':{'G::X':'X'}}}),[{'symbol':'X','quantity':2,'session':'2026-12-04'}])
     def test_weekend(self):
         self.assertEqual(due(dt.datetime(2026,12,6,20,tzinfo=dt.timezone.utc)),'2026-12-04')

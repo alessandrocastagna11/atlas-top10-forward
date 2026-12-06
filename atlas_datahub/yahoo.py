@@ -16,9 +16,16 @@ class Yahoo:
         self.normalize_currency = normalize_currency
         self.opener = opener
         self.timeout = timeout
+        self.diagnostics = {}
 
     async def fetch(self, request):
-        return await asyncio.to_thread(self._fetch, request)
+        try:
+            return await asyncio.to_thread(self._fetch, request)
+        except (ValueError, KeyError, TypeError) as exc:
+            # Static error codes only: never write raw provider response content.
+            allowed={'Unexpected Yahoo listing','Unexpected Yahoo exchange timezone','Duplicate Yahoo session','Unsupported quote unit','Ambiguous Yahoo chart','Oversized Yahoo chart','Yahoo chart returned an error'}
+            self.diagnostics[request.instrument]=str(exc) if str(exc) in allowed else type(exc).__name__
+            raise
 
     def _fetch(self, request):
         listing = self.listings[request.instrument]
@@ -64,7 +71,7 @@ class Yahoo:
         unit = "GBp" if scale == 0.01 else currency
         timestamps = series.get("timestamp") or []
         sessions = [datetime.fromtimestamp(ts, timezone.utc).astimezone(zone).date() for ts in timestamps]
-        if len(sessions) != len(set(sessions)):
+        if sessions.count(target)>1:
             raise ValueError("Duplicate Yahoo session")
         eligible = [(day, index) for index, day in enumerate(sessions) if day <= target]
         if not eligible:
