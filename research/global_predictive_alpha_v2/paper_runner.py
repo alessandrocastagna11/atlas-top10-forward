@@ -258,7 +258,7 @@ def run_paper(directory: Path, now: datetime) -> dict:
                         marked["equity"].setdefault(session,portfolio(marked,session)["nav_net_liquidation_eur"])
                         state=marked
                 migration_status=prepare_seed(state,signal,references)
-                if migration_status["status"]=="SEED_RECONCILED_NOT_PROMOTED":
+                if migration_status["status"] in ("SEED_RECONCILED_NOT_PROMOTED","SEED_RECONCILED_WITH_LIABILITY_NOT_PROMOTED"):
                     target=directory/"migration_seed.json"
                     if target.exists():
                         old_seed,_=read_document(target)
