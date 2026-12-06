@@ -1,0 +1,64 @@
+name: Atlas PAC immutable operational seed bridge
+on:
+  push:
+    branches: [research/atlas-dec07-pac-accounting]
+    paths: ['equivalence_audit/pac_seed_bridge.py','.github/workflows/atlas-dec07-pac-seed.yml']
+permissions:
+  contents: read
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 547ceea66f719670e9b47f22ffc1897868f474ca
+          path: live
+          persist-credentials: false
+          sparse-checkout: atlas_etf_pac
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate actual PAPER seed without changing live ledger
+        env:
+          PYTHONPATH: equivalence_audit
+        run: |
+          python - <<'PY'
+          import copy,json,subprocess
+          from pathlib import Path
+          from pac_seed_bridge import from_live
+          from pac_historical_accounting import advance
+          p=Path('live/atlas_etf_pac/state.json')
+          blob=subprocess.check_output(['git','-C','live','hash-object','atlas_etf_pac/state.json'],text=True).strip()
+          assert blob=='c243810bb7f9cc33c91b8ceb7c97a478a71f73d8'
+          raw=p.read_bytes()
+          legacy=json.loads(raw)
+          cfg=json.loads(Path('live/atlas_etf_pac/config.json').read_text())
+          cfg.update(initial_eur=cfg['initial_cash_eur'],monthly_pac_eur=cfg['monthly_contribution_eur'])
+          candidate=from_live(legacy,cfg,source_commit='547ceea66f719670e9b47f22ffc1897868f474ca',source_blob=blob)
+          assert candidate['archived_order_count']==2 and candidate['contributed_eur']==1250 and candidate['cash_eur']==625
+          assert candidate['state']['orders']==[] and candidate['release_authorized'] is False
+          original=copy.deepcopy(candidate['state'])
+          # Synthetic subsequent same-month event checks no initialization,
+          # extra contribution or trade. This is NOT a real Dec07 valuation.
+          next_state,_=advance(original,cfg,{'date':'2026-12-07','equity':legacy['last_quotes']['EQUITY'],'bond':legacy['last_quotes']['BOND'],'rf':0.},
+                         transitions=[],core_in=True,sat_in=False,defensive='CASH')
+          assert next_state['orders']==[] and next_state['contributions']==1250
+          assert candidate['state']==original and p.read_bytes()==raw
+          for mutation in ('pending','nav'):
+              bad=copy.deepcopy(legacy)
+              if mutation=='pending':bad['pending']={'unresolved':True}
+              else:bad['nav'][-1]['nav_eur']+=1
+              try:from_live(bad,cfg,source_commit='test',source_blob='test')
+              except ValueError:pass
+              else:raise AssertionError('unsafe seed accepted')
+          Path('pac-migration-seed.json').write_text(json.dumps(candidate,indent=2,allow_nan=False))
+          print(json.dumps({k:candidate[k] for k in ('mode','session','source_nav_eur','reconstructed_nav_eur','nav_rounding_delta_eur','cash_eur','contributed_eur','archived_order_count','release_authorized')}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pac-migration-seed
+          path: pac-migration-seed.json
+          retention-days: 7
