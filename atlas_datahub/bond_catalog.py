@@ -122,13 +122,18 @@ def run(store):
             item=discover(get(PAGES[source],3000000).decode("utf-8"),source)[0]
             raw=get(item["source_url"],5000000)
             rows,mode=read_sheet(raw,source)
+            type_index=2 if source=="circulation" else 8
+            isin_index=0 if source=="circulation" else 2
+            relevant=[r for r in rows if re.fullmatch(r"[A-Z]{2}[0-9A-Z]{9}[0-9]",str(r[isin_index]).strip().upper())]
+            report["sources"][source]={"source_rows":len(relevant),"source_type_counts":dict(Counter(text(r[type_index]) for r in relevant))}
             data,stats=parser(rows,mode,item["publication_date"])
             # Private local database only; source values never printed or uploaded.
             key=store.save("OFFICIAL_"+source.upper(),{"source":item,"archive_sha256":archive_inventory(raw)["sha256"],"rows":data})
             report["sources"][source]={"status":"IMPORTED_SHADOW","count":len(data),"snapshot_sha256":key,
                                        "publication_date":item["publication_date"],**stats}
         except (ValueError,IndexError,KeyError,TypeError,zipfile.BadZipFile) as exc:
-            report["sources"][source]={"status":"IMPORT_BLOCKED","error_type":type(exc).__name__}
+            report["sources"].setdefault(source,{}).update(status="IMPORT_BLOCKED",error_type=type(exc).__name__,
+                reason=str(exc) if str(exc) in ("No supported catalog rows","No supported auction results","Header drift","Invalid source date","Invalid number","Nonpositive circulating amount","Duplicate catalog ISIN","Duplicate auction key","Invalid auction price","Unexpected sheet","Unexpected workbook sheet count") else "UNCLASSIFIED_PARSE_ERROR")
     return report
 if __name__=="__main__":
     print(json.dumps(run(BondStore(Path(sys.argv[1]))),sort_keys=True,indent=2))
