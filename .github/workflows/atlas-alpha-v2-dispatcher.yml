@@ -1,6 +1,9 @@
 name: Atlas Alpha V2 automatic PAPER observation
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/atlas-alpha-v2-dispatcher.yml']
   workflow_run:
     workflows: ['Atlas V4 ORIGINAL Confidence70 — forward PAPER']
     types: [completed]
@@ -44,6 +47,7 @@ jobs:
           if [ -e alpha_v2_live/signals ]; then git add -- alpha_v2_live/signals; fi
           if [ -e alpha_v2_live/plans ]; then git add -- alpha_v2_live/plans; fi
           if [ -e alpha_v2_live/state.json ]; then git add -- alpha_v2_live/state.json; fi
+          if [ -e alpha_v2_live/migration_seed.json ]; then git add -- alpha_v2_live/migration_seed.json; fi
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Update Alpha V2 PAPER on $(date -u +%F)"
           timeout 90s git push origin HEAD:refs/heads/atlas-global-alpha-v2-live-paper
@@ -58,6 +62,8 @@ jobs:
               print('::warning::Verified signal pending for ' + report['requested_session'])
           if report.get('execution_alerts'):
               print('::warning::Alpha PAPER execution diagnostics are available in the published report')
+          if report.get('migration_status'):
+              print('ALPHA MIGRATION', report['migration_status'].get('status'), 'auto-promote: NO')
           print('Alpha PAPER', report.get('paper_status', 'OBSERVATION'), 'signal', signal.get('session'),
                 'orders', report['portfolio']['orders_total'], 'pending', len(report.get('pending_orders', [])))
           PY
