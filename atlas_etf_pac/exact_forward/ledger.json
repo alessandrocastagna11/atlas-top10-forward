@@ -1,0 +1,112 @@
+{
+  "nav": [],
+  "origin": {
+    "archived_contributions_sha256": "6ecdc1a920f369c84fd4ac0251734f972293e28e4862471f8abea238ff0b6375",
+    "archived_nav_sha256": "969436e12396186e92ecd3d531d07d0964a1f0274f9cf15519758dc88b61fa1e",
+    "archived_order_count": 2,
+    "archived_orders_sha256": "f5d1d8fc5690d11f61bff23b5bcb8f1fe6ce3e61398f520d2a4e178bf4dd4b9d",
+    "cash_eur": 625.0,
+    "contributed_eur": 1250.0,
+    "mode": "PAC_EXACT_ACCOUNTING_RESEARCH_SEED_ONLY",
+    "nav_rounding_delta_eur": -3.780928182095522e-06,
+    "real_money_orders": 0,
+    "reconstructed_nav_eur": 1259.8048462190718,
+    "release_authorized": false,
+    "remaining_gate": "CAUSAL_PAPER_CONDITIONAL_EXECUTION_AND_ACCOUNTING_POLICY",
+    "session": "2026-12-04",
+    "source_blob": "c243810bb7f9cc33c91b8ceb7c97a478a71f73d8",
+    "source_commit": "547ceea66f719670e9b47f22ffc1897868f474ca",
+    "source_ledger_sha256": "76693910640c15422ad8f2d6a4eb0882ff4d131e87682a930b74b164be4da0ef",
+    "source_nav_eur": 1259.80485,
+    "source_signal": {
+      "bull": true,
+      "core_in": true,
+      "data_mode": "OBSERVED_EQUITY_ETF_EOD",
+      "decision_session": "2026-12-04",
+      "defensive": {
+        "momentum_126": 0.00792419,
+        "recommendation": "BOND",
+        "source": "OBSERVED_BOND_ADJUSTED_CLOSE",
+        "ticker": "CSBGE3.MI"
+      },
+      "equity_eod": 129.67999267578125,
+      "fast10_pct": 5.6757,
+      "market_drawdown_pct": -1.9433,
+      "method": "ATLAS_V23_OCT_01_2026_ORIGINAL_LIVE_UNMODIFIED",
+      "original_live_sha256": "703e4ecc9509ec8278ecd39e008cdc12f53091cdf8c833e3f7aadc4032cb196e",
+      "pending_original_actions": [],
+      "satellite_in": false,
+      "signal_ticker": "EUNL.DE",
+      "state_label": "CORE_ONLY",
+      "stress": {
+        "breadth": true,
+        "breadth_healthy": 1,
+        "credit": false,
+        "credit_change_3m": -0.040000000000000924,
+        "credit_p80": 1.042,
+        "credit_spread": 0.4399999999999995,
+        "missing_inputs": [
+          "FRED_AAA",
+          "FRED_BAA",
+          "FRED_GS10",
+          "FF_RF",
+          "FF_BREADTH_3M"
+        ],
+        "month": "2026-11",
+        "observed_macro_month": "2026-09",
+        "rates": false,
+        "score": 1,
+        "source": "CARRIED_OBSERVED_2026-09",
+        "term_p20": -0.89022352948323,
+        "term_spread": 2.438108801230893
+      },
+      "target_equity_fraction": 0.5
+    },
+    "state": {
+      "contributions": 1250.0,
+      "core": {
+        "basis": 623.6881559220391,
+        "cash": 0.0,
+        "units": 4.895407657112228
+      },
+      "def_basis": 0.0,
+      "def_cash": 0.0,
+      "def_units": 0.0,
+      "last_nav": 1259.80485,
+      "last_session": "2026-12-04",
+      "month": "2026-12",
+      "orders": [],
+      "sat": {
+        "basis": 0.0,
+        "cash": 625.0,
+        "units": 0.0
+      },
+      "stamp": 0.031582900205338806,
+      "twr": 1.010208657
+    }
+  },
+  "schema": 1,
+  "state": {
+    "contributions": 1250.0,
+    "core": {
+      "basis": 623.6881559220391,
+      "cash": 0.0,
+      "units": 4.895407657112228
+    },
+    "def_basis": 0.0,
+    "def_cash": 0.0,
+    "def_units": 0.0,
+    "last_nav": 1259.80485,
+    "last_session": "2026-12-04",
+    "month": "2026-12",
+    "orders": [],
+    "sat": {
+      "basis": 0.0,
+      "cash": 625.0,
+      "units": 0.0
+    },
+    "stamp": 0.031582900205338806,
+    "twr": 1.010208657
+  },
+  "state_sha256": "1a668baae5ded3ab0fef9d76e13ef634a942808e87c17c300a3233cc54a46747"
+}
