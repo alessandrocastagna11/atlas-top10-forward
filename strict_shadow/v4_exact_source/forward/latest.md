@@ -5,7 +5,7 @@
 **Stato:** `PAPER_APPROX_LEDGER_ACTIVE` — **Validità della valutazione:** `PAPER_LAST_EOD_CLOSE_APPROXIMATE_FILLS_NOT_REAL_BROKER_ORDERS`
 
 **Motore segnali:** SIGNAL_READY; errore: nessuno
-**Capitalizzazione osservata:** 2026-12-05; copertura USA/RoW: 390/321; NON PIT storico
+**Capitalizzazione osservata:** 2026-12-06; copertura USA/RoW: 390/321; NON PIT storico
 **Titoli sostituiti per storico insufficiente:** ANT, SPCX
 
 **Ultima sessione decisionale:** 2026-12-04
@@ -18,7 +18,7 @@
 **Candidati segnalati (NON ORDINI):** PANW, CRWD, AMD, DE, CB, KO, V, LMT, UNP, GILD; verifica: ATTESTED_CORRECTION_BEFORE_OPEN
 **Segnale originale pubblicato:** SÌ; esito: ATTESTED_CORRECTION_BEFORE_OPEN
 **Contabilità paper:** FROZEN_ORIGINAL_SIGNAL_PREVIOUS_COMPLETED_CLOSE_PROXY — prezzi degli ordini APPROSSIMATI; nessun ordine reale.
-**Ultimo aggiornamento portafoglio:** 2026-12-05T14:19:41.755776+00:00; fonte ultimo prezzo 2026-12-04.
+**Ultimo aggiornamento portafoglio:** 2026-12-06T03:31:04.837052+00:00; fonte ultimo prezzo 2026-12-04.
 **Recuperi dopo interruzioni:** 0 sedute; in attesa
 
 ## Segnali, proposte e ordini: tre cose diverse
