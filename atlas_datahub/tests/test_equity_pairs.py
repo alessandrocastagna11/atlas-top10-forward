@@ -19,3 +19,24 @@ class EquityPairTests(unittest.TestCase):
         b=envelope({'commit':'a'},'b',{'orders':[]},{'2026-12-04':{'preopen_eligible':True}})
         self.assertEqual(a['state_sha256'],b['state_sha256'])
         self.assertNotEqual(a['proofs_sha256'],b['proofs_sha256'])
+
+class RecurringIssuerGuardTests(unittest.TestCase):
+    def test_issuer_reconciliation_keeps_raw_evidence_and_unreviewed_mismatch(self):
+        import pandas as pd
+        from atlas_datahub.equity_pairs import qualify_native_frames
+        from atlas_datahub.equity_parity import NUMERIC,compare_history
+        from atlas_datahub.issuer_dividends import EVENTS
+        cur,events=EVENTS['UBSG.SW']
+        a=pd.DataFrame([[1.,1.,1.,1.,e[1]*.85262] for e in events],columns=NUMERIC,index=pd.to_datetime([e[0] for e in events]))
+        a['quote_currency']=cur;a['quote_unit_scale']=1.
+        b=a.copy();b['dividend']*=1.00055124
+        c=a.copy();c['dividend']*=1.1
+        ref={'UBSG.SW':a,'UNREVIEWED':a}
+        native={'UBSG.SW':b,'UNREVIEWED':c}
+        audit={s:compare_history(ref[s],native[s]) for s in ref}
+        corrected,evidence,violations=qualify_native_frames(ref,native,audit,'2026-12-07')
+        self.assertEqual(evidence['UBSG.SW']['canonical_dividend_audit']['different_cells'],0)
+        self.assertGreater(evidence['UBSG.SW']['raw_dividend_audit']['different_cells'],0)
+        self.assertEqual([x['symbol'] for x in violations],['UNREVIEWED'])
+        self.assertEqual(b['dividend'].tolist(),native['UBSG.SW']['dividend'].tolist())
+        self.assertNotEqual(b['dividend'].tolist(),corrected['UBSG.SW']['dividend'].tolist())

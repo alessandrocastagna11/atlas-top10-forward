@@ -13,6 +13,8 @@ import pandas as pd
 import exchange_calendars as xc
 from .equity_parity import (RateGate,history,metadata,compare_history,confidence_match,confidence_signature)
 from .parallel import due
+from .issuer_dividends import EVENTS,reconcile_for_research
+from zoneinfo import ZoneInfo
 from .pac_pair import git_blob,read,save
 from .store import digest,encode
 UTC=dt.timezone.utc
@@ -134,6 +136,8 @@ def top5_run(root,out,base,frames,vintages,cash,session,input_sha,qual,lm,rl,top
            'candidate_exchange_opens':opens,'roster_sha256':meta['roster_sha256'],'shared_input_sha256':input_sha,
            'origin':'INDEPENDENT_DATAHUB_SHADOW'}
     frozen=proofs[target]
+    if not top.same_targets(frozen['targets'],targets):
+        raise ValueError('TOP5_FROZEN_TARGET_CHANGED_ON_RETRY')
     # Frozen same-session proof cannot be overwritten by later provider revisions.
     e=envelope(origin,sha,state,proofs)
     e['engine_migrations']=migrations
@@ -221,6 +225,34 @@ def confidence_run(root,out,base,frames,vintages,cash,session,input_sha,qual,lm,
         'signal_recorded_at_utc':proofs[target]['proposal']['first_recorded_at_utc'],'target_equity_eur':plan['target_total_equity_value_eur'],
         'execution_adapter':pa.POLICY,'real_money_orders':0,'origin':origin}
 
+def qualify_native_frames(ref,frames,audit,observed_date):
+    """Use issuer cash amounts only for reviewed USD-conversion patterns.
+    Keep the raw audit and record the common corporate-action control.
+    Never loosen price, missingness or unreviewed dividend bounds.
+    """
+    corrected=dict(frames);evidence={};violations=[]
+    for s,a in audit.items():
+        fields=a.get('fields')
+        if not fields or any(v['missingness_mismatch'] for v in fields.values()):
+            violations.append({'symbol':s,'reason':'HISTORY_SESSION_OR_MISSINGNESS_DIFFERENCE'});continue
+        if any(fields[k]['different_cells'] for k in ('raw_close','volume')):
+            violations.append({'symbol':s,'reason':'RAW_OR_VOLUME_RECONCILIATION_REQUIRED','raw_close':fields['raw_close'],'volume':fields['volume']})
+        if any(fields[k]['relative_over_1ppm'] for k in ('adj_close','adj_open')):
+            violations.append({'symbol':s,'reason':'ADJUSTED_HISTORY_REVIEW_REQUIRED','adj_close':fields['adj_close'],'adj_open':fields['adj_open']})
+        div=fields['dividend']
+        if s in EVENTS:
+            try:
+                ca,cb,e=reconcile_for_research(s,ref[s],frames[s],observed_date=observed_date)
+                canonical=compare_history(ca,cb)['fields']['dividend']
+                if canonical['different_cells']:raise ValueError('CANONICAL_DIVIDENDS_DIFFER')
+                evidence[s]={'raw_dividend_audit':div,'issuer_evidence':e,'canonical_dividend_audit':canonical}
+                corrected[s]=cb
+            except (ValueError,KeyError,TypeError) as err:
+                violations.append({'symbol':s,'reason':'ISSUER_RECONCILIATION_BLOCKED','detail':str(err)})
+        elif exceeds_bound(div['max_relative_delta'] or 0,0.0003) or exceeds_bound(div['max_abs_delta'] or 0,0.00015):
+            violations.append({'symbol':s,'reason':'DIVIDEND_RECONCILIATION_REQUIRED','dividend':div})
+    return corrected,evidence,violations
+
 def run(root,out):
     conf=root/'conf_code/strict_shadow/v4_exact_source'
     sys.path[:0]=[str(conf.resolve()),str((root/'top5_code/challenger_top5').resolve())]
@@ -244,36 +276,31 @@ def run(root,out):
             s=jobs[future];f,a=future.result();audit[s]=a
             if f is not None:frames[s]=f;a.update(compare_history(ref[s],f))
     if set(ref)!=set(frames):raise ValueError('INCOMPLETE_INDEPENDENT_HISTORY')
-    # Preserve the original exact audit; pilot acceptance is a separate
-    # conservative quality guard. No relaxation of parity report tolerance.
-    violations=[]
-    for s,a in audit.items():
-        fields=a.get('fields')
-        if not fields or any(v['missingness_mismatch'] for v in fields.values()):
-            violations.append({'symbol':s,'reason':'HISTORY_SESSION_OR_MISSINGNESS_DIFFERENCE'});continue
-        if any(fields[k]['different_cells'] for k in ('raw_close','volume')):
-            violations.append({'symbol':s,'reason':'RAW_OR_VOLUME_RECONCILIATION_REQUIRED','raw_close':fields['raw_close'],'volume':fields['volume']})
-        if any(fields[k]['relative_over_1ppm'] for k in ('adj_close','adj_open')):
-            violations.append({'symbol':s,'reason':'ADJUSTED_HISTORY_REVIEW_REQUIRED','adj_close':fields['adj_close'],'adj_open':fields['adj_open']})
-        # The bounded pilot accepts the already measured dividend discrepancy
-        # envelope only; anything larger remains explicitly quarantined.
-        if exceeds_bound(fields['dividend']['max_relative_delta'] or 0,0.0003) or exceeds_bound(fields['dividend']['max_abs_delta'] or 0,0.00015):
-            violations.append({'symbol':s,'reason':'DIVIDEND_RECONCILIATION_REQUIRED','dividend':fields['dividend']})
+    frames,evidence,violations=qualify_native_frames(ref,frames,audit,now.astimezone(ZoneInfo('Europe/Rome')).date().isoformat())
     if violations:
         save(out/'equity_latest.json',{'mode':'ISOLATED_EQUITY_PAPER_PILOTS','status':'BLOCKED','session':target,
           'reason':'DATA_RECONCILIATION_REQUIRED','violations':violations,'coverage':len(frames),
           'checked_at_utc':dt.datetime.now(UTC).isoformat(),'real_money_orders':0,'formal_30_session_window_started':False})
         raise SystemExit(2)
-    sha=digest(encode({s:a['source_sha256'] for s,a in audit.items()}))
+    sha=digest(encode({'native_hashes':{s:a['source_sha256'] for s,a in audit.items()},'issuer_evidence':evidence}))
     summary={'schema':1,'mode':'ISOLATED_EQUITY_PAPER_PILOTS','session':target,'input_sha256':sha,
          'reference_sha256':desc['sha256'],'coverage':len(frames),'roster_control':'LEGACY_AS_RECORDED',
          'cash_rate_control':'LEGACY_SHARED','same_vendor_yahoo':True,'real_money_orders':0,'formal_30_session_window_started':False,
-         'checked_at_utc':dt.datetime.now(UTC).isoformat(),'engines':{}}
-    for name in ('confidence70','top5_mom10'):
+         'checked_at_utc':dt.datetime.now(UTC).isoformat(),'issuer_evidence':evidence,
+         'corporate_action_control':'ISSUER_CANONICAL_AMOUNTS_SHARED_NOT_INDEPENDENT','engines':{}}
+    route=read(forward/'active_execution.json')
+    if route.get('active_financial_engine')!='T9_ORIGINAL_PROSPECTIVE' or route.get('real_money_authorized') is not False:
+        raise ValueError('UNVERIFIED_CONFIDENCE70_ACTIVE_ROUTE')
+    # The legacy Confidence proxy is not the authoritative T9. Its archived
+    # shadow ledger remains untouched, and no new proxy fills are generated.
+    summary['engines']['confidence70']={'status':'WAITING_T9_SHADOW_MIGRATION','session':target,
+        'reason':'LEGACY_PROXY_NOT_T9','real_money_orders':0,'release_authorized':False}
+    for name in ('top5_mom10',):
         d=out/name
         try:
-            if name=='confidence70':r=confidence_run(root,d,base[name],frames,vintages,cash,session,sha,qual,lm,rl)
-            else:r=top5_run(root,d,base[name],frames,vintages,cash,session,sha,qual,lm,rl,top)
+            r=top5_run(root,d,base[name],frames,vintages,cash,session,sha,qual,lm,rl,top)
+            r['corporate_action_control']='ISSUER_CANONICAL_AMOUNTS_SHARED_NOT_INDEPENDENT'
+            r['formal_30_session_window_started']=False
             # Rolling legacy account is read for comparison only, not for input
             # to the isolated ledger. Never use a mismatched valuation date.
             try:
@@ -288,6 +315,7 @@ def run(root,out):
             r={'status':'BLOCKED','session':target,'error_type':type(e).__name__,
                'reason':str(e)[:160],'real_money_orders':0}
         save(d/'latest.json',r);summary['engines'][name]=r
+    summary['status']='PARTIAL_ACTIVE' if summary['engines']['top5_mom10']['status']!='BLOCKED' else 'BLOCKED'
     save(out/'equity_latest.json',summary)
     print(json.dumps({k:v['status'] for k,v in summary['engines'].items()}))
     if any(v['status']=='BLOCKED' for v in summary['engines'].values()):raise SystemExit(2)
