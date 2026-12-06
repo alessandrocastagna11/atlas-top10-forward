@@ -37,9 +37,13 @@ def as_date(x,datemode):
 def num(x,nullable=False):
     if nullable and (x is None or str(x).strip() in ("","-","--","n.d.","N.D.","n.a.")):return None
     if isinstance(x,str):
-        x=x.strip()
-        if "," in x:
-            x=x.replace(".","").replace(",",".")
+        x=x.strip().replace("\u00a0"," ").replace("\u202f"," ")
+        # Explicit Italian numeric grouping, never guess a coupon's annual units.
+        if x.endswith("%"): x=x[:-1].strip()
+        if re.fullmatch(r"[+-]?\d{1,3}(?:[ .]\d{3})+(?:,\d+)?",x):
+            x=x.replace(" ","").replace(".","").replace(",",".")
+        elif re.fullmatch(r"[+-]?\d+,\d+",x):
+            x=x.replace(",",".")
     return str(dec(x))
 def read_sheet(raw,source):
     import xlrd
@@ -83,8 +87,11 @@ def catalog(rows,datemode,published):
             skips["not_outstanding_at_source_date"]+=1;continue
         if ident in seen:raise ValueError("Duplicate catalog ISIN")
         seen.add(ident)
-        amount=num(r[6]);coupon=num(r[7],nullable=True)
-        if Decimal(amount)<=0:raise ValueError("Nonpositive circulating amount")
+        try:
+            amount=num(r[6]);coupon=num(r[7],nullable=True)
+            if Decimal(amount)<=0:raise ValueError("Nonpositive circulating amount")
+        except ValueError:
+            skips["invalid_source_number"]+=1;continue
         # No annualization or units assumption for the vendor's current-semester coupon.
         out.append({"isin":ident,"kind":kind,"description":str(r[1]),"issue_date":issue,"maturity":maturity,
                     "source_type":str(r[2]),"source_fixed_variable":str(r[5]),
@@ -139,6 +146,10 @@ def run(store):
             date_columns=(3,4) if source=="circulation" else (0,1,6)
             masks=Counter(type(r[i]).__name__+":"+re.sub(r"[0-9]","#",str(r[i]).strip())[:40] for r in relevant for i in date_columns)
             report["sources"][source]={"source_rows":len(relevant),"source_type_counts":dict(Counter(text(r[type_index]) for r in relevant)),"date_format_counts":dict(masks)}
+            if source=="circulation":
+                report["sources"][source]["number_format_counts"]={
+                    str(i):dict(Counter(type(r[i]).__name__+":"+re.sub(r"[0-9]","#",str(r[i]).strip())[:40] for r in relevant))
+                    for i in (6,7)}
             data,stats=parser(rows,mode,item["publication_date"])
             # Private local database only; source values never printed or uploaded.
             key=store.save("OFFICIAL_"+source.upper(),{"source":item,"archive_sha256":archive_inventory(raw)["sha256"],"rows":data})
