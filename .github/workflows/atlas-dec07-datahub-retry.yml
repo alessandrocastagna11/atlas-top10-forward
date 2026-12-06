@@ -1,0 +1,49 @@
+name: Atlas DataHub alternate endpoint quality qualification
+on:
+  push:
+    branches: [fix/atlas-dec07-datahub-source-retry]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: hub
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: b750ff41af3c042a6b3c28c0354819c10ecfa25d
+          path: conf_code
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: e9482aafc36854d28046e29a85b73a94c9218fd8
+          path: reference
+          persist-credentials: false
+          sparse-checkout: strict_shadow/v4_exact_source/forward
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pandas==2.2.3 numpy==2.2.6 exchange-calendars==4.13.1 scipy==1.15.3 xlrd==2.0.2
+      - run: python -m unittest discover -s hub/atlas_datahub/tests -v
+        env:
+          PYTHONPATH: hub
+      - name: Probe actual CPG.L history independently
+        env:
+          PYTHONPATH: hub:conf_code/strict_shadow/v4_exact_source:conf_code/strict_shadow/live_v4
+        run: |
+          python - <<'PY'
+          import datetime as dt,json
+          from pathlib import Path
+          import shared_inputs,market_sessions
+          from atlas_datahub.equity_pairs import acquire_verified_history,raw_price_revision
+          from atlas_datahub.equity_parity import RateGate
+          d=Path('reference/strict_shadow/v4_exact_source/forward')
+          s=json.loads((d/'latest_status.json').read_text())['shared_input']
+          day=s['decision_session'];_,frames,_=shared_inputs.load(d,s,day,s['roster_sha256'])
+          f,a=acquire_verified_history('CPG.L',dt.date.fromisoformat(day),frames['CPG.L'],market_sessions,RateGate())
+          print(json.dumps({'symbol':'CPG.L','resolved':f is not None and not raw_price_revision(a),'audit':a},allow_nan=False))
+          assert f is not None and not raw_price_revision(a), 'UNRESOLVED_CPG_HISTORY'
+          PY

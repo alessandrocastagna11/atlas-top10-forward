@@ -225,6 +225,35 @@ def confidence_run(root,out,base,frames,vintages,cash,session,input_sha,qual,lm,
         'signal_recorded_at_utc':proofs[target]['proposal']['first_recorded_at_utc'],'target_equity_eur':plan['target_total_equity_value_eur'],
         'execution_adapter':pa.POLICY,'real_money_orders':0,'origin':origin}
 
+def raw_price_revision(a):
+    f=a.get('fields',{})
+    return bool(f and (any(f[k]['different_cells'] for k in ('raw_close','volume')) or
+                      any(f[k]['relative_over_1ppm'] for k in ('adj_close','adj_open'))))
+
+def acquire_verified_history(symbol,session,reference,sessions,gate):
+    expected=metadata(reference);last=str(reference.index[-1].date())
+    first,info=history(symbol,session,expected,sessions,gate,last)
+    if first is None:return first,info
+    check=compare_history(reference,first)
+    info.update(check)
+    if not raw_price_revision(check):return first,info
+    # A transport success is not a data-quality success. Request the other
+    # endpoint independently; never fill any cell from the reference.
+    host='query2' if info.get('provider_host')!='query2' else 'query1'
+    alt,other=history(symbol,session,expected,sessions,gate,last,hosts=(host,))
+    attempts=[{**info}]
+    if alt is not None:
+        other.update(compare_history(reference,alt))
+        attempts.append({**other})
+        if not raw_price_revision(other) and other.get('fields') and not any(v['missingness_mismatch'] for v in other['fields'].values()):
+            other['source_reconciliation_attempts']=attempts
+            other['source_reconciliation_policy']='INDEPENDENT_ALTERNATE_ENDPOINT_VERIFIED_NO_REFERENCE_SUBSTITUTION'
+            return alt,other
+    else:attempts.append(other)
+    info['source_reconciliation_attempts']=attempts
+    info['source_reconciliation_policy']='UNRESOLVED_PROVIDER_REVISION'
+    return first,info
+
 def qualify_native_frames(ref,frames,audit,observed_date):
     """Use issuer cash amounts only for reviewed USD-conversion patterns.
     Keep the raw audit and record the common corporate-action control.
@@ -271,15 +300,16 @@ def run(root,out):
     vintages,ref,cash=shared_inputs.load(forward,desc,target,desc['roster_sha256'])
     frames={};audit={};gate=RateGate()
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-        jobs={pool.submit(history,s,session,metadata(f),sessions,gate,str(f.index[-1].date())):s for s,f in ref.items()}
+        jobs={pool.submit(acquire_verified_history,s,session,f,sessions,gate):s for s,f in ref.items()}
         for future in concurrent.futures.as_completed(jobs):
             s=jobs[future];f,a=future.result();audit[s]=a
-            if f is not None:frames[s]=f;a.update(compare_history(ref[s],f))
+            if f is not None:frames[s]=f
     if set(ref)!=set(frames):raise ValueError('INCOMPLETE_INDEPENDENT_HISTORY')
     frames,evidence,violations=qualify_native_frames(ref,frames,audit,now.astimezone(ZoneInfo('Europe/Rome')).date().isoformat())
     if violations:
         save(out/'equity_latest.json',{'mode':'ISOLATED_EQUITY_PAPER_PILOTS','status':'BLOCKED','session':target,
           'reason':'DATA_RECONCILIATION_REQUIRED','violations':violations,'coverage':len(frames),
+          'source_reconciliation_attempts':{s:a['source_reconciliation_attempts'] for s,a in audit.items() if 'source_reconciliation_attempts' in a},
           'checked_at_utc':dt.datetime.now(UTC).isoformat(),'real_money_orders':0,'formal_30_session_window_started':False})
         raise SystemExit(2)
     sha=digest(encode({'native_hashes':{s:a['source_sha256'] for s,a in audit.items()},'issuer_evidence':evidence}))

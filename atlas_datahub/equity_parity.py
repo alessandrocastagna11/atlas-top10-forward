@@ -83,10 +83,10 @@ def parse_chart(raw,symbol,session,expected,clock,sessions):
     frame['listing_exchange_vendor']=m['exchangeName'];frame['quote_currency']=currency;frame['quote_unit_scale']=scale
     return frame,duplicates
 
-def history(symbol,session,expected,sessions,gate,required_date):
+def history(symbol,session,expected,sessions,gate,required_date,*,hosts=('query1','query2','query1')):
     beg=int(dt.datetime(2023,1,1,tzinfo=UTC).timestamp())
     errors=[]
-    for host in ('query1','query2','query1'):
+    for host in hosts:
         try:
             gate.wait();clock=dt.datetime.now(UTC)
             end=int(min(clock+dt.timedelta(days=1),dt.datetime.combine(session+dt.timedelta(days=3),dt.time.min,UTC)).timestamp())
@@ -97,7 +97,7 @@ def history(symbol,session,expected,sessions,gate,required_date):
             if len(raw)>12_000_000:raise ValueError('OVERSIZED_HISTORY')
             frame,dup=parse_chart(raw,symbol,session,expected,dt.datetime.now(UTC),sessions)
             if str(frame.index[-1].date())!=required_date:raise ValueError('REQUIRED_CLOSE_MISMATCH')
-            return frame,{'status':'HEALTHY','rows':len(frame),'identical_duplicates':dup,'source_sha256':digest(raw)}
+            return frame,{'status':'HEALTHY','provider_host':host,'rows':len(frame),'identical_duplicates':dup,'source_sha256':digest(raw)}
         except HTTPError as e:
             errors.append('HTTP_'+str(e.code))
             if e.code==429:
