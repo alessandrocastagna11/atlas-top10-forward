@@ -58,3 +58,31 @@ class CutoverGateTests(unittest.TestCase):
             self.assertEqual(out["migration_status"]["status"],"WAITING_PREEXISTING_PENDING_ORDERS")
             self.assertEqual(json.loads((directory/"state.json").read_text()),state)
             self.assertFalse((directory/"migration_seed.json").exists())
+    def test_sealed_order_cannot_disappear_or_settle_twice(self):
+        req={"mode":MODE,"real_money_authorized":False,"preserve_order_ids":["a"],"preserve_pending_ids":["b"]}
+        a=self.account()
+        with self.assertRaises(ValueError):
+            validate_request(req,{**a,"pending":{}})
+        with self.assertRaises(ValueError):
+            validate_request(req,{**a,"orders":[{"id":"a"},{"id":"b"}]})
+        with self.assertRaises(ValueError):
+            validate_request(req,{**a,"pending":{},"orders":[{"id":"a"},{"id":"b"},{"id":"b"}]})
+        self.assertTrue(validate_request(req,{**a,"pending":{},"cancellations":[{"id":"b"}]}))
+
+    def test_cash_reserved_stamp_shortfall_is_explicit_and_never_promoted(self):
+        import copy
+        a=self.account()
+        a["cash_eur"]=100.
+        a["stamp_eur"]=0.05
+        a["pending"]["b"]={"side":"BUY","budget_eur":100.}
+        sig={"session":"2026-12-04","ranking":[{"symbol":"X"}],
+             "producer_commit":"abc","archive_sha256":"def"}
+        before=copy.deepcopy(a)
+        r=prepare_seed(a,sig,{})
+        self.assertEqual(r["status"],"WAITING_PREEXISTING_PENDING_ORDERS")
+        self.assertAlmostEqual(r["stamp_reconciliation"]["stamp_shortfall_eur"],0.05)
+        self.assertEqual(a,before)
+        a["pending"]={};a["cash_eur"]=0.
+        r=prepare_seed(a,sig,{})
+        self.assertEqual(r["reason"],"ACCRUED_STAMP_REQUIRES_EXPLICIT_RECONCILIATION")
+        self.assertFalse(r["release_authorized"])

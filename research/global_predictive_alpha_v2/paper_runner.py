@@ -238,11 +238,14 @@ def run_paper(directory: Path, now: datetime) -> dict:
             try:
                 references=pinned_references(signal,state["positions"],include_adjusted=True)
                 if fresh:
-                    mark_alerts=mark_holdings(state,references)
+                    # Reconcile a working copy; a partial set of verified marks
+                    # must not silently advance the authoritative migration account.
+                    marked=copy.deepcopy(state)
+                    mark_alerts=mark_holdings(marked,references)
                     alerts.extend(mark_alerts.values())
                     # Same-session newly settled holdings are marked with the
                     # current pinned FX only after independent raw close proof.
-                    for symbol,position in state["positions"].items():
+                    for symbol,position in marked["positions"].items():
                         ref=references.get(symbol)
                         if ref and position["mark_session"]==session and ref["session"]==session and not ref.get("carried_forward"):
                             quote=closing_quote(symbol,session,dict(ref))
@@ -250,9 +253,10 @@ def run_paper(directory: Path, now: datetime) -> dict:
                                     f"{symbol}: raw close reconciliation failed")
                             position["mark_eur"]=ref["eur"]
                     if not mark_alerts:
-                        state["last_signal_session"]=session
-                        state["stamp_eur"]+=STAMP*portfolio(state,session)["invested_eur"]
-                        state["equity"].setdefault(session,portfolio(state,session)["nav_net_liquidation_eur"])
+                        marked["last_signal_session"]=session
+                        marked["stamp_eur"]+=STAMP*portfolio(marked,session)["invested_eur"]
+                        marked["equity"].setdefault(session,portfolio(marked,session)["nav_net_liquidation_eur"])
+                        state=marked
                 migration_status=prepare_seed(state,signal,references)
                 if migration_status["status"]=="SEED_RECONCILED_NOT_PROMOTED":
                     target=directory/"migration_seed.json"

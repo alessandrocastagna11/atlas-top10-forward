@@ -14,16 +14,41 @@ def validate_request(request,state):
     base=request["preserve_order_ids"]
     require([o["id"] for o in state["orders"]][:len(base)]==base,
             "Committed Alpha order prefix differs")
-    allowed=set(request["preserve_pending_ids"])
-    require(set(state["pending"]).issubset(allowed),"Unexpected new legacy pending order")
-    require(all(o["id"] in allowed for o in state["orders"][len(base):]),
-            "Unexpected new legacy fill during migration")
+    pending_ids=request["preserve_pending_ids"]
+    allowed=set(pending_ids)
+    require(len(set(base))==len(base) and len(allowed)==len(pending_ids) and not set(base)&allowed,
+            "Duplicate or overlapping Alpha migration authorization")
+    filled=[o["id"] for o in state["orders"][len(base):]]
+    waiting=set(state["pending"])
+    cancelled=[o["id"] for o in state.get("cancellations",[]) if o["id"] in allowed]
+    require(waiting.issubset(allowed),"Unexpected new legacy pending order")
+    require(set(filled).issubset(allowed),"Unexpected new legacy fill during migration")
+    outcomes=filled+list(waiting)+cancelled
+    require(len(outcomes)==len(set(outcomes)) and set(outcomes)==allowed,
+            "Sealed Alpha order lost or has multiple outcomes")
     return True
+
+def stamp_reconciliation(state):
+    """Report the existing liability without altering orders, cash or marks."""
+    cash=float(state["cash_eur"]);stamp=float(state["stamp_eur"])
+    require(math.isfinite(cash) and cash>=0 and math.isfinite(stamp) and stamp>=0,
+            "Invalid Alpha cash or stamp obligation")
+    reserved=sum(float(o.get("budget_eur",0)) for o in state["pending"].values()
+                 if o.get("side")=="BUY")
+    require(math.isfinite(reserved) and reserved>=0,"Invalid Alpha pending reservation")
+    free=max(0.,cash-reserved)
+    return {"cash_eur":cash,"reserved_buy_eur":reserved,"accrued_stamp_eur":stamp,
+            "free_cash_eur":free,"stamp_shortfall_eur":max(0.,stamp-free)}
 
 def prepare_seed(state,signal,references):
     """No synthetic conversion until all raw marks and obligations reconcile."""
+    obligations=stamp_reconciliation(state)
     if state["pending"]:return {"status":"WAITING_PREEXISTING_PENDING_ORDERS",
-            "pending_ids":sorted(state["pending"]),"release_authorized":False}
+            "pending_ids":sorted(state["pending"]),"stamp_reconciliation":obligations,"release_authorized":False}
+    if obligations["stamp_shortfall_eur"]>0:
+        return {"status":"BLOCKED_SEED_RECONCILIATION",
+                "reason":"ACCRUED_STAMP_REQUIRES_EXPLICIT_RECONCILIATION",
+                "stamp_reconciliation":obligations,"release_authorized":False}
     day=signal["session"]
     if state.get("last_signal_session")!=day:
         return {"status":"WAITING_VERIFIED_CURRENT_MARKS","release_authorized":False}
