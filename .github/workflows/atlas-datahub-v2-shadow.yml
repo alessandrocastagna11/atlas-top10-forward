@@ -313,3 +313,21 @@ jobs:
           import json
           print(json.dumps(download_probe(),indent=2,sort_keys=True))
           PY
+      - name: Identify actual public trade file preamble and header
+        run: |
+          python - <<'PY'
+          from atlas_datahub.bond_feed import download,unpack
+          import csv,io,re,json
+          for window in ('PREVIOUS_TRADING_DAY','SINCE_PREVIOUS_TRADING_DAY'):
+              try:
+                  raw,mime=download(window)
+                  payload=unpack(raw)
+                  text=payload.decode('utf-8-sig')
+                  result={'window':window,'mime':mime,'bytes':len(payload),'line_count':len(text.splitlines()),'shape':[],'candidate_headers':[]}
+                  for i,line in enumerate(text.splitlines()[:16]):
+                      result['shape'].append({'line':i,'length':len(line),'semicolons':line.count(';'),'commas':line.count(','),'tabs':line.count('\t'),'pipes':line.count('|')})
+                      if re.search(r'isin|instrument|trading date|trade date|transaction id|execution time',line,re.I) and not re.search(r'IT[0-9A-Z]{9}[0-9]',line):
+                          result['candidate_headers'].append(line[:1500])
+                  print(json.dumps(result,ensure_ascii=False))
+              except Exception as e: print(window,type(e).__name__,str(e) if str(e).startswith('HTTP_') else '')
+          PY
