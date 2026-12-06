@@ -1,29 +1,47 @@
 {
   "absolute_lot_holding_calendar_days": 0,
+  "active_execution": {
+    "active_financial_engine": "T9_ORIGINAL_PROSPECTIVE",
+    "execution_branch": "research/atlas-live-backtest-equivalence",
+    "first_execution_verified": false,
+    "full_2012_2025_parity_certified": false,
+    "ledger_path": "equivalence_audit/confidence_forward/ledger.json",
+    "legacy_state_policy": "ARCHIVED_READ_ONLY_NO_FALLBACK",
+    "mode": "PAPER_ONLY",
+    "pinned_execution_code": "07796266887140709d5f76362255fcdfa5252f3d",
+    "producer_policy": "SIGNALS_AND_SHARED_INPUTS_ONLY",
+    "proof_blob": "9466cadf1dc7895f77c198249f20fd6dea65a769",
+    "proofs_path": "equivalence_audit/confidence_forward/proofs/",
+    "qualification_runs": [
+      47710173478,
+      47710639355
+    ],
+    "real_money_authorized": false,
+    "schema": 1,
+    "seed_candidate_blob": "8b2b4a04b5262e5f0417d9e6eed82fe859f8f4f8",
+    "seed_candidate_commit": "fe919668aaa810bae3784a9cf6bfe3f088821628",
+    "seed_legacy_blob": "a55dcee3e2863af0a587e490f680cead67115985",
+    "seed_legacy_commit": "b750ff41af3c042a6b3c28c0354819c10ecfa25d",
+    "seed_session": "2026-12-04",
+    "status_path": "equivalence_audit/confidence_forward/latest.json"
+  },
+  "authoritative_financial_branch": "research/atlas-live-backtest-equivalence",
+  "authoritative_financial_status_path": "equivalence_audit/confidence_forward/latest.json",
   "capital_initial_eur": 10000.0,
-  "cash_eur": 10000.0,
   "cash_rate_audit": {
     "last_observation": "2026-12-04",
     "sha256": "968fd192bde6a58817dc320cff9df27e4df4d569e5ddafca147fa9c6bc4835b1",
     "status": "REFRESHED"
   },
-  "checked_at_utc": "2026-12-06T03:30:16.934234+00:00",
+  "checked_at_utc": "2026-12-06T23:00:52.575499+00:00",
   "close_feed_retries": [],
-  "completed_deferred_rotation_count": 0,
-  "daily_performance_basis": "UNIQUE_EXCHANGE_CLOSE_SESSION_AFTER_FX_REVISIONS",
-  "daily_performance_revision_guard": true,
   "daily_universe_replacement_rounds": 1,
   "data_universe": "MARKET_CAP_USD_AS_RECORDED_WITHIN_ACWI_NOT_HISTORICAL_PIT",
   "decision_session": "2026-12-04",
   "defensive_sales_exempt_from_lot_lock": true,
   "engine": "FROZEN_ATLAS_V4_CONFIDENCE70",
-  "estimated_slippage_eur": 0.0,
   "exchange_local_eod_enforced": true,
-  "execution_policy": "FROZEN_ORIGINAL_SIGNAL_PREVIOUS_COMPLETED_CLOSE_PROXY",
-  "execution_pricing_approximate": true,
-  "fees_eur_total": 0.0,
   "frozen_replay_parity": "NOT_YET_PROVEN_FOR_2026_DAILY_INPUTS",
-  "full_rebalance_every_five_weeks": true,
   "fx_audit": {
     "fx_quote_sessions": {
       "AUD": "2026-12-04",
@@ -134,7 +152,6 @@
   "holding_policy": "FLEX35_ROTATION_ONLY",
   "holding_policy_effective_decision_date": "2026-11-30",
   "holding_policy_reference_session": "2026-12-04",
-  "holdings_summary": [],
   "immutable_historical_proposal_preserved": "2026-12-04",
   "indicative_order_test": {
     "actual_fills": 0,
@@ -142,21 +159,17 @@
     "possible_buys_meeting_threshold": 3,
     "status": "INDICATIVE_ONLY_NO_ORDER_NO_FILL"
   },
-  "invested_eur": 0.0,
-  "last_order_execution_mode": "FROZEN_ORIGINAL_SIGNAL_PREVIOUS_COMPLETED_CLOSE_PROXY",
-  "last_report_recorded_at_utc": "2026-12-06T03:31:04.837052+00:00",
-  "last_valuation_session": "2026-12-04",
   "last_verified_shared_input": {
-    "bytes": 12401187,
+    "bytes": 12403327,
     "decision_session": "2026-12-04",
     "frame_count": 385,
     "lossless_roundtrip_verified": true,
     "path": "shared_inputs/latest.zip",
-    "recorded_at_utc": "2026-12-06T03:30:57.756020+00:00",
+    "recorded_at_utc": "2026-12-06T23:01:34.679192+00:00",
     "roster_recorded_date": "2026-12-04",
     "roster_sha256": "47cf9ed1348080728ed7e298f29900ec9119fe2d8c56b9263e9516e8e4dccabe",
     "schema": 1,
-    "sha256": "3dc6b7b73a4d95fca953f7ed7507c89757a237af4b7266571af81b48a472e38e"
+    "sha256": "4c9b3371c30592c2d695a67df6897123bae5c11bccf55f95397b3f641a2d6c12"
   },
   "latest_available_roster_recorded_date": "2026-12-04",
   "local_eod_quote_audit": {
@@ -845,7 +858,7 @@
       "massive": {
         "available_when_primary_missing": [],
         "basis": "US_GROUPED_SPLIT_UNADJUSTED_CLOSE_DIAGNOSTIC_1_PERCENT",
-        "configured": false,
+        "configured": true,
         "counts": {},
         "errors": {},
         "requests": 0,
@@ -863,27 +876,24 @@
         "status": "NOT_ENABLED"
       }
     },
-    "recorded_at_utc": "2026-12-06T03:30:47.837851+00:00",
+    "recorded_at_utc": "2026-12-06T23:01:27.950462+00:00",
     "schema": 1,
     "status": "AUDITED"
   },
   "nav_eur": 10000.0,
-  "nav_net_liquidation_eur": 10000.0,
   "new_orders": 0,
-  "next_full_rotation_decision_date": "2026-12-14",
-  "next_full_rotation_nominal_date": "2026-12-14",
   "next_preopen": {
     "any_market_preopen_eligible": true,
     "candidate_count": 300,
     "cutoff_utc": "2026-12-07T14:00:00+00:00",
-    "decision_model_sha256": "5aba74c1170ca423025ade98488e35d7103ecac7cb77a04ee1d126c858c57ae0",
+    "decision_model_sha256": "4179036882956356906c478399cd04d71e032e9e72242c01203cb3d9dc9d3d91",
     "decision_session": "2026-12-04",
     "earliest_open_utc": "2026-12-07T14:30:00+00:00",
     "engine_id": "ATLAS_UNIFIED_REGION_ROTATE_V4_CONFIDENCE_BETA070_2026-10-07",
     "exchange_execution_policy": "PER_SYMBOL_NEXT_UNOBSERVED_OPEN",
     "execution_session": "2026-12-07",
     "market_data_first_observed_before_open": true,
-    "model_source_sha256": "643d00fdc9889f77a7aaf0f774a310a375be9f8d87108ed5605388f05986ebfd",
+    "model_source_sha256": "fb049160050305bc6e1b964ffb5c5933492453c68954b2cf9bef7ea1b94696aa",
     "original_proof_archived": true,
     "per_symbol_exchange_plan": {
       "AMD": {
@@ -1079,21 +1089,18 @@
       "UNP",
       "GILD"
     ],
-    "produced_at_utc": "2026-12-06T03:31:03.568230+00:00",
+    "produced_at_utc": "2026-12-06T23:01:41.348087+00:00",
     "revision_reason": "CORRECTED_CAUSAL_ROSTER_AND_INITIAL_ALPHA",
-    "risk_state": 0.514160416229612,
+    "risk_state": 0.5141604276729324,
     "roster_sha256": "47cf9ed1348080728ed7e298f29900ec9119fe2d8c56b9263e9516e8e4dccabe",
     "signal_published": true,
     "status": "ATTESTED_CORRECTION_BEFORE_OPEN",
-    "superseded_archive": "superseded/2026-12-04_c263ed8aa590dc4b.json",
-    "supersedes_sha256": "c263ed8aa590dc4b389c3f8ef040f2e0f90d98414ebf74a92d90dacb6c6778c9"
+    "superseded_archive": "superseded/2026-12-04_5aba74c1170ca423.json",
+    "supersedes_sha256": "5aba74c1170ca423025ade98488e35d7103ecac7cb77a04ee1d126c858c57ae0"
   },
   "orders_cumulative": 0,
   "ordinary_rotation_min_hold_calendar_days": 35,
   "paper_only": true,
-  "paper_orders_new": 0,
-  "paper_orders_not_real_market_fills": true,
-  "pending_full_rotation": null,
   "per_symbol_execution_plan": {
     "AMD": {
       "attested_before_first_candidate_open": true,
@@ -1276,31 +1283,25 @@
       "status": "PENDING_FIRST_LOCAL_OPEN"
     }
   },
-  "portfolio_account_status": "PAPER_APPROX_LEDGER_ACTIVE",
-  "portfolio_data_lag_calendar_days": 2,
+  "portfolio_account_status": "LEGACY_ARCHIVED_T9_ROUTED",
   "portfolio_report_session": "2026-12-04",
-  "positions_count": 0,
-  "processed_review_dates": [
-    "2026-12-02"
-  ],
+  "portfolio_values_are_archived": true,
+  "producer_only": true,
   "proposal_revised_after_recording": true,
   "proxy_ledger_unchanged": true,
   "real_money_orders": 0,
-  "reason": "Execution is ASSUMED at previous complete close, not verified market fill.",
   "requested_session": "2026-12-04",
-  "review_calendar_policy": "FIRST_ACTUAL_US_SESSION_OF_ANCHORED_WEEK_V1",
-  "risk_universe_fidelity": "ETF_ACWI_AS_RECORDED_OR_VENDOR_MARKETCAP_PROXY_NOT_HISTORICAL_PIT",
   "shared_input": {
-    "bytes": 12401187,
+    "bytes": 12403327,
     "decision_session": "2026-12-04",
     "frame_count": 385,
     "lossless_roundtrip_verified": true,
     "path": "shared_inputs/latest.zip",
-    "recorded_at_utc": "2026-12-06T03:30:57.756020+00:00",
+    "recorded_at_utc": "2026-12-06T23:01:34.679192+00:00",
     "roster_recorded_date": "2026-12-04",
     "roster_sha256": "47cf9ed1348080728ed7e298f29900ec9119fe2d8c56b9263e9516e8e4dccabe",
     "schema": 1,
-    "sha256": "3dc6b7b73a4d95fca953f7ed7507c89757a237af4b7266571af81b48a472e38e"
+    "sha256": "4c9b3371c30592c2d695a67df6897123bae5c11bccf55f95397b3f641a2d6c12"
   },
   "shared_input_status": "PUBLISHED_LOSSLESS",
   "short_history_excluded_from_daily_universe": [
@@ -1311,16 +1312,6 @@
   "signal_engine_status": "SIGNAL_READY",
   "signal_published": true,
   "signal_status": "ATTESTED_CORRECTION_BEFORE_OPEN",
-  "simulation": {
-    "after_decision_session": "2026-12-01",
-    "archive_tag": "atlas-paper-before-sync-20261202T203927Z-confidence",
-    "archived_commit": "04756938059c8130cd8f6042b0b81dec81edcd4f",
-    "capital_eur": 10000.0,
-    "created_at": "2026-12-02T20:39:27.712587+00:00",
-    "engine": "confidence",
-    "first_decision_session": "2026-12-02",
-    "request_id": "b2a456e6-b9ba-4dd5-a538-9d8585ae77ec"
-  },
   "source": {
     "active_roster_names": 300,
     "cash_rate_audit": {
@@ -2482,27 +2473,23 @@
     },
     "universe_kind": "MARKET_CAP_USD_AS_RECORDED_WITHIN_ACWI_NOT_HISTORICAL_PIT"
   },
-  "status": "PAPER_APPROX_LEDGER_ACTIVE",
+  "status": "PAPER_APPROX_LEDGER_HANDOFF",
   "strict_exact_inbox_unchanged": true,
-  "tax_eur_total": 0.0,
   "tax_simulator": "FROZEN_T9_WITH_TERMINAL_LIQUIDATION_DISABLED",
   "universe_lock_recorded_date": "2026-11-05",
   "universe_market_cap_pit_certified": false,
-  "universe_observed_capture_at_utc": "2026-12-06T03:29:45.693721+00:00",
+  "universe_observed_capture_at_utc": "2026-12-06T23:00:26.150222+00:00",
   "universe_observed_capture_day": "2026-12-06",
   "universe_observed_is_historical_pit": false,
-  "universe_observed_marketcap_nonusa_count": 321,
+  "universe_observed_marketcap_nonusa_count": 259,
   "universe_observed_marketcap_ready": true,
-  "universe_observed_marketcap_usa_count": 390,
+  "universe_observed_marketcap_usa_count": 327,
   "universe_observed_match_methods": {
-    "CURATED_ISSUER_ALIAS_AND_COUNTRY": 10,
-    "EXACT_TICKER_AND_COUNTRY": 604,
-    "REVIEWED_EXACT_TICKER_NAME_DIFFERENT_DOMICILE": 4,
-    "UNIQUE_NORMALIZED_ISSUER_NAME_AND_COUNTRY": 93
+    "UNIQUE_NORMALIZED_ISSUER_NAME_AND_COUNTRY": 586
   },
   "universe_observed_nonusa_fragile": false,
   "universe_observed_nonusa_quality": "QUALIFIED_WITH_NONUSA_REPLACEMENT_BUFFER",
-  "universe_observed_nonusa_spare_count": 121,
+  "universe_observed_nonusa_spare_count": 59,
   "universe_policy": "DAILY_CAUSAL_AS_RECORDED_ROSTERS_WITH_GAP_REPLAY",
   "universe_transition_audit": {
     "activation_not_before": "2026-11-30",
@@ -2901,15 +2888,5 @@
     "status": "COMPLETE",
     "us_symbols_verified": 111
   },
-  "valuation_audit": {
-    "historical_daily_sessions": 3,
-    "quote_evidence_sha256": "3edf8e2d83598ffabe6d8531c505d321db5207d3f82b92495359de56741ccd93",
-    "valuation_revised_in_current_run": false,
-    "valuation_revision_count": 0,
-    "valuation_session": "2026-12-04"
-  },
-  "valuation_source_session": "2026-12-04",
-  "weekly_first_actual_us_session_review": true,
-  "weekly_monday_review": false,
   "wrong_currency_excluded_from_daily_universe": []
 }

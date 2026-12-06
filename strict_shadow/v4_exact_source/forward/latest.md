@@ -1,11 +1,9 @@
 # Atlas V4 Confidence70 — paper originale, vincolo 35 giorni di rotazione
 
-**MODALITÀ OPERATIVA PAPER APPROSSIMATA:** i prezzi degli ordini sono PROXY dell'ultima chiusura verificata con slippage 10 bps e commissione 1 €. Le operazioni sono state REGISTRATE ORA nel conto virtuale, non sono esecuzioni di borsa osservate, né ordini inviati a un broker. Il riferimento del segnale è la chiusura precedente e non vengono retrodatate operazioni. Rotazione ordinaria: 35 giorni; nessun blocco assoluto dei lotti né tetto mensile.
-
-**Stato:** `PAPER_APPROX_LEDGER_ACTIVE` — **Validità della valutazione:** `PAPER_LAST_EOD_CLOSE_APPROXIMATE_FILLS_NOT_REAL_BROKER_ORDERS`
+**Stato:** `PAPER_APPROX_LEDGER_HANDOFF` — **Validità della valutazione:** `LAST_VERIFIED_PORTFOLIO_NOT_NEW_VALUATION`
 
 **Motore segnali:** SIGNAL_READY; errore: nessuno
-**Capitalizzazione osservata:** 2026-12-06; copertura USA/RoW: 390/321; NON PIT storico
+**Capitalizzazione osservata:** 2026-12-06; copertura USA/RoW: 327/259; NON PIT storico
 **Titoli sostituiti per storico insufficiente:** ANT, SPCX
 
 **Ultima sessione decisionale:** 2026-12-04
@@ -17,7 +15,7 @@
 **Primo segnale / apertura successiva:** 2026-12-04 / 2026-12-07
 **Candidati segnalati (NON ORDINI):** PANW, CRWD, AMD, DE, CB, KO, V, LMT, UNP, GILD; verifica: ATTESTED_CORRECTION_BEFORE_OPEN
 **Segnale originale pubblicato:** SÌ; esito: ATTESTED_CORRECTION_BEFORE_OPEN
-**Contabilità paper:** FROZEN_ORIGINAL_SIGNAL_PREVIOUS_COMPLETED_CLOSE_PROXY — prezzi degli ordini APPROSSIMATI; nessun ordine reale.
+**Contabilità paper:** attesa — prezzi degli ordini non verificati; nessun ordine reale.
 **Ultimo aggiornamento portafoglio:** 2026-12-06T03:31:04.837052+00:00; fonte ultimo prezzo 2026-12-04.
 **Recuperi dopo interruzioni:** 0 sedute; in attesa
 
@@ -25,16 +23,16 @@
 
 **Segnale giornaliero:** pubblicato — NON equivale a un ordine.
 **Proposte sopra soglia (solo indicazioni):** 3.
-**Rotazione completa:** ogni 5 settimane; prossimo lunedi teorico: 2026-12-14; non sono previsti nuovi acquisti quotidiani.
+**Rotazione completa:** ogni 5 settimane; prossimo lunedi teorico: da calendario; non sono previsti nuovi acquisti quotidiani.
 **Ordini registrati nell'ultimo aggiornamento:** 0.
 **Rotazione differita (guardie di esecuzione):** NESSUNA.
 
 ## Audit delle valutazioni e cambi
 
-**Numero di chiusure di mercato distinte:** 3; **revisioni di valutazione:** 0.
+**Numero di chiusure di mercato distinte:** n/d; **revisioni di valutazione:** 0.
 **Revisione della stessa chiusura durante il run:** NO. Una revisione non genera una seconda giornata di rendimento.
 **Cambio EUR/USD:** 1.0813149214 USD per EUR; seduta FX 2026-12-04. Il fixing giornaliero non e un cambio di broker.
-**Fingerprint dei dati:** 3edf8e2d83598ffabe6d8531c505d321db5207d3f82b92495359de56741ccd93.
+**Fingerprint dei dati:** n/d.
 **Attenzione:** l’universo ACWI attuale è un proxy, non la classifica originale PIT per capitalizzazione.
 
 | Portafoglio virtuale | Importo |
@@ -85,4 +83,4 @@
 
 Il workflow aggiorna i dati e verifica il modello, ma non garantisce che ogni giorno vi sia un acquisto o una vendita.
 
-**Eventuale blocco:** Execution is ASSUMED at previous complete close, not verified market fill.
+**Eventuale blocco:** nessuno
