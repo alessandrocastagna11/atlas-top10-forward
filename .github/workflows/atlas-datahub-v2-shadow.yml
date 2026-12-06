@@ -116,3 +116,40 @@ jobs:
           for name, result in status['sources'].items():
               print(name, result['status'], result.get('latest_eligible_month'), result.get('error_type'))
           PY
+  provider-qualification:
+    if: github.ref == 'refs/heads/research/atlas-datahub-v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 5e3bd001b655b2269c3d73a9e000c12c05cb7126
+          path: reference
+          persist-credentials: false
+          sparse-checkout: strict_shadow/v4_exact_source/forward
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest atlas_datahub.tests.test_provider_probe -v
+      - name: Run bounded read-only provider qualification
+        env:
+          MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          INSIGHTS_API_KEY: ${{ secrets.INSIGHTS_API_KEY }}
+          INSIGHTSENTRY_API_KEY: ${{ secrets.INSIGHTSENTRY_API_KEY }}
+        run: |
+          python -m atlas_datahub.provider_probe reference/strict_shadow/v4_exact_source/forward > "$RUNNER_TEMP/provider-probe.json"
+          cat "$RUNNER_TEMP/provider-probe.json"
+          echo '### Provider qualification (diagnostic only)' >> "$GITHUB_STEP_SUMMARY"
+          echo 'No decisions, no price publication, no broker endpoints.' >> "$GITHUB_STEP_SUMMARY"
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, os
+          from pathlib import Path
+          data = json.loads((Path(os.environ['RUNNER_TEMP']) / 'provider-probe.json').read_text())
+          for name, result in data['providers'].items():
+              print('-', name, result.get('status'), result.get('counts', {}))
+          PY
