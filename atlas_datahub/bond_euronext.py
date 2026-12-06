@@ -91,7 +91,7 @@ def run(store,expected):
     try:
         raw,mime=download("PREVIOUS_TRADING_DAY")
         records,stats=parse(raw,catalog,datetime.now(timezone.utc),expected)
-        key=store.save("EURONEXT_MOT_DIAGNOSTIC",{"records":records,"statistics":stats,"expected_session":expected})
+        key=store.save("EURONEXT_MOT_DIAGNOSTIC",{"records":records,"statistics":stats,"expected_session":expected,"catalog_sha256":row[0]})
         return {"state":"EXECUTION_BLOCKED","feed_state":"DELAYED_TRADES_OBSERVED" if records else "NO_QUALIFIED_ROWS",
                 "expected_session":expected,"snapshot_sha256":key,**stats}
     except (ValueError,TypeError,KeyError,UnicodeError,csv.Error) as e:

@@ -258,7 +258,7 @@ jobs:
   bond-shadow:
     if: github.ref == 'refs/heads/research/atlas-datahub-v2'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -312,3 +312,20 @@ jobs:
           python -m atlas_datahub.bond_euronext "$RUNNER_TEMP/bonds.db" 2026-12-04
       - name: Compare indicative public yield benchmarks
         run: python -m atlas_datahub.bond_validation
+      - name: Connect real observed prices to private ladder scenarios
+        run: |
+          python -m unittest atlas_datahub.tests.test_bond_pipeline -v
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          from atlas_datahub.bonds import BondStore
+          from atlas_datahub.bond_pipeline import run
+          s=BondStore(Path(os.environ["RUNNER_TEMP"])/"bonds.db")
+          with s.store.transaction() as con:
+              keys={k:con.execute("SELECT digest FROM bond_snapshots WHERE kind=? ORDER BY observed_at DESC LIMIT 1",(k,)).fetchone()[0] for k in ("OFFICIAL_CIRCULATION","EURONEXT_MOT_DIAGNOSTIC")}
+          base={"capital":80000,"settlement":"2026-12-08","quote_session":"2026-12-04","horizon":"2036-12-08","fee_per_order":5,"max_titles":8,"cash_pct":2,"reinvest_pct":2}
+          modes={"maximum_terminal":{},"ladder":{"max_cost_fraction":0.25,"buckets":[{"through":f"{y}-12-08","min_nominal":5000} for y in (2028,2030,2032,2034,2036)]}}
+          for mode,extra in modes.items():
+              result,_=run(s,dict(base,**extra),keys["OFFICIAL_CIRCULATION"],keys["EURONEXT_MOT_DIAGNOSTIC"])
+              print(json.dumps({"scenario":mode,**result},sort_keys=True))
+          PY

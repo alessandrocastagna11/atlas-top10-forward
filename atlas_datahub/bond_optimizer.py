@@ -25,6 +25,8 @@ def prepare(raw):
     if not 0<=(settle-asof).days<=7 or not 0<=rate<=20 or not 0<=cashrate<=20 or not 0<=fee<100000:
         raise ValueError("Invalid quote session, rate or fee")
     if type(max_titles)!=int or not 1<=max_titles<=100 or not 0<concentration<=1:raise ValueError("Invalid constraints")
+    indicative=raw.get("allow_indicative_shadow",False)
+    if type(indicative)!=bool:raise ValueError("Invalid shadow flag")
     candidates=raw["candidates"]
     if not isinstance(candidates,list) or len(candidates)>500:raise ValueError("Invalid candidate universe")
     items=[];excluded=defaultdict(int);seen=set()
@@ -32,16 +34,22 @@ def prepare(raw):
         ident=row["isin"]
         if ident in seen:raise ValueError("Duplicate candidate ISIN")
         seen.add(ident)
-        if row.get("terms_state")!="VERIFIED_REGULAR_TERMS":
+        if row.get("terms_state")!="VERIFIED_REGULAR_TERMS" and not (indicative and row.get("terms_state")=="ASSUMED_REGULAR_SHADOW"):
             excluded["unverified_terms"]+=1;continue
         maturity=iso(row["maturity"])
         if not settle<maturity<=horizon:
             excluded["outside_horizon"]+=1;continue
         q=row["quote"]
         if q["isin"]!=ident or q["kind"]!=row["kind"]:raise ValueError("Quote identity mismatch")
-        if q.get("basis") not in ("MOT_REFERENCE","BROKER_MANUAL_CLEAN","BOT_TEL_QUEL"):
+        if q.get("basis")=="DELAYED_LAST_TRADE_UNQUALIFIED" and indicative:
+            if q.get("venue")!="MOTX" or q.get("assumed_price_convention")!=("CLEAN" if row["kind"]=="BTP" else "TEL_QUEL"):
+                raise ValueError("Missing explicit price convention")
+            # Validate an ephemeral view only; original provenance remains unchanged.
+            checked=dict(q,basis="MOT_REFERENCE")
+        else:checked=q
+        if checked.get("basis") not in ("MOT_REFERENCE","BROKER_MANUAL_CLEAN","BOT_TEL_QUEL"):
             excluded["unsupported_price_basis"]+=1;continue
-        if validate_quote(q,asof)["state"]!="REFERENCE_ONLY":
+        if validate_quote(checked,asof)["state"]!="REFERENCE_ONLY":
             excluded["older_quote"]+=1;continue
         # The supplied session is a scenario reference, not a live freshness certification.
         params={k:row[k] for k in ("isin","kind","maturity","coupon_pct")}
@@ -68,6 +76,7 @@ def optimize(raw):
             "capital":str(D(budget)/100),"horizon":horizon.isoformat(),"quote_session":raw["quote_session"],
             "reinvest_pct":str(rate),"cash_pct":str(cashrate),"fee_per_order":str(D(fee)/100),
             "tax_basis":"SIMPLIFIED_12_5_PERCENT_NOT_FISCAL_CERTIFIED",
+            "indicative_shadow":raw.get("allow_indicative_shadow",False),
             "warnings":["Input prices are references, not executable asks","Per-lot rounding; actual broker tax and fees may differ",
                         "Future reinvestment rates are assumptions","No bollo, special taxes, credit/default or price-slippage model"]}
     if not n:return dict(result,status="NO_ELIGIBLE_CANDIDATES")
@@ -108,7 +117,7 @@ def optimize(raw):
         selected.append({"isin":v["params"]["isin"],"kind":v["params"]["kind"],"nominal":lots*1000,
                          "maturity":v["maturity"].isoformat(),"outlay":sim["net_outlay"],
                          "gross_xirr_pct":sim["gross_xirr_pct"],"net_xirr_pct":sim["net_xirr_pct"],
-                         "price_basis":v["quote"]["basis"],"price_source":v["quote"]["source"]})
+                         "price_basis":v["quote"]["basis"],"price_source":v["quote"]["source"],"trade_at":v["quote"].get("trade_at"),"price_convention_assumption":v["quote"].get("assumed_price_convention")})
         for f in sim["cashflows"]:
             for key in ("coupon_net","principal_net","net"):cashflows[f["date"]][key]+=cents(f[key])
         if cents(sim["net_outlay"])>int(D(budget)*concentration):
@@ -135,7 +144,7 @@ def screen(raw):
                     "coupon_net_total_per_lot":str(D(item["coupon"])/100),
                     "terminal_net_per_lot":str(money(D(str(final_cashflows(sim,horizon,rate))))),
                     "price_basis":item["quote"]["basis"],"price_source":item["quote"]["source"],
-                    "quote_session":raw["quote_session"]})
+                    "quote_session":raw["quote_session"],"trade_at":item["quote"].get("trade_at"),"price_convention_assumption":item["quote"].get("assumed_price_convention")})
     return {"state":"SCENARIO_ONLY","execution_state":"EXECUTION_BLOCKED","excluded":excluded,
             "tax_basis":"SIMPLIFIED_12_5_PERCENT_NOT_FISCAL_CERTIFIED",
             "rows":sorted(out,key=lambda r:(-r["net_xirr_pct"],r["isin"]))}
