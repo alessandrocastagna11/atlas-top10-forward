@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "kind": "IMMUTABLE_PAIR_BASELINE_REGISTRY",
+  "scope": "PAPER_ONLY",
+  "baseline_session": "2026-12-04",
+  "recorded_at_utc": "2026-12-06",
+  "no_reseed": true,
+  "trade_minimum_policy": "PRESERVE_EXISTING_PER_ENGINE_INCLUDING_600_EUR_WHERE_APPLICABLE",
+  "formal_30_session_window_started": false,
+  "pairs": {
+    "confidence70": {
+      "legacy_branch": "atlas-v4-confidence70-live-paper",
+      "source_commit": "b750ff41af3c042a6b3c28c0354819c10ecfa25d",
+      "state_path": "strict_shadow/v4_exact_source/forward/state.json",
+      "git_blob_sha1": "a55dcee3e2863af0a587e490f680cead67115985",
+      "session": "2026-12-04",
+      "cash_eur": 10000,
+      "initial_eur": 10000,
+      "positions": 0,
+      "orders_cumulative": 0,
+      "initialization": "PINNED_FULL_STATE_AND_SOURCE_COMMIT",
+      "autonomous_status": "BASELINE_PINNED_NOT_RUNNING"
+    },
+    "top5_mom10": {
+      "legacy_branch": "atlas-top5-mom10-live-paper",
+      "source_commit": "acfc4955dd0b5d78fe4d036cad9cac20ce99de01",
+      "state_path": "challenger_top5/state.json",
+      "git_blob_sha1": "ce3e86e019977f100e5cfe205f5d54cdf9db18bb",
+      "session": "2026-12-04",
+      "cash_eur": 10000.810442440801,
+      "initial_eur": 10000,
+      "positions": 0,
+      "orders_cumulative": 0,
+      "initialization": "PINNED_FULL_STATE_AND_SOURCE_COMMIT",
+      "autonomous_status": "BASELINE_PINNED_NOT_RUNNING"
+    },
+    "hybrid_v66": {
+      "legacy_branch": "atlas-v66-hybrid-live-paper",
+      "source_commit": "ae6ea5e4a1d4d6f275a4a0dd30fb43aff28ee5e0",
+      "state_path": "hybrid_v66/ledger/state.json",
+      "git_blob_sha1": "f905a2447af0c903f20644f9325deba2e30aa17e",
+      "session": "2026-12-04",
+      "cash_eur": 10000,
+      "initial_eur": 10000,
+      "positions": 0,
+      "orders_cumulative": 0,
+      "initialization": "PINNED_FULL_STATE_AND_SOURCE_COMMIT",
+      "autonomous_status": "BASELINE_PINNED_NOT_RUNNING"
+    },
+    "ensemble40": {
+      "legacy_branch": "atlas-structural-live-paper",
+      "source_commit": "b85a113d0493c0d4c04b0a7ba6189c8bb7463397",
+      "state_path": "structural_live/ledger/ensemble40/state.json",
+      "git_blob_sha1": "b026aa6f06009ec61da484cb4363517ed5f49309",
+      "session": "2026-12-04",
+      "cash_eur": 10000,
+      "initial_eur": 10000,
+      "positions": 0,
+      "orders_cumulative": 0,
+      "initialization": "PINNED_FULL_STATE_AND_SOURCE_COMMIT",
+      "autonomous_status": "BASELINE_PINNED_NOT_RUNNING"
+    },
+    "robust_allocation": {
+      "legacy_branch": "atlas-structural-live-paper",
+      "source_commit": "b85a113d0493c0d4c04b0a7ba6189c8bb7463397",
+      "state_path": "structural_live/ledger/robust/state.json",
+      "git_blob_sha1": "b7f710fe2ecf60cb1e44e661918f54d4e84fc5cd",
+      "session": "2026-12-04",
+      "cash_eur": 10000,
+      "initial_eur": 10000,
+      "positions": 0,
+      "orders_cumulative": 0,
+      "initialization": "PINNED_FULL_STATE_AND_SOURCE_COMMIT",
+      "autonomous_status": "BASELINE_PINNED_NOT_RUNNING"
+    },
+    "alpha_v2": {
+      "legacy_branch": "atlas-global-alpha-v2-live-paper",
+      "source_commit": "8f45cff0d2ebe64fb571f89221be295097d60164",
+      "state_path": "alpha_v2_live/state.json",
+      "git_blob_sha1": "38f1a8836a27583ced5443eea498f285f13a2762",
+      "session": "2026-12-04",
+      "cash_eur": 3000,
+      "initial_eur": 10000,
+      "positions": 7,
+      "orders_cumulative": 7,
+      "initialization": "PINNED_FULL_STATE_AND_SOURCE_COMMIT",
+      "autonomous_status": "BASELINE_PINNED_NOT_RUNNING"
+    },
+    "etf_pac": {
+      "legacy_branch": "atlas-etf-pac-paper",
+      "source_commit": "c8dde68035752a4e0664fd7d2c71485c73b9bdd4",
+      "state_path": "atlas_etf_pac/state.json",
+      "git_blob_sha1": "c243810bb7f9cc33c91b8ceb7c97a478a71f73d8",
+      "session": "2026-12-04",
+      "cash_eur": 625,
+      "initial_eur": 1000,
+      "positions": 1,
+      "orders_cumulative": 2,
+      "initialization": "PINNED_FULL_STATE_AND_SOURCE_COMMIT",
+      "autonomous_status": "BASELINE_PINNED_NOT_RUNNING"
+    }
+  }
+}
