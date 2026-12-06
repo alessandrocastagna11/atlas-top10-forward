@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 5bbc0c0696b41766e0223b747e46ec59931e2d0b
+          ref: 7dbc24420bac2b6fd3b36327a0e9cf0f5b7412f2
           path: hub
           persist-credentials: false
       - uses: actions/checkout@v4
