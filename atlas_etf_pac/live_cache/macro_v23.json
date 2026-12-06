@@ -1293,7 +1293,8 @@
     "2026-07": 5.76,
     "2026-08": 5.88,
     "2026-09": 6.03,
-    "2026-10": 6.12
+    "2026-10": 6.12,
+    "2026-11": 6.06
   },
   "baa": {
     "1919-01": 7.12,
@@ -2589,9 +2590,10 @@
     "2026-07": 6.19,
     "2026-08": 6.32,
     "2026-09": 6.47,
-    "2026-10": 6.59
+    "2026-10": 6.59,
+    "2026-11": 6.51
   },
-  "downloaded_utc": "2026-11-28T02:12:35.988712+00:00",
+  "downloaded_utc": "2026-12-06T19:01:48.767606+00:00",
   "gs10": {
     "1953-04": 2.83,
     "1953-05": 3.05,
@@ -3475,7 +3477,8 @@
     "2026-07": 4.6,
     "2026-08": 4.68,
     "2026-09": 4.99,
-    "2026-10": 5.13
+    "2026-10": 5.13,
+    "2026-11": 4.97
   },
   "rf_annualized": {
     "1926-07": 3.04529883759046,
@@ -14309,31 +14312,39 @@
     ]
   },
   "source_audit": {
-    "checked_at_utc": "2026-12-06T18:47:27.684270+00:00",
+    "checked_at_utc": "2026-12-06T19:01:48.767606+00:00",
     "last_full_download_utc": "2026-11-28T02:12:35.988712+00:00",
     "providers": {
       "aaa": {
-        "attempts": 2,
-        "error": "TimeoutError: The read operation timed out",
-        "last_month": "2026-10",
-        "online_checked": false,
-        "status": "CACHED_PROVIDER_ERROR"
+        "acquisition": "FRED_AUTHENTICATED_API",
+        "api_error": null,
+        "attempts": 1,
+        "error": null,
+        "last_month": "2026-11",
+        "online_checked": true,
+        "status": "ONLINE_LATEST_MONTH_AVAILABLE"
       },
       "baa": {
-        "attempts": 2,
-        "error": "TimeoutError: The read operation timed out",
-        "last_month": "2026-10",
-        "online_checked": false,
-        "status": "CACHED_PROVIDER_ERROR"
+        "acquisition": "FRED_AUTHENTICATED_API",
+        "api_error": null,
+        "attempts": 1,
+        "error": null,
+        "last_month": "2026-11",
+        "online_checked": true,
+        "status": "ONLINE_LATEST_MONTH_AVAILABLE"
       },
       "gs10": {
-        "attempts": 2,
-        "error": "TimeoutError: The read operation timed out",
-        "last_month": "2026-10",
-        "online_checked": false,
-        "status": "CACHED_PROVIDER_ERROR"
+        "acquisition": "FRED_AUTHENTICATED_API",
+        "api_error": null,
+        "attempts": 1,
+        "error": null,
+        "last_month": "2026-11",
+        "online_checked": true,
+        "status": "ONLINE_LATEST_MONTH_AVAILABLE"
       },
       "rf_annualized": {
+        "acquisition": null,
+        "api_error": null,
         "attempts": 1,
         "error": null,
         "last_month": "2026-09",
@@ -14341,6 +14352,8 @@
         "status": "ONLINE_UPSTREAM_BEHIND_REQUESTED_MONTH"
       },
       "six": {
+        "acquisition": null,
+        "api_error": null,
         "attempts": 1,
         "error": null,
         "last_month": "2026-09",
