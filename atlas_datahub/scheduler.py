@@ -48,13 +48,17 @@ class Queue:
                                 (key,encode(payload),due))
         return counts
     def claim(self, provider, now, cap=8, lease_minutes=20):
-        if not 1 <= cap <= 100 or lease_minutes < 1:
+        if not 1 <= cap <= 20 or lease_minutes < 1:
             raise ValueError("Invalid queue limits")
         owner = uuid4().hex
         current = stamp(now)
         expiry = stamp(now+timedelta(minutes=lease_minutes))
         with self.store.transaction() as con:
             con.execute("BEGIN IMMEDIATE")
+            # Crash loops must not evade the retry ceiling.
+            con.execute("""UPDATE shadow_jobs SET state='REVIEW',owner=NULL,lease_until=NULL,
+                last_result='RETRY_LIMIT_AFTER_LEASE_EXPIRY'
+                WHERE state='RUNNING' AND lease_until<=? AND attempts>=5""",(current,))
             rows = con.execute("""SELECT key,payload,attempts FROM shadow_jobs
               WHERE due<=? AND (state='PENDING' OR (state='RUNNING' AND lease_until<=?))
               ORDER BY due,key""",(current,current)).fetchall()
@@ -104,6 +108,11 @@ async def tick(queue,provider,*,cap=8,clock=now_utc):
     acq=Acquisition(queue.store,provider,concurrency=2,attempts=2,timeout=12,minimum_interval=.3)
     for key,payload,attempts in jobs:
         listing=payload["listing"]
+        # Never route a queued job through a changed vendor listing mapping.
+        configured=getattr(provider,"listings",None)
+        if configured is not None and configured.get(payload["instrument"])!=listing:
+            queue.finish(key,owner,"DATA_QUARANTINED",clock(),attempts)
+            continue
         req=Request(payload["instrument"],payload["session"],listing["currency"],listing["unit"],
                     payload["close_at"],payload["calendar_version"])
         # A previous in-flight request may have completed before interruption.
@@ -114,6 +123,8 @@ async def tick(queue,provider,*,cap=8,clock=now_utc):
             row=queue.store.lookup(req.instrument,provider.name,req.session,after)
             if row is not None:
                 state=validate(req,row,after)
+                if configured is not None and any(row.get(k)!=listing.get(k) for k in ("ticker","mic","exchange")):
+                    state="DATA_QUARANTINED"
         queue.finish(key,owner,state,clock(),attempts)
     return queue.summary()
 

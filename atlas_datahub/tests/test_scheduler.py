@@ -64,3 +64,21 @@ class QueueTests(unittest.TestCase):
             q=Queue(Path(work)/"db")
             q.plan(LIST,Cal(),DAY,DAY,"fixture")
             self.assertEqual(q.claim("other",t(23))[1],[])
+    def test_expired_crash_retry_ceiling(self):
+        with TemporaryDirectory() as work:
+            q=Queue(Path(work)/"db")
+            q.plan(LIST,Cal(),DAY,DAY,"fixture")
+            for minute in range(5):
+                owner,rows=q.claim("fixture",t(8,minute),lease_minutes=1)
+                self.assertEqual(len(rows),1)
+            self.assertEqual(q.claim("fixture",t(8,5),lease_minutes=1)[1],[])
+            self.assertEqual(q.summary()["jobs"],{"PENDING":1,"REVIEW":1})
+    def test_changed_listing_quarantined_without_request(self):
+        with TemporaryDirectory() as work:
+            q=Queue(Path(work)/"db")
+            q.plan(LIST,Cal(),DAY,DAY,"fixture")
+            p=Provider()
+            p.listings={}
+            out=asyncio.run(tick(q,p,clock=lambda:t(8)))
+            self.assertEqual(p.calls,[])
+            self.assertEqual(out["jobs"],{"PENDING":1,"REVIEW":1})

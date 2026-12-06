@@ -117,7 +117,7 @@ jobs:
               print(name, result['status'], result.get('latest_eligible_month'), result.get('error_type'))
           PY
   provider-qualification:
-    if: github.ref == 'refs/heads/research/atlas-datahub-v2'
+    if: github.ref == 'refs/heads/research/atlas-datahub-v2' && (github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip provider probe]'))
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
