@@ -1,0 +1,79 @@
+name: Atlas — Alpha V2 stateful core and Top5 financial equivalence
+on:
+  push:
+    branches: ['research/atlas-live-backtest-equivalence']
+    paths: ['equivalence_audit/alpha_matched.py','equivalence_audit/top5_matched.py','.github/workflows/atlas-alpha-top5-equivalence.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  alpha:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 7e1bd0cb922d9ce4db1465f611fdcb7d7eb63a83
+          path: alpha
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: b750ff41af3c042a6b3c28c0354819c10ecfa25d
+          path: confidence
+          sparse-checkout: strict_shadow/v4_exact_source/forward
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r alpha/research/global_predictive_alpha_v2/live-requirements.txt
+      - name: Run existing and new stateful kernel regression tests
+        working-directory: alpha
+        run: python -m unittest discover -s research/global_predictive_alpha_v2/tests -v
+      - name: Actual observed input audit
+        run: python audit/equivalence_audit/alpha_matched.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: alpha-equivalence
+          path: alpha_equivalence.json
+          retention-days: 7
+  top5:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 07796266887140709d5f76362255fcdfa5252f3d
+          path: confidence
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ddb05f000edee0083e31d6e4c47b0024432ab575
+          path: top5
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r confidence/strict_shadow/v4_exact_source/requirements-live.txt
+      - name: Existing Top5 regressions
+        working-directory: top5
+        run: python -m unittest discover -s challenger_top5 -p 'test_*.py' -v
+      - name: Matched original T9 financial paths
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: python audit/equivalence_audit/top5_matched.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: top5-equivalence
+          path: top5_equivalence.json
+          retention-days: 7
