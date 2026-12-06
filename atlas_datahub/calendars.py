@@ -30,7 +30,7 @@ class ExchangeCalendars:
             # effective 2026-12-07. December-only scope avoids unreviewed
             # extraordinary sessions and never extrapolates the 2027 calendar.
             d=date.fromisoformat(day)
-            if listing["timezone"]!="Asia/Kolkata" or not date(2026,12,1)<=d<=date(2026,12,31):
+            if listing.get("timezone")!="Asia/Kolkata" or not date(2026,12,1)<=d<=date(2026,12,31):
                 return "CALENDAR_UNVERIFIED",None,None
             rev="NSE_CMTR_71775_DEC2026_CAS_20261207_CONSERVATIVE"
             if d.weekday()>=5 or d==date(2026,12,25):
