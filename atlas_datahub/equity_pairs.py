@@ -20,6 +20,15 @@ UTC=dt.timezone.utc
 def normalize(x):
     return json.loads(json.dumps(x,allow_nan=False,default=lambda v:v.item() if isinstance(v,np.generic) else str(v)))
 
+TOP5_MIGRATION=json.loads('{"old_engine_sha256":"9551bc95b992e3a6cf450a02509279dfeca2815ab1e83eaaeed010a7bc178aab","new_run_git_blob":"83983c4703389db71316daea94e25b769e6a60b9","state_sha256":"ea54efcce4c86223b5b795be7e6b6014ab600641dc245646cd94d4a340334ee0","proofs_sha256":"b34c4594e584a25ae57439fda3e7dcf055fe4123d23899ed2effe37df8ceb7ad","session":"2026-12-04","release_commit":"ddb05f000edee0083e31d6e4c47b0024432ab575","qualification_run":47708709188}')
+
+def top5_migration_allowed(a,seed,name):
+    x=TOP5_MIGRATION
+    return (name=='top5_mom10' and a['engine_sha256']==x['old_engine_sha256']
+        and git_blob((seed/'challenger_top5/run.py').read_bytes())==x['new_run_git_blob']
+        and a['state_sha256']==x['state_sha256'] and a['proofs_sha256']==x['proofs_sha256']
+        and a['state']['valuation_session']==x['session'] and not a['state']['orders'])
+
 def read_account(base,seed,out,name,engine_sha):
     raw=(seed/base['state_path']).read_bytes()
     if git_blob(raw)!=base['git_blob_sha1']:raise ValueError('BASELINE_BLOB_MISMATCH')
@@ -28,7 +37,7 @@ def read_account(base,seed,out,name,engine_sha):
     path=out/'ledger.json'
     if path.exists():
         a=read(path)
-        if a['origin']!=origin or a['engine_sha256']!=engine_sha or a['state_sha256']!=digest(encode(a['state'])) or a['proofs_sha256']!=digest(encode(a['proofs'])):
+        if a['origin']!=origin or (a['engine_sha256']!=engine_sha and not top5_migration_allowed(a,seed,name)) or a['state_sha256']!=digest(encode(a['state'])) or a['proofs_sha256']!=digest(encode(a['proofs'])):
             raise ValueError('LEDGER_INTEGRITY_FAILURE')
         if a['state']['orders'][:len(initial['orders'])]!=initial['orders']:raise ValueError('BASELINE_ORDER_PREFIX_CHANGED')
         return initial,origin,a['state'],a['proofs'],True
@@ -67,11 +76,21 @@ def top5_run(root,out,base,frames,vintages,cash,session,input_sha,qual,lm,rl,top
     seed=root/'top5_code'
     sha=digest((seed/'challenger_top5/run.py').read_bytes()+(root/'conf_code/strict_shadow/v4_exact_source/live_model.py').read_bytes())
     initial,origin,old,proofs,exists=read_account(base,seed,out,'top5_mom10',sha)
+    previous=read(out/'ledger.json') if exists else {}
+    migrations=list(previous.get('engine_migrations',[]))
+    migrating=exists and previous['engine_sha256']!=sha
     target=str(session);day=pd.Timestamp(session);last=old['valuation_session']
     guard_session(last,target,base['session'],exists)
     lm.START_PAPER=top.START
     m,meta=lm.build_model(vintages,session,frames,shared_cash_rate=cash)
     cfg=top.setup(m,vintages)
+    if migrating:
+        for d,proof in proofs.items():
+            prior=top.choose_targets(m,cfg,pd.Timestamp(d),rl.positions_asof(old['orders'],dt.date.fromisoformat(d)))
+            if not top.same_targets(prior,proof['targets']):
+                raise ValueError('TOP5_MIGRATION_FROZEN_TARGET_MISMATCH')
+        migrations.append({**TOP5_MIGRATION,'new_engine_sha256':sha,
+            'recorded_at_utc':dt.datetime.now(UTC).isoformat(),'financial_state_changed':False})
     # The original replay is run with SHADOW proofs only, never legacy signals.
     # On a same-session retry no fills or NAV revisions are booked.
     state=copy.deepcopy(old)
@@ -117,6 +136,7 @@ def top5_run(root,out,base,frames,vintages,cash,session,input_sha,qual,lm,rl,top
     frozen=proofs[target]
     # Frozen same-session proof cannot be overwritten by later provider revisions.
     e=envelope(origin,sha,state,proofs)
+    e['engine_migrations']=migrations
     save(out/'ledger.json',e)
     return {'status':'BASELINE_VERIFIED' if target==base['session'] else 'ACTIVE','session':target,
         'independent_ledger':True,'independent_signal':True,'state_sha256':e['state_sha256'],'proofs_sha256':e['proofs_sha256'],
@@ -124,7 +144,7 @@ def top5_run(root,out,base,frames,vintages,cash,session,input_sha,qual,lm,rl,top
         'shadow_cash_eur':state['cash_eur'],'shadow_positions':len(state['positions']),'shadow_orders_total':len(state['orders']),
         'shadow_new_orders':len(state['orders'])-len(old['orders']),'shadow_return_pct':100*(state['nav_eur']/state['capital_initial_eur']-1),
         'signal_session':target,'preopen_eligible':frozen['preopen_eligible'],'signal_recorded_at_utc':frozen['first_recorded_at_utc'],
-        'candidate_execution_session':frozen['execution_session'],'target_match_on_retry':top.same_targets(frozen['targets'],targets),
+        'engine_sha256':sha,'engine_migrations':migrations,'candidate_execution_session':frozen['execution_session'],'target_match_on_retry':top.same_targets(frozen['targets'],targets),
         'targets':frozen['targets'],'missed_decisions':missed,'minimum_trade_eur':cfg.minimum_trade_eur,
         'rebalance_band_weight':cfg.rebalance_band_weight,'real_money_orders':0,'origin':origin}
 
