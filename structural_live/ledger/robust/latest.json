@@ -2,7 +2,7 @@
   "status": "PAPER_APPROX_LEDGER_ACTIVE",
   "engine": "ATLAS_ROBUST_ALLOCATION",
   "session": "2026-12-04",
-  "recorded_at_utc": "2026-12-05T14:43:29.391959+00:00",
+  "recorded_at_utc": "2026-12-06T03:32:14.084506+00:00",
   "portfolio": {
     "schema_version": 3,
     "type": "PAPER_ONLY",
@@ -30,7 +30,7 @@
     "hypothetical_liquidation_tax_method": "SIMULTANEOUS_COMPENSABLE_EQUITY_GAINS_LOSSES_26PCT",
     "pnl_mark_to_market_pct": 0.0,
     "valuation_session": "2026-12-04",
-    "valuation_recorded_at_utc": "2026-12-05T14:43:29.391959+00:00",
+    "valuation_recorded_at_utc": "2026-12-06T03:32:14.084506+00:00",
     "valuation_method": "LAST_CONFIRMED_DAILY_CLOSE_WITH_STALE_FLAG",
     "stale_quote_tickers": [],
     "positions_count": 0,
@@ -48,16 +48,16 @@
     "comparison_start": "2026-12-02"
   },
   "shared_input": {
-    "bytes": 12400184,
+    "bytes": 12401187,
     "decision_session": "2026-12-04",
     "frame_count": 385,
     "lossless_roundtrip_verified": true,
     "path": "shared_inputs/latest.zip",
-    "recorded_at_utc": "2026-12-05T14:19:35.204326+00:00",
+    "recorded_at_utc": "2026-12-06T03:30:57.756020+00:00",
     "roster_recorded_date": "2026-12-04",
     "roster_sha256": "47cf9ed1348080728ed7e298f29900ec9119fe2d8c56b9263e9516e8e4dccabe",
     "schema": 1,
-    "sha256": "474a5dce38446ef70cf04aa22294664dca9df46862a89b8d697448d95d4e37fd"
+    "sha256": "3dc6b7b73a4d95fca953f7ed7507c89757a237af4b7266571af81b48a472e38e"
   },
   "source_data_audit": {
     "local_eod_quote_audit": {
@@ -761,7 +761,7 @@
     },
     "cash_rate_audit": {
       "last_observation": "2026-12-04",
-      "sha256": "086fe12109ee47f44df48e2b5831d3db6dd2048491ae09d97c962070080f3c0c",
+      "sha256": "968fd192bde6a58817dc320cff9df27e4df4d569e5ddafca147fa9c6bc4835b1",
       "status": "REFRESHED"
     },
     "multisource_audit": {
@@ -828,7 +828,7 @@
           "status": "NOT_ENABLED"
         }
       },
-      "recorded_at_utc": "2026-12-05T14:19:27.665045+00:00",
+      "recorded_at_utc": "2026-12-06T03:30:47.837851+00:00",
       "schema": 1,
       "status": "AUDITED"
     },
@@ -1234,10 +1234,10 @@
     "capital_eur": 10000.0,
     "existing_position_count": 0,
     "existing_equity_value_eur": 0.0,
-    "target_total_equity_value_eur": 5141.6041,
-    "exposure_room_before_buys_eur": 5141.6041,
+    "target_total_equity_value_eur": 5141.6042,
+    "exposure_room_before_buys_eur": 5141.6042,
     "cash_room_before_buys_eur": 9900.0,
-    "unused_budget_after_planned_buys_eur": 3766.2782,
+    "unused_budget_after_planned_buys_eur": 3766.2781,
     "selection_considers_existing_lots": true,
     "proposal_budget_is_incremental": true,
     "engine_source": "ATLAS_ROBUST_ALLOCATION",
@@ -1255,8 +1255,8 @@
         "increment_required_to_reach_target_eur": 717.27,
         "indicative_new_buy_eur": 717.27,
         "reference_previous_close_eur": 348.91778619,
-        "indicative_shares_at_previous_close": 2.05568947,
-        "indicative_new_shares_at_previous_close": 2.05568947,
+        "indicative_shares_at_previous_close": 2.05568945,
+        "indicative_new_shares_at_previous_close": 2.05568945,
         "trade_threshold_eur": 600.0,
         "meets_minimum_order_threshold": true,
         "proposed_action": "POTENTIAL_INCREMENTAL_BUY_ONLY_NOT_ORDER"
@@ -1270,8 +1270,8 @@
         "increment_required_to_reach_target_eur": 658.06,
         "indicative_new_buy_eur": 658.06,
         "reference_previous_close_eur": 88.52185365,
-        "indicative_shares_at_previous_close": 7.43386331,
-        "indicative_new_shares_at_previous_close": 7.43386331,
+        "indicative_shares_at_previous_close": 7.43386381,
+        "indicative_new_shares_at_previous_close": 7.43386381,
         "trade_threshold_eur": 600.0,
         "meets_minimum_order_threshold": true,
         "proposed_action": "POTENTIAL_INCREMENTAL_BUY_ONLY_NOT_ORDER"
@@ -1300,7 +1300,7 @@
         "increment_required_to_reach_target_eur": 531.75,
         "indicative_new_buy_eur": 0.0,
         "reference_previous_close_eur": 398.56104147,
-        "indicative_shares_at_previous_close": 1.3341626,
+        "indicative_shares_at_previous_close": 1.33416259,
         "indicative_new_shares_at_previous_close": 0.0,
         "trade_threshold_eur": 600.0,
         "meets_minimum_order_threshold": false,
@@ -1345,7 +1345,7 @@
         "increment_required_to_reach_target_eur": 457.31,
         "indicative_new_buy_eur": 0.0,
         "reference_previous_close_eur": 279.51153199,
-        "indicative_shares_at_previous_close": 1.6360939,
+        "indicative_shares_at_previous_close": 1.63609389,
         "indicative_new_shares_at_previous_close": 0.0,
         "trade_threshold_eur": 600.0,
         "meets_minimum_order_threshold": false,
@@ -1390,7 +1390,7 @@
         "increment_required_to_reach_target_eur": 378.07,
         "indicative_new_buy_eur": 0.0,
         "reference_previous_close_eur": 161.76600795,
-        "indicative_shares_at_previous_close": 2.33716354,
+        "indicative_shares_at_previous_close": 2.33716352,
         "indicative_new_shares_at_previous_close": 0.0,
         "trade_threshold_eur": 600.0,
         "meets_minimum_order_threshold": false,
@@ -1582,7 +1582,7 @@
     "recorded_at_utc": "2026-12-03T14:03:48.324028+00:00",
     "review_week": 0,
     "last_execution_check": {
-      "checked_at_utc": "2026-12-05T14:43:29.391959+00:00",
+      "checked_at_utc": "2026-12-06T03:32:14.084506+00:00",
       "blocked_tickers": {
         "CB": "LOCAL_MARKET_NOT_OPENED_ON_ORDER_DATE",
         "CRWD": "LOCAL_MARKET_NOT_OPENED_ON_ORDER_DATE",
