@@ -1,0 +1,62 @@
+name: Atlas — Confidence70 operational route qualification
+on:
+  push:
+    branches: ['research/atlas-live-backtest-equivalence']
+    paths: ['.github/workflows/atlas-confidence-cutover-qualification.yml']
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 97c58816b863d831b08e34e0fbdd4cc3868345ff
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: research/atlas-live-backtest-equivalence
+          path: evidence
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r candidate/strict_shadow/v4_exact_source/requirements-live.txt
+      - name: Verify unchanged ledger and immutable proof before cutover
+        run: |
+          python - <<'PY'
+          import json,hashlib,datetime as dt,subprocess
+          from pathlib import Path
+          p=Path('candidate/strict_shadow/v4_exact_source/forward')
+          route=json.loads((p/'active_execution.json').read_text())
+          def blob(p):
+              data=p.read_bytes()
+              return hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
+          assert blob(p/'state.json')==route['seed_legacy_blob']
+          state=json.loads((p/'state.json').read_text())
+          assert not state['orders'] and not state['holdings'] and not state['pending']
+          assert state['cash_eur']==state['last_nav_eur']==10000
+          e=Path('evidence/equivalence_audit/confidence_forward')
+          assert blob(e/'ledger.json')==route['seed_candidate_blob']
+          proof=e/'proofs/2026-12-04.json'
+          assert blob(proof)==route['proof_blob']
+          x=json.loads(proof.read_text())
+          when=subprocess.check_output(['git','-C','evidence','log','-1','--format=%cI','--','equivalence_audit/confidence_forward/proofs/2026-12-04.json'],text=True).strip()
+          assert dt.datetime.fromisoformat(x['recorded_at_utc'])<=dt.datetime.fromisoformat(when)<min(dt.datetime.fromisoformat(v['cutoff_utc']) for v in x['per_symbol'].values())
+          assert x['code_commit']==route['pinned_execution_code']
+          assert route['real_money_authorized'] is False
+          print('Immutable cash baseline and published preopen proof verified')
+          PY
+      - name: Full regression
+        env:
+          PYTHONPATH: candidate/strict_shadow/v4_exact_source
+        run: python -m unittest discover -s candidate/strict_shadow/v4_exact_source/live_tests -v
+      - name: Test direct legacy invocation fails closed
+        run: |
+          if python candidate/strict_shadow/v4_exact_source/paper_account.py 2> error.txt; then
+            echo "Legacy unexpectedly ran"; exit 1
+          fi
+          grep LEGACY_ACCOUNT_FROZEN_T9_ROUTE_ACTIVE error.txt
