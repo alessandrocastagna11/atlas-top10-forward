@@ -35,6 +35,41 @@ def probe():
     except (HTTPError,URLError,TimeoutError,OSError,ValueError) as e:
         return {"state":"PAGE_UNAVAILABLE","error_type":type(e).__name__}
 
+def download(window="SINCE_PREVIOUS_TRADING_DAY"):
+    # Exact URL observed in public downloadFile() UI.
+    if window not in ("PREVIOUS_TRADING_DAY","SINCE_PREVIOUS_TRADING_DAY","CURRENT_TRADING_DAY"):
+        raise ValueError("Unsupported window")
+    url=PAGE+"/download/FIXED_INCOME/"+window+"/MIL"
+    try:
+        req=Request(url,headers={"User-Agent":"Atlas Bond research/1.0","Accept":"application/zip,text/csv,application/octet-stream"})
+        with build_opener(NoRedirect()).open(req,timeout=25) as r:
+            raw=r.read(20_000_001)
+            mime=r.headers.get_content_type()
+        if len(raw)>20_000_000:raise ValueError("PAYLOAD_LIMIT")
+        if not raw or mime in ("text/html","application/json"):raise ValueError("NO_CSV_RESPONSE")
+        return raw,mime
+    except HTTPError as e:raise ValueError("HTTP_"+str(e.code)) from None
+    except (URLError,TimeoutError,OSError):raise ValueError("TRANSPORT_ERROR") from None
+
+def download_probe():
+    try:
+        raw,mime=download()
+        data=unpack(raw)
+        text=data.decode("utf-8-sig")
+        delimiter=csv.Sniffer().sniff(text[:16384],delimiters=";,|\t").delimiter
+        reader=csv.reader(io.StringIO(text),delimiter=delimiter)
+        header=next(reader)
+        if len(header)<5 or len(header)>100 or any(len(h)>160 for h in header):raise ValueError("UNEXPECTED_HEADER")
+        count=0; isins=set(); samples={}
+        for row in reader:
+            if len(row)!=len(header):continue
+            count+=1
+            for i,v in enumerate(row):
+                if isin_valid(v.strip()):isins.add(v.strip());samples.setdefault("isin_column",header[i])
+        return {"state":"FILE_SCHEMA_OBSERVED","mime":mime,"sha256":digest(raw),"delimiter":delimiter,"columns":header,"rows":count,"italian_isins":len(isins),**samples}
+    except (ValueError,UnicodeError,zipfile.BadZipFile,csv.Error,StopIteration) as e:
+        return {"state":"DOWNLOAD_UNVERIFIED","reason":str(e) if str(e) in ("NO_CSV_RESPONSE","PAYLOAD_LIMIT","TRANSPORT_ERROR","UNEXPECTED_HEADER") or str(e).startswith("HTTP_") else type(e).__name__}
+
 def unpack(raw):
     if len(raw)>20_000_000:raise ValueError("Input size limit")
     if not raw.startswith(b"PK"):return raw

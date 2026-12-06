@@ -302,35 +302,14 @@ jobs:
           python -m unittest atlas_datahub.tests.test_bond_optimizer atlas_datahub.tests.test_bond_feed atlas_datahub.tests.test_bond_catalog -v
       - name: Check official Euronext download page availability
         run: python -m atlas_datahub.bond_feed --db "$RUNNER_TEMP/bonds.db"
-      - name: Inspect public download form and coupon conventions
+      - name: Verify annual coupon cross-check and planned auction dates
+        run: |
+          python -m unittest atlas_datahub.tests.test_bond_terms -v
+          python -m atlas_datahub.bond_calendar --db "$RUNNER_TEMP/bonds.db" --asof 2026-12-06
+      - name: Download official public Milan fixed income CSV and inspect schema
         run: |
           python - <<'PY'
-          from atlas_datahub.bond_feed import PAGE
-          from atlas_datahub.bonds import PAGES, get, discover
-          from atlas_datahub.bond_catalog import read_sheet
-          from urllib.request import urlopen,Request
-          from html.parser import HTMLParser
-          import re,json
-          class Form(HTMLParser):
-              def handle_starttag(self,tag,attrs):
-                  a=dict(attrs)
-                  if tag in ('form','input','button','select','option'):
-                      print(tag,{k:v for k,v in a.items() if k in ('action','method','type','name','id','value','onclick','class','data-url') and not any(s in k.lower() for s in ('token','secret')) and a.get('type')!='hidden'})
-          try:
-              with urlopen(Request(PAGE,headers={'User-Agent':'Atlas Bond research/1.0'}),timeout=15) as r:
-                  html=r.read(3000000).decode('utf-8')
-              Form().feed(html)
-              # Inline UI event handlers only; never output cookies or hidden values.
-              for block in re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>',html,re.S|re.I):
-                  for line in block.splitlines():
-                      if re.search(r'download|ajax|fileType|timeSelection|tradingLocation|submit',line,re.I) and not re.search(r'csrf|token|cookie|captcha|incap',line,re.I):
-                          print(line.strip()[:400])
-          except Exception as e: print('FORM_INSPECTION_FAILED',type(e).__name__)
-          item=discover(get(PAGES['circulation'],3000000).decode('utf-8'),'circulation')[0]
-          rows,mode=read_sheet(get(item['source_url'],5000000),'circulation')
-          # Compare source coupon to the explicit nominal annual coupon in two known public BTP descriptions.
-          for r in rows:
-              if str(r[0]).strip() in ('IT0005416570','IT0005534141'):
-                  print('COUPON_SAMPLE',json.dumps([r[0],r[1],r[7]],ensure_ascii=False))
-          print('DESCRIPTION_PATTERNS',sorted(set(re.sub(r'[0-9]','#',str(r[1])) for r in rows if str(r[2]).strip().lower()=='btp'))[:30])
+          from atlas_datahub.bond_feed import download_probe
+          import json
+          print(json.dumps(download_probe(),indent=2,sort_keys=True))
           PY

@@ -68,6 +68,12 @@ def kind_of(value,description):
         return "BTP"
     return None
 
+def annual_coupon(description,semester):
+    m=re.fullmatch(r"BTP\s+(\d+(?:[,.]\d+)?)%\s+\d{1,2}\.\d{1,2}\.\d{4}\s*-\s*\d{1,2}\.\d{1,2}\.\d{4}",description.strip(),re.I)
+    if not m or semester is None:return None
+    annual=dec(m.group(1).replace(",","."))
+    return str(annual) if 0<annual<=20 and annual==2*dec(semester) else None
+
 def catalog(rows,datemode,published):
     seen=set();out=[];types=Counter();skips=Counter()
     for r in rows:
@@ -93,14 +99,14 @@ def catalog(rows,datemode,published):
             if Decimal(amount)<=0:raise ValueError("Nonpositive circulating amount")
         except ValueError:
             skips["invalid_source_number"]+=1;continue
-        # No annualization or units assumption for the vendor's current-semester coupon.
+        annual=annual_coupon(str(r[1]),coupon) if kind=="BTP" else "0"
         out.append({"isin":ident,"kind":kind,"description":str(r[1]),"issue_date":issue,"maturity":maturity,
                     "source_type":str(r[2]),"source_fixed_variable":str(r[5]),
                     "outstanding_source_value":amount,"current_semester_coupon_source_value":coupon,
-                    "coupon_annual_pct":None if kind=="BTP" else "0",
-                    "status":"TERMS_REQUIRE_VERIFICATION" if kind=="BTP" else "ZERO_COUPON_CATALOG_ONLY"})
+                    "coupon_annual_pct":annual,
+                    "status":("ANNUAL_COUPON_CROSSCHECKED" if annual is not None else "TERMS_REQUIRE_VERIFICATION") if kind=="BTP" else "ZERO_COUPON_CATALOG_ONLY"})
     if not out:raise ValueError("No supported catalog rows")
-    return out,{"types":dict(types),"skips":dict(skips),"supported_counts":dict(Counter(r["kind"] for r in out))}
+    return out,{"types":dict(types),"skips":dict(skips),"supported_counts":dict(Counter(r["kind"] for r in out)),"annual_coupon_crosschecked":sum(r["kind"]=="BTP" and r["coupon_annual_pct"] is not None for r in out)}
 
 def auctions(rows,datemode,published):
     out=[];skips=Counter();types=Counter();seen=set()
