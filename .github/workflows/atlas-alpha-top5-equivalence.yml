@@ -65,6 +65,8 @@ jobs:
       - run: pip install -r confidence/strict_shadow/v4_exact_source/requirements-live.txt
       - name: Existing Top5 regressions
         working-directory: top5
+        env:
+          PYTHONPATH: ${{ github.workspace }}/confidence/strict_shadow/v4_exact_source
         run: python -m unittest discover -s challenger_top5 -p 'test_*.py' -v
       - name: Matched original T9 financial paths
         env:
