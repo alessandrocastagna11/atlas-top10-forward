@@ -35,10 +35,18 @@ def write(p,obj):
     tmp.write_text(json.dumps(obj,indent=2,sort_keys=True,allow_nan=False,default=str)+'\n')
     tmp.replace(p)
 
-def score_mom10(base,path,close,eligible,calibration):
-    # Literal research score: recover original .20 path term, then add
-    # percentile of pct_change(63).shift(21), not pct_change(42).
-    quality=((path-base)/.20).clip(-1,1)
+def path_quality(close,calibration):
+    """Unclipped original path quality; never invert a saturated score."""
+    logp=np.log(close.where(close>0))
+    absolute=logp.diff().abs()
+    denominator=absolute.shift(21).rolling(231,min_periods=180).sum()
+    efficiency=((logp.shift(21)-logp.shift(252)).abs()/denominator.replace(0,np.nan)).clip(0,1)
+    jump=(absolute.shift(21).rolling(231,min_periods=180).max()/denominator.replace(0,np.nan)).clip(0,1)
+    return (efficiency.where(calibration).rank(axis=1,pct=True)-jump.where(calibration).rank(axis=1,pct=True)).clip(-1,1)
+
+def score_mom10(base,quality,close,eligible,calibration):
+    # Apply clipping once after adding the actual .20 path contribution and
+    # original 63-session momentum percentile lagged 21 sessions.
     mom=close.pct_change(63,fill_method=None).shift(21)
     percent=mom.where(eligible).rank(axis=1,pct=True)
     return (base+.20*quality+.10*(2*percent-1)).clip(-3,3).where(calibration)
@@ -53,7 +61,7 @@ def setup(m,vintages):
     # First-cohort historical calibration is explicitly a proxy only; no trades.
     rankmask=m.eligible.copy()
     rankmask.loc[historical]=calibration.loc[historical]&m.base_score.loc[historical].notna()
-    m.path_score=score_mom10(m.base_score,m.path_score,m.features.close_eur,rankmask,calibration)
+    m.path_score=score_mom10(m.base_score,path_quality(m.features.close_eur,calibration),m.features.close_eur,rankmask,calibration)
     m.expected_alpha,_=m.v4.build_expected_alpha(m.path_score,m.features.close_eur.where(calibration),str(START.date()-dt.timedelta(days=3)))
     # In the historical RANK_MOM10 replay, 10-slot regional schedule was scaled
     # proportionally to 5. Retain original incumbent/correlation logic.

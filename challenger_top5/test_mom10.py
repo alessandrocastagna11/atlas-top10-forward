@@ -10,7 +10,7 @@ class TestRankMom10(unittest.TestCase):
         n=np.arange(120)
         self.close=pd.DataFrame({'A':100*1.003**n,'B':100*1.001**n,'C':100*1.009**n},index=self.index)
         self.base=pd.DataFrame(.5,index=self.index,columns=list(self.close))
-        self.path=self.base+.08
+        self.path=pd.DataFrame(.4,index=self.index,columns=list(self.close))
         self.eligible=pd.DataFrame(True,index=self.index,columns=list(self.close))
         self.eligible['C']=False
     def test_exact_formula_and_eligible_percentile(self):
@@ -19,6 +19,18 @@ class TestRankMom10(unittest.TestCase):
         self.assertAlmostEqual(s['B'].iloc[-1],.58)
         self.assertTrue(pd.isna(s['C'].iloc[-1]))
         self.assertTrue(s.iloc[:84].isna().all().all())
+    def test_single_clipping_preserves_saturated_path_information(self):
+        base=self.base.copy();base['B']=2.99
+        quality=self.path.copy();quality['B']=.5
+        # B receives zero momentum contribution, so direct sum clips to 3.
+        # With three eligible assets B is bottom and momentum = -1/30:
+        eligible=self.eligible.copy();eligible['C']=True
+        got=score_mom10(base,quality,self.close,eligible,eligible)
+        self.assertAlmostEqual(got['B'].iloc[-1],3.)
+        # Legacy inverted clipped path would yield 2.966666...
+        old_quality=((base+.2*quality).clip(-3,3)-base)/.2
+        old=score_mom10(base,old_quality,self.close,eligible,eligible)
+        self.assertLess(old['B'].iloc[-1],got['B'].iloc[-1])
     def test_recent_21_bars_not_used(self):
         altered=self.close.copy()
         altered.iloc[-21:,0]*=30
