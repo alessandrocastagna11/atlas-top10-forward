@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 6609a95612e6133ae2e9a6c4bb9db94d56bbc19e
+          ref: 557a729fc551dfb2f5d6d007de1ff5bec68fc005
           path: hub
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -70,7 +70,10 @@ jobs:
           test -f datahub_shadow/pairs/equity_latest.json
           git config user.name "Atlas Equity Shadow Bot"
           git config user.email "atlas-equity-shadow@users.noreply.github.com"
-          git add -A datahub_shadow/pairs/equity_latest.json datahub_shadow/pairs/confidence70 datahub_shadow/pairs/top5_mom10
+          git add -A datahub_shadow/pairs/equity_latest.json
+          for engine in confidence70 top5_mom10; do
+            if [ -d "datahub_shadow/pairs/$engine" ]; then git add -A "datahub_shadow/pairs/$engine"; fi
+          done
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Isolated equity PAPER audit $(date -u +%FT%TZ)"
           git pull --rebase origin atlas-datahub-shadow-live
