@@ -11,6 +11,7 @@ VENUES = {
     "XPAR": "XPAR", "XETR": "XETR", "XTSE": "XTSE", "XTKS": "XTKS",
     "XHKG": "XHKG", "XKRX": "XKRX", "XTAI": "XTAI", "XASX": "XASX",
     "XSES": "XSES", "XMAD": "XMAD", "XMIL": "XMIL", "XAMS": "XAMS",
+    "XOSL": "XOSL", "XCSE": "XCSE", "XHEL": "XHEL", "XSAU": "XSAU",
 }
 
 

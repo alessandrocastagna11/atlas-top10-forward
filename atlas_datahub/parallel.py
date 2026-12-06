@@ -16,7 +16,8 @@ from .acquisition import Request
 UTC=dt.timezone.utc
 SUFFIX={'.T':'XTKS','.HK':'XHKG','.KS':'XKRX','.TW':'XTAI','.L':'XLON',
  '.SW':'XSWX','.TO':'XTSE','.AS':'XAMS','.PA':'XPAR','.DE':'XETR',
- '.AX':'XASX','.MI':'XMIL','.MC':'XMAD','.SI':'XSES'}
+ '.AX':'XASX','.MI':'XMIL','.MC':'XMAD','.SI':'XSES',
+ '.OL':'XOSL','.CO':'XCSE','.HE':'XHEL','.SR':'XSAU'}
 US_EXCHANGES={'NYQ':'XNYS','NMS':'XNAS','NGM':'XNAS','NCM':'XNAS','ASE':'XNYS','PCX':'XNYS','BTS':'XNYS'}
 
 def due(now):
@@ -83,18 +84,42 @@ def compare_frame(frame,row):
     return 'MATCH'
 
 async def fx_observe(listings,target,sessions):
-    adapter=Yahoo(listings,sessions.normalize_currency);sem=asyncio.Semaphore(3)
-    async def one(symbol,listing):
-        async with sem:
+    # FX uses vendor date labeling rather than an equity MIC. No official
+    # FX calendar is certified; exact date, direct cross identity, currency
+    # and conservative NY rollover are mandatory. Never use an inverse proxy.
+    import urllib.parse,urllib.request
+    from zoneinfo import ZoneInfo
+    sem=asyncio.Semaphore(3)
+    day=dt.date.fromisoformat(target)
+    def fetch(symbol,listing):
+        if dt.datetime.now(UTC)<sessions.release_time_utc(symbol,day):
+            return None
+        midnight=dt.datetime.combine(day,dt.time.min,UTC)
+        args=urllib.parse.urlencode({'period1':int((midnight-dt.timedelta(days=3)).timestamp()),
+            'period2':int(min(midnight+dt.timedelta(days=2),dt.datetime.now(UTC)).timestamp()),'interval':'1d'})
+        for host in ('query1','query2'):
             try:
-                req=Request(symbol,target,listing['currency'],listing['unit'],
-                    sessions.release_time_utc(symbol,dt.date.fromisoformat(target)).isoformat(),'FX_WEEKDAY_DIAGNOSTIC')
-                row=await adapter.fetch(req)
-                if row and row['session']==target and row['raw_close']>0:
-                    return symbol,row
-            except Exception:pass
-            return symbol,None
+                url='https://'+host+'.finance.yahoo.com/v8/finance/chart/'+urllib.parse.quote(symbol,safe='')+'?'+args
+                with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0 Atlas DataHub','Cache-Control':'no-cache'}),timeout=10) as f:
+                    payload=f.read(2000000)
+                data=json.loads(payload)['chart']['result'][0];meta=data['meta']
+                currency,scale=sessions.normalize_currency(meta['currency'])
+                if meta['symbol'].upper()!=symbol or currency!=symbol[3:6] or currency!=listing['currency'] or scale!=1:
+                    continue
+                zone=ZoneInfo(meta['exchangeTimezoneName'])
+                dates=[dt.datetime.fromtimestamp(x,UTC).astimezone(zone).date() for x in data['timestamp']]
+                if dates.count(day)!=1:continue
+                i=dates.index(day);p=data['indicators']['quote'][0]['close'][i]
+                if not finite(p) or p<=0:continue
+                return {'session':target,'currency':currency,'unit':currency,'raw_close':p,
+                    'adjusted_close':p,'source_sha256':hashlib.sha256(payload).hexdigest(),
+                    'observed_at':dt.datetime.now(UTC).isoformat(),'calendar_certified':False}
+            except Exception:continue
+        return None
+    async def one(symbol,listing):
+        async with sem:return symbol,await asyncio.to_thread(fetch,symbol,listing)
     return dict(await asyncio.gather(*(one(s,l) for s,l in listings.items())))
+
 
 def same_holdings_nav(cash,holdings,session,rows,fx,legacy_nav,base):
     missing=[];total=cash
@@ -150,10 +175,11 @@ def portfolio_rows(root,session,rows,fx):
         assert latest['real_money_authorized'] is False
         p=latest['portfolio'];h=[{'symbol':s,'quantity':x['quantity'],'session':x['mark_session']} for s,x in a['positions'].items()]
         if any(x['session']!=session for x in h):raise ValueError('DIFFERENT_SESSION')
-        legacy_nav=a['cash_eur']+sum(x['quantity']*x['mark_eur'] for x in a['positions'].values())
+        if p['valuation_session']!=session:raise ValueError('DIFFERENT_SESSION')
+        legacy_nav=p['nav_mark_to_market_eur']
         result['alpha_v2']=same_holdings_nav(a['cash_eur'],h,session,rows,fx,legacy_nav,a['initial_eur'])
         result['alpha_v2'].update(orders_legacy=len(a['orders']),state_sha256=digest(encode(a)),session=session,
-                                  legacy_basis='CASH_PLUS_RECORDED_POSITION_MARKS_BEFORE_ANY_UNALLOCATED_COSTS')
+                                  legacy_basis='PUBLISHED_GROSS_MARK_TO_MARKET')
     except Exception as e:result['alpha_v2']={'status':'PENDING','error_type':type(e).__name__}
     try:
         a=read(root/'pac/atlas_etf_pac/state.json');r=read(root/'pac/atlas_etf_pac/reports/latest_status.json')

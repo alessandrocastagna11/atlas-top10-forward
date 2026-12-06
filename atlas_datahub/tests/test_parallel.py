@@ -15,5 +15,9 @@ class ParallelTests(unittest.TestCase):
         f=pd.DataFrame({'raw_close':[100.],'adj_close':[90.]},index=pd.to_datetime(['2026-12-04']))
         r={'session':'2026-12-04','unit':'USD','raw_close':100.,'adjusted_close':91.}
         self.assertEqual(compare_frame(f,r),'ADJUSTED_CLOSE_DISAGREES')
+    def test_sunday_saudi_does_not_replace_friday_reference(self):
+        from atlas_datahub.calendars import ExchangeCalendars
+        cal=ExchangeCalendars()
+        self.assertEqual(cal.session({'mic':'XSAU','timezone':'Asia/Riyadh'},'2026-12-04')[0],'MARKET_CLOSED')
     def test_weekend(self):
         self.assertEqual(due(dt.datetime(2026,12,6,20,tzinfo=dt.timezone.utc)),'2026-12-04')
