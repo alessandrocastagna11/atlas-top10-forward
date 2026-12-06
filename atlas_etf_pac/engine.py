@@ -642,14 +642,26 @@ def fill_pending(st,cfg,pending,price,session,now):
     return out
 
 
-def accrue_deposit(st,cfg,session):
+def accrue_deposit(st,cfg,session,price,sig):
+    """Match the historical underweight-first contribution rule at observed close.
+
+    Allocation is booked now; the order remains precommitted for a future close.
+    Preserve historical deposits, lots and orders. A core-out deposit remains
+    cash in the defensive sleeve, just as in the original Simulator.
+    """
     if session[:7]<=st['last_deposit_month'] or session[:7]<cfg['monthly_contribution_first_month']:
         return 0.
     deposit=float(cfg['monthly_contribution_eur'])
-    st['balances']['CORE']['cash_eur']+=deposit/2
-    st['balances']['SATELLITE']['cash_eur']+=deposit/2
+    b=st['balances'];eq=num(price['EQUITY'])
+    if b['BOND']['units']>0 and price['BOND'] is None:
+        raise InsufficientData('MISSING_HELD_BOND_VALUATION')
+    cv=b['CORE']['cash_eur']+b['CORE']['units']*eq+b['BOND']['cash_eur']+b['BOND']['units']*(price['BOND'] or 0)
+    sv=b['SATELLITE']['cash_eur']+b['SATELLITE']['units']*eq
+    # The original compares the two gaps to the same 50% target; ties favor CORE.
+    target=('CORE' if sig['core_in'] else 'BOND') if cv<=sv else 'SATELLITE'
+    b[target]['cash_eur']+=deposit
     st['last_deposit_month']=session[:7]
-    st['contributions'].append({'date':session,'amount_eur':deposit,'mode':'VIRTUAL_PAC_CONTRIBUTION'})
+    st['contributions'].append({'date':session,'amount_eur':deposit,'mode':'VIRTUAL_PAC_CONTRIBUTION','allocated_sleeve':target,'allocation_policy':'HISTORICAL_UNDERWEIGHT_FIRST'})
     return deposit
 
 
@@ -706,7 +718,7 @@ def ledger_process(cfg,state,session,feeds,sig,now):
         st['stamp_accrued_eur']+=max(taxable_securities,0)*cfg['annual_stamp_proxy']*days/365.25
     executed=fill_pending(st,cfg,st.get('pending'),price,session,now)
     st['pending']=None
-    deposit=accrue_deposit(st,cfg,session)
+    deposit=accrue_deposit(st,cfg,session,price,sig)
     x=value(st,price)
     oldnav=prior['nav_eur'] if prior else cfg['initial_cash_eur']
     prev_index=prior.get('twr_index',1.) if prior else 1.

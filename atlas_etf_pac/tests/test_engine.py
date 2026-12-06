@@ -60,11 +60,11 @@ class TestOriginalV23(unittest.TestCase):
     def test_monthly_deposit_exactly_once(self):
         st=pac.seed(CFG)
         st['last_deposit_month']='2026-11'
-        d=pac.accrue_deposit(st,CFG,'2026-12-01')
+        d=pac.accrue_deposit(st,CFG,'2026-12-01',{'EQUITY':100.,'BOND':100.},{'core_in':True})
         self.assertEqual(d,250);self.assertEqual(len(st['contributions']),1)
-        self.assertEqual(pac.accrue_deposit(st,CFG,'2026-12-02'),0)
+        self.assertEqual(pac.accrue_deposit(st,CFG,'2026-12-02',{'EQUITY':100.,'BOND':100.},{'core_in':True}),0)
         self.assertEqual(len(st['contributions']),1)
-        self.assertAlmostEqual(st['balances']['CORE']['cash_eur'],625)
+        self.assertAlmostEqual(st['balances']['CORE']['cash_eur'],750)
     def test_realized_tax_and_basis_on_satellite_sale(self):
         st=pac.seed(CFG)
         t=pac.trade(st,CFG,'SATELLITE','BUY','INITIAL',100,'2026-11-13','2026-11-12','INITIAL')
