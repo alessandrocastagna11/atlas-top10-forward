@@ -20,6 +20,7 @@ from . import live_observer as observer
 from .paper_execution import QUOTE_DELAY, STAMP, new_account, plan_orders, portfolio, settle, settlement_window
 from .preflight import file_sha256, read_document, require, timestamp
 from .shared_ranking import local_sessions, read_price_frame
+from .cutover_gate import validate_request, prepare_seed, MODE
 
 ACTIVATION = "execution.json"
 
@@ -32,7 +33,7 @@ def published_at(path: Path) -> datetime:
     return timestamp(result.stdout.strip(), f"{path.name} Git publication")
 
 
-def pinned_references(signal: dict, positions: dict) -> dict:
+def pinned_references(signal: dict, positions: dict, *, include_adjusted=False) -> dict:
     commit = signal["producer_commit"]
     require(len(commit) == 40 and all(c in "0123456789abcdef" for c in commit), "Invalid producer commit")
     path = f"https://raw.githubusercontent.com/{observer.REPOSITORY}/{commit}/{observer.SOURCE_DIR}/"
@@ -77,6 +78,10 @@ def pinned_references(signal: dict, positions: dict) -> dict:
                         f"{symbol}: invalid pinned close or FX")
                 references[symbol] = {"session": local_session, "currency": currency,
                                       "currency_per_eur": rate, "unit_scale": normalized_unit, "eur": raw / rate}
+                if include_adjusted:
+                    adjusted=float(bar["adj_close"])
+                    require(math.isfinite(adjusted) and adjusted>0,f"{symbol}: invalid adjusted close")
+                    references[symbol]["adjusted_eur"]=adjusted/rate
             return references
 
 
@@ -210,14 +215,55 @@ def run_paper(directory: Path, now: datetime) -> dict:
         require(account["positions_count"] == account["orders_total"] == 0, "Alpha already has an execution ledger")
         state = new_account(activated, account["cash_eur"])
 
+    request_path=directory/"migration_request.json"
+    migration=read_document(request_path)[0] if request_path.exists() else None
+    if migration is not None:validate_request(migration,state)
     report = observer.observe(directory, now, publish=False)
     alerts = settle_pending(directory, state, observer.utc_now())
+    if migration is not None:validate_request(migration,state)
     signal = report.get("signal")
     session = report["requested_session"]
     fresh = (report["status"] == "OBSERVING_SIGNALS" and signal and "ranking" in signal and
              timestamp(signal["computed_at_utc"], "Alpha signal timestamp") > activated and
              session > (state["last_signal_session"] or ""))
-    if fresh:
+    migration_status=None
+    if migration is not None:
+        # Keep settling the already-published plans; never create another
+        # legacy plan during this requested cutover. The original account
+        # stays authoritative until an independently qualified seed exists.
+        migration_status={"status":"WAITING_VERIFIED_CURRENT_MARKS","release_authorized":False}
+        if state["pending"]:
+            migration_status={"status":"WAITING_PREEXISTING_PENDING_ORDERS","pending_ids":sorted(state["pending"]),"release_authorized":False}
+        if signal and report["status"]=="OBSERVING_SIGNALS" and signal.get("session")==session:
+            try:
+                references=pinned_references(signal,state["positions"],include_adjusted=True)
+                if fresh:
+                    mark_alerts=mark_holdings(state,references)
+                    alerts.extend(mark_alerts.values())
+                    # Same-session newly settled holdings are marked with the
+                    # current pinned FX only after independent raw close proof.
+                    for symbol,position in state["positions"].items():
+                        ref=references.get(symbol)
+                        if ref and position["mark_session"]==session and ref["session"]==session and not ref.get("carried_forward"):
+                            quote=closing_quote(symbol,session,dict(ref))
+                            require(math.isclose(quote["native_close"]/ref["currency_per_eur"],ref["eur"],rel_tol=.001),
+                                    f"{symbol}: raw close reconciliation failed")
+                            position["mark_eur"]=ref["eur"]
+                    if not mark_alerts and not state["pending"]:
+                        state["last_signal_session"]=session
+                        state["stamp_eur"]+=STAMP*portfolio(state,session)["invested_eur"]
+                        state["equity"].setdefault(session,portfolio(state,session)["nav_net_liquidation_eur"])
+                migration_status=prepare_seed(state,signal,references)
+                if migration_status["status"]=="SEED_RECONCILED_NOT_PROMOTED":
+                    target=directory/"migration_seed.json"
+                    if target.exists():
+                        old_seed,_=read_document(target)
+                        require(old_seed==migration_status,"Refusing to overwrite verified migration seed")
+                    else:observer.save(target,migration_status)
+            except observer.INPUT_ERRORS as error:
+                alerts.append(str(error))
+                migration_status={"status":"BLOCKED_SEED_INPUTS","reason":str(error),"release_authorized":False}
+    elif fresh:
         try:
             references = pinned_references(signal, state["positions"])
             mark_alerts = mark_holdings(state, references)
@@ -242,6 +288,11 @@ def run_paper(directory: Path, now: datetime) -> dict:
                   "ACTIVE" if state["last_signal_session"] else "WAITING_FRESH_SIGNAL",
                   pending_orders=list(state["pending"].values()), paper_orders=state["orders"][-40:],
                   cancelled_orders=state["cancellations"][-40:], equity=state["equity"], execution_alerts=alerts)
+    if migration is not None:
+        validate_request(migration,state)
+        report.update(migration_mode=MODE,migration_status=migration_status,
+                      legacy_new_plans_enabled=False,
+                      paper_status="MIGRATION_DRAIN_ONLY")
     if not ledger.exists() or state != read_document(ledger)[0]:
         observer.save(ledger, state)
     if report != previous:

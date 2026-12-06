@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "mode": "PAPER_MIGRATION_DRAIN_ONLY",
+  "real_money_authorized": false,
+  "source_commit": "2458121d0bca1af9df7f0b1cc736220e50db8702",
+  "source_state_blob": "38f1a8836a27583ced5443eea498f285f13a2762",
+  "preserve_order_ids": [
+    "2026-12-03:EQNR.OL:BUY",
+    "2026-12-03:CNQ.TO:BUY",
+    "2026-12-03:COP:BUY",
+    "2026-12-03:CVE.TO:BUY",
+    "2026-12-03:CVX:BUY",
+    "2026-12-03:SU.TO:BUY",
+    "2026-12-03:TD.TO:BUY"
+  ],
+  "preserve_pending_ids": [
+    "2026-12-03:6098.T:BUY",
+    "2026-12-03:O39.SI:BUY",
+    "2026-12-03:4502.T:BUY"
+  ],
+  "target": "ORIGINAL_ALPHA_V2_STATEFUL_TOTAL_RETURN_CANDIDATE",
+  "auto_promote": false
+}
