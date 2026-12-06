@@ -249,7 +249,7 @@ def run_paper(directory: Path, now: datetime) -> dict:
                             require(math.isclose(quote["native_close"]/ref["currency_per_eur"],ref["eur"],rel_tol=.001),
                                     f"{symbol}: raw close reconciliation failed")
                             position["mark_eur"]=ref["eur"]
-                    if not mark_alerts and not state["pending"]:
+                    if not mark_alerts:
                         state["last_signal_session"]=session
                         state["stamp_eur"]+=STAMP*portfolio(state,session)["invested_eur"]
                         state["equity"].setdefault(session,portfolio(state,session)["nav_net_liquidation_eur"])
