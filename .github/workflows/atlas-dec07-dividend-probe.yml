@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 7c32a32cf38d0130b1a9285fd3d41ac5699c5f53
+          ref: 83cdab745b0001e9651dce70f95509939d210acd
           path: hub
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -35,6 +35,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r conf_code/strict_shadow/v4_exact_source/requirements-live.txt
+      - name: Regression tests for issuer evidence
+        env:
+          PYTHONPATH: hub
+        run: python -m unittest atlas_datahub.tests.test_issuer_dividends atlas_datahub.tests.test_equity_parity -v
       - name: Compare exact frozen events to independently fetched provider data
         env:
           PYTHONPATH: hub:conf_code/strict_shadow/v4_exact_source:conf_code/strict_shadow/live_v4:top5_code/challenger_top5
@@ -44,6 +48,7 @@ jobs:
           from pathlib import Path
           import shared_inputs, market_sessions as sessions
           from atlas_datahub.equity_parity import history,metadata,compare_history,RateGate
+          from atlas_datahub.issuer_dividends import reconcile_for_research
           forward=Path('reference/strict_shadow/v4_exact_source/forward')
           st=json.loads((forward/'latest_status.json').read_text())
           desc=st.get('last_verified_shared_input') or st['shared_input']
@@ -56,6 +61,10 @@ jobs:
               new,a=history(s,dt.date.fromisoformat(target),metadata(old),sessions,gate,str(old.index[-1].date()))
               if new is not None:
                   a.update(compare_history(old,new))
+                  ca,cb,evidence=reconcile_for_research(s,old,new,observed_date='2026-12-07')
+                  a['issuer_reconciliation']=evidence
+                  a['canonical_comparison']=compare_history(ca,cb)
+                  assert a['canonical_comparison']['fields']['dividend']['different_cells']==0, 'unresolved dividend differences'
               result['symbols'][s]=a
               print(json.dumps({'symbol':s,**a},allow_nan=False),flush=True)
           Path('dividend-probe.json').write_text(json.dumps(result,indent=2,allow_nan=False))
