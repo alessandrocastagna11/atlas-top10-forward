@@ -3,6 +3,7 @@ import json
 import math
 import os
 import sys
+import time
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -91,9 +92,10 @@ def massive(symbols, day, q, token, get=fetch):
     if obj.get("status") not in ("OK", "DELAYED") or not isinstance(obj.get("results"), list):
         raise ProbeError("INVALID_OR_EMPTY_RESPONSE")
     rows = {}
+    mapped = {("BRK.B" if s == "BRK-B" else s): s for s in symbols}
     for row in obj["results"]:
-        ticker = row.get("T")
-        if ticker in symbols:
+        ticker = mapped.get(row.get("T"))
+        if ticker is not None:
             if ticker in rows:
                 raise ProbeError("DUPLICATE_SYMBOL")
             rows[ticker] = row
@@ -160,7 +162,7 @@ def alpaca(symbols, day, q, key, secret, get=fetch):
             out[ticker] = str(exc) if isinstance(exc, ProbeError) else "INVALID_SCHEMA"
     return summarize(out, requests, "SIP_RAW_DAILY_DIAGNOSTIC")
 
-def insights(expected, unknown, q, token, get=fetch):
+def insights(expected, unknown, q, token, get=fetch, pause=time.sleep):
     targets = {s: v for s, v in INSIGHTS.items() if s in expected or s in unknown}
     if not token:
         return {"status": "NOT_CONFIGURED", "requested": len(targets), "requests": 0}
@@ -169,6 +171,9 @@ def insights(expected, unknown, q, token, get=fetch):
         if requests >= 10:
             out[ticker] = "BUDGET_EXHAUSTED"
             continue
+        if requests:
+            # Free plan: 5 requests per minute. Leave margin between calls.
+            pause(13)
         requests += 1
         try:
             obj = get("https://api.insightsentry.com/v3/symbols/" + quote(code, safe="") + "/series",

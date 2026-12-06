@@ -14,6 +14,20 @@ class ProviderProbeTests(unittest.TestCase):
         result = massive(["IBM"], DAY, Q, "dummy", get)
         self.assertEqual(result["symbols"]["IBM"], "WITHIN_1_PERCENT")
         self.assertEqual(result["requests"], 1)
+    def test_massive_class_share_mapping(self):
+        def get(url, params, headers):
+            return {"status": "OK", "results": [{"T": "BRK.B", "c": 110, "t": 1796360400000}]}
+        q = {"close_eur": {"BRK-B": 100}, "ticker_price_dates": {"BRK-B": DAY},
+             "fx_units_per_eur_asof": {"USD": 1.1}}
+        self.assertEqual(massive(["BRK-B"], DAY, q, "x", get)["symbols"]["BRK-B"], "WITHIN_1_PERCENT")
+    def test_insights_pacing(self):
+        waits = []
+        def get(url, params, headers):
+            code = "NSE:TCS" if "TCS" in url else "NSE:RELIANCE"
+            return {"code": code, "bar_type": "1D", "series": [{"time": 1796360400, "close": 100}]}
+        result = insights({}, {"RELIANCE.NS", "TCS.NS"}, Q, "x", get, waits.append)
+        self.assertEqual(result["requests"], 2)
+        self.assertEqual(waits, [13])
     def test_alpaca_raw_session(self):
         def get(url, params, headers):
             self.assertEqual(params["feed"], "sip")
