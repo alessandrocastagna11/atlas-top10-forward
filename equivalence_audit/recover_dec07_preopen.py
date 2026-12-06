@@ -43,7 +43,7 @@ status=a.read(source/'latest_status.json')
 desc=status['shared_input']
 producer=a.read(source/'preopen/2026-12-04.json')
 require(desc['sha256']==expected_new_source and desc['decision_session']=='2026-12-04' and status['shared_input_status']=='PUBLISHED_LOSSLESS','INPUT_CHANGED')
-require(producer['status']=='ATTESTED_CORRECTION_BEFORE_OPEN' and producer['original_proof_archived'] is True and producer['revision_reason']=='CORRECTED_CAUSAL_ROSTER_AND_INITIAL_ALPHA','UNAPPROVED_PRODUCER_CORRECTION')
+require(status['next_preopen']['status']=='ATTESTED_CORRECTION_BEFORE_OPEN' and status['next_preopen']['decision_model_sha256']==producer['decision_model_sha256'] and producer['original_proof_archived'] is True and producer['revision_reason']=='CORRECTED_CAUSAL_ROSTER_AND_INITIAL_ALPHA','UNAPPROVED_PRODUCER_CORRECTION')
 producer_time=dt.datetime.fromisoformat(producer['produced_at_utc'])
 require(producer_time<now and producer['execution_session']=='2026-12-07','PRODUCER_TIME_INVALID')
 require(all(producer_time<dt.datetime.fromisoformat(x['first_candidate_cutoff_utc']) for x in producer['per_symbol_exchange_plan'].values()),'PRODUCER_CORRECTION_AFTER_CUTOFF')
