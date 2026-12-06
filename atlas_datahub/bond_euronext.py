@@ -1,0 +1,82 @@
+"""Observed public Euronext Milan post-trade schema: diagnostic only."""
+import csv,io,json
+from collections import Counter
+from datetime import datetime,timezone,timedelta
+from pathlib import Path
+import sys
+from .bond_feed import download,unpack
+from .bonds import BondStore,dec,isin_valid
+from .store import digest,utc
+
+HEADER="TradingDateTime,PublicationDateTime,MifidInstrumentID,MifidPrice,MifidQuantity,MifidPriceNotation,MifidCurrency,MifidQtyInMeasurementUnitNotation,MifidQuantityMeasurementUnit,MifidNotionalAmount,NotionalCurrency,MifidClearingFlag,MmtPostTradeDeferral,NumberOfTransactions,MmtMarketMechanism,MmtNegotiationIndicator,MmtModificationIndicator,MmtBenchMarkIndicator,MmtContributionToPrice,MmtAlgorithmicIndicator,MmtPublicationMode,Venue,ThirdCountryTradingVenueExecution,TradeUniqueIdentifier,MissingPrice,MmtContingentTransactionIndicator,VenueOfPublication".split(",")
+def stamp(s):
+    t=datetime.fromisoformat(s.replace("Z","+00:00"))
+    # Euronext explicitly states file timestamps are UTC; preserve source assumption.
+    return t.replace(tzinfo=timezone.utc) if t.tzinfo is None else t.astimezone(timezone.utc)
+
+def parse(raw,catalog,asof,expected):
+    if asof.utcoffset() is None:raise ValueError("Timezone required")
+    text=io.StringIO(unpack(raw).decode("utf-8-sig"))
+    preamble=text.readline()
+    if "Euronext" not in preamble or "Terms" not in preamble:raise ValueError("Preamble drift")
+    reader=csv.DictReader(text)
+    if reader.fieldnames!=HEADER:raise ValueError("Header drift")
+    candidates={x["isin"]:x for x in catalog}
+    seen={};blocked=set();last={};stats=Counter();flags={k:Counter() for k in ("Venue","MifidPriceNotation","MifidCurrency","NotionalCurrency","MmtModificationIndicator","MmtNegotiationIndicator","MissingPrice","MmtContributionToPrice","MmtContingentTransactionIndicator")}
+    for row in reader:
+        stats["rows"]+=1
+        if None in row or any(v is None for v in row.values()):raise ValueError("Row width drift")
+        s=row["MifidInstrumentID"]
+        if s not in candidates:continue
+        stats["catalog_rows"]+=1
+        for k in flags:flags[k][row[k]]+=1
+        if row["Venue"]!="MOTX":stats["other_venue"]+=1;continue
+        # Quarantine corrections rather than treating amended trades as new.
+        if row["MmtModificationIndicator"] not in ("-",""):
+            blocked.add(s);stats["modification_or_unknown"]+=1;continue
+        if row["MifidPriceNotation"]!="PERC":stats["not_percent"]+=1;continue
+        # In percentage notation currency may be blank, but require corroborated EUR notional.
+        if row["MifidCurrency"] not in ("EUR","","-") or row["NotionalCurrency"] not in ("EUR","","-") or "EUR" not in (row["MifidCurrency"],row["NotionalCurrency"]):
+            stats["currency_unverified"]+=1;continue
+        if any(row[k] not in ("-","") for k in ("MmtNegotiationIndicator","MmtBenchMarkIndicator","MmtContingentTransactionIndicator","MissingPrice")):
+            stats["nonordinary_or_missing"]+=1;continue
+        if row["NumberOfTransactions"] not in ("1","","-"):
+            stats["aggregated_trade"]+=1;continue
+        try:
+            t=stamp(row["TradingDateTime"]);pub=stamp(row["PublicationDateTime"])
+            if not t<=pub<=asof or asof-pub<timedelta(minutes=15) or t.date().isoformat()!=expected:
+                stats["wrong_session_or_publication"]+=1;continue
+            p=dec(row["MifidPrice"]);qty=dec(row["MifidQuantity"])
+            if not 0<p<=200 or qty<=0:raise ValueError("Price or quantity")
+            key=(row["Venue"],row["TradeUniqueIdentifier"])
+            if not key[1]:raise ValueError("Missing id")
+            item={"isin":s,"kind":candidates[s]["kind"],"price":str(p),"trade_at":utc(t.isoformat()),
+                  "publication_at":utc(pub.isoformat()),"venue":"MOTX","session":expected,
+                  "basis":"DELAYED_LAST_TRADE_UNQUALIFIED","currency":"EUR","state":"REFERENCE_ONLY"}
+            if key in seen and seen[key]!=item:
+                blocked.update((s,seen[key]["isin"]))
+            seen[key]=item
+            if s not in last or item["trade_at"]>last[s]["trade_at"]:last[s]=item
+            elif item["trade_at"]==last[s]["trade_at"] and item["price"]!=last[s]["price"]:blocked.add(s)
+            stats["accepted_rows"]+=1
+        except (ValueError,TypeError,KeyError):stats["invalid_trade"]+=1
+    for s in blocked:last.pop(s,None)
+    return list(last.values()),{"counts":dict(stats),"flag_counts":{k:dict(v) for k,v in flags.items()},
+        "quarantined_isins":len(blocked),"coverage":dict(Counter(r["kind"] for r in last.values())),
+        "catalog_size":len(candidates),"source_sha256":digest(raw)}
+
+def run(store,expected):
+    with store.store.transaction() as con:
+        row=con.execute("SELECT digest FROM bond_snapshots WHERE kind='OFFICIAL_CIRCULATION' ORDER BY observed_at DESC LIMIT 1").fetchone()
+    if not row:return {"state":"CATALOG_MISSING"}
+    catalog=json.loads(store.store.read(row[0]))["data"]["rows"]
+    try:
+        raw,mime=download("PREVIOUS_TRADING_DAY")
+        records,stats=parse(raw,catalog,datetime.now(timezone.utc),expected)
+        key=store.save("EURONEXT_MOT_DIAGNOSTIC",{"records":records,"statistics":stats,"expected_session":expected})
+        return {"state":"EXECUTION_BLOCKED","feed_state":"DELAYED_TRADES_OBSERVED" if records else "NO_QUALIFIED_ROWS",
+                "expected_session":expected,"snapshot_sha256":key,**stats}
+    except (ValueError,TypeError,KeyError,UnicodeError,csv.Error) as e:
+        return {"state":"EXECUTION_BLOCKED","feed_state":"IMPORT_BLOCKED","error_type":type(e).__name__}
+if __name__=="__main__":
+    print(json.dumps(run(BondStore(Path(sys.argv[1])),sys.argv[2]),sort_keys=True,indent=2))

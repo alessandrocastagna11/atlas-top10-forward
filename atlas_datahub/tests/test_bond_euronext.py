@@ -1,0 +1,24 @@
+import unittest
+from datetime import datetime,timezone
+from atlas_datahub.bond_euronext import parse,HEADER
+class EuronextTests(unittest.TestCase):
+    def row(self,**changes):
+        r={k:"-" for k in HEADER}
+        r.update(TradingDateTime="2026-12-04T15:00:00Z",PublicationDateTime="2026-12-04T15:00:01Z",
+                 MifidInstrumentID="IT0005416570",MifidPrice="98.489",MifidQuantity="1000",MifidPriceNotation="PERC",
+                 MifidCurrency="EUR",NotionalCurrency="EUR",Venue="MOTX",TradeUniqueIdentifier="x",NumberOfTransactions="1")
+        r.update(changes)
+        return ",".join(r[k] for k in HEADER)
+    def parse(self,*rows):
+        b=("Euronext Terms\n"+",".join(HEADER)+"\n"+"\n".join(rows)).encode()
+        return parse(b,[{"isin":"IT0005416570","kind":"BTP"}],datetime(2026,12,6,tzinfo=timezone.utc),"2026-12-04")
+    def test_valid(self):
+        rows,_=self.parse(self.row())
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]["basis"],"DELAYED_LAST_TRADE_UNQUALIFIED")
+    def test_cancel(self):
+        rows,_=self.parse(self.row(),self.row(MmtModificationIndicator="CANC"))
+        self.assertEqual(rows,[])
+    def test_venue_and_date(self):
+        rows,_=self.parse(self.row(Venue="XPAR"),self.row(TradingDateTime="2026-12-03T15:00:00Z"))
+        self.assertEqual(rows,[])
