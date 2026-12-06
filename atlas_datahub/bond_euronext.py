@@ -83,13 +83,13 @@ def parse(raw,catalog,asof,expected):
         "format_counts":dict(formats),"quarantined_isins":len(blocked|latest_ties),"id_or_correction_quarantine":len(blocked),"latest_timestamp_ambiguity":len(latest_ties),"coverage":dict(Counter(r["kind"] for r in last.values())),
         "catalog_size":len(candidates),"source_sha256":digest(raw)}
 
-def run(store,expected):
+def run(store,expected,window="PREVIOUS_TRADING_DAY",catalog_key=None):
     with store.store.transaction() as con:
-        row=con.execute("SELECT digest FROM bond_snapshots WHERE kind='OFFICIAL_CIRCULATION' ORDER BY observed_at DESC LIMIT 1").fetchone()
+        row=con.execute("SELECT digest FROM bond_snapshots WHERE kind='OFFICIAL_CIRCULATION' AND (? IS NULL OR digest=?) ORDER BY observed_at DESC LIMIT 1",(catalog_key,catalog_key)).fetchone()
     if not row:return {"state":"CATALOG_MISSING"}
     catalog=json.loads(store.store.read(row[0]))["data"]["rows"]
     try:
-        raw,mime=download("PREVIOUS_TRADING_DAY")
+        raw,mime=download(window)
         records,stats=parse(raw,catalog,datetime.now(timezone.utc),expected)
         key=store.save("EURONEXT_MOT_DIAGNOSTIC",{"records":records,"statistics":stats,"expected_session":expected,"catalog_sha256":row[0]})
         return {"state":"EXECUTION_BLOCKED","feed_state":"DELAYED_TRADES_OBSERVED" if records else "NO_QUALIFIED_ROWS",

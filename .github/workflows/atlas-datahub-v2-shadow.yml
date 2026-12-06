@@ -332,3 +332,10 @@ jobs:
               result,_=run(s,dict(base,**extra),keys["OFFICIAL_CIRCULATION"],keys["EURONEXT_MOT_DIAGNOSTIC"])
               print(json.dumps({"scenario":mode,**result},sort_keys=True))
           PY
+      - name: V1.1 fiscal scenarios, risk repricing and persistent refresh tests
+        run: |
+          python -m unittest atlas_datahub.tests.test_bond_v11 -v
+      - name: Verify local calendar-aware refresh on actual feed
+        run: |
+          python -m atlas_datahub.bond_refresh --db "$RUNNER_TEMP/refresh-bonds.db"
+          python -m atlas_datahub.bond_refresh --db "$RUNNER_TEMP/refresh-bonds.db"
