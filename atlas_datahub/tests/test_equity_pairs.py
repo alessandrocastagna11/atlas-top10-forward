@@ -1,6 +1,9 @@
 import unittest
-from atlas_datahub.equity_pairs import guard_session,preserve_equity,verify_prefix,envelope
+from atlas_datahub.equity_pairs import guard_session,preserve_equity,verify_prefix,envelope,exceeds_bound
 class EquityPairTests(unittest.TestCase):
+    def test_decimal_boundary_not_false_positive(self):
+        self.assertFalse(exceeds_bound(0.0001500000000000945,0.00015))
+        self.assertTrue(exceeds_bound(0.00015001,0.00015))
     def test_no_late_seed_or_missed_session(self):
         guard_session('2026-12-04','2026-12-07','2026-12-04',True)
         with self.assertRaises(ValueError):guard_session('2026-12-04','2026-12-08','2026-12-04',True)

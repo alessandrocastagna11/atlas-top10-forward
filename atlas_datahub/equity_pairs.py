@@ -39,6 +39,11 @@ def envelope(origin,engine_sha,state,proofs):
     return {'schema':1,'origin':origin,'engine_sha256':engine_sha,'mode':'PAPER_SHADOW_ONLY',
             'state':state,'state_sha256':digest(encode(state)),'proofs':proofs,'proofs_sha256':digest(encode(proofs))}
 
+def exceeds_bound(value,bound):
+    # A decimal boundary must not fail solely because binary subtraction
+    # yields 0.0001500000000000945 instead of 0.00015.
+    return value>bound and not math.isclose(value,bound,rel_tol=0.,abs_tol=1e-12)
+
 def guard_session(old,target,base,exists):
     if not exists and target!=base:raise ValueError('BASELINE_ACTIVATION_MISSED_NO_RESET')
     if target<old:raise ValueError('SESSION_REGRESSION')
@@ -232,7 +237,7 @@ def run(root,out):
             violations.append({'symbol':s,'reason':'ADJUSTED_HISTORY_REVIEW_REQUIRED','adj_close':fields['adj_close'],'adj_open':fields['adj_open']})
         # The bounded pilot accepts the already measured dividend discrepancy
         # envelope only; anything larger remains explicitly quarantined.
-        if (fields['dividend']['max_relative_delta'] or 0)>0.0003 or (fields['dividend']['max_abs_delta'] or 0)>0.00015:
+        if exceeds_bound(fields['dividend']['max_relative_delta'] or 0,0.0003) or exceeds_bound(fields['dividend']['max_abs_delta'] or 0,0.00015):
             violations.append({'symbol':s,'reason':'DIVIDEND_RECONCILIATION_REQUIRED','dividend':fields['dividend']})
     if violations:
         save(out/'equity_latest.json',{'mode':'ISOLATED_EQUITY_PAPER_PILOTS','status':'BLOCKED','session':target,
