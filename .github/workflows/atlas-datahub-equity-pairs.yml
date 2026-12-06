@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 3f4213baa1136d03537b7f45439f9b4b1a31a2f7
+          ref: 4928cf1214eda7e58bc39e0bbb8f7527c256d6f3
           path: hub
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -35,7 +35,7 @@ jobs:
           sparse-checkout: strict_shadow/v4_exact_source/forward
       - uses: actions/checkout@v4
         with:
-          ref: acfc4955dd0b5d78fe4d036cad9cac20ce99de01
+          ref: ddb05f000edee0083e31d6e4c47b0024432ab575
           path: top5_code
           persist-credentials: false
           sparse-checkout: challenger_top5
