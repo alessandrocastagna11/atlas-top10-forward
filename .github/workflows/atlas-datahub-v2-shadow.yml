@@ -238,7 +238,7 @@ jobs:
           INSIGHTSENTRY_API_KEY: ${{ secrets.INSIGHTSENTRY_API_KEY }}
         run: python -m atlas_datahub.adjustment_probe ${{ matrix.scope }}
   crypto-shadow:
-    if: github.ref == 'refs/heads/research/atlas-datahub-v2'
+    if: github.ref == 'refs/heads/research/atlas-datahub-v2' && !contains(github.event.head_commit.message, '[skip crypto probe]')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -255,3 +255,17 @@ jobs:
         run: |
           python -m atlas_datahub.crypto --db "$RUNNER_TEMP/crypto.db" --mode probe
           python -m atlas_datahub.crypto --db "$RUNNER_TEMP/crypto.db" --mode read
+  bond-shadow:
+    if: github.ref == 'refs/heads/research/atlas-datahub-v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest atlas_datahub.tests.test_bonds -v
+      - name: Discover official Banca d'Italia archives and notices
+        run: python -m atlas_datahub.bonds --db "$RUNNER_TEMP/bonds.db" probe
