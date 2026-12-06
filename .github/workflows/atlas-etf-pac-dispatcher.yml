@@ -37,6 +37,8 @@ jobs:
       - name: Verify original V2.3 live code, causal macro and prospective paper accounting
         run: python -m unittest discover -s atlas_etf_pac/tests -p 'test_*.py' -v
       - name: Update original V2.3 EOD dataset, signals and paper account
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python atlas_etf_pac/engine.py
       - name: Validate zero real-broker access and no historical backfill
         run: |
