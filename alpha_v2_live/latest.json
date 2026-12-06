@@ -11588,7 +11588,7 @@
   },
   "execution_mode": "PAPER_FORWARD",
   "activated_at_utc": "2026-12-03T16:28:04+00:00",
-  "paper_status": "ORDERS_PENDING",
+  "paper_status": "MIGRATION_DRAIN_ONLY",
   "pending_orders": [
     {
       "id": "2026-12-03:6098.T:BUY",
@@ -11854,5 +11854,16 @@
     "2026-12-03": 10000,
     "2026-12-04": 9971.972527472528
   },
-  "execution_alerts": []
+  "execution_alerts": [],
+  "migration_mode": "PAPER_MIGRATION_DRAIN_ONLY",
+  "migration_status": {
+    "status": "WAITING_PREEXISTING_PENDING_ORDERS",
+    "pending_ids": [
+      "2026-12-03:4502.T:BUY",
+      "2026-12-03:6098.T:BUY",
+      "2026-12-03:O39.SI:BUY"
+    ],
+    "release_authorized": false
+  },
+  "legacy_new_plans_enabled": false
 }
