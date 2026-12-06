@@ -36,7 +36,7 @@ def to_eur(frame: pd.DataFrame, per_euro: pd.Series | None, expected_day: pd.Tim
     scale = frame["quote_unit_scale"].astype(float)
     require(np.isfinite(scale).all() and scale.gt(0).all(), f"{symbol}: invalid currency unit scale")
     adjusted = frame["adj_close"].astype(float)
-    native = (adjusted * scale).where(np.isfinite(adjusted) & adjusted.gt(0))
+    native = adjusted.where(np.isfinite(adjusted) & adjusted.gt(0))
     eur = native if per_euro is None else native.div(per_euro)
     raw = frame["raw_close"].get(expected_day)
     value = eur.get(expected_day)
@@ -53,7 +53,7 @@ def local_sessions(status: dict, session: date, nse_confirmed: list[str] | None)
 def recent_close_trend(frame: pd.DataFrame, expected_day: pd.Timestamp) -> dict | None:
     """Rebase up to 20 actual closes in listing currency, without publishing prices."""
     history = frame.loc[:expected_day]
-    adjusted = history["adj_close"].astype(float) * history["quote_unit_scale"].astype(float)
+    adjusted = history["adj_close"].astype(float)
     raw = history["raw_close"].astype(float)
     observed = adjusted.loc[np.isfinite(adjusted) & adjusted.gt(0) & np.isfinite(raw) & raw.gt(0)].tail(20)
     if len(observed) < 2 or observed.index[-1] != expected_day:
