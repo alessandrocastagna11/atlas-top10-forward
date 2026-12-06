@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 7df4cf6016be416a84283669f146906b8b041afa
+          ref: 24295cc9d9fd6f2858e656992436793e6e6a8a10
           path: hub
           persist-credentials: false
       - uses: actions/checkout@v4
