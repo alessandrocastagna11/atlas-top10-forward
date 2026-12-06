@@ -21,10 +21,17 @@ def text(x):
     return " ".join(str(x).strip().lower().split())
 def as_date(x,datemode):
     if isinstance(x,(int,float)) and not isinstance(x,bool):
-        import xlrd
-        return xlrd.xldate_as_datetime(x,datemode).date().isoformat()
-    for fmt in ("%d/%m/%Y","%d.%m.%Y","%Y-%m-%d","%d/%m/%y"):
-        try:return datetime.strptime(str(x).strip(),fmt).date().isoformat()
+        if float(x).is_integer() and 19000101<=x<=21991231:
+            x=str(int(x))
+        elif 1<=x<=110000:
+            import xlrd
+            return xlrd.xldate_as_datetime(x,datemode).date().isoformat()
+        else:raise ValueError("Invalid source date")
+    x=str(x).strip()
+    for fmt in ("%d/%m/%Y","%d.%m.%Y","%Y-%m-%d","%d/%m/%y","%d.%m.%y","%d-%m-%Y","%d-%m-%y","%Y/%m/%d","%Y%m%d","%Y-%m-%d %H:%M:%S","%d/%m/%Y %H:%M:%S"):
+        try:
+            d=datetime.strptime(x,fmt).date()
+            if 1900<=d.year<=2199:return d.isoformat()
         except ValueError:pass
     raise ValueError("Invalid source date")
 def num(x,nullable=False):
@@ -69,7 +76,9 @@ def catalog(rows,datemode,published):
         kind=kind_of(r[2],r[1])
         if kind is None or kind=="BTP" and text(r[5])!="f":
             skips["outside_supported_scope"]+=1;continue
-        issue,maturity=as_date(r[3],datemode),as_date(r[4],datemode)
+        try:issue,maturity=as_date(r[3],datemode),as_date(r[4],datemode)
+        except ValueError:
+            skips["invalid_source_date"]+=1;continue
         if not issue<=published<maturity:
             skips["not_outstanding_at_source_date"]+=1;continue
         if ident in seen:raise ValueError("Duplicate catalog ISIN")
@@ -95,7 +104,9 @@ def auctions(rows,datemode,published):
         kind=kind_of(r[8],r[5])
         if not isin_valid(ident) or kind is None:
             skips["outside_supported_scope"]+=1;continue
-        auction,settlement,maturity=(as_date(r[i],datemode) for i in (0,1,6))
+        try:auction,settlement,maturity=(as_date(r[i],datemode) for i in (0,1,6))
+        except ValueError:
+            skips["invalid_source_date"]+=1;continue
         if not auction<=published or not auction<=settlement<maturity:
             skips["invalid_date_or_not_yet_held"]+=1;continue
         tranche=str(r[3]).strip();category=str(r[4]).strip().upper()
@@ -125,12 +136,14 @@ def run(store):
             type_index=2 if source=="circulation" else 8
             isin_index=0 if source=="circulation" else 2
             relevant=[r for r in rows if re.fullmatch(r"[A-Z]{2}[0-9A-Z]{9}[0-9]",str(r[isin_index]).strip().upper())]
-            report["sources"][source]={"source_rows":len(relevant),"source_type_counts":dict(Counter(text(r[type_index]) for r in relevant))}
+            date_columns=(3,4) if source=="circulation" else (0,1,6)
+            masks=Counter(type(r[i]).__name__+":"+re.sub(r"[0-9]","#",str(r[i]).strip())[:40] for r in relevant for i in date_columns)
+            report["sources"][source]={"source_rows":len(relevant),"source_type_counts":dict(Counter(text(r[type_index]) for r in relevant)),"date_format_counts":dict(masks)}
             data,stats=parser(rows,mode,item["publication_date"])
             # Private local database only; source values never printed or uploaded.
             key=store.save("OFFICIAL_"+source.upper(),{"source":item,"archive_sha256":archive_inventory(raw)["sha256"],"rows":data})
-            report["sources"][source]={"status":"IMPORTED_SHADOW","count":len(data),"snapshot_sha256":key,
-                                       "publication_date":item["publication_date"],**stats}
+            report["sources"][source].update({"status":"IMPORTED_SHADOW","count":len(data),"snapshot_sha256":key,
+                                       "publication_date":item["publication_date"],**stats})
         except (ValueError,IndexError,KeyError,TypeError,zipfile.BadZipFile) as exc:
             report["sources"].setdefault(source,{}).update(status="IMPORT_BLOCKED",error_type=type(exc).__name__,
                 reason=str(exc) if str(exc) in ("No supported catalog rows","No supported auction results","Header drift","Invalid source date","Invalid number","Nonpositive circulating amount","Duplicate catalog ISIN","Duplicate auction key","Invalid auction price","Unexpected sheet","Unexpected workbook sheet count") else "UNCLASSIFIED_PARSE_ERROR")
