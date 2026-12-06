@@ -293,3 +293,6 @@ jobs:
                               rows.append({'row':i,'columns':[(j,str(v)[:100]) for j,v in enumerate(cells) if isinstance(v,str) and v.strip()]})
                       print(json.dumps({'source':p,'sheet':sheet.name,'nrows':sheet.nrows,'ncols':sheet.ncols,'headers':rows},ensure_ascii=False))
           PY
+      - name: Import verified official workbook schemas privately
+        run: |
+          python -m atlas_datahub.bond_catalog "$RUNNER_TEMP/bonds.db"

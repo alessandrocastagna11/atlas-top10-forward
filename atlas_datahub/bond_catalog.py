@@ -1,0 +1,134 @@
+"""Import the reviewed Banca d'Italia XLS schemas into a private shadow database."""
+from collections import Counter
+from datetime import date, datetime
+from decimal import Decimal
+import io
+import json
+import re
+import sys
+import zipfile
+from pathlib import Path
+from .bonds import PAGES, get, discover, archive_inventory, isin_valid, dec, BondStore
+
+CATALOG_HEADERS={0:"isin",1:"descrizione",2:"tipo titolo",3:"data emissione",4:"data scadenza",
+                 5:"tasso fisso (f)/ variabile (v)",6:"importo in circolazione",7:"cedola per il semestre corrente"}
+AUCTION_HEADERS={0:"data asta",1:"data regolamento",2:"isin",3:"numero tranche",
+                 4:"ordinaria (o) / supplementare (s)",5:"descrizione",6:"data scadenza",
+                 7:"coefficiente di indicizzazione",8:"tipo titolo",14:"prezzo aggiudicazione",
+                 15:"rendimento aggiudicazione (bot)",16:"rendimento aggiudicazione (altri titoli)",
+                 17:"numero operatori partecipanti"}
+def text(x):
+    return " ".join(str(x).strip().lower().split())
+def as_date(x,datemode):
+    if isinstance(x,(int,float)) and not isinstance(x,bool):
+        import xlrd
+        return xlrd.xldate_as_datetime(x,datemode).date().isoformat()
+    for fmt in ("%d/%m/%Y","%d.%m.%Y","%Y-%m-%d","%d/%m/%y"):
+        try:return datetime.strptime(str(x).strip(),fmt).date().isoformat()
+        except ValueError:pass
+    raise ValueError("Invalid source date")
+def num(x,nullable=False):
+    if nullable and (x is None or str(x).strip() in ("","-","--","n.d.","N.D.","n.a.")):return None
+    if isinstance(x,str):
+        x=x.strip()
+        if "," in x:
+            x=x.replace(".","").replace(",",".")
+    return str(dec(x))
+def read_sheet(raw,source):
+    import xlrd
+    archive_inventory(raw)
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        members=[i for i in z.infolist() if i.filename.lower().endswith(".xls")]
+        if len(members)!=1:raise ValueError("Expected one reviewed XLS")
+        book=xlrd.open_workbook(file_contents=z.read(members[0]),on_demand=True)
+        if book.nsheets!=1:raise ValueError("Unexpected workbook sheet count")
+        sheet=book.sheet_by_index(0)
+        expected="Titoli di Stato in circolazione" if source=="circulation" else "Aste dell'anno corrente"
+        if sheet.name!=expected:raise ValueError("Unexpected sheet")
+        heads=CATALOG_HEADERS if source=="circulation" else AUCTION_HEADERS
+        if any(text(sheet.cell_value(1,i))!=v for i,v in heads.items()):raise ValueError("Header drift")
+        return [sheet.row_values(i) for i in range(2 if source=="circulation" else 3,sheet.nrows)],book.datemode
+
+def kind_of(value,description):
+    v=text(value); d=text(description)
+    # Strictly exclude variable/step-up/indexed/future/value/italia/inflation issues.
+    if v=="bot":return "BOT"
+    if v in ("btp","btp short term") and not any(x in d for x in ("italia","valore","futura","€i"," indicizz"," step","più","plus","green")):
+        return "BTP"
+    return None
+
+def catalog(rows,datemode,published):
+    seen=set();out=[];types=Counter();skips=Counter()
+    for r in rows:
+        ident=str(r[0]).strip().upper()
+        if not re.fullmatch(r"[A-Z]{2}[0-9A-Z]{9}[0-9]",ident):
+            skips["non_instrument_row"]+=1;continue
+        types[text(r[2])]+=1
+        if not isin_valid(ident):
+            skips["not_valid_italian_isin"]+=1;continue
+        kind=kind_of(r[2],r[1])
+        if kind is None or kind=="BTP" and text(r[5])!="f":
+            skips["outside_supported_scope"]+=1;continue
+        issue,maturity=as_date(r[3],datemode),as_date(r[4],datemode)
+        if not issue<=published<maturity:
+            skips["not_outstanding_at_source_date"]+=1;continue
+        if ident in seen:raise ValueError("Duplicate catalog ISIN")
+        seen.add(ident)
+        amount=num(r[6]);coupon=num(r[7],nullable=True)
+        if Decimal(amount)<=0:raise ValueError("Nonpositive circulating amount")
+        # No annualization or units assumption for the vendor's current-semester coupon.
+        out.append({"isin":ident,"kind":kind,"description":str(r[1]),"issue_date":issue,"maturity":maturity,
+                    "source_type":str(r[2]),"source_fixed_variable":str(r[5]),
+                    "outstanding_source_value":amount,"current_semester_coupon_source_value":coupon,
+                    "coupon_annual_pct":None if kind=="BTP" else "0",
+                    "status":"TERMS_REQUIRE_VERIFICATION" if kind=="BTP" else "ZERO_COUPON_CATALOG_ONLY"})
+    if not out:raise ValueError("No supported catalog rows")
+    return out,{"types":dict(types),"skips":dict(skips),"supported_counts":dict(Counter(r["kind"] for r in out))}
+
+def auctions(rows,datemode,published):
+    out=[];skips=Counter();types=Counter();seen=set()
+    for r in rows:
+        ident=str(r[2]).strip().upper()
+        if not re.fullmatch(r"[A-Z]{2}[0-9A-Z]{9}[0-9]",ident):
+            skips["non_instrument_row"]+=1;continue
+        types[text(r[8])]+=1
+        kind=kind_of(r[8],r[5])
+        if not isin_valid(ident) or kind is None:
+            skips["outside_supported_scope"]+=1;continue
+        auction,settlement,maturity=(as_date(r[i],datemode) for i in (0,1,6))
+        if not auction<=published or not auction<=settlement<maturity:
+            skips["invalid_date_or_not_yet_held"]+=1;continue
+        tranche=str(r[3]).strip();category=str(r[4]).strip().upper()
+        if category not in ("O","S"):skips["unrecognized_auction_category"]+=1;continue
+        key=(ident,auction,tranche,category)
+        if key in seen:raise ValueError("Duplicate auction key")
+        seen.add(key)
+        price=num(r[14],nullable=True);yield_=num(r[15 if kind=="BOT" else 16],nullable=True)
+        if price is None and yield_ is None:
+            skips["no_award_price_or_yield"]+=1;continue
+        if price is not None and not 0<Decimal(price)<=200:raise ValueError("Invalid auction price")
+        out.append({"isin":ident,"kind":kind,"auction_date":auction,"settlement":settlement,
+                    "maturity":maturity,"tranche":tranche,"category":category,"description":str(r[5]),
+                    "auction_price_source_value":price,"auction_yield_source_value":yield_,
+                    "yield_convention":"SOURCE_BOT" if kind=="BOT" else "SOURCE_OTHER",
+                    "basis":"AUCTION_RESULT_NOT_SECONDARY_QUOTE"})
+    if not out:raise ValueError("No supported auction results")
+    return out,{"types":dict(types),"skips":dict(skips),"supported_counts":dict(Counter(r["kind"] for r in out))}
+
+def run(store):
+    report={"state":"EXECUTION_BLOCKED","sources":{}}
+    for source,parser in (("circulation",catalog),("results",auctions)):
+        try:
+            item=discover(get(PAGES[source],3000000).decode("utf-8"),source)[0]
+            raw=get(item["source_url"],5000000)
+            rows,mode=read_sheet(raw,source)
+            data,stats=parser(rows,mode,item["publication_date"])
+            # Private local database only; source values never printed or uploaded.
+            key=store.save("OFFICIAL_"+source.upper(),{"source":item,"archive_sha256":archive_inventory(raw)["sha256"],"rows":data})
+            report["sources"][source]={"status":"IMPORTED_SHADOW","count":len(data),"snapshot_sha256":key,
+                                       "publication_date":item["publication_date"],**stats}
+        except (ValueError,IndexError,KeyError,TypeError,zipfile.BadZipFile) as exc:
+            report["sources"][source]={"status":"IMPORT_BLOCKED","error_type":type(exc).__name__}
+    return report
+if __name__=="__main__":
+    print(json.dumps(run(BondStore(Path(sys.argv[1]))),sort_keys=True,indent=2))
