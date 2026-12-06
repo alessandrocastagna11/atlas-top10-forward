@@ -1,0 +1,85 @@
+name: Atlas DataHub — frozen equity signal parity qualification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/atlas-datahub-equity-parity.yml']
+permissions:
+  contents: write
+concurrency:
+  group: atlas-datahub-equity-parity
+  cancel-in-progress: false
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7df4cf6016be416a84283669f146906b8b041afa
+          path: hub
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: b750ff41af3c042a6b3c28c0354819c10ecfa25d
+          path: conf_code
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: b750ff41af3c042a6b3c28c0354819c10ecfa25d
+          path: reference
+          persist-credentials: false
+          sparse-checkout: strict_shadow/v4_exact_source/forward
+      - uses: actions/checkout@v4
+        with:
+          ref: acfc4955dd0b5d78fe4d036cad9cac20ce99de01
+          path: top5_code
+          persist-credentials: false
+          sparse-checkout: challenger_top5
+      - uses: actions/checkout@v4
+        with:
+          ref: 8f45cff0d2ebe64fb571f89221be295097d60164
+          path: alpha_code
+          persist-credentials: false
+          sparse-checkout: |
+            alpha_v2_live
+            research/global_predictive_alpha_v2
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-datahub-shadow-live
+          path: output
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r conf_code/strict_shadow/v4_exact_source/requirements-live.txt
+      - name: Test full-history comparison and trade threshold guardrails
+        env:
+          PYTHONPATH: hub
+        run: python -m unittest atlas_datahub.tests.test_equity_parity -v
+      - name: Independent full history acquisition and Confidence70 / Top5 parity
+        env:
+          PYTHONPATH: hub
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: python -m atlas_datahub.equity_parity --root . --out output/datahub_shadow/equity_parity --work "$RUNNER_TEMP/equity-parity"
+      - name: Alpha V2 exact recovered kernel qualification in separate environment
+        if: success()
+        env:
+          PYTHONPATH: hub
+        run: |
+          if [ ! -f "$RUNNER_TEMP/equity-parity/alpha_manifest.json" ]; then exit 0; fi
+          python -m venv "$RUNNER_TEMP/alpha-env"
+          "$RUNNER_TEMP/alpha-env/bin/pip" install -r alpha_code/research/global_predictive_alpha_v2/live-requirements.txt
+          "$RUNNER_TEMP/alpha-env/bin/python" -m atlas_datahub.alpha_parity --root . --work "$RUNNER_TEMP/equity-parity" --out output/datahub_shadow/equity_parity
+      - name: Persist aggregate parity evidence only
+        if: always()
+        working-directory: output
+        run: |
+          test -f datahub_shadow/equity_parity/latest.json
+          git config user.name "Atlas Equity Qualification Bot"
+          git config user.email "atlas-equity-qualification@users.noreply.github.com"
+          git add -A datahub_shadow/equity_parity
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Equity full-history signal parity audit $(date -u +%FT%TZ)"
+          git pull --rebase origin atlas-datahub-shadow-live
+          git push origin HEAD:atlas-datahub-shadow-live
