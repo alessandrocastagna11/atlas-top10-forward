@@ -432,6 +432,54 @@ class CausalStress:
                 'source':source}
 
 
+def separated_macro_diagnostic(cfg,macro,date):
+    """Read-only diagnostic: latest individually observed monthly components.
+
+    Keep original StressModel calculations. No ETF/rate proxy injection, no
+    interpolation, no changes to CausalStress, orders, or historical ledger.
+    Observation months are not certified historical publication vintages.
+    """
+    month=v23.previous_month_key(date)
+    result={'mode':'SHADOW_ONLY_NO_ORDER_INFLUENCE','requested_month':month,
+            'decision_session':date,'score':None,'components':{},
+            'status':'UNAVAILABLE','source':'ORIGINAL_SERIES_ASYNC_MONTHS'}
+    if macro is None:return result
+    model=v23.StressModel(cfg,macro)
+    minhist=int(cfg['stress_min_history_months'])
+    def latest(candidates):
+        return max((k for k in candidates if k<=month),default=None)
+    def age(k):
+        y,m=map(int,month.split('-'));a,b=map(int,k.split('-'))
+        return 12*(y-a)+m-b
+    def add(name,k,values):
+        result['components'][name]={'observed_month':k,
+            'age_months':age(k) if k else None,
+            'status':'OBSERVED_REQUESTED_MONTH' if k==month else 'CARRIED_COMPONENT' if k else 'UNAVAILABLE',
+            **values}
+    c=latest(k for k,i in model.cix.items() if i>=minhist-1)
+    r=latest(k for k,i in model.tix.items() if i>=minhist-1)
+    b=latest(k for k in model.six if all(v23.add_months(k,-z) in model.six
+        for z in range(int(cfg['breadth_return_months']))))
+    if c:
+        v=model.credit_signal(c)
+        add('credit',c,{'flag':bool(v['flag']),'spread':v23.finite_or_none(v['spread']),
+            'p80':v23.finite_or_none(v['p80']),'change_3m':v23.finite_or_none(v['change_3m'])})
+    else:add('credit',None,{'flag':None})
+    if r:
+        v=model.rate_signal(r)
+        add('rates',r,{'flag':bool(v['flag']),'term_spread':v23.finite_or_none(v['term']),
+            'p20':v23.finite_or_none(v['p20'])})
+    else:add('rates',None,{'flag':None})
+    if b:
+        v=model.breadth_signal(b)
+        add('breadth',b,{'flag':bool(v['flag']),'healthy':v['healthy'],'valid':v['valid']})
+    else:add('breadth',None,{'flag':None})
+    if all(x['flag'] is not None for x in result['components'].values()):
+        result['score']=sum(int(x['flag']) for x in result['components'].values())
+        result['status']='ALL_COMPONENTS_OBSERVED' if c==r==b==month else 'MIXED_OBSERVATION_MONTHS'
+    return result
+
+
 def estimate_defensive(feeds,cfg):
     bond=feeds['bond']
     if not feeds['bond_usable'] or len(bond)<127:
@@ -788,6 +836,19 @@ def main(now=None):
     # A same-session recheck can update macro without rewriting historical signals.
     report['current_recomputed_signal']=sig
     report['pipeline_health']=quality['pipeline_health']
+    # Post-ledger diagnostic only: a mixed-month score never enters signal() or ledger_process().
+    try:
+        diagnostic=separated_macro_diagnostic(cfg,feeds['macro'],feeds['session']) if feeds else None
+        if diagnostic is not None:
+            original_score=(sig or {}).get('stress',{}).get('score')
+            diagnostic['original_score']=original_score
+            diagnostic['score_delta']=(diagnostic['score']-original_score
+                if diagnostic['score'] is not None and original_score is not None else None)
+    except Exception as exc:
+        diagnostic={'mode':'SHADOW_ONLY_NO_ORDER_INFLUENCE','status':'UNAVAILABLE',
+                    'error':type(exc).__name__,'score':None}
+    report['macro_separated_shadow']=diagnostic
+    audit['macro_separated_shadow']=diagnostic
     save(AUDIT,audit)
     save(REPORT,report)
     print(json.dumps({'status':status,'model':report['model'],'nav_eur':report['nav_eur'],
