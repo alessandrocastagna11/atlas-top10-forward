@@ -37,7 +37,7 @@ jobs:
       - run: pip install -r conf_code/strict_shadow/v4_exact_source/requirements-live.txt
       - name: Compare exact frozen events to independently fetched provider data
         env:
-          PYTHONPATH: hub:conf_code/strict_shadow/v4_exact_source:top5_code/challenger_top5
+          PYTHONPATH: hub:conf_code/strict_shadow/v4_exact_source:conf_code/strict_shadow/live_v4:top5_code/challenger_top5
         run: |
           python - <<'PY'
           import datetime as dt, json
