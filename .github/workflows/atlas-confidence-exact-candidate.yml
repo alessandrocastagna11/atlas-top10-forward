@@ -1,0 +1,61 @@
+name: Atlas Confidence70 — prospective exact T9 candidate
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/atlas-confidence-exact-candidate.yml']
+  schedule:
+    - cron: '10 23 * * 1-5'
+    - cron: '45 6 * * 2-6'
+permissions:
+  contents: write
+concurrency:
+  group: atlas-confidence-exact-candidate
+  cancel-in-progress: false
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 07796266887140709d5f76362255fcdfa5252f3d
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-v4-confidence70-live-paper
+          path: reference
+          persist-credentials: false
+          sparse-checkout: strict_shadow/v4_exact_source/forward
+      - uses: actions/checkout@v4
+        with:
+          ref: research/atlas-live-backtest-equivalence
+          path: output
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r candidate/strict_shadow/v4_exact_source/requirements-live.txt
+      - name: Validate exact T9 and prospective proof guards
+        env:
+          PYTHONPATH: candidate/strict_shadow/v4_exact_source
+        run: python -m unittest discover -s candidate/strict_shadow/v4_exact_source/live_tests -v
+      - name: Observe isolated exact T9 PAPER candidate
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          python candidate/strict_shadow/v4_exact_source/exact_candidate_account.py --seed candidate --reference reference --out output/equivalence_audit/confidence_forward
+      - name: Persist candidate proofs and ledger (never legacy)
+        if: always()
+        working-directory: output
+        run: |
+          test -f equivalence_audit/confidence_forward/latest.json
+          git config user.name "Atlas Confidence Equivalence Bot"
+          git config user.email "atlas-confidence-equivalence@users.noreply.github.com"
+          git add -A equivalence_audit/confidence_forward
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Prospective exact T9 candidate evidence $(date -u +%FT%TZ)"
+          git pull --rebase origin research/atlas-live-backtest-equivalence
+          git push origin HEAD:research/atlas-live-backtest-equivalence
