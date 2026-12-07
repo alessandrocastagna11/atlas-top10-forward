@@ -6,7 +6,7 @@ from atlas_datahub.equity_parity import compare_history,NUMERIC
 class IssuerDividendTests(unittest.TestCase):
     def frames(self,symbol):
         currency,events=EVENTS[symbol]
-        a=pd.DataFrame([[1.,1.,1.,1.,e[1]*.85262] for e in events],columns=NUMERIC,index=pd.to_datetime([e[0] for e in events]))
+        a=pd.DataFrame([[1.,1.,1.,1.,e[1]*(.77 if currency=='GBP' else .85262)] for e in events],columns=NUMERIC,index=pd.to_datetime([e[0] for e in events]))
         a['quote_currency']=currency;a['quote_unit_scale']=1.
         b=a.copy();b['dividend']*=1.00055124
         return a,b
