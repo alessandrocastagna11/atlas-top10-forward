@@ -2,7 +2,7 @@
   "schema": 1,
   "activated_at_utc": "2026-12-03T16:28:04+00:00",
   "initial_eur": 10000,
-  "cash_eur": 1000.0,
+  "cash_eur": 0.0,
   "positions": {
     "EQNR.OL": {
       "quantity": 27.184837299279415,
@@ -84,30 +84,18 @@
       "mark_session": "2026-12-07",
       "currency": "JPY",
       "unit_scale": 1.0
+    },
+    "O39.SI": {
+      "quantity": 53.096957719500786,
+      "cost_eur": 1000.0,
+      "rank_misses": 0,
+      "mark_eur": 18.795841435477655,
+      "mark_session": "2026-12-07",
+      "currency": "SGD",
+      "unit_scale": 1.0
     }
   },
-  "pending": {
-    "2026-12-03:O39.SI:BUY": {
-      "id": "2026-12-03:O39.SI:BUY",
-      "symbol": "O39.SI",
-      "side": "BUY",
-      "reason": "Ingresso nella Top 10",
-      "local_session": "2026-12-07",
-      "close_at_utc": "2026-12-07T09:00:00+00:00",
-      "reference": {
-        "session": "2026-12-03",
-        "currency": "SGD",
-        "currency_per_eur": 1.4029699564,
-        "unit_scale": 1.0,
-        "eur": 19.35180400312831
-      },
-      "budget_eur": 1000.0,
-      "plan_session": "2026-12-03",
-      "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
-      "eligible_session": "2026-12-07",
-      "eligible_close_at_utc": "2026-12-07T09:00:00+00:00"
-    }
-  },
+  "pending": {},
   "orders": [
     {
       "id": "2026-12-03:EQNR.OL:BUY",
@@ -358,6 +346,34 @@
       "execution_price_eur": 96.10574738046931,
       "commission_eur": 1.0,
       "slippage_eur": 0.9980019980018954,
+      "tax_eur": 0.0,
+      "cash_change_eur": -1000.0
+    },
+    {
+      "id": "2026-12-03:O39.SI:BUY",
+      "symbol": "O39.SI",
+      "side": "BUY",
+      "reason": "Ingresso nella Top 10",
+      "decision_session": "2026-12-03",
+      "local_session": "2026-12-07",
+      "close_at_utc": "2026-12-07T09:00:00+00:00",
+      "processed_at_utc": "2026-12-07T09:44:57.019523+00:00",
+      "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
+      "quote": {
+        "local_session": "2026-12-07",
+        "currency": "SGD",
+        "unit_scale": 1.0,
+        "native_close": 26.3700008392334,
+        "observed_at_utc": "2026-12-07T09:44:57.019264+00:00",
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/O39.SI?interval=1d&period1=1796083200&period2=1796774400&events=div%2Csplits%2CcapitalGains",
+        "sha256": "5e68d87fe8b5322cfa322bc2dafca0ab20794d1c190fac0e58e6e27be815833c"
+      },
+      "currency_per_eur": 1.4029699564,
+      "quantity": 53.096957719500786,
+      "price_eur": 18.795841435477655,
+      "execution_price_eur": 18.814637276913132,
+      "commission_eur": 1.0,
+      "slippage_eur": 0.9980019980019497,
       "tax_eur": 0.0,
       "cash_change_eur": -1000.0
     }
