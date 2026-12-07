@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "mode": "PAPER_ONLY",
+  "real_money_authorized": false,
+  "automatic_legacy_fallback": false,
+  "routes": {
+    "confidence70": {
+      "branch": "research/atlas-live-backtest-equivalence",
+      "ledger": "equivalence_audit/confidence_forward/ledger.json",
+      "report": "equivalence_audit/confidence_forward/latest.json",
+      "route": "T9_ORIGINAL_PROSPECTIVE",
+      "first_execution_verified": false
+    },
+    "top5_mom10": {
+      "branch": "atlas-top5-mom10-live-paper",
+      "ledger": "challenger_top5/state.json",
+      "report": "challenger_top5/latest_status.json",
+      "route": "ORIGINAL_TOP5_MOM10",
+      "first_execution_verified": false
+    },
+    "alpha_v2": {
+      "branch": "atlas-alpha-v2-dec08-paper",
+      "ledger": "alpha_v2_dec08/ledger.json",
+      "report": "alpha_v2_dec08/latest.json",
+      "route": "ORIGINAL_ALPHA_V2_RISK_FREE_SYNTHETIC",
+      "cohort": "2026-12-08",
+      "first_execution_verified": false
+    },
+    "hybrid_v66": {
+      "branch": "atlas-structural-exact-forward-paper",
+      "ledger": "structural_exact_forward/hybrid/ledger.json",
+      "report": "structural_exact_forward/hybrid/latest.json",
+      "route": "ORIGINAL_T9_WITH_PINNED_STRUCTURAL_TRANSFORM",
+      "first_execution_verified": false
+    },
+    "ensemble40": {
+      "branch": "atlas-structural-exact-forward-paper",
+      "ledger": "structural_exact_forward/ensemble40/ledger.json",
+      "report": "structural_exact_forward/ensemble40/latest.json",
+      "route": "ORIGINAL_T9_WITH_PINNED_STRUCTURAL_TRANSFORM",
+      "first_execution_verified": false
+    },
+    "robust": {
+      "branch": "atlas-structural-exact-forward-paper",
+      "ledger": "structural_exact_forward/robust/ledger.json",
+      "report": "structural_exact_forward/robust/latest.json",
+      "route": "ORIGINAL_T9_WITH_PINNED_STRUCTURAL_TRANSFORM",
+      "first_execution_verified": false
+    },
+    "etf_pac": {
+      "branch": "atlas-etf-pac-exact-forward-paper",
+      "ledger": "atlas_etf_pac/exact_forward/ledger.json",
+      "report": "atlas_etf_pac/exact_forward/latest.json",
+      "route": "V23_EXACT_ACCOUNTING_ZERO_CASH_INTEREST",
+      "preserve_contributions": true,
+      "first_execution_verified": false
+    }
+  },
+  "shadow": {
+    "confidence70": {
+      "branch": "atlas-datahub-shadow-live",
+      "report": "datahub_shadow/pairs/confidence70_t9/active_status.json",
+      "ledger": "datahub_shadow/pairs/confidence70_t9/ledger.json"
+    },
+    "top5_mom10": {
+      "branch": "atlas-datahub-shadow-live",
+      "report": "datahub_shadow/pairs/top5_mom10/latest.json",
+      "ledger": "datahub_shadow/pairs/top5_mom10/ledger.json"
+    },
+    "quarantine": {
+      "branch": "atlas-datahub-shadow-live",
+      "path": "datahub_shadow/pairs/quarantine.json"
+    }
+  },
+  "full_parity_certified": false,
+  "common_cohort_released": false,
+  "notes": "Route catalog only; report statuses and first financial execution must be read from current verified ledgers. Do not equate routes with complete historical parity."
+}
