@@ -47,12 +47,11 @@ def check_prefix(old,new):
 def release_gate(root,now,q,source_sha):
     d=root/'equity_cohort'
     if (d/'release.json').exists():return read(d/'release.json')
-    from research.global_predictive_alpha_v2.migration_bridge import fingerprint
     a=root/'alpha_v2_dec08';p=read(a/'proofs'/f'{BASE}.json');s=read(a/'ledger.json')['state']
     stamp=publication(a/'proofs'/f'{BASE}.json')
     cutoff=dt.datetime.fromisoformat(p['cutoff_utc'])
     need(dt.datetime.fromisoformat(p['created_at_utc'])<=stamp<=now<cutoff,'COMMON_RELEASE_CUTOFF_MISSED')
-    need(p['execution_session']==START and p['state_sha256']==fingerprint(s) and p['archive_sha256']==source_sha,'ALPHA_PROOF_MISMATCH')
+    need(p['execution_session']==START and p['state_sha256']==digest(s) and p['archive_sha256']==source_sha,'ALPHA_PROOF_MISMATCH')
     top=sorted(((v,k) for k,v in p['rank'].items() if v is not None))[:10]
     qgate(q,[k for _,k in top],{})
     receipts={}
@@ -61,7 +60,7 @@ def release_gate(root,now,q,source_sha):
         need(e['ledger_sha256']==digest(e['ledger']) and e['ledger']['session']==BASE and e['ledger']['cash_eur']==CAPITAL and not e['ledger']['orders'] and not e['ledger']['positions'],'FRESH_BASELINE_NOT_VERIFIED_'+n)
         need(r.get('source_sha256')==source_sha and r['status']=='BASELINE_VERIFIED','BASELINE_SOURCE_MISMATCH_'+n)
         receipts[n]=e['ledger_sha256']
-    receipts['alpha_v2']=fingerprint(s)
+    receipts['alpha_v2']=digest(s)
     r={'schema':1,'start_session':START,'real_money_authorized':False,'all_equity_routes_verified':True,'ledger_receipts':receipts,'source_sha256':source_sha,'released_at_utc':now.isoformat(),'cutoff_utc':cutoff.isoformat(),'pac_reset':False}
     save(d/'release.json',r);save(a/'cohort_release.json',r);return r
 def validate_release(root,now):
@@ -78,13 +77,17 @@ def main(root,workspace,now):
     import exact_candidate_account as core
     import live_model as lm,run_live as rl
     from equivalence_candidate import calculate,verify_execution
-    from research.global_predictive_alpha_v2 import fresh_cycle as alpha
-    from research.global_predictive_alpha_v2 import exact_forward as ax
     structural=load_module('structural_exact_runner',workspace/'variants/atlas_operational/structural_exact_runner.py')
     target=core.current_session(now)
     if target<BASE:
         save(d/'status.json',{'status':'ALL_SIX_RESET_WAITING_DEC07_CLOSE','start_session':START,'total_initial_eur':60000,'released':False,'real_money_orders':0});return
-    if target>=START:validate_release(root,now)
+    if target>=START:
+        release=validate_release(root,now)
+        for n in FIVE:
+            e=read(d/n/'ledger.json')
+            if e['ledger']['session']==BASE:need(e['ledger_sha256']==release['ledger_receipts'][n],'INITIAL_RECEIPT_CHANGED_'+n)
+        a=read(root/'alpha_v2_dec08/ledger.json')['state']
+        if a['session']==BASE:need(digest(a)==release['ledger_receipts']['alpha_v2'],'INITIAL_ALPHA_RECEIPT_CHANGED')
     source=workspace/'reference/strict_shadow/v4_exact_source/forward'
     status=read(source/'latest_status.json');desc=status.get('shared_input') or {}
     need(status.get('shared_input_status')=='PUBLISHED_LOSSLESS' and desc.get('decision_session')==target,'WAITING_CURRENT_SHARED_INPUT')
@@ -92,6 +95,8 @@ def main(root,workspace,now):
     need(q['session']==target and q['reference_sha256']==desc['sha256'],'WAITING_CURRENT_QUARANTINE_AUDIT')
     need(q['coverage']==q['required'],'INCOMPLETE_DATAHUB_COVERAGE')
     code_sha=git(root,'rev-parse','HEAD:equity_cohort/runner.py')
+    need(git(workspace/'candidate','rev-parse','HEAD')=='07796266887140709d5f76362255fcdfa5252f3d','PINNED_T9_CHANGED')
+    need(git(workspace/'top5','rev-parse','HEAD')=='ddb05f000edee0083e31d6e4c47b0024432ab575','PINNED_TOP5_CHANGED')
     # Stable adapter blob identifier; engine source checkouts are immutable.
     srcsha=desc['sha256'];asof=dt.date.fromisoformat(target)
     v,frames,cash=core.shared_inputs.load(source,desc,asof,desc['roster_sha256'])
@@ -131,6 +136,7 @@ def main(root,workspace,now):
         save(d/n/'latest.json',{'status':'BASELINE_VERIFIED' if target==BASE else 'COHORT_ACTIVE','session':target,'cohort_start':START,'cash_eur':new['cash_eur'],'nav_net_eur':new['nav_net_eur'],'orders':len(rows),'positions':len(new['positions']),'proof_status':proof_status,'source_sha256':srcsha,'ledger_sha256':digest(new),'real_money_orders':0})
     # Top5 uses its unchanged scoring, allocation, and replay callbacks.
     top=load_module('cohort_top5',workspace/'top5/challenger_top5/run.py')
+    lm.START_PAPER=top.START
     model,meta=lm.build_model(v,asof,frames,shared_cash_rate=cash);cfg=top.setup(model,v)
     p=d/'top5_mom10/ledger.json';env=read(p);old=env['ledger']
     need(env['ledger_sha256']==digest(old),'TOP5_LEDGER_HASH')
@@ -162,7 +168,11 @@ def main(root,workspace,now):
     if target>=START:
         ast=read(root/'alpha_v2_dec08/ledger.json')['state'];ap=read(root/'alpha_v2_dec08/proofs'/(ast['session']+'.json'))
         qgate(q,[k for _,k in sorted((v,k) for k,v in ap['rank'].items() if v is not None)[:10]]+[k for k,u in zip(ast['symbols'],ast['kernel']['q']) if u>0],{})
-    need(alpha.run(root,now)==0,'ALPHA_FORWARD_NOT_READY')
+    # Alpha has different pinned numpy/Numba versions; use its own Python environment.
+    rc=subprocess.run([os.environ['ALPHA_PYTHON'],'-m','research.global_predictive_alpha_v2.fresh_cycle','--root',str(root)],cwd=root).returncode
+    need(rc==0,'ALPHA_FORWARD_NOT_READY')
+    ast=read(root/'alpha_v2_dec08/ledger.json')['state']
+    qgate(q,[o['symbol'] for o in ast['events'] if o.get('session')==target and 'symbol' in o],{})
     # First pass publishes baseline/proof. Second pass verifies actual Git
     # publication and creates one shared release. No proof is backdated.
     ar=read(root/'alpha_v2_dec08/latest.json')
