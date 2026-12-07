@@ -87,7 +87,7 @@ jobs:
       - run: pip install -r candidate/strict_shadow/v4_exact_source/requirements-live.txt
       - name: Verify pinned engines and initialize six independent accounts
         run: |
-          git -C output diff --exit-code 3ca848aaf05b46391285c66724984f6b519e2b5b -- equity_cohort/runner.py equity_cohort/manifest.json research/global_predictive_alpha_v2 alpha_v2_live alpha_v2_dec08/reset_manifest.json
+          git -C output diff --exit-code 02d06d5f05b9a271917279c0c513b43b18c8c619 -- equity_cohort/runner.py equity_cohort/test_runner.py equity_cohort/manifest.json research/global_predictive_alpha_v2 alpha_v2_live alpha_v2_dec08/reset_manifest.json
           python -m unittest discover -s output/equity_cohort -v
           python output/equity_cohort/runner.py output . init
           git -C output config user.name "Atlas synchronized PAPER"
@@ -97,7 +97,7 @@ jobs:
             git -C output commit -m "Initialize six independent Dec08 cash accounts, no activation"
             git -C output push origin HEAD:refs/heads/atlas-equity-dec08-paper
           fi
-      - name: Advance common prospective cycle, commit only all verified states
+      - name: Advance common prospective cycle, isolate engine-specific failures
         run: |
           set -euo pipefail
           for pass in 1 2; do
@@ -106,7 +106,7 @@ jobs:
               git -C output add -- equity_cohort alpha_v2_dec08
               if ! git -C output diff --cached --quiet; then
                 sleep 1
-                git -C output commit -m "Publish all six verified cohort states and prospective proofs"
+                git -C output commit -m "Publish independently verified cohort states, rankings and prospective proofs"
                 git -C output push origin HEAD:refs/heads/atlas-equity-dec08-paper
               fi
             else

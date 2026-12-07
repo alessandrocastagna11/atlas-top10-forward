@@ -105,25 +105,62 @@
   },
   "shadow": {
     "confidence70": {
-      "branch": "atlas-datahub-shadow-live",
-      "report": "datahub_shadow/pairs/confidence70_t9/active_status.json",
-      "ledger": "datahub_shadow/pairs/confidence70_t9/ledger.json",
-      "mode": "ARCHIVED_PREVIOUS_COHORT"
+      "branch": "atlas-equity-dec08-shadow",
+      "ledger": "equity_cohort/confidence70/ledger.json",
+      "report": "equity_cohort/confidence70/latest.json",
+      "mode": "NATIVE_SHADOW_NOT_AUTHORITATIVE"
     },
     "top5_mom10": {
-      "branch": "atlas-datahub-shadow-live",
-      "report": "datahub_shadow/pairs/top5_mom10/latest.json",
-      "ledger": "datahub_shadow/pairs/top5_mom10/ledger.json",
-      "mode": "ARCHIVED_PREVIOUS_COHORT"
+      "branch": "atlas-equity-dec08-shadow",
+      "ledger": "equity_cohort/top5_mom10/ledger.json",
+      "report": "equity_cohort/top5_mom10/latest.json",
+      "mode": "NATIVE_SHADOW_NOT_AUTHORITATIVE"
     },
     "quarantine": {
       "branch": "atlas-datahub-shadow-live",
       "path": "datahub_shadow/pairs/quarantine.json"
+    },
+    "previous_cohort": {
+      "branch": "atlas-datahub-shadow-live",
+      "commit": "d0e581f7db821526896b9c31d44342f303780529",
+      "mode": "READ_ONLY_ARCHIVE"
+    },
+    "hybrid_v66": {
+      "branch": "atlas-equity-dec08-shadow",
+      "ledger": "equity_cohort/hybrid/ledger.json",
+      "report": "equity_cohort/hybrid/latest.json",
+      "mode": "NATIVE_SHADOW_NOT_AUTHORITATIVE"
+    },
+    "ensemble40": {
+      "branch": "atlas-equity-dec08-shadow",
+      "ledger": "equity_cohort/ensemble40/ledger.json",
+      "report": "equity_cohort/ensemble40/latest.json",
+      "mode": "NATIVE_SHADOW_NOT_AUTHORITATIVE"
+    },
+    "robust": {
+      "branch": "atlas-equity-dec08-shadow",
+      "ledger": "equity_cohort/robust/ledger.json",
+      "report": "equity_cohort/robust/latest.json",
+      "mode": "NATIVE_SHADOW_NOT_AUTHORITATIVE"
+    },
+    "alpha_v2": {
+      "branch": "atlas-equity-dec08-shadow",
+      "ledger": "alpha_v2_dec08/ledger.json",
+      "report": "alpha_v2_dec08/latest.json",
+      "mode": "NATIVE_SHADOW_NOT_AUTHORITATIVE"
+    },
+    "comparison": {
+      "branch": "atlas-equity-dec08-shadow",
+      "path": "equity_cohort/comparison.json"
+    },
+    "native_audit": {
+      "branch": "atlas-equity-dec08-shadow",
+      "path": "equity_cohort/native_audit.json"
     }
   },
   "full_parity_certified": false,
   "common_cohort_released": false,
-  "notes": "All six equity routes point to new cash accounts; live activation requires the shared release. PAC preserved. The old independent shadow ledgers are archived, quarantine acquisition remains active. Read current release status from common_cohort.status, not this static catalog.",
+  "notes": "Common cash epoch released independently of individual trade readiness; primary and shadow compare only matching sessions. Per-symbol execution veto does not alter original ranking; shadow shared FX, roster, rates and explicit fallback are disclosed. Full parity remains uncertified.",
   "common_cohort": {
     "branch": "atlas-equity-dec08-paper",
     "manifest": "equity_cohort/manifest.json",
