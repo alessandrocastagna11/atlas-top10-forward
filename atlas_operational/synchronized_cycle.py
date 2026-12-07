@@ -23,10 +23,10 @@ SPECS={
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def load(p):return json.loads(p.read_text())
 def commit(p):return subprocess.check_output(['git','-C',str(p),'rev-parse','HEAD'],text=True).strip()
-def plan(now,reports,archives,*,pac,quality,route):
+def plan(now,reports,archives,*,pac,quality,route,receipts=None):
     if now.utcoffset() is None:raise ValueError('NAIVE_CLOCK')
     if set(reports)!=set(SPECS) or set(archives)!=set(SPECS):raise ValueError('EXACT_SIX_EQUITY_ENGINES_REQUIRED')
-    blockers=[];engines={}
+    blockers=[];engines={};receipts=receipts or {}
     def need(ok,reason):
         if not ok:blockers.append(reason)
     need(route.get('active_financial_engine')=='T9_ORIGINAL_PROSPECTIVE' and route.get('real_money_authorized') is False,'T9_ROUTE_NOT_VERIFIED')
@@ -35,7 +35,7 @@ def plan(now,reports,archives,*,pac,quality,route):
     for name in SPECS:
         r=reports[name];a=archives[name]
         # An application status or passing test is not a migration receipt.
-        receipt=r.get('migration_release_receipt') or {}
+        receipt=receipts.get(name) or {}
         qualified=(receipt.get('engine')==name and receipt.get('financial_core_parity_verified') is True
              and receipt.get('prospective_adapter_verified') is True
              and receipt.get('ledger_sha256')==a['state_sha256']
@@ -88,7 +88,11 @@ def main():
     q=root/'hub/datahub_shadow/pairs/confidence70_t9/data_quality.json'
     blocked=root/'hub/datahub_shadow/pairs/confidence70_t9/blocked.json'
     quality=load(q) if q.exists() else load(blocked) if blocked.exists() else {}
-    result=plan(dt.datetime.now(UTC),reports,archives,pac=pac,quality=quality,route=route)
+    # A separate release evidence checkout is required; receipts cannot
+    # claim their own containing Git commit as the archived source.
+    receipts_path=root/'work/atlas_operational/cohort_release_receipts.json'
+    receipts=load(receipts_path) if receipts_path.exists() else {}
+    result=plan(dt.datetime.now(UTC),reports,archives,pac=pac,quality=quality,route=route,receipts=receipts)
     Path('cohort_gate.json').write_text(json.dumps(result,indent=2,allow_nan=False))
     print(json.dumps({'status':result['status'],'blockers':result['blockers'],'requested_start':START,
                       'accounts':len(result['equity_engines']),'activation_performed':False}))
