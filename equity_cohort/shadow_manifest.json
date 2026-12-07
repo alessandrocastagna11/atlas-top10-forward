@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "cohort_start": "2026-12-08",
+  "mode": "NATIVE_SHADOW_NOT_AUTHORITATIVE",
+  "capital_per_engine_eur": 10000,
+  "archives": {
+    "confidence70": {
+      "branch": "atlas-datahub-shadow-live",
+      "commit": "d0e581f7db821526896b9c31d44342f303780529",
+      "path": "datahub_shadow/pairs/confidence70_t9/ledger.json"
+    },
+    "top5_mom10": {
+      "branch": "atlas-datahub-shadow-live",
+      "commit": "d0e581f7db821526896b9c31d44342f303780529",
+      "path": "datahub_shadow/pairs/top5_mom10/ledger.json"
+    }
+  },
+  "shared_controls": [
+    "PIT roster",
+    "cash rate",
+    "FX",
+    "reviewed issuer dividends",
+    "explicit quarantined reference fallback"
+  ],
+  "real_money_authorized": false
+}
