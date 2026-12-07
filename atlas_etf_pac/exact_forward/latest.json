@@ -1,8 +1,10 @@
 {
   "archived_orders": 2,
-  "authoritative": false,
+  "authoritative": true,
   "cash_eur": 625.0,
   "cash_interest_policy": "ZERO_CASH_INTEREST_BROKER_INDEPENDENT",
+  "financial_route": "V23_EXACT_ACCOUNTING_ZERO_CASH_INTEREST",
+  "first_financial_execution_verified": false,
   "historical_cash_rate_policy_differs": true,
   "historical_parity_on_matched_inputs": true,
   "live_full_parity_certified": false,
