@@ -1,0 +1,54 @@
+name: Atlas T9 frozen same-session source qualification
+on:
+  push:
+    branches: [fix/atlas-t9-same-session-frozen-input]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: repair
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 07796266887140709d5f76362255fcdfa5252f3d
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: cbeb973a0d45dfc35d523e45602c87c45266d56a
+          path: reference
+          fetch-depth: 30
+          persist-credentials: false
+          sparse-checkout: strict_shadow/v4_exact_source/forward
+      - uses: actions/checkout@v4
+        with:
+          ref: f02c1a179b2c7943c384664cba9da1eeb6f0ea96
+          path: output
+          fetch-depth: 30
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r candidate/strict_shadow/v4_exact_source/requirements-live.txt
+      - name: Validate actual rejected refresh with its original published proof
+        env:
+          PYTHONPATH: candidate/strict_shadow/v4_exact_source
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          python repair/atlas_operational/t9_frozen_input.py --seed candidate --reference reference --out output/equivalence_audit/confidence_forward
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=Path('output/equivalence_audit/confidence_forward')
+          s=json.loads((d/'latest.json').read_text())
+          assert s['input_policy']=='SEALED_SAME_SESSION_SOURCE_NOT_ROLLING_REFRESH'
+          assert s['status']=='BASELINE_VERIFIED' and s['proof_status']=='PUBLISHED_VERIFIED'
+          assert s['orders']==0 and s['nav_net_eur']==10000.
+          assert s['ledger_sha256']=='0010763c766643ccdb7a2a59f741055a2c10378be24c4318c36b6d02e3f9a8e4'
+          PY
