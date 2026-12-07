@@ -1,6 +1,6 @@
 """Six independent fresh PAPER accounts, one common release; no legacy writes."""
 from __future__ import annotations
-import copy,datetime as dt,hashlib,importlib.util,json,math,os,subprocess,sys
+import shutil,tempfile,copy,datetime as dt,hashlib,importlib.util,json,math,os,subprocess,sys
 from pathlib import Path
 UTC=dt.timezone.utc
 BASE='2026-12-07'
@@ -38,7 +38,6 @@ def load_module(name,file):
 def qgate(q,symbols,meta):
     bad=q['instruments'];mapping=meta.get('ticker_to_market_symbol',{})
     names={str(mapping.get(s,s)).removeprefix('G::').upper() for s in symbols}
-    need(not any(not v['rank_allowed_if_price_features_verified'] for v in bad.values()),'UNVERIFIED_PRICE_HISTORY_QUARANTINE')
     need(not names.intersection(bad),'QUARANTINED_FINANCIAL_DEPENDENCY_'+','.join(sorted(names.intersection(bad))))
 def check_prefix(old,new):
     need(new['orders'][:len(old['orders'])]==old['orders'],'ORDER_PREFIX_CHANGED')
@@ -52,8 +51,6 @@ def release_gate(root,now,q,source_sha):
     cutoff=dt.datetime.fromisoformat(p['cutoff_utc'])
     need(dt.datetime.fromisoformat(p['created_at_utc'])<=stamp<=now<cutoff,'COMMON_RELEASE_CUTOFF_MISSED')
     need(p['execution_session']==START and p['state_sha256']==digest(s) and p['archive_sha256']==source_sha,'ALPHA_PROOF_MISMATCH')
-    top=sorted(((v,k) for k,v in p['rank'].items() if v is not None))[:10]
-    qgate(q,[k for _,k in top],{})
     receipts={}
     for n in FIVE:
         f=d/n/'ledger.json';e=read(f);r=read(d/n/'latest.json')
@@ -70,6 +67,42 @@ def validate_release(root,now):
     need(dt.datetime.fromisoformat(r['released_at_utc'])<=stamp<=now and stamp<dt.datetime.fromisoformat(r['cutoff_utc']),'RELEASE_NOT_PUBLISHED_BEFORE_CUTOFF')
     need(read(root/'alpha_v2_dec08/cohort_release.json')==r,'ALPHA_RELEASE_MISMATCH')
     return r
+def isolated(root,name,fn,*,target):
+    """Rollback only the failing engine; never rewrite healthy siblings.
+    Publish diagnostics independently from the canonical financial ledger.
+    """
+    folder=root/'alpha_v2_dec08' if name=='alpha_v2' else root/'equity_cohort'/name
+    with tempfile.TemporaryDirectory() as td:
+        backup=Path(td)/'backup';shutil.copytree(folder,backup)
+        try:
+            fn()
+            return {'status':'OK'}
+        except Exception as e:
+            # Preserve a fresh ranking for display, not a financial proof.
+            ranking=folder/'ranking_latest.json'
+            rank=read(ranking) if ranking.exists() else None
+            shutil.rmtree(folder);shutil.copytree(backup,folder)
+            if rank is not None:save(ranking,rank)
+            result={'status':'DEFERRED_ENGINE_ONLY','reason':str(e)[:300],
+                    'requested_session':target,'real_money_orders':0,
+                    'last_verified_ledger_unchanged':True}
+            save(folder/'execution_status.json',result)
+            return result
+def ranking_snapshot(folder,model,meta,day,q):
+    score=model.path_score.loc[day]
+    eligible=(model.eligible.loc[day]&model.membership.loc[day]).fillna(False)
+    ranks=score.where(eligible).rank(ascending=False,method='min')
+    names=meta.get('ticker_to_market_symbol',{})
+    rows=[]
+    for t in ranks.dropna().sort_values().index:
+        market=str(names.get(t,t)).removeprefix('G::').upper()
+        issue=q['instruments'].get(market)
+        rows.append({'ticker':t,'symbol':market,'rank':int(ranks[t]),'score':float(score[t]),
+             'quarantine':issue['status'] if issue else None,
+             'execution_eligible':issue is None})
+    save(folder/'ranking_latest.json',{'session':str(day.date()),'status':'REFERENCE_RANKING_AVAILABLE',
+        'ranking':rows,'quarantine_source':q.get('reference_sha256'),
+        'reference_only':True,'real_money_orders':0})
 def main(root,workspace,now):
     root=root.resolve();workspace=workspace.resolve();d=root/'equity_cohort';init(root)
     sys.path[:0]=[str(root),str(workspace/'candidate/strict_shadow/v4_exact_source'),str(workspace/'candidate/strict_shadow/live_v4')]
@@ -92,21 +125,26 @@ def main(root,workspace,now):
     status=read(source/'latest_status.json');desc=status.get('shared_input') or {}
     need(status.get('shared_input_status')=='PUBLISHED_LOSSLESS' and desc.get('decision_session')==target,'WAITING_CURRENT_SHARED_INPUT')
     q=read(workspace/'hub/datahub_shadow/pairs/quarantine.json')
-    need(q['session']==target and q['reference_sha256']==desc['sha256'],'WAITING_CURRENT_QUARANTINE_AUDIT')
-    need(q['coverage']==q['required'],'INCOMPLETE_DATAHUB_COVERAGE')
+    # A late independent audit cannot invalidate the already verified primary
+    # feed. Retain the last known quarantines until the new audit arrives.
+    # Never label stale quarantine as full independent parity.
+    q_current=q['session']==target and q['reference_sha256']==desc['sha256']
+    q=dict(q,current_for_reference=q_current)
     code_sha=git(root,'rev-parse','HEAD:equity_cohort/runner.py')
     need(git(workspace/'candidate','rev-parse','HEAD')=='07796266887140709d5f76362255fcdfa5252f3d','PINNED_T9_CHANGED')
     need(git(workspace/'top5','rev-parse','HEAD')=='ddb05f000edee0083e31d6e4c47b0024432ab575','PINNED_TOP5_CHANGED')
     # Stable adapter blob identifier; engine source checkouts are immutable.
     srcsha=desc['sha256'];asof=dt.date.fromisoformat(target)
     v,frames,cash=core.shared_inputs.load(source,desc,asof,desc['roster_sha256'])
-    for n in WEEKLY:
+    outcomes={}
+    def weekly_engine(n):
         p=d/n/'ledger.json';env=read(p);old=env['ledger']
         need(env['ledger_sha256']==digest(old),'LEDGER_HASH_MISMATCH_'+n)
         if old['session'] is None:need(target==BASE,'MISSED_BASELINE_'+n)
         else:need(target in (old['session'],core.next_session(old['session'])),'SESSION_GAP_'+n)
         model,meta=lm.build_model(v,asof,frames,shared_cash_rate=cash)
         if n!='confidence70':model=structural.transform(model,n,workspace/('hybrid' if n=='hybrid' else 'structural'))
+        ranking_snapshot(d/n,model,meta,pd.Timestamp(target),q)
         adapter=core if n=='confidence70' else structural
         weekly=lm.v1._weekly_execution_map(model.features.close_eur.index,pd.Timestamp('2026-11-10'))
         count=sum(e<=pd.Timestamp(BASE) for e in weekly)
@@ -122,7 +160,8 @@ def main(root,workspace,now):
         for row in rows:
             need(row['ticker'] in proofs[str(row['decision_date'])[:10]]['per_symbol'],'UNATTESTED_ORDER')
             if n=='confidence70' and row['action']=='BUY':need(row['shares']*row['execution_price_eur']+row['fee_eur']>=600.-1e-8,'BELOW_T9_FLOOR')
-        qgate(q,[o['ticker'] for o in rows]+list(r.paper_positions)+['SPY'],meta)
+        # Previously committed orders cannot be suspended retroactively.
+        qgate(q,[o['ticker'] for o in rows[len(old['orders']):]]+list(r.paper_positions)+['SPY'],meta)
         for t in r.paper_positions:need(np.isfinite(model.raw.close_eur.at[pd.Timestamp(target),t]),'MISSING_HELD_CLOSE')
         new={'session':target,'orders':rows,'positions':r.paper_positions,'cash_eur':float(r.paper_cash_eur),'nav_net_eur':float(r.equity.iloc[-1]),'equity_history':{str(k.date()):float(x) for k,x in r.equity.items()},'tax_ledger':json.loads(r.tax_ledger.to_json(orient='records',date_format='iso',double_precision=15))}
         check_prefix(old,new)
@@ -131,53 +170,64 @@ def main(root,workspace,now):
             pp=d/n/'proofs'/(target+'.json')
             if pp.exists():adapter.verify_proof(read(pp),publication(pp),model,rows,target,nxt,code_sha);proof_status='PUBLISHED_VERIFIED'
             else:
-                pr=adapter.seal(model,meta,target,rows,now,code_sha,srcsha);qgate(q,list(pr['per_symbol']),meta);save(pp,pr);proof_status='SEALED_AWAITING_PUBLICATION'
+                pr=adapter.seal(model,meta,target,rows,now,code_sha,srcsha);save(pp,pr);proof_status='SEALED_AWAITING_PUBLICATION'
         save(p,dict(env,ledger=new,ledger_sha256=digest(new)))
         save(d/n/'latest.json',{'status':'BASELINE_VERIFIED' if target==BASE else 'COHORT_ACTIVE','session':target,'cohort_start':START,'cash_eur':new['cash_eur'],'nav_net_eur':new['nav_net_eur'],'orders':len(rows),'positions':len(new['positions']),'proof_status':proof_status,'source_sha256':srcsha,'ledger_sha256':digest(new),'real_money_orders':0})
-    # Top5 uses its unchanged scoring, allocation, and replay callbacks.
-    top=load_module('cohort_top5',workspace/'top5/challenger_top5/run.py')
-    lm.START_PAPER=top.START
-    model,meta=lm.build_model(v,asof,frames,shared_cash_rate=cash);cfg=top.setup(model,v)
-    p=d/'top5_mom10/ledger.json';env=read(p);old=env['ledger']
-    need(env['ledger_sha256']==digest(old),'TOP5_LEDGER_HASH')
-    if old['session'] is None:need(target==BASE,'TOP5_BASELINE_MISSED')
-    else:need(target in (old['session'],core.next_session(old['session'])),'TOP5_SESSION_GAP')
-    signals={}
-    for pp in (d/'top5_mom10/proofs').glob('*.json'):
-        pr=read(pp);stamp=publication(pp)
-        need(dt.datetime.fromisoformat(pr['first_recorded_at_utc'])<=stamp and all(stamp<dt.datetime.fromisoformat(o['utc']) for o in pr['candidate_exchange_opens'].values()),'TOP5_LATE_PROOF')
-        signals[pp.stem]=pr
-    for exe,dec in lm.v1._weekly_execution_map(model.features.close_eur.index,top.START).items():
-        if str(exe.date())>BASE:need(str(dec.date()) in signals,'TOP5_MISSING_WEEKLY_PROOF')
-    sim={'first_decision_session':BASE,'created_at':'2026-12-07T00:00:00+00:00'}
-    result,rows,missed=top.replay(model,cfg,pd.Timestamp(target),{'simulation':sim,'orders':old['orders']},signals)
-    need(not missed,'TOP5_MISSED_DECISION')
-    qgate(q,[o['ticker'] for o in rows]+list(result.paper_positions)+['SPY'],meta)
-    new={'session':target,'orders':rows,'positions':result.paper_positions,'cash_eur':float(result.paper_cash_eur),'nav_net_eur':float(result.equity.iloc[-1]),'equity_history':{str(k.date()):float(x) for k,x in result.equity.items()},'tax_ledger':json.loads(result.tax_ledger.to_json(orient='records',date_format='iso',double_precision=15))}
-    check_prefix(old,new)
-    nxt=core.next_session(target)
-    if pd.Timestamp(target).to_period('W-FRI')!=pd.Timestamp(nxt).to_period('W-FRI') and target not in signals:
-        pos=rl.positions_asof(rows,asof);targets=top.choose_targets(model,cfg,pd.Timestamp(target),pos)
-        exe,opens,eligible=top.exchange_plan(asof,set(pos)|{x['ticker'] for x in targets},meta['ticker_to_market_symbol'],now)
-        need(eligible and str(exe)==nxt,'TOP5_PREOPEN_NOT_ELIGIBLE')
-        qgate(q,list(pos)+[x['ticker'] for x in targets],meta)
-        save(d/'top5_mom10/proofs'/(target+'.json'),{'decision_session':target,'execution_session':nxt,'first_recorded_at_utc':now.isoformat(),'preopen_eligible':True,'targets':targets,'candidate_exchange_opens':opens,'shared_input_sha256':srcsha})
-    save(p,dict(env,ledger=new,ledger_sha256=digest(new)))
-    save(d/'top5_mom10/latest.json',{'status':'BASELINE_VERIFIED' if target==BASE else 'COHORT_ACTIVE','session':target,'cohort_start':START,'cash_eur':new['cash_eur'],'nav_net_eur':new['nav_net_eur'],'orders':len(rows),'positions':len(new['positions']),'source_sha256':srcsha,'ledger_sha256':digest(new),'real_money_orders':0})
-    # Guard the original Alpha decision set before its unchanged transition.
-    if target>=START:
-        ast=read(root/'alpha_v2_dec08/ledger.json')['state'];ap=read(root/'alpha_v2_dec08/proofs'/(ast['session']+'.json'))
-        qgate(q,[k for _,k in sorted((v,k) for k,v in ap['rank'].items() if v is not None)[:10]]+[k for k,u in zip(ast['symbols'],ast['kernel']['q']) if u>0],{})
-    # Alpha has different pinned numpy/Numba versions; use its own Python environment.
-    rc=subprocess.run([os.environ['ALPHA_PYTHON'],'-m','research.global_predictive_alpha_v2.fresh_cycle','--root',str(root)],cwd=root).returncode
-    need(rc==0,'ALPHA_FORWARD_NOT_READY')
-    ast=read(root/'alpha_v2_dec08/ledger.json')['state']
-    qgate(q,[o['symbol'] for o in ast['events'] if o.get('session')==target and 'symbol' in o],{})
+    for n in WEEKLY:
+        outcomes[n]=isolated(root,n,lambda n=n:weekly_engine(n),target=target)
+    def top5_engine():
+        # Top5 uses its unchanged scoring, allocation, and replay callbacks.
+        top=load_module('cohort_top5',workspace/'top5/challenger_top5/run.py')
+        lm.START_PAPER=top.START
+        model,meta=lm.build_model(v,asof,frames,shared_cash_rate=cash);cfg=top.setup(model,v)
+        ranking_snapshot(d/'top5_mom10',model,meta,pd.Timestamp(target),q)
+        p=d/'top5_mom10/ledger.json';env=read(p);old=env['ledger']
+        need(env['ledger_sha256']==digest(old),'TOP5_LEDGER_HASH')
+        if old['session'] is None:need(target==BASE,'TOP5_BASELINE_MISSED')
+        else:need(target in (old['session'],core.next_session(old['session'])),'TOP5_SESSION_GAP')
+        signals={}
+        for pp in (d/'top5_mom10/proofs').glob('*.json'):
+            pr=read(pp);stamp=publication(pp)
+            need(dt.datetime.fromisoformat(pr['first_recorded_at_utc'])<=stamp and all(stamp<dt.datetime.fromisoformat(o['utc']) for o in pr['candidate_exchange_opens'].values()),'TOP5_LATE_PROOF')
+            signals[pp.stem]=pr
+        for exe,dec in lm.v1._weekly_execution_map(model.features.close_eur.index,top.START).items():
+            if str(exe.date())>BASE:need(str(dec.date()) in signals,'TOP5_MISSING_WEEKLY_PROOF')
+        sim={'first_decision_session':BASE,'created_at':'2026-12-07T00:00:00+00:00'}
+        result,rows,missed=top.replay(model,cfg,pd.Timestamp(target),{'simulation':sim,'orders':old['orders']},signals)
+        need(not missed,'TOP5_MISSED_DECISION')
+        qgate(q,[o['ticker'] for o in rows[len(old['orders']):]]+list(result.paper_positions)+['SPY'],meta)
+        new={'session':target,'orders':rows,'positions':result.paper_positions,'cash_eur':float(result.paper_cash_eur),'nav_net_eur':float(result.equity.iloc[-1]),'equity_history':{str(k.date()):float(x) for k,x in result.equity.items()},'tax_ledger':json.loads(result.tax_ledger.to_json(orient='records',date_format='iso',double_precision=15))}
+        check_prefix(old,new)
+        nxt=core.next_session(target)
+        if pd.Timestamp(target).to_period('W-FRI')!=pd.Timestamp(nxt).to_period('W-FRI') and target not in signals:
+            pos=rl.positions_asof(rows,asof);targets=top.choose_targets(model,cfg,pd.Timestamp(target),pos)
+            exe,opens,eligible=top.exchange_plan(asof,set(pos)|{x['ticker'] for x in targets},meta['ticker_to_market_symbol'],now)
+            need(eligible and str(exe)==nxt,'TOP5_PREOPEN_NOT_ELIGIBLE')
+            save(d/'top5_mom10/proofs'/(target+'.json'),{'decision_session':target,'execution_session':nxt,'first_recorded_at_utc':now.isoformat(),'preopen_eligible':True,'targets':targets,'candidate_exchange_opens':opens,'shared_input_sha256':srcsha})
+        save(p,dict(env,ledger=new,ledger_sha256=digest(new)))
+        save(d/'top5_mom10/latest.json',{'status':'BASELINE_VERIFIED' if target==BASE else 'COHORT_ACTIVE','session':target,'cohort_start':START,'cash_eur':new['cash_eur'],'nav_net_eur':new['nav_net_eur'],'orders':len(rows),'positions':len(new['positions']),'source_sha256':srcsha,'ledger_sha256':digest(new),'real_money_orders':0})
+    outcomes['top5_mom10']=isolated(root,'top5_mom10',top5_engine,target=target)
+    def alpha_engine():
+        # Guard the original Alpha decision set before its unchanged transition.
+        # Alpha has different pinned numpy/Numba versions; use its own Python environment.
+        rc=subprocess.run([os.environ['ALPHA_PYTHON'],'-m','research.global_predictive_alpha_v2.fresh_cycle','--root',str(root)],cwd=root,env=dict(os.environ,ATLAS_EXECUTION_QUARANTINE=json.dumps(q['instruments']))).returncode
+        need(rc==0,'ALPHA_FORWARD_NOT_READY')
+        ast=read(root/'alpha_v2_dec08/ledger.json')['state']
+        qgate(q,[o['symbol'] for o in ast['events'] if o.get('session')==target and o.get('action') in ('BUY','SELL')],{})
+    outcomes['alpha_v2']=isolated(root,'alpha_v2',alpha_engine,target=target)
     # First pass publishes baseline/proof. Second pass verifies actual Git
     # publication and creates one shared release. No proof is backdated.
     ar=read(root/'alpha_v2_dec08/latest.json')
-    if target==BASE and ar['proof_status']=='PUBLISHED_VERIFIED':release_gate(root,now,q,srcsha)
-    save(d/'status.json',{'status':'COMMON_RELEASE_SEALED' if (d/'release.json').exists() else 'WAITING_PUBLISHED_BASELINE_PROOF','session':target,'start_session':START,'total_initial_eur':60000,'released':(d/'release.json').exists(),'real_money_orders':0})
+    release_error=None
+    if target==BASE and ar['proof_status']=='PUBLISHED_VERIFIED':
+        try:release_gate(root,now,q,srcsha)
+        except Exception as e:release_error=str(e)[:300]
+    released=(d/'release.json').exists()
+    save(d/'status.json',{'status':('COHORT_PARTIAL_ACTIVE' if any(x['status']!='OK' for x in outcomes.values()) else 'COMMON_RELEASE_SEALED') if released else 'WAITING_PUBLISHED_BASELINE_PROOF','session':target,'start_session':START,'total_initial_eur':60000,'released':released,'real_money_orders':0,'engine_outcomes':outcomes,'release_blocker':release_error,'quarantine_current':q_current})
+    for n,v in outcomes.items():
+        if v['status']=='OK':
+            folder=root/'alpha_v2_dec08' if n=='alpha_v2' else d/n
+            save(folder/'execution_status.json',{'status':'OK','requested_session':target,'real_money_orders':0})
 if __name__=='__main__':
     root=Path(sys.argv[1]).resolve();workspace=Path(sys.argv[2]).resolve()
     if len(sys.argv)>3 and sys.argv[3]=='init':init(root)

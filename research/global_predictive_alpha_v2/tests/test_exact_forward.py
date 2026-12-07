@@ -45,3 +45,18 @@ class AdapterTests(unittest.TestCase):
         current={s:{'session':'2026-12-08','adjusted_eur':101.,'eur':101.} for s in symbols+['NEW']}
         new=transition(state,p,sig,current,{s:100. for s in symbols},created,dt.datetime(2026,12,8,22,tzinfo=dt.timezone.utc))
         self.assertEqual(new['kernel']['q'][new['symbols'].index('NEW')],0.)
+
+    def test_quarantined_unowned_top10_deferred_without_replacement(self):
+        symbols=['A%02d'%j for j in range(12)]
+        state={'session':'2026-12-07','symbols':symbols,'kernel':serialize(dict(empty_state(12),last_index=0)),'origin':{},'legacy_stamp_liability_eur':0.,'nav_net_eur':10000.,'events':[],'equity':{'2026-12-07':10000.},'profile':PROFILE,'real_money_orders':0}
+        sig={'session':'2026-12-07','ranking':[{'symbol':s,'rank':j+1} for j,s in enumerate(symbols)],'producer_commit':'a','archive_sha256':'b'}
+        marks={s:{'session':'2026-12-07','adjusted_eur':100.,'eur':100.} for s in symbols}
+        created=dt.datetime(2026,12,7,23,tzinfo=dt.timezone.utc)
+        p=plan(state,sig,marks,created)
+        current={s:{'session':'2026-12-08','adjusted_eur':101.,'eur':101.} for s in symbols}
+        with patch.dict('os.environ',{'ATLAS_EXECUTION_QUARANTINE':'{"A00":{}}'}):
+            new=transition(state,p,sig,current,{s:100. for s in symbols},created,dt.datetime(2026,12,8,22,tzinfo=dt.timezone.utc))
+        self.assertEqual(new['kernel']['orders'],9)
+        self.assertEqual(new['kernel']['q'][new['symbols'].index('A00')],0.)
+        self.assertEqual(new['kernel']['q'][new['symbols'].index('A10')],0.)
+        self.assertTrue(any(x['action']=='QUARANTINE_DEFERRED_BUY' for x in new['events']))

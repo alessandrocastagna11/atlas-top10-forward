@@ -6,7 +6,7 @@ This is explicitly a synthetic total-return account, not raw brokerage lots.
 No replay of missed sessions, no unstated protection overlay, no real orders.
 """
 from __future__ import annotations
-import copy,datetime as dt,json,math,subprocess
+import os,copy,datetime as dt,json,math,subprocess
 from pathlib import Path
 import numpy as np,pandas as pd,exchange_calendars as xc
 from . import live_observer as observer
@@ -84,12 +84,18 @@ def transition(state,p,signal,current_marks,prior_marks,publication,now):
             raise ValueError('ALPHA_ADJUSTED_ANCHOR_REVISED_'+s)
     symbols=sorted(set(state['symbols'])|set(p['rank'])|set(current_marks))
     old=remap(state,symbols);i=old['last_index']+1
+    quarantine=json.loads(os.environ.get('ATLAS_EXECUTION_QUARANTINE','{}'))
+    deferred=[]
     P=np.full((i+1,len(symbols)),np.nan);raw=P.copy();rank=P.copy();mask=np.zeros(P.shape,bool)
     for j,s in enumerate(symbols):
         if s in p['rank']:
             mask[i-1,j]=True
             if p['rank'][s] is not None:rank[i-1,j]=p['rank'][s]
         if s not in p['rank'] and old['q'][j]<=0:continue
+        if s.upper() in quarantine:
+            require(old['q'][j]<=0,'ALPHA_HELD_QUARANTINED_REQUIRES_MARK_RECONCILIATION_'+s)
+            if p['rank'].get(s) is not None and p['rank'][s]<=10:deferred.append({'session':target,'action':'QUARANTINE_DEFERRED_BUY','symbol':s,'rank':p['rank'][s],'reason':'UNVERIFIED_CORPORATE_ACTION'})
+            continue
         x=current_marks.get(s,{})
         if x.get('session')==target and not x.get('carried_forward'):
             a=float(x['adjusted_eur']);r=float(x['eur'])
@@ -107,6 +113,7 @@ def transition(state,p,signal,current_marks,prior_marks,publication,now):
     require(float(nav[0])>liability,'INVALID_NET_NAV_AFTER_LEGACY_LIABILITY')
     events=[dict(x,session=target,**({'symbol':symbols[x['column']]} if 'column' in x else {})) for x in events]
     require(not any(x['action']=='WRITE_OFF' for x in events),'WRITE_OFF_REQUIRES_CORPORATE_ACTION_REVIEW')
+    events=deferred+events
     return {'session':target,'symbols':symbols,'kernel':serialize(new),'legacy_stamp_liability_eur':liability,
        'nav_net_eur':float(nav[0])-liability,'origin':state['origin'],
        'events':state['events']+events,'equity':dict(state['equity'],**{target:float(nav[0])-liability}),

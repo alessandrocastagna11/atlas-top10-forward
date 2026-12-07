@@ -18,3 +18,23 @@ class Cohort(unittest.TestCase):
     def test_release_missing_fails(self):
         with tempfile.TemporaryDirectory() as td:
             with self.assertRaises(FileNotFoundError):r.validate_release(Path(td),dt.datetime.now(dt.timezone.utc))
+
+    def test_isolation_rollback_keeps_sibling_and_rank(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            for name in ('confidence70','hybrid'):
+                r.save(root/'equity_cohort'/name/'ledger.json',{'cash':10000})
+            def fail():
+                f=root/'equity_cohort/confidence70'
+                r.save(f/'ledger.json',{'cash':1})
+                r.save(f/'ranking_latest.json',{'ranking':['AAPL']})
+                raise ValueError('bad data')
+            a=r.isolated(root,'confidence70',fail,target='2026-12-08')
+            self.assertEqual(a['status'],'DEFERRED_ENGINE_ONLY')
+            self.assertEqual(r.read(root/'equity_cohort/confidence70/ledger.json')['cash'],10000)
+            self.assertEqual(r.read(root/'equity_cohort/hybrid/ledger.json')['cash'],10000)
+            self.assertEqual(r.read(root/'equity_cohort/confidence70/ranking_latest.json')['ranking'],['AAPL'])
+    def test_unrelated_price_quarantine_does_not_block_reference_engine(self):
+        q={'instruments':{'BP.L':{'rank_allowed_if_price_features_verified':False}}}
+        r.qgate(q,['AAPL'],{})
+        with self.assertRaises(ValueError):r.qgate(q,['BP.L'],{})
