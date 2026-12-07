@@ -1,4 +1,4 @@
-name: Atlas structural original T9 prospective PAPER candidates
+name: Atlas structural original T9 authoritative PAPER
 on:
   workflow_dispatch:
   push:
@@ -23,6 +23,23 @@ jobs:
       OMP_NUM_THREADS: '1'
       PYTHONHASHSEED: '0'
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: control
+          persist-credentials: false
+      - name: Verify explicit PAPER route, never fall back to legacy proxy
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path('control/atlas_operational/structural_active_routes.json').read_text())
+          assert r['route_authoritative'] and r['real_money_authorized'] is False and r['automatic_fallback'] is False
+          assert set(r['routes'])=={'hybrid','ensemble40','robust'}
+          for x in r['routes'].values():
+              assert x['active_branch']=='atlas-structural-exact-forward-paper' and x['pinned_adapter_commit']=='d0d1a61be1b3ce03af6feb1b9af07e3926f42efc'
+              assert x['legacy']['mode']=='READ_ONLY_IMMUTABLE_ARCHIVE'
+          PY
       - uses: actions/checkout@v4
         with:
           ref: d0d1a61be1b3ce03af6feb1b9af07e3926f42efc

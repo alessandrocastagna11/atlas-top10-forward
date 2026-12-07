@@ -1,73 +1,25 @@
-name: Atlas structural challengers — PAPER
+name: Atlas structural challengers — archived read-only
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/atlas-structural-paper.yml']
   workflow_dispatch:
-  workflow_run:
-    workflows: ['Atlas V4 ORIGINAL Confidence70 — forward PAPER']
-    types: [completed]
-  schedule:
-    - cron: '45 5 * * *'
-    - cron: '45 15 * * 1-5'
 permissions:
-  contents: write
-concurrency:
-  group: atlas-structural-live-paper
-  cancel-in-progress: false
+  contents: read
 jobs:
-  challengers:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+  archive:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: atlas-structural-live-paper
-          path: challenger
-          fetch-depth: 0
-      - uses: actions/checkout@v4
-        with:
-          ref: atlas-v4-confidence70-live-paper
-          path: confidence
+          ref: main
           persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - run: pip install -r confidence/strict_shadow/v4_exact_source/requirements-live.txt
-      - name: Frozen source hashes and challenger tests
-        env:
-          OPENBLAS_NUM_THREADS: '1'
-          OMP_NUM_THREADS: '1'
-          PYTHONHASHSEED: '0'
+      - name: Show immutable migration route (never update old ledger)
         run: |
-          python -m compileall -q challenger/structural_live
-          python -m unittest discover -s challenger/structural_live -p 'test_*.py' -v
-          python challenger/structural_live/smoke.py --source confidence/strict_shadow/v4_exact_source
-      - name: Update independent virtual accounts
-        id: accounts
-        env:
-          OPENBLAS_NUM_THREADS: '1'
-          OMP_NUM_THREADS: '1'
-          PYTHONHASHSEED: '0'
-        run: |
-          result=0
-          for mode in ensemble40 robust; do
-            python challenger/structural_live/run.py --source confidence/strict_shadow/v4_exact_source --mode "$mode" || result=1
-          done
-          exit "$result"
-      - name: Preserve only new paper ledgers or failure diagnostics
-        if: always() && steps.accounts.outcome != 'skipped'
-        working-directory: challenger
-        run: |
-          git config user.name "Atlas structural paper bot"
-          git config user.email "atlas-structural@users.noreply.github.com"
-          if [ -d structural_live/ledger ]; then
-            git add -A structural_live/ledger
-            if ! git diff --cached --quiet; then
-              git commit -m "Structural PAPER ledger $(date -u +%FT%TZ)"
-              git fetch origin atlas-structural-live-paper
-              git rebase origin/atlas-structural-live-paper
-              git push origin HEAD:atlas-structural-live-paper
-            fi
-          fi
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path('atlas_operational/structural_active_routes.json').read_text())
+          assert r['mode']=='PAPER_ONLY' and r['automatic_fallback'] is False
+          for name in ["ensemble40","robust"]:
+              x=r['routes'][name]
+              assert x['legacy']['mode']=='READ_ONLY_IMMUTABLE_ARCHIVE'
+              print(name, x['active_branch'],x['active_report_path'], 'old archived at',x['legacy']['commit'])
+          PY
