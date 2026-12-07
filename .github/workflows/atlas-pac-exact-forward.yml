@@ -29,8 +29,21 @@ jobs:
       - run: pip install numpy==1.26.4 pandas==2.2.3 exchange-calendars==4.13.1
       - name: Verify the qualified adapter and immutable historical reference
         run: |
-          git diff --exit-code 7578d55286bdb9f0c0dc65c145c35722c176c7c0 -- atlas_etf_pac/engine.py atlas_etf_pac/config.json atlas_etf_pac/exact_accounting.py atlas_etf_pac/exact_seed_bridge.py atlas_etf_pac/exact_forward_adapter.py atlas_etf_pac/v23_original
+          git diff --exit-code 06eb4554cc114222b8d909123b5fc8c622fdecaa -- atlas_etf_pac/engine.py atlas_etf_pac/config.json atlas_etf_pac/exact_accounting.py atlas_etf_pac/exact_seed_bridge.py atlas_etf_pac/exact_forward_adapter.py atlas_etf_pac/v23_original
           python -m unittest discover -s atlas_etf_pac/tests -p 'test_*.py' -v
+      - name: Publish user-authorized zero cash-interest assumption before cutoff
+        run: |
+          before=$(git hash-object atlas_etf_pac/exact_forward/ledger.json)
+          python atlas_etf_pac/exact_forward_adapter.py --migrate-zero-interest-plan
+          test "$before" = "$(git hash-object atlas_etf_pac/exact_forward/ledger.json)"
+          git add -- atlas_etf_pac/exact_forward/plans
+          if ! git diff --cached --quiet; then
+            git config user.name "Atlas PAC Exact PAPER"
+            git config user.email "atlas-pac-exact@users.noreply.github.com"
+            sleep 1
+            git commit -m "Publish zero cash-interest plan, preserve original signal and ledger"
+            git push origin HEAD:refs/heads/atlas-etf-pac-exact-forward-paper
+          fi
       - name: Advance exact conditional paper account
         id: advance
         env:
