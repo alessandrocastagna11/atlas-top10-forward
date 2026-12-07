@@ -47,7 +47,13 @@ def main():
           'issuer_evidence':evidence,'violations':violations,'same_vendor_yahoo':True,'roster_control':'LEGACY_AS_RECORDED',
           'cash_rate_control':'LEGACY_SHARED','corporate_action_control':'ISSUER_CANONICAL_AMOUNTS_SHARED_NOT_INDEPENDENT',
           'real_money_orders':0,'formal_30_session_window_started':False}
-    require(not violations,'INDEPENDENT_HISTORY_RECONCILIATION_REQUIRED')
+    if violations:
+        save(out/'blocked.json',{'status':'BLOCKED','reason':'INDEPENDENT_HISTORY_RECONCILIATION_REQUIRED',
+              'session':target,'reference_sha256':desc['sha256'],'coverage':len(frames),'violations':violations,
+              'source_reconciliation_attempts':{s:q['source_reconciliation_attempts'] for s,q in audit.items() if 'source_reconciliation_attempts' in q},
+              'real_money_orders':0,'formal_30_session_window_started':False})
+        print(json.dumps({'status':'NATIVE_QUALITY_BLOCK','violations':violations},allow_nan=False),flush=True)
+        raise ValueError('INDEPENDENT_HISTORY_RECONCILIATION_REQUIRED')
     with tempfile.TemporaryDirectory(prefix='atlas-t9-native-') as tmp:
         root=Path(tmp);forward=root/'strict_shadow/v4_exact_source/forward'
         new=a.shared_inputs.publish(forward,target,v,frames,cash,desc,dt.datetime.now(UTC).isoformat())
@@ -68,5 +74,6 @@ if __name__=='__main__':
     try:main()
     except Exception as e:
         out=ROOT/'output/datahub_shadow/pairs/confidence70_t9'
-        save(out/'blocked.json',{'status':'BLOCKED','reason':str(e)[:250],'real_money_orders':0,'formal_30_session_window_started':False})
+        if str(e)!='INDEPENDENT_HISTORY_RECONCILIATION_REQUIRED':
+            save(out/'blocked.json',{'status':'BLOCKED','reason':str(e)[:250],'real_money_orders':0,'formal_30_session_window_started':False})
         raise
