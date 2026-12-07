@@ -1,0 +1,47 @@
+name: Atlas PAC native exact shadow qualification
+on:
+  push:
+    branches: [fix/atlas-pac-native-exact]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: hub
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 97a8ffef6ac512a38c0debf6f79549292d98f84c
+          path: pac
+          persist-credentials: false
+          sparse-checkout: atlas_etf_pac
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-datahub-shadow-live
+          path: output
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy==1.26.4 pandas==2.2.3 exchange-calendars==4.13.1
+      - run: python -m py_compile hub/atlas_datahub/pac_exact_pair.py
+      - name: Validate actual old shadow and independently seal the exact zero-interest plan without publication
+        env:
+          PYTHONPATH: hub
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: |
+          before=$(git -C output hash-object datahub_shadow/pairs/etf_pac/ledger.json)
+          PYTHONPATH=hub python -m atlas_datahub.pac_exact_pair --pac pac/atlas_etf_pac --primary pac/atlas_etf_pac/exact_forward --out output/datahub_shadow/pairs/etf_pac_exact
+          test "$before" = "$(git -C output hash-object datahub_shadow/pairs/etf_pac/ledger.json)"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path('output/datahub_shadow/pairs/etf_pac_exact/latest.json').read_text())
+          assert r['nav_eur']==1259.80485 and r['nav_delta_eur']==0 and r['rf']['daily_rate']==0 and r['archived_orders']==2
+          assert r['next_plan_status']=='SEALED_AWAITING_GIT_PUBLICATION'
+          print('PAC_NATIVE_EXACT_BASELINE_MATCHED_ZERO_RATE')
+          PY
