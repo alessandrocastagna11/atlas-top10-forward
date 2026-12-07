@@ -1,5 +1,13 @@
 {
-  "nav": [],
+  "nav": [
+    {
+      "core_value_eur": 625.3883281960872,
+      "date": "2026-12-07",
+      "nav_eur": 1250.3468218296491,
+      "satellite_value_eur": 625.0,
+      "twr_index": 1.0026244808191904
+    }
+  ],
   "origin": {
     "archived_contributions_sha256": "6ecdc1a920f369c84fd4ac0251734f972293e28e4862471f8abea238ff0b6375",
     "archived_nav_sha256": "969436e12396186e92ecd3d531d07d0964a1f0274f9cf15519758dc88b61fa1e",
@@ -96,8 +104,8 @@
     "def_basis": 0.0,
     "def_cash": 0.0,
     "def_units": 0.0,
-    "last_nav": 1259.80485,
-    "last_session": "2026-12-04",
+    "last_nav": 1250.3468218296491,
+    "last_session": "2026-12-07",
     "month": "2026-12",
     "orders": [],
     "sat": {
@@ -105,8 +113,8 @@
       "cash": 625.0,
       "units": 0.0
     },
-    "stamp": 0.031582900205338806,
-    "twr": 1.010208657
+    "stamp": 0.041506366437845804,
+    "twr": 1.0026244808191904
   },
-  "state_sha256": "1a668baae5ded3ab0fef9d76e13ef634a942808e87c17c300a3233cc54a46747"
+  "state_sha256": "f1c785e681f9e7e65cd0422fceb8b7cbe35f6bedff471bf93812c62967cbdb8b"
 }
