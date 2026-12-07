@@ -88,12 +88,6 @@ jobs:
         env:
           PYTHONPATH: hub:original/strict_shadow/live_v4:original/strict_shadow/v4_exact_source
         run: python -m atlas_datahub.parallel --root . --out output/datahub_shadow --db "$RUNNER_TEMP/atlas-shadow.db"
-      - name: Run independent prospective PAC ledger pilot
-        if: always()
-        env:
-          PYTHONPATH: hub
-          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
-        run: python -m atlas_datahub.pac_pair --seed pac_seed --legacy pac --out output/datahub_shadow/pairs/etf_pac
       - name: Persist aggregate audit and isolated PAPER ledger only (no raw market histories)
         if: always()
         working-directory: output
@@ -104,7 +98,8 @@ jobs:
           fi
           git config user.name "Atlas DataHub Shadow Bot"
           git config user.email "atlas-datahub-shadow@users.noreply.github.com"
-          git add -A datahub_shadow
+          git add -- datahub_shadow/latest.json
+          if [ -d datahub_shadow/audits ]; then git add -- datahub_shadow/audits; fi
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "DataHub SHADOW audit $(date -u +%FT%TZ)"
           git pull --rebase origin atlas-datahub-shadow-live

@@ -156,6 +156,14 @@
     "native_audit": {
       "branch": "atlas-equity-dec08-shadow",
       "path": "equity_cohort/native_audit.json"
+    },
+    "etf_pac": {
+      "branch": "atlas-datahub-shadow-live",
+      "ledger": "datahub_shadow/pairs/etf_pac_exact/ledger.json",
+      "report": "datahub_shadow/pairs/etf_pac_exact/latest.json",
+      "mode": "NATIVE_SHADOW_NOT_AUTHORITATIVE",
+      "preserve_contributions": true,
+      "cash_interest_annual_rate": 0
     }
   },
   "full_parity_certified": false,

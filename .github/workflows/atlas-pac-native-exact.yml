@@ -1,0 +1,78 @@
+name: Atlas DataHub — independent exact PAC shadow
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/atlas-pac-native-exact.yml']
+  schedule:
+    - cron: '45 19 * * 1-5'
+    - cron: '50 22 * * 1-5'
+    - cron: '40 6 * * 2-6'
+permissions:
+  contents: write
+concurrency:
+  group: atlas-pac-native-exact
+  cancel-in-progress: false
+jobs:
+  pac:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4715deb65b0240069121c0dec0cff4cbb84241ca
+          path: hub
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 97a8ffef6ac512a38c0debf6f79549292d98f84c
+          path: pac
+          persist-credentials: false
+          sparse-checkout: atlas_etf_pac
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-etf-pac-exact-forward-paper
+          path: primary
+          persist-credentials: false
+          sparse-checkout: atlas_etf_pac/exact_forward
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-datahub-shadow-live
+          path: output
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy==1.26.4 pandas==2.2.3 exchange-calendars==4.13.1
+      - name: Advance independent exact PAC shadow without resetting historic state
+        id: shadow
+        env:
+          PYTHONPATH: hub
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python -m atlas_datahub.pac_exact_pair --pac pac/atlas_etf_pac --primary primary/atlas_etf_pac/exact_forward --out output/datahub_shadow/pairs/etf_pac_exact
+      - name: Publish only verified state or blocker
+        if: always() && (steps.shadow.outcome == 'success' || steps.shadow.outcome == 'failure')
+        working-directory: output
+        run: |
+          git config user.name "Atlas PAC Native PAPER"
+          git config user.email "atlas-pac-native@users.noreply.github.com"
+          if [ "${{ steps.shadow.outcome }}" = "success" ]; then
+            git add -- datahub_shadow/pairs/etf_pac_exact
+          else
+            git add -- datahub_shadow/pairs/etf_pac_exact/latest.json
+          fi
+          if git diff --cached --quiet; then exit 0; fi
+          sleep 1
+          git commit -m "Publish independent exact PAC state or isolated blocker"
+          git pull --rebase origin atlas-datahub-shadow-live
+          git push origin HEAD:refs/heads/atlas-datahub-shadow-live
+      - name: Verify published prospective plan
+        if: steps.shadow.outcome == 'success'
+        env:
+          PYTHONPATH: hub
+        run: |
+          python -m atlas_datahub.pac_exact_pair --pac pac/atlas_etf_pac --primary primary/atlas_etf_pac/exact_forward --out output/datahub_shadow/pairs/etf_pac_exact --verify
+          git -C output add -- datahub_shadow/pairs/etf_pac_exact/latest.json
+          if git -C output diff --cached --quiet; then exit 0; fi
+          git -C output commit -m "Verify independent PAC prospective publication"
+          git -C output pull --rebase origin atlas-datahub-shadow-live
+          git -C output push origin HEAD:refs/heads/atlas-datahub-shadow-live
