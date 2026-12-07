@@ -1,4 +1,4 @@
-name: Atlas PAC exact accounting prospective PAPER shadow
+name: Atlas PAC V2.3 exact accounting authoritative PAPER
 on:
   workflow_dispatch:
   push:
@@ -18,10 +18,19 @@ jobs:
   advance:
     runs-on: ubuntu-latest
     timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: account
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
           ref: atlas-etf-pac-exact-forward-paper
+          path: account
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
@@ -29,6 +38,14 @@ jobs:
       - run: pip install numpy==1.26.4 pandas==2.2.3 exchange-calendars==4.13.1
       - name: Verify the qualified adapter and immutable historical reference
         run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path('../control/atlas_operational/pac_active_route.json').read_text())
+          assert r['route_authoritative'] and r['real_money_authorized'] is False
+          assert r['cash_interest_annual_rate']==0 and r['legacy']['automatic_fallback'] is False
+          assert r['active_branch']=='atlas-etf-pac-exact-forward-paper'
+          PY
           git diff --exit-code 06eb4554cc114222b8d909123b5fc8c622fdecaa -- atlas_etf_pac/engine.py atlas_etf_pac/config.json atlas_etf_pac/exact_accounting.py atlas_etf_pac/exact_seed_bridge.py atlas_etf_pac/exact_forward_adapter.py atlas_etf_pac/v23_original
           python -m unittest discover -s atlas_etf_pac/tests -p 'test_*.py' -v
       - name: Publish user-authorized zero cash-interest assumption before cutoff
@@ -49,11 +66,21 @@ jobs:
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python atlas_etf_pac/exact_forward_adapter.py
-      - name: Publish only validated candidate state and plans
+      - name: Publish only validated authoritative state and plans
         if: steps.advance.outcome == 'success'
         run: |
           git config user.name "Atlas PAC Exact PAPER"
           git config user.email "atlas-pac-exact@users.noreply.github.com"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('atlas_etf_pac/exact_forward/latest.json');s=json.loads(p.read_text())
+          assert s['real_broker_orders']==0
+          assert s['rf'] is None or s['rf']['daily_rate']==0
+          s['authoritative']=True;s['financial_route']='V23_EXACT_ACCOUNTING_ZERO_CASH_INTEREST'
+          s['first_financial_execution_verified']=s['verified_nav_points']>0
+          p.write_text(json.dumps(s,sort_keys=True,indent=2)+'\n')
+          PY
           git add -- atlas_etf_pac/exact_forward
           if git diff --cached --quiet; then exit 0; fi
           sleep 1
@@ -64,6 +91,14 @@ jobs:
         run: |
           git config user.name "Atlas PAC Exact PAPER"
           git config user.email "atlas-pac-exact@users.noreply.github.com"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('atlas_etf_pac/exact_forward/latest.json');s=json.loads(p.read_text())
+          s['authoritative']=True;s['financial_route']='V23_EXACT_ACCOUNTING_ZERO_CASH_INTEREST'
+          s['automatic_fallback']=False
+          p.write_text(json.dumps(s,sort_keys=True,indent=2)+'\n')
+          PY
           git add -- atlas_etf_pac/exact_forward/latest.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Record blocked PAC exact candidate without accounting changes"

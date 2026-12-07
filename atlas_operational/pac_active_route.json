@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "mode": "PAPER_ONLY",
+  "route_authoritative": true,
+  "active_financial_engine": "V23_EXACT_ACCOUNTING_ZERO_CASH_INTEREST",
+  "active_branch": "atlas-etf-pac-exact-forward-paper",
+  "ledger_path": "atlas_etf_pac/exact_forward/ledger.json",
+  "report_path": "atlas_etf_pac/exact_forward/latest.json",
+  "seed_commit": "370d9090d38f10771a93ed67ef41e9f9088d18bf",
+  "seed_blob": "151eecfa35d84c365fd45c650b9b6c72ed198ad6",
+  "seed_state_sha256": "1a668baae5ded3ab0fef9d76e13ef634a942808e87c17c300a3233cc54a46747",
+  "seed_session": "2026-12-04",
+  "nav_eur": 1259.80485,
+  "contributed_eur": 1250,
+  "plan_blob": "950dda968a6bac97500bbd8cc22a7e3d0cf89479",
+  "cash_interest_annual_rate": 0,
+  "macro_rf_unchanged": true,
+  "qualification_runs": [
+    47795660718,
+    47796006927,
+    47798734220
+  ],
+  "legacy": {
+    "branch": "atlas-etf-pac-paper",
+    "commit": "8cbe49ea6f7787788800db8892886e512f16c841",
+    "state_blob": "c243810bb7f9cc33c91b8ceb7c97a478a71f73d8",
+    "mode": "READ_ONLY_ARCHIVE",
+    "automatic_fallback": false
+  },
+  "first_financial_execution_verified": false,
+  "full_historical_pit_certified": false,
+  "real_money_authorized": false,
+  "pac_reset": false
+}
