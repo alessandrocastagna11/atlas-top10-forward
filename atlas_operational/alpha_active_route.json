@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "mode": "PAPER_ONLY",
+  "active_financial_engine": "ORIGINAL_ALPHA_V2_RISK_FREE_SYNTHETIC",
+  "active_branch": "atlas-alpha-v2-dec08-paper",
+  "ledger_path": "alpha_v2_dec08/ledger.json",
+  "report_path": "alpha_v2_dec08/latest.json",
+  "cohort_start": "2026-12-08",
+  "code_commit": "10f6ef9cda08c1156fc436ba2ff84df3e0d02946",
+  "old_account": {
+    "branch": "atlas-global-alpha-v2-live-paper",
+    "commit": "5eb3e6b411256074c48c3bf88de6fb360e2aafab",
+    "state_blob": "112399f8e9db3dc5beacac9ef1ba7655b3df0fac",
+    "orders": 10,
+    "pending": 0,
+    "stamp_eur": 0.05544455544455544,
+    "mode": "READ_ONLY_ARCHIVE_NOT_LIQUIDATED"
+  },
+  "automatic_fallback": false,
+  "real_money_authorized": false,
+  "first_execution_verified": false,
+  "common_cohort_release_required": true
+}
