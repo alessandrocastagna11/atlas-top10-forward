@@ -1,0 +1,38 @@
+name: Atlas Compass listing currency transition audit
+on:
+  push:
+    branches: [research/atlas-cpg-currency-transition]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: hub
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 07796266887140709d5f76362255fcdfa5252f3d
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: cbeb973a0d45dfc35d523e45602c87c45266d56a
+          path: reference
+          persist-credentials: false
+          sparse-checkout: strict_shadow/v4_exact_source/forward
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pandas==2.2.3 numpy==2.2.6 exchange-calendars==4.13.1 openpyxl==3.1.5
+      - run: python hub/atlas_datahub/cpg_currency_probe.py
+        env:
+          PYTHONPATH: hub:candidate/strict_shadow/v4_exact_source:candidate/strict_shadow/live_v4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cpg-currency-transition-audit
+          path: cpg-audit.json
