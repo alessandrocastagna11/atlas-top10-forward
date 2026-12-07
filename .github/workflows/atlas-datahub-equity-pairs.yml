@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 04dd5d00c48c86897d960c211c98ba6320dc9433
+          ref: 5f7aafd550dce03ee078f237f57bd58f774e3abe
           path: hub
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -56,7 +56,7 @@ jobs:
       - name: Test isolated ledger guardrails
         env:
           PYTHONPATH: hub
-        run: python -m unittest atlas_datahub.tests.test_equity_pairs atlas_datahub.tests.test_issuer_dividends atlas_datahub.tests.test_equity_parity atlas_datahub.tests.test_alternate_history -v
+        run: python -m unittest atlas_datahub.tests.test_equity_pairs atlas_datahub.tests.test_issuer_dividends atlas_datahub.tests.test_equity_parity atlas_datahub.tests.test_alternate_history atlas_datahub.tests.test_dated_payout -v
       - name: Acquire independently and advance isolated PAPER ledgers
         env:
           PYTHONPATH: hub
