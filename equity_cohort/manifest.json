@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "cohort": "2026-12-08",
+  "baseline_session": "2026-12-07",
+  "capital_per_engine_eur": 10000,
+  "real_money_authorized": false,
+  "pac_reset": false,
+  "archives": {
+    "confidence70": {
+      "branch": "research/atlas-live-backtest-equivalence",
+      "commit": "436d68098bd9632d36b8fff180b9eb7afc98d733",
+      "path": "equivalence_audit/confidence_forward/ledger.json",
+      "blob": "8b2b4a04b5262e5f0417d9e6eed82fe859f8f4f8",
+      "mode": "READ_ONLY_ARCHIVE",
+      "old_pending_plans": "PRESERVED_AT_COMMIT_NOT_TRANSFERRED"
+    },
+    "top5_mom10": {
+      "branch": "atlas-top5-mom10-live-paper",
+      "commit": "d4f63c47b9ba5ce8b609e52f6f2ff6b5593210cf",
+      "path": "challenger_top5/state.json",
+      "blob": "ce3e86e019977f100e5cfe205f5d54cdf9db18bb",
+      "mode": "READ_ONLY_ARCHIVE",
+      "old_pending_plans": "PRESERVED_AT_COMMIT_NOT_TRANSFERRED"
+    },
+    "hybrid": {
+      "branch": "atlas-structural-exact-forward-paper",
+      "commit": "85bb03eef0625cf3b58d9f9cc28d02868efeba55",
+      "path": "structural_exact_forward/hybrid/ledger.json",
+      "blob": "e5d7c2b0e346a2dbb60381fca4980c073552ac14",
+      "mode": "READ_ONLY_ARCHIVE",
+      "old_pending_plans": "PRESERVED_AT_COMMIT_NOT_TRANSFERRED"
+    },
+    "ensemble40": {
+      "branch": "atlas-structural-exact-forward-paper",
+      "commit": "85bb03eef0625cf3b58d9f9cc28d02868efeba55",
+      "path": "structural_exact_forward/ensemble40/ledger.json",
+      "blob": "e18351e585abc122b5667cffb1a98f21e8e7edf9",
+      "mode": "READ_ONLY_ARCHIVE",
+      "old_pending_plans": "PRESERVED_AT_COMMIT_NOT_TRANSFERRED"
+    },
+    "robust": {
+      "branch": "atlas-structural-exact-forward-paper",
+      "commit": "85bb03eef0625cf3b58d9f9cc28d02868efeba55",
+      "path": "structural_exact_forward/robust/ledger.json",
+      "blob": "a6b63c1d5e4b26c6a9b967a85a5479ccc4892d2c",
+      "mode": "READ_ONLY_ARCHIVE",
+      "old_pending_plans": "PRESERVED_AT_COMMIT_NOT_TRANSFERRED"
+    },
+    "alpha_v2": {
+      "branch": "atlas-alpha-v2-dec08-paper",
+      "commit": "557ba5870c5f523f3dd3eec09d4a9f4e279f6946",
+      "path": "alpha_v2_dec08/ledger.json",
+      "blob": "320eded21affa67dace5ee04d9c7eb6f1b34def3",
+      "mode": "READ_ONLY_ARCHIVE",
+      "old_pending_plans": "PRESERVED_AT_COMMIT_NOT_TRANSFERRED"
+    }
+  },
+  "original_weekly_phase": "PRESERVE",
+  "activation_policy": "ATOMIC_COMMON_RELEASE_BEFORE_FIRST_ELIGIBLE_EXECUTION",
+  "no_backfill": true
+}

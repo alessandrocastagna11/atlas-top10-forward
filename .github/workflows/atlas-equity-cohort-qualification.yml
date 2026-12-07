@@ -1,0 +1,29 @@
+name: Atlas six fresh PAPER accounts qualification
+on:
+  push:
+    branches: [atlas-equity-dec08-paper]
+    paths: ['equity_cohort/runner.py','equity_cohort/test_runner.py','.github/workflows/atlas-equity-cohort-qualification.yml']
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python -m unittest discover -s equity_cohort -v
+      - run: python equity_cohort/runner.py . . init
+      - run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=Path('equity_cohort');m=json.loads((d/'manifest.json').read_text())
+          a=json.loads(Path('alpha_v2_dec08/ledger.json').read_text())['state']
+          assert a['kernel']['cash']==10000 and a['kernel']['orders']==0
+          for name in set(m['archives'])-{'alpha_v2'}:
+              s=json.loads((d/name/'ledger.json').read_text())['ledger']
+              assert s['cash_eur']==10000 and s['nav_net_eur']==10000 and not s['orders'] and not s['positions']
+          print('SIX_RESET_ACCOUNTS_60000_PAPER_ONLY')
+          PY
