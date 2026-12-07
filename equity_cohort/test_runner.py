@@ -63,3 +63,5 @@ def fixture_sim(date):
     for t in ('BP.L','AAPL'):
         sell(date,t,'test');buy(date,t,'test')
     return events
+
+    # End-to-end cash-epoch release is tested separately with actual archive.

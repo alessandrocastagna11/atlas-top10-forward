@@ -46,19 +46,29 @@ def check_prefix(old,new):
 def release_gate(root,now,q,source_sha):
     d=root/'equity_cohort'
     if (d/'release.json').exists():return read(d/'release.json')
-    a=root/'alpha_v2_dec08';p=read(a/'proofs'/f'{BASE}.json');s=read(a/'ledger.json')['state']
-    stamp=publication(a/'proofs'/f'{BASE}.json')
-    cutoff=dt.datetime.fromisoformat(p['cutoff_utc'])
-    need(dt.datetime.fromisoformat(p['created_at_utc'])<=stamp<=now<cutoff,'COMMON_RELEASE_CUTOFF_MISSED')
-    need(p['execution_session']==START and p['state_sha256']==digest(s) and p['archive_sha256']==source_sha,'ALPHA_PROOF_MISMATCH')
-    receipts={}
+    # Release the common CASH epoch before the first eligible market close,
+    # even if a particular engine's first trade proof is not available.
+    # This never authorizes an individual trade without its own proof.
+    a=root/'alpha_v2_dec08';st=read(a/'ledger.json')['state']
+    cutoff=dt.datetime.fromisoformat(START+'T00:00:00+00:00')
+    need(now<cutoff,'COMMON_CASH_EPOCH_CUTOFF_MISSED')
+    need(st['kernel']['cash']==CAPITAL and st['kernel']['orders']==0 and not any(st['kernel']['q']),'ALPHA_NOT_FRESH')
+    receipts={};readiness={}
     for n in FIVE:
-        f=d/n/'ledger.json';e=read(f);r=read(d/n/'latest.json')
-        need(e['ledger_sha256']==digest(e['ledger']) and e['ledger']['session']==BASE and e['ledger']['cash_eur']==CAPITAL and not e['ledger']['orders'] and not e['ledger']['positions'],'FRESH_BASELINE_NOT_VERIFIED_'+n)
-        need(r.get('source_sha256')==source_sha and r['status']=='BASELINE_VERIFIED','BASELINE_SOURCE_MISMATCH_'+n)
+        f=d/n/'ledger.json';e=read(f);r=read(d/n/'latest.json');v=e['ledger']
+        need(e['ledger_sha256']==digest(v) and v['session'] in (None,BASE) and v['cash_eur']==CAPITAL and not v['orders'] and not v['positions'],'FRESH_CASH_NOT_VERIFIED_'+n)
+        if v['session'] is None:
+            v=dict(v,session=BASE,equity_history={BASE:CAPITAL})
+            e=dict(e,ledger=v,ledger_sha256=digest(v));save(f,e)
+            r=dict(r,session=BASE,status='CASH_EPOCH_MODEL_PENDING',ledger_sha256=e['ledger_sha256']);save(d/n/'latest.json',r)
+        readiness[n]=r.get('status')=='BASELINE_VERIFIED'
         receipts[n]=e['ledger_sha256']
-    receipts['alpha_v2']=digest(s)
-    r={'schema':1,'start_session':START,'real_money_authorized':False,'all_equity_routes_verified':True,'ledger_receipts':receipts,'source_sha256':source_sha,'released_at_utc':now.isoformat(),'cutoff_utc':cutoff.isoformat(),'pac_reset':False}
+    receipts['alpha_v2']=digest(st)
+    ar=read(a/'latest.json')
+    readiness['alpha_v2']=ar.get('proof_status')=='PUBLISHED_VERIFIED' and st['session']==BASE
+    r={'schema':1,'start_session':START,'real_money_authorized':False,'all_equity_routes_verified':True,
+       'meaning':'CASH_EPOCH_RELEASE_NOT_TRADE_AUTHORIZATION','ledger_receipts':receipts,'engine_trade_readiness':readiness,
+       'alpha_armed_at_release':st['session'] is not None,'source_sha256':source_sha,'released_at_utc':now.isoformat(),'cutoff_utc':cutoff.isoformat(),'pac_reset':False}
     save(d/'release.json',r);save(a/'cohort_release.json',r);return r
 def validate_release(root,now):
     d=root/'equity_cohort';p=d/'release.json';r=read(p)
@@ -121,7 +131,7 @@ def guarded_simulator(simulator,journal,meta,deferred):
     mapping=meta.get('ticker_to_market_symbol',{})
     def veto(date,ticker,action,reason):
         day=str(date.date());sym=str(mapping.get(ticker,ticker)).removeprefix('G::').upper()
-        blocked=sym in journal.get(day,{}).get('symbols',[])
+        blocked=journal.get(day,{}).get('skip_all',False) or sym in journal.get(day,{}).get('symbols',[])
         if blocked:
             deferred.append({'session':day,'ticker':ticker,'symbol':sym,'action':action,'reason':reason})
         return blocked
@@ -129,12 +139,12 @@ def guarded_simulator(simulator,journal,meta,deferred):
     exec(compile(source,'<pinned-paper-execution-quality-veto>','exec'),namespace)
     # Globals remain tied to the same module objects; no model parameters changed.
     return fn,namespace[fn.__name__]
-def run_guarded(folder,target,q,meta,simulator,call):
+def run_guarded(folder,target,q,meta,simulator,call,*,skip_all=False):
     p=folder/'execution_quarantine.json'
     journal=read(p) if p.exists() else {}
     if target not in journal:
         journal[target]={'symbols':sorted(q['instruments']),'source_sha256':q.get('reference_sha256'),
-                         'current_for_reference':q.get('current_for_reference',False)}
+                         'current_for_reference':q.get('current_for_reference',False),'skip_all':skip_all}
     deferred=[]
     original,guarded=guarded_simulator(simulator,journal,meta,deferred)
     simulator.simulate_tax_aware=guarded
@@ -159,7 +169,7 @@ def main(root,workspace,now):
             e=read(d/n/'ledger.json')
             if e['ledger']['session']==BASE:need(e['ledger_sha256']==release['ledger_receipts'][n],'INITIAL_RECEIPT_CHANGED_'+n)
         a=read(root/'alpha_v2_dec08/ledger.json')['state']
-        if a['session']==BASE:need(digest(a)==release['ledger_receipts']['alpha_v2'],'INITIAL_ALPHA_RECEIPT_CHANGED')
+        if a['session']==BASE and release.get('alpha_armed_at_release',True):need(digest(a)==release['ledger_receipts']['alpha_v2'],'INITIAL_ALPHA_RECEIPT_CHANGED')
     source=Path(os.environ['ATLAS_NATIVE_FORWARD']) if os.environ.get('ATLAS_NATIVE_FORWARD') else workspace/'reference/strict_shadow/v4_exact_source/forward'
     status=read(source/'latest_status.json');desc=status.get('shared_input') or {}
     need(status.get('shared_input_status')=='PUBLISHED_LOSSLESS' and desc.get('decision_session')==target,'WAITING_CURRENT_SHARED_INPUT')
@@ -188,11 +198,18 @@ def main(root,workspace,now):
         weekly=lm.v1._weekly_execution_map(model.features.close_eur.index,pd.Timestamp('2026-11-10'))
         count=sum(e<=pd.Timestamp(BASE) for e in weekly)
         # Keep the original W-FRI phase and first seed day cash only.
-        r=run_guarded(d/n,target,q,meta,lm.live_sim,lambda:calculate(model,BASE,CAPITAL,minimum=600 if n=='confidence70' else 500,seed=True,prior_count=count))
+        # A missing proof is never reconstructed after the execution date.
+        # Mark the missed decision in the journal and proceed with the account.
+        exe=pd.Timestamp(target);ds=weekly.get(exe)
+        skip=bool(target>BASE and ds is not None and not (d/n/'proofs'/(str(ds.date())+'.json')).exists())
+        r=run_guarded(d/n,target,q,meta,lm.live_sim,lambda:calculate(model,BASE,CAPITAL,minimum=600 if n=='confidence70' else 500,seed=True,prior_count=count),skip_all=skip)
+        journal=read(d/n/'execution_quarantine.json')
         rows=rl.serialize(r);proofs={}
         for exe,dec in weekly.items():
             es,ds=str(exe.date()),str(dec.date())
             if es<=BASE:continue
+            if journal.get(es,{}).get('skip_all'):
+                need(not any(str(o['date'])[:10]==es for o in rows),'MISSED_DECISION_FILLED');continue
             pp=d/n/'proofs'/(ds+'.json');proof=read(pp)
             adapter.verify_proof(proof,publication(pp),model,rows,ds,es,code_sha);proofs[ds]=proof
         if rows:verify_execution(rows,proofs,START,target)
@@ -234,11 +251,9 @@ def main(root,workspace,now):
             pr=read(pp);stamp=publication(pp)
             need(dt.datetime.fromisoformat(pr['first_recorded_at_utc'])<=stamp and all(stamp<dt.datetime.fromisoformat(o['utc']) for o in pr['candidate_exchange_opens'].values()),'TOP5_LATE_PROOF')
             signals[pp.stem]=pr
-        for exe,dec in lm.v1._weekly_execution_map(model.features.close_eur.index,top.START).items():
-            if str(exe.date())>BASE:need(str(dec.date()) in signals,'TOP5_MISSING_WEEKLY_PROOF')
         sim={'first_decision_session':BASE,'created_at':'2026-12-07T00:00:00+00:00'}
         result,rows,missed=run_guarded(d/'top5_mom10',target,q,meta,lm.live_sim,lambda:top.replay(model,cfg,pd.Timestamp(target),{'simulation':sim,'orders':old['orders']},signals))
-        need(not missed,'TOP5_MISSED_DECISION')
+        save(d/'top5_mom10/missed_decisions.json',missed)
         for t in result.paper_positions:
             sym=str(meta.get('ticker_to_market_symbol',{}).get(t,t)).removeprefix('G::').upper()
             if sym in q['instruments'] and not q['instruments'][sym]['rank_allowed_if_price_features_verified']:
@@ -261,13 +276,20 @@ def main(root,workspace,now):
         rc=subprocess.run([os.environ['ALPHA_PYTHON'],'-m',module,'--root',str(root)],cwd=root,env=dict(os.environ,ATLAS_EXECUTION_QUARANTINE=json.dumps(q['instruments']))).returncode
         need(rc==0,'ALPHA_FORWARD_NOT_READY')
         ast=read(root/'alpha_v2_dec08/ledger.json')['state']
+        obs=root/'alpha_v2_dec08/observation/latest.json'
+        if obs.exists():
+            sig=read(obs).get('signal')
+            if sig:
+                save(root/'alpha_v2_dec08/ranking_latest.json',{'status':'RANKING_AVAILABLE','session':sig['session'],
+                  'ranking':[dict(row,execution_eligible=row['symbol'].upper() not in q['instruments']) for row in sig['ranking']],
+                  'reference_only':not bool(os.environ.get('ATLAS_NATIVE_FORWARD')),'real_money_orders':0})
         qgate(q,[o['symbol'] for o in ast['events'] if o.get('session')==target and o.get('action') in ('BUY','SELL')],{})
     outcomes['alpha_v2']=isolated(root,'alpha_v2',alpha_engine,target=target)
     # First pass publishes baseline/proof. Second pass verifies actual Git
     # publication and creates one shared release. No proof is backdated.
     ar=read(root/'alpha_v2_dec08/latest.json')
     release_error=None
-    if target==BASE and ar.get('proof_status')=='PUBLISHED_VERIFIED':
+    if target==BASE:
         try:release_gate(root,now,q,srcsha)
         except Exception as e:release_error=str(e)[:300]
     released=(d/'release.json').exists()

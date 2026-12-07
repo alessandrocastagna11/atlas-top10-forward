@@ -18,11 +18,11 @@ def blank(manifest):
         'legacy_stamp_liability_eur':0.,'nav_net_eur':10000.,'origin':{'new_cohort':START,'old_account':manifest['old_account'],'no_transfer':True},
         'events':[],'equity':{},'profile':x.PROFILE,'real_money_orders':0}
 def arm(st,signal):
-    require(st['session'] is None and signal['session']==BASE and x.next_day(BASE)==START,'WRONG_EPOCH')
+    require(st['session'] is None and signal['session']>=BASE and x.next_day(BASE)==START,'WRONG_EPOCH')
     require(st['kernel']['orders']==0 and st['kernel']['cash']==10000. and not st['symbols'],'NOT_EMPTY_RESET')
     names=sorted({r['symbol'] for r in signal['ranking']})
     require(len(names)>=10,'INSUFFICIENT_ROSTER')
-    return dict(st,session=BASE,symbols=names,kernel=serialize(dict(empty_state(len(names),10000.),last_index=0)))
+    return dict(st,session=signal['session'],symbols=names,kernel=serialize(dict(empty_state(len(names),10000.),last_index=0)))
 def report(out,st,status,reason=None,proof=None):
     observer.save(out/'latest.json',{'status':status,'reason':reason,'session':st['session'],'cohort_start':START,
         'nav_net_eur':st['nav_net_eur'],'cash_eur':st['kernel']['cash'],'orders':st['kernel']['orders'],
@@ -51,7 +51,7 @@ def run(root,now):
         require(sig['status']=='OBSERVING_SIGNALS' and sig['signal']['session']==day,'WAITING_CURRENT_SIGNAL')
         signal=sig['signal']
         if st['session'] is None:
-            require(day==BASE,'MISSED_INITIAL_PROOF_NO_BACKFILL')
+            require(day==BASE or (day>=START and release_path.exists()),'MISSING_COMMON_RELEASE')
             st=arm(st,signal)
         if day>st['session']:
             require(day==x.next_day(st['session']),'MISSED_SESSION_NO_BACKFILL')
