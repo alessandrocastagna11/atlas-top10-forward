@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 5f7aafd550dce03ee078f237f57bd58f774e3abe
+          ref: b3b79cdc5797e690c7848400fc3eed36ebab8393
           path: hub
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -56,7 +56,7 @@ jobs:
       - name: Test isolated ledger guardrails
         env:
           PYTHONPATH: hub
-        run: python -m unittest atlas_datahub.tests.test_equity_pairs atlas_datahub.tests.test_issuer_dividends atlas_datahub.tests.test_equity_parity atlas_datahub.tests.test_alternate_history atlas_datahub.tests.test_dated_payout -v
+        run: python -m unittest atlas_datahub.tests.test_equity_pairs atlas_datahub.tests.test_issuer_dividends atlas_datahub.tests.test_equity_parity atlas_datahub.tests.test_alternate_history atlas_datahub.tests.test_dated_payout atlas_datahub.tests.test_quarantine -v
       - name: Acquire independently and advance isolated PAPER ledgers
         env:
           PYTHONPATH: hub
@@ -71,6 +71,7 @@ jobs:
           git config user.name "Atlas Equity Shadow Bot"
           git config user.email "atlas-equity-shadow@users.noreply.github.com"
           git add -A datahub_shadow/pairs/equity_latest.json
+          if [ -f datahub_shadow/pairs/quarantine.json ]; then git add -- datahub_shadow/pairs/quarantine.json; fi
           for engine in confidence70 top5_mom10; do
             if [ -d "datahub_shadow/pairs/$engine" ]; then git add -A "datahub_shadow/pairs/$engine"; fi
           done
