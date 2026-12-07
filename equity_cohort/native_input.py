@@ -9,7 +9,7 @@ from __future__ import annotations
 import concurrent.futures,datetime as dt,json,os,subprocess,sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
-def main(work,output):
+def main(work,output,qualification_day=None):
     work=Path(work).resolve();output=Path(output).resolve()
     sys.path[:0]=[str(work/'hubcode'),str(work/'candidate/strict_shadow/v4_exact_source'),str(work/'candidate/strict_shadow/live_v4')]
     from atlas_datahub.equity_pairs import acquire_verified_history,qualify_native_frames
@@ -17,8 +17,8 @@ def main(work,output):
     from atlas_datahub.quarantine import registry
     import shared_inputs,market_sessions as sessions,exact_candidate_account as core
     from runner import save,read
-    now=dt.datetime.now(dt.timezone.utc);day=core.current_session(now)
-    if day<'2026-12-07':
+    now=dt.datetime.now(dt.timezone.utc);day=qualification_day or core.current_session(now)
+    if day<'2026-12-07' and qualification_day is None:
         print('NATIVE_WAITING_DEC07_CLOSE');return
     refdir=work/'reference/strict_shadow/v4_exact_source/forward'
     st=read(refdir/'latest_status.json');desc=st.get('shared_input') or {}
@@ -38,8 +38,7 @@ def main(work,output):
                 missing.append({'symbol':s,'reason':'NATIVE_SOURCE_UNAVAILABLE','detail':str(e)[:160]})
     received=len(frames)
     frames,evidence,violations=qualify_native_frames(ref,frames,audit,now.astimezone(ZoneInfo('Europe/Rome')).date().isoformat())
-    violations+=missing
-    q=registry(violations,session=day,reference_sha256=desc['sha256'],received=len(ref),required=len(ref))
+    q=registry(violations,session=day,reference_sha256=desc['sha256'],received=received,required=len(ref),missing_symbols=[x['symbol'] for x in missing])
     bad=set(q['instruments'])
     shared_fx={s for s in ref if s.startswith('EUR') and s.endswith('=X')}
     for s in bad|shared_fx:frames[s]=ref[s]
@@ -54,4 +53,4 @@ def main(work,output):
     save(work/'hub/datahub_shadow/pairs/quarantine.json',q)
     save(output/'equity_cohort/native_audit.json',{'session':day,'native_received':received,'required':len(ref),'native_archive_sha256':new['sha256'],'reference_sha256':desc['sha256'],'reference_fallback_symbols':sorted(bad),'shared_fx_symbols':sorted(shared_fx),'issuer_controls':sorted(evidence),'quarantine':q,'same_vendor_yahoo':True,'full_independent_parity':False,'financial_execution_authorized':False,'real_money_orders':0})
     print(json.dumps({'session':day,'native_received':received,'required':len(ref),'quarantine':sorted(bad)}))
-if __name__=='__main__':main(sys.argv[1],sys.argv[2])
+if __name__=='__main__':main(sys.argv[1],sys.argv[2],sys.argv[3] if len(sys.argv)>3 else None)

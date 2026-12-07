@@ -65,3 +65,20 @@ def fixture_sim(date):
     return events
 
     # End-to-end cash-epoch release is tested separately with actual archive.
+
+class ReleaseTests(unittest.TestCase):
+    def test_cash_epoch_no_alpha_signal_does_not_authorize_trades(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);d=root/'equity_cohort'
+            m={'archives':{k:{'commit':k} for k in r.ALL}}
+            for n in r.FIVE:
+                r.save(d/n/'ledger.json',r.blank(n,m))
+                r.save(d/n/'latest.json',{'status':'RESET_CASH_READY_WAITING_COMMON_START'})
+            r.save(root/'alpha_v2_dec08/ledger.json',{'state':{'session':None,'kernel':{'cash':10000.,'orders':0,'q':[]}}})
+            r.save(root/'alpha_v2_dec08/latest.json',{'proof_status':None})
+            z=r.release_gate(root,dt.datetime(2026,12,7,12,tzinfo=dt.timezone.utc),{},None)
+            self.assertTrue(z['cash_baseline_only'])
+            self.assertFalse(any(z['engine_trade_readiness'].values()))
+            self.assertEqual(z['meaning'],'CASH_EPOCH_RELEASE_NOT_TRADE_AUTHORIZATION')
+            self.assertTrue(all(r.read(d/n/'ledger.json')['ledger']['session'] is None for n in r.FIVE))
+            self.assertEqual(r.read(root/'alpha_v2_dec08/cohort_release.json'),z)

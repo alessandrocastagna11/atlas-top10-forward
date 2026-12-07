@@ -108,7 +108,7 @@ def ranking_snapshot(folder,model,meta,day,q):
         issue=q['instruments'].get(market)
         rows.append({'ticker':t,'symbol':market,'rank':int(ranks[t]),'score':float(score[t]),
              'quarantine':issue['status'] if issue else None,
-             'execution_eligible':issue is None})
+             'execution_eligible':issue is None,'rank_source':'REFERENCE_FALLBACK' if issue and os.environ.get('ATLAS_NATIVE_FORWARD') else 'NATIVE_OR_PRIMARY_VERIFIED'})
     save(folder/'ranking_latest.json',{'session':str(day.date()),'status':'REFERENCE_RANKING_AVAILABLE',
         'ranking':rows,'quarantine_source':q.get('reference_sha256'),'quality_mode':'NATIVE_WITH_EXPLICIT_CONTROLS' if os.environ.get('ATLAS_NATIVE_FORWARD') else 'PRIMARY_VERIFIED_REFERENCE',
         'reference_only':not bool(os.environ.get('ATLAS_NATIVE_FORWARD')),'real_money_orders':0})
