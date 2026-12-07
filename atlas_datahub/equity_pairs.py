@@ -13,7 +13,7 @@ import pandas as pd
 import exchange_calendars as xc
 from .equity_parity import (RateGate,history,metadata,compare_history,confidence_match,confidence_signature)
 from .parallel import due
-from .issuer_dividends import EVENTS,reconcile_for_research
+from .issuer_dividends import EVENTS,reconcile_for_research,unresolved_event_context
 from zoneinfo import ZoneInfo
 from .pac_pair import git_blob,read,save
 from .store import digest,encode
@@ -291,7 +291,8 @@ def qualify_native_frames(ref,frames,audit,observed_date):
             except (ValueError,KeyError,TypeError) as err:
                 violations.append({'symbol':s,'reason':'ISSUER_RECONCILIATION_BLOCKED','detail':str(err)})
         elif exceeds_bound(div['max_relative_delta'] or 0,0.0003) or exceeds_bound(div['max_abs_delta'] or 0,0.00015):
-            violations.append({'symbol':s,'reason':'DIVIDEND_RECONCILIATION_REQUIRED','dividend':div})
+            violations.append({'symbol':s,'reason':'DIVIDEND_RECONCILIATION_REQUIRED','dividend':div,
+              'issuer_context':unresolved_event_context(s,div,observed_date)})
     return corrected,evidence,violations
 
 def run(root,out):
