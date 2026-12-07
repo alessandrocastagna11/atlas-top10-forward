@@ -1,0 +1,67 @@
+name: Atlas structural prospective exact adapter qualification
+on:
+  push:
+    branches: [fix/atlas-structural-prospective-exact]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: work
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 07796266887140709d5f76362255fcdfa5252f3d
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: cbeb973a0d45dfc35d523e45602c87c45266d56a
+          path: reference
+          persist-credentials: false
+          sparse-checkout: strict_shadow/v4_exact_source/forward
+      - uses: actions/checkout@v4
+        with:
+          ref: 5672b66040b4166e410ccd6bd2a3b23547de1cb6
+          path: hybrid
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 628ca15fe9aaf3b7c3ec80564ae73b36209aca12
+          path: structural
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r candidate/strict_shadow/v4_exact_source/requirements-live.txt
+      - name: Test seed and common financial core
+        env:
+          PYTHONPATH: candidate/strict_shadow/v4_exact_source
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+          PYTHONHASHSEED: '0'
+        run: |
+          python -m unittest discover -s work/atlas_operational -p test_structural_exact_runner.py -v
+          python work/atlas_operational/structural_exact_qualification.py
+      - name: Verify actual cash-only origins and attempt preopen proof without publication
+        env:
+          PYTHONPATH: candidate/strict_shadow/v4_exact_source
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+          PYTHONHASHSEED: '0'
+        run: |
+          for mode in hybrid ensemble40 robust; do
+            if [ "$mode" = hybrid ]; then legacy=hybrid/hybrid_v66/ledger/state.json; transform=hybrid; else legacy=structural/structural_live/ledger/$mode/state.json; transform=structural; fi
+            python work/atlas_operational/structural_exact_runner.py --seed candidate --reference reference --out isolated/$mode --legacy "$legacy" --transform-root "$transform" --adapter-root work --mode "$mode" || test -f isolated/$mode/latest.json
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: structural-exact-adapter-candidates
+          path: |
+            isolated
+            structural_exact_qualification.json
