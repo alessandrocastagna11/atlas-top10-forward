@@ -47,6 +47,17 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r candidate/strict_shadow/v4_exact_source/requirements-live.txt
+      - name: Make the offline smoke test actually offline (test fixture only)
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('candidate/strict_shadow/v4_exact_source/live_tests/test_engine_smoke.py')
+          s=p.read_text()
+          old="dt.date(2026,11,11),frames)"
+          assert s.count(old)==1
+          p.write_text(s.replace(old,"dt.date(2026,11,11),frames,shared_cash_rate=pd.Series(.025,index=index))"))
+          PY
+          test "$(git -C candidate diff --name-only)" = "strict_shadow/v4_exact_source/live_tests/test_engine_smoke.py"
       - name: Validate exact T9 and prospective proof guards
         env:
           PYTHONPATH: candidate/strict_shadow/v4_exact_source
