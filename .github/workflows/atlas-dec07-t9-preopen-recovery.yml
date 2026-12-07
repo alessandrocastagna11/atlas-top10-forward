@@ -1,7 +1,7 @@
-name: Atlas T9 controlled one-time preopen recovery
+name: Atlas T9 second guarded preopen stabilization
 on:
   push:
-    branches: [research/atlas-dec07-t9-preopen-recovery]
+    branches: [research/atlas-dec07-t9-proof-stabilization]
 permissions:
   contents: write
 concurrency:
@@ -23,7 +23,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: e9482aafc36854d28046e29a85b73a94c9218fd8
+          ref: cbeb973a0d45dfc35d523e45602c87c45266d56a
           path: reference
           persist-credentials: false
           sparse-checkout: strict_shadow/v4_exact_source/forward

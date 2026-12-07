@@ -15,10 +15,10 @@ source=ref/'strict_shadow/v4_exact_source/forward'
 path=out/'proofs/2026-12-04.json'
 ledger_path=out/'ledger.json'
 expected_code='07796266887140709d5f76362255fcdfa5252f3d'
-expected_ref='e9482aafc36854d28046e29a85b73a94c9218fd8'
+expected_ref='cbeb973a0d45dfc35d523e45602c87c45266d56a'
 expected_ledger='0010763c766643ccdb7a2a59f741055a2c10378be24c4318c36b6d02e3f9a8e4'
-expected_old_source='3dc6b7b73a4d95fca953f7ed7507c89757a237af4b7266571af81b48a472e38e'
-expected_new_source='26e0f43d1d4183b1046b756cd60d6928b77f7197f2a6843dc56f8e5a4b94571c'
+expected_old_source='26e0f43d1d4183b1046b756cd60d6928b77f7197f2a6843dc56f8e5a4b94571c'
+expected_new_source='a0e7a048d5c8bfdbd9c004c235aa81a4ce78883464723083fad2561207d07e7e'
 def require(v,why):
     if not v:raise RuntimeError(why)
 def git(*args):
@@ -44,6 +44,8 @@ desc=status['shared_input']
 producer=a.read(source/'preopen/2026-12-04.json')
 require(desc['sha256']==expected_new_source and desc['decision_session']=='2026-12-04' and status['shared_input_status']=='PUBLISHED_LOSSLESS','INPUT_CHANGED')
 require(status['next_preopen']['status']=='ATTESTED_CORRECTION_BEFORE_OPEN' and status['next_preopen']['decision_model_sha256']==producer['decision_model_sha256'] and producer['original_proof_archived'] is True and producer['revision_reason']=='CORRECTED_CAUSAL_ROSTER_AND_INITIAL_ALPHA','UNAPPROVED_PRODUCER_CORRECTION')
+prior_producer=source/'preopen'/producer['superseded_archive']
+require(prior_producer.is_file() and a.read(prior_producer)['decision_model_sha256']==producer['supersedes_sha256'],'PRODUCER_SUPERSESSION_CHAIN_MISSING')
 producer_time=dt.datetime.fromisoformat(producer['produced_at_utc'])
 require(producer_time<now and producer['execution_session']=='2026-12-07','PRODUCER_TIME_INVALID')
 require(all(producer_time<dt.datetime.fromisoformat(x['first_candidate_cutoff_utc']) for x in producer['per_symbol_exchange_plan'].values()),'PRODUCER_CORRECTION_AFTER_CUTOFF')
@@ -81,7 +83,7 @@ require(latest['status']=='BASELINE_VERIFIED' and latest['proof_status']=='PUBLI
 git('add','--',str((out/'latest.json').relative_to(output)))
 git('commit','-m','Record verified T9 baseline after controlled pre-open input correction')
 require(all(dt.datetime.now(a.UTC)<dt.datetime.fromisoformat(x['cutoff_utc']) for x in new['per_symbol'].values()),'PUSH_AFTER_CUTOFF')
-require(os.environ.get('GITHUB_REF')=='refs/heads/research/atlas-dec07-t9-preopen-recovery','UNAUTHORIZED_WORKFLOW_REF')
+require(os.environ.get('GITHUB_REF')=='refs/heads/research/atlas-dec07-t9-proof-stabilization','UNAUTHORIZED_WORKFLOW_REF')
 # Non-force push: concurrent changes must block rather than overwrite.
 print(git('push','origin','HEAD:refs/heads/research/atlas-live-backtest-equivalence'))
 print(json.dumps({'status':'PREOPEN_RECOVERY_PUBLISHED','ledger_sha256':expected_ledger,'orders':0,'old_proof_archive':str(archive.relative_to(output)),'source_sha256':expected_new_source}))
