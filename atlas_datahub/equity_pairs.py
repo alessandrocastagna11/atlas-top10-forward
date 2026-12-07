@@ -17,6 +17,7 @@ from .issuer_dividends import EVENTS,reconcile_for_research,unresolved_event_con
 from zoneinfo import ZoneInfo
 from .pac_pair import git_blob,read,save
 from .store import digest,encode
+from .quarantine import registry,require_unaffected
 UTC=dt.timezone.utc
 
 def normalize(x):
@@ -73,7 +74,7 @@ def preserve_equity(old,new):
         new[date]=value
     return new
 
-def top5_run(root,out,base,frames,vintages,cash,session,input_sha,qual,lm,rl,top):
+def top5_run(root,out,base,frames,vintages,cash,session,input_sha,qual,lm,rl,top,quarantine=None,reference_frames=None):
     out.mkdir(parents=True,exist_ok=True)
     seed=root/'top5_code'
     sha=digest((seed/'challenger_top5/run.py').read_bytes()+(root/'conf_code/strict_shadow/v4_exact_source/live_model.py').read_bytes())
@@ -86,6 +87,10 @@ def top5_run(root,out,base,frames,vintages,cash,session,input_sha,qual,lm,rl,top
     lm.START_PAPER=top.START
     m,meta=lm.build_model(vintages,session,frames,shared_cash_rate=cash)
     cfg=top.setup(m,vintages)
+    if quarantine and quarantine['instruments']:
+        historical=[o['ticker'] for o in old['orders']]
+        pending=[x['ticker'] for p in proofs.values() for x in p.get('targets',[])]
+        require_unaffected(quarantine,historical_holdings=historical,held=list(old['positions']),pending=pending,global_inputs=['SPY'])
     if migrating:
         for d,proof in proofs.items():
             prior=top.choose_targets(m,cfg,pd.Timestamp(d),rl.positions_asof(old['orders'],dt.date.fromisoformat(d)))
@@ -135,6 +140,16 @@ def top5_run(root,out,base,frames,vintages,cash,session,input_sha,qual,lm,rl,top
            'execution_session':str(execution),'preopen_eligible':bool(targets) and preopen,'targets':targets,
            'candidate_exchange_opens':opens,'roster_sha256':meta['roster_sha256'],'shared_input_sha256':input_sha,
            'origin':'INDEPENDENT_DATAHUB_SHADOW'}
+    if quarantine and quarantine['instruments']:
+        # No model inputs are patched to match legacy. Compare original target
+        # construction on both full universes before writing any ledger.
+        refm,_=lm.build_model(vintages,session,reference_frames,shared_cash_rate=cash)
+        refcfg=top.setup(refm,vintages)
+        reference_targets=top.choose_targets(refm,refcfg,day,positions)
+        if not top.same_targets(reference_targets,targets):
+            raise ValueError('QUARANTINE_FULL_UNIVERSE_TARGET_PARITY_FAILED')
+        require_unaffected(quarantine,historical_holdings=[o['ticker'] for o in state['orders']],
+            held=list(state['positions']),targets=[x['ticker'] for x in targets],global_inputs=['SPY'])
     frozen=proofs[target]
     if not top.same_targets(frozen['targets'],targets):
         raise ValueError('TOP5_FROZEN_TARGET_CHANGED_ON_RETRY')
@@ -319,17 +334,16 @@ def run(root,out):
             if f is not None:frames[s]=f
     if set(ref)!=set(frames):raise ValueError('INCOMPLETE_INDEPENDENT_HISTORY')
     frames,evidence,violations=qualify_native_frames(ref,frames,audit,now.astimezone(ZoneInfo('Europe/Rome')).date().isoformat())
-    if violations:
-        save(out/'equity_latest.json',{'mode':'ISOLATED_EQUITY_PAPER_PILOTS','status':'BLOCKED','session':target,
-          'reason':'DATA_RECONCILIATION_REQUIRED','violations':violations,'coverage':len(frames),
-          'source_reconciliation_attempts':{s:a['source_reconciliation_attempts'] for s,a in audit.items() if 'source_reconciliation_attempts' in a},
-          'checked_at_utc':dt.datetime.now(UTC).isoformat(),'real_money_orders':0,'formal_30_session_window_started':False})
-        raise SystemExit(2)
-    sha=digest(encode({'native_hashes':{s:a['source_sha256'] for s,a in audit.items()},'issuer_evidence':evidence}))
+    qpath=out/'quarantine.json'
+    quarantine=registry(violations,session=target,reference_sha256=desc['sha256'],received=len(frames),
+                       required=len(ref),previous=read(qpath) if qpath.exists() else None)
+    save(qpath,quarantine)
+    sha=digest(encode({'native_hashes':{s:a['source_sha256'] for s,a in audit.items()},'issuer_evidence':evidence,'quarantine_policy_sha256':quarantine['policy_sha256']}))
     summary={'schema':1,'mode':'ISOLATED_EQUITY_PAPER_PILOTS','session':target,'input_sha256':sha,
          'reference_sha256':desc['sha256'],'coverage':len(frames),'roster_control':'LEGACY_AS_RECORDED',
          'cash_rate_control':'LEGACY_SHARED','same_vendor_yahoo':True,'real_money_orders':0,'formal_30_session_window_started':False,
          'checked_at_utc':dt.datetime.now(UTC).isoformat(),'issuer_evidence':evidence,
+         'violations':violations,'quarantine':quarantine,'full_data_parity':quarantine['full_data_parity'],
          'corporate_action_control':'ISSUER_CANONICAL_AMOUNTS_SHARED_NOT_INDEPENDENT','engines':{}}
     route=read(forward/'active_execution.json')
     if route.get('active_financial_engine')!='T9_ORIGINAL_PROSPECTIVE' or route.get('real_money_authorized') is not False:
@@ -341,7 +355,9 @@ def run(root,out):
     for name in ('top5_mom10',):
         d=out/name
         try:
-            r=top5_run(root,d,base[name],frames,vintages,cash,session,sha,qual,lm,rl,top)
+            r=top5_run(root,d,base[name],frames,vintages,cash,session,sha,qual,lm,rl,top,quarantine=quarantine,reference_frames=ref)
+            r['quarantine_policy_sha256']=quarantine['policy_sha256']
+            r['full_data_parity']=quarantine['full_data_parity']
             r['corporate_action_control']='ISSUER_CANONICAL_AMOUNTS_SHARED_NOT_INDEPENDENT'
             r['formal_30_session_window_started']=False
             # Rolling legacy account is read for comparison only, not for input
@@ -358,7 +374,7 @@ def run(root,out):
             r={'status':'BLOCKED','session':target,'error_type':type(e).__name__,
                'reason':str(e)[:160],'real_money_orders':0}
         save(d/'latest.json',r);summary['engines'][name]=r
-    summary['status']='PARTIAL_ACTIVE' if summary['engines']['top5_mom10']['status']!='BLOCKED' else 'BLOCKED'
+    summary['status']=('PARTIAL_ACTIVE_QUARANTINE' if violations else 'PARTIAL_ACTIVE') if summary['engines']['top5_mom10']['status']!='BLOCKED' else 'BLOCKED'
     save(out/'equity_latest.json',summary)
     print(json.dumps({k:v['status'] for k,v in summary['engines'].items()}))
     if any(v['status']=='BLOCKED' for v in summary['engines'].values()):raise SystemExit(2)

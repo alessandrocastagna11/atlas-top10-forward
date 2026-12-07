@@ -1,0 +1,18 @@
+name: Atlas DataHub selective quarantine qualification
+on:
+  push:
+    branches: [fix/atlas-datahub-selective-quarantine]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pandas==2.2.3 numpy==2.2.6 exchange-calendars==4.13.1 scipy==1.15.3 xlrd==2.0.2
+      - run: python -m unittest discover -s atlas_datahub/tests -v
