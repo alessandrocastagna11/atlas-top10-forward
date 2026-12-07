@@ -34,6 +34,27 @@ def find_snapshot(reference,proof,target):
         except (ValueError,KeyError,subprocess.CalledProcessError):continue
     raise ValueError('SEALED_T9_SNAPSHOT_NOT_FOUND')
 
+def prior_verified_status(out,proof,env):
+    # Reuse an already verified publication only if the immutable ledger and
+    # proof identify precisely the same session, source and code. No new fill
+    # is inferred from this read-only same-session checkpoint.
+    root=Path(git(out,'rev-parse','--show-toplevel').decode().strip())
+    path=(out/'latest.json').relative_to(root)
+    commits=git(root,'log','-n','80','--format=%H','--',str(path)).decode().splitlines()
+    for c in commits:
+        try:
+            q=json.loads(show(root,c,path))
+            if (q.get('status') in ('BASELINE_VERIFIED','CANDIDATE_ACTIVE')
+                and q.get('proof_status')=='PUBLISHED_VERIFIED'
+                and q.get('session')==proof['decision_session']
+                and q.get('source_sha256')==proof['source_sha256']
+                and q.get('code_commit')==proof['code_commit']
+                and q.get('ledger_sha256')==env['ledger_sha256']
+                and q.get('real_money_orders')==0):
+                return q,c
+        except (ValueError,KeyError,subprocess.CalledProcessError):continue
+    return None,None
+
 def run(seed,reference,out):
     now=dt.datetime.now(a.UTC);target=a.current_session(now)
     current=a.read(reference/FWD/'latest_status.json')
@@ -50,22 +71,37 @@ def run(seed,reference,out):
     proof=a.read(path)
     if proof['decision_session']!=target or proof['code_commit']!=a.code_revision(seed):
         raise ValueError('SEALED_T9_PROOF_IDENTITY_MISMATCH')
-    if proof['source_sha256']==current.get('shared_input',{}).get('sha256'):
-        return a.run(seed,reference,out)
+    if env['ledger_sha256']!=a.digest(a.canonical(env['ledger'])) or env['origin']['code_commit']!=proof['code_commit']:
+        raise ValueError('T9_LEDGER_ORIGIN_INVALID')
+    if proof['prior_orders_sha256']!=a.position_fingerprint(env['ledger']['orders'],target):
+        raise ValueError('T9_SEALED_ORDER_PREFIX_INVALID')
+    created=dt.datetime.fromisoformat(proof['recorded_at_utc']);published=a.publication(path)
+    if not proof['per_symbol'] or not (created<=published) or any(published>=dt.datetime.fromisoformat(x['cutoff_utc']) for x in proof['per_symbol'].values()):
+        raise ValueError('T9_PROOF_PUBLICATION_INVALID')
     c,status,raw=find_snapshot(reference,proof,target)
     before=ledger.read_bytes();p_before=path.read_bytes()
-    with tempfile.TemporaryDirectory(prefix='atlas-t9-frozen-') as tmp:
-        root=Path(tmp);d=root/FWD;d.mkdir(parents=True)
-        a.save(d/'latest_status.json',status)
-        p=d/status['shared_input']['path'];p.parent.mkdir(parents=True);p.write_bytes(raw)
-        a.run(seed,root,out)
+    latest,verified_commit=prior_verified_status(out,proof,env)
+    if latest is None:
+        # First verification still uses the original exact numerical engine.
+        with tempfile.TemporaryDirectory(prefix='atlas-t9-frozen-') as tmp:
+            root=Path(tmp);d=root/FWD;d.mkdir(parents=True)
+            a.save(d/'latest_status.json',status)
+            p=d/status['shared_input']['path'];p.parent.mkdir(parents=True);p.write_bytes(raw)
+            a.run(seed,root,out)
+        latest=a.read(out/'latest.json')
+        verified_at=latest['checked_at_utc']
+        check='EXACT_NUMERICAL_VERIFICATION'
+    else:
+        verified_at=latest.get('last_numerically_verified_at_utc',latest['checked_at_utc'])
+        check='IMMUTABLE_ALREADY_VERIFIED_SAME_SESSION_NO_FINANCIAL_ADVANCE'
     if ledger.read_bytes()!=before or path.read_bytes()!=p_before:
         raise ValueError('SAME_SESSION_T9_LEDGER_OR_PROOF_CHANGED')
-    latest=a.read(out/'latest.json')
     latest.update(input_policy='SEALED_SAME_SESSION_SOURCE_NOT_ROLLING_REFRESH',sealed_producer_commit=c,
-                  current_observed_source_sha256=current.get('shared_input',{}).get('sha256'))
+                  current_observed_source_sha256=current.get('shared_input',{}).get('sha256'),
+                  same_session_check=check,prior_verified_status_commit=verified_commit,
+                  last_numerically_verified_at_utc=verified_at,checked_at_utc=now.isoformat(),new_orders=0)
     a.save(out/'latest.json',latest)
-    print(json.dumps({'status':'T9_FROZEN_SAME_SESSION_VERIFIED','source_commit':c,'ledger_sha256':env['ledger_sha256'],'real_money_orders':0}))
+    print(json.dumps({'status':'T9_FROZEN_SAME_SESSION_VERIFIED','source_commit':c,'ledger_sha256':env['ledger_sha256'],'check':check,'real_money_orders':0}))
 
 def main():
     p=argparse.ArgumentParser()
