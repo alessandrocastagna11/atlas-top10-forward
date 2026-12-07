@@ -25,3 +25,17 @@ class ExactProspective(unittest.TestCase):
             with self.assertRaises(ValueError):a.verify_plan(c,st,p,f,end,end)
             f['equity'][0]['close']=101.
             with self.assertRaises(ValueError):a.verify_plan(c,st,p,f,now,end)
+    def test_completed_session_survives_unavailable_next_proof(self):
+        import tempfile
+        from pathlib import Path
+        st={'last_session':'2026-12-07','last_nav':1260.,'core':{'cash':0.},'sat':{'cash':625.},'def_cash':0.,'orders':[]}
+        env={'origin':{'archived_order_count':2},'state':st,'state_sha256':a.digest(st),'nav':[{'date':'2026-12-07','nav':1260.}]}
+        with tempfile.TemporaryDirectory() as td:
+            d=Path(td)
+            with patch.object(a,'build_plan',side_effect=ValueError('NO_PROSPECTIVE_PLAN_WINDOW')):
+                result=a.finalize_verified_session(CFG,env,{},d,dt.datetime(2026,12,8,17,tzinfo=dt.timezone.utc))
+            self.assertEqual(result['status'],'EXACT_ACCOUNTING_PAPER_SHADOW_WAITING_NEXT_PLAN')
+            self.assertEqual(result['next_plan_blocker'],'NO_PROSPECTIVE_PLAN_WINDOW')
+            self.assertEqual(a.legacy.read(d/'ledger.json'),env)
+            self.assertFalse((d/'plans/2026-12-07.json').exists())
+            self.assertFalse(result['authoritative'])

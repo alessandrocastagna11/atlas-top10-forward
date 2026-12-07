@@ -1,0 +1,25 @@
+name: Atlas PAC exact transaction boundary qualification
+on:
+  push:
+    branches: [fix/atlas-pac-exact-transaction-boundary]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy==1.26.4 pandas==2.2.3 exchange-calendars==4.13.1
+      - run: python -m unittest discover -s atlas_etf_pac/tests -p 'test_*.py' -v
+      - name: Actual sealed origin and unchanged cash check
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: |
+          before=$(git hash-object atlas_etf_pac/exact_forward/ledger.json)
+          python atlas_etf_pac/exact_forward_adapter.py
+          test "$before" = "$(git hash-object atlas_etf_pac/exact_forward/ledger.json)"

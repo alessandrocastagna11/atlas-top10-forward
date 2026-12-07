@@ -109,6 +109,36 @@ def publication(path):
     stamp=subprocess.check_output(['git','-C',str(path.parent),'log','-1','--format=%cI','--',path.name],text=True).strip()
     if not stamp:raise ValueError('PLAN_NOT_PUBLISHED')
     return dt.datetime.fromisoformat(stamp)
+def finalize_verified_session(c,env,feeds,root,now):
+    """Persist a validated session independently of the next plan.
+    An unavailable future plan is a blocker for future fills, not grounds
+    to discard an already verified current-session valuation.
+    """
+    st=env['state'];path=root/'plans'/(st['last_session']+'.json')
+    reason=None;proof_status='NOT_AVAILABLE'
+    if path.exists():
+        p=legacy.read(path)
+        if p['state_sha256']!=digest(st) or p['config_sha256']!=digest(c) or p['prior_history_sha256']!=history_hash(feeds,st['last_session']):
+            raise ValueError('FROZEN_PLAN_REVISED')
+        proof_status='EXISTING_SEALED_PLAN'
+    else:
+        try:
+            p=build_plan(c,st,feeds,now)
+            legacy.save(path,p);proof_status='SEALED_AWAITING_GIT_PUBLICATION'
+        except (ValueError,KeyError,legacy.InsufficientData) as exc:
+            p=None;reason=str(exc)[:250]
+    legacy.save(root/'ledger.json',env)
+    report={'status':'EXACT_ACCOUNTING_PAPER_SHADOW_READY' if p else 'EXACT_ACCOUNTING_PAPER_SHADOW_WAITING_NEXT_PLAN',
+          'session':st['last_session'],'nav_eur':st['last_nav'],
+          'cash_eur':st['core']['cash']+st['sat']['cash']+st['def_cash'],
+          'archived_orders':env['origin']['archived_order_count'],'new_orders':len(st['orders']),
+          'state_sha256':env['state_sha256'],'policy':POLICY,'rf':p['rf'] if p else None,
+          'next_plan_status':proof_status,'next_plan_blocker':reason,
+          'verified_nav_points':len(env['nav']),
+          'historical_parity_on_matched_inputs':True,'live_full_parity_certified':False,
+          'real_broker_orders':0,'authoritative':False}
+    legacy.save(root/'latest.json',report)
+    return report
 def main():
     now=dt.datetime.now(UTC);c=legacy.read(legacy.CONFIG)
     root=legacy.ROOT/'exact_forward';root.mkdir(exist_ok=True)
@@ -130,20 +160,7 @@ def main():
             if not path.exists():raise ValueError('MISSING_PUBLISHED_PLAN_NO_BACKFILL')
             new,point=step(c,st,legacy.read(path),feeds,publication(path),now)
             env['state']=new;env['state_sha256']=digest(new);env['nav'].append(point);st=new
-        path=root/'plans'/(st['last_session']+'.json')
-        if not path.exists():
-            legacy.save(path,build_plan(c,st,feeds,now))
-        else:
-            p=legacy.read(path)
-            if p['state_sha256']!=digest(st) or p['prior_history_sha256']!=history_hash(feeds,st['last_session']):
-                raise ValueError('FROZEN_PLAN_REVISED')
-        legacy.save(state_path,env)
-        legacy.save(latest,{'status':'EXACT_ACCOUNTING_PAPER_SHADOW_READY','session':st['last_session'],
-              'nav_eur':st['last_nav'],'cash_eur':st['core']['cash']+st['sat']['cash']+st['def_cash'],
-              'archived_orders':env['origin']['archived_order_count'],'new_orders':len(st['orders']),
-              'state_sha256':env['state_sha256'],'policy':POLICY,'rf':legacy.read(path)['rf'],
-              'historical_parity_on_matched_inputs':True,'live_full_parity_certified':False,
-              'real_broker_orders':0,'authoritative':False})
+        finalize_verified_session(c,env,feeds,root,now)
         print(latest.read_text());return 0
     except Exception as e:
         legacy.save(latest,{'status':'BLOCKED','reason':str(e)[:250],'real_broker_orders':0,'authoritative':False})
