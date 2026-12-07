@@ -230,13 +230,25 @@ def raw_price_revision(a):
     return bool(f and (any(f[k]['different_cells'] for k in ('raw_close','volume')) or
                       any(f[k]['relative_over_1ppm'] for k in ('adj_close','adj_open'))))
 
+def history_quality_revision(symbol,check):
+    fields=check.get('fields',{})
+    if not fields or any(f['missingness_mismatch'] for f in fields.values()):
+        return True
+    if raw_price_revision(check):
+        return True
+    div=fields['dividend']
+    # Retry even known issuer patterns: if an independently acquired frame
+    # already agrees there is no need to choose a synthetic replacement.
+    return (exceeds_bound(div['max_relative_delta'] or 0,0.0003)
+            or exceeds_bound(div['max_abs_delta'] or 0,0.00015))
+
 def acquire_verified_history(symbol,session,reference,sessions,gate):
     expected=metadata(reference);last=str(reference.index[-1].date())
     first,info=history(symbol,session,expected,sessions,gate,last)
     if first is None:return first,info
     check=compare_history(reference,first)
     info.update(check)
-    if not raw_price_revision(check):return first,info
+    if not history_quality_revision(symbol,check):return first,info
     # A transport success is not a data-quality success. Request the other
     # endpoint independently; never fill any cell from the reference.
     host='query2' if info.get('provider_host')!='query2' else 'query1'
@@ -245,7 +257,7 @@ def acquire_verified_history(symbol,session,reference,sessions,gate):
     if alt is not None:
         other.update(compare_history(reference,alt))
         attempts.append({**other})
-        if not raw_price_revision(other) and other.get('fields') and not any(v['missingness_mismatch'] for v in other['fields'].values()):
+        if not history_quality_revision(symbol,other):
             other['source_reconciliation_attempts']=attempts
             other['source_reconciliation_policy']='INDEPENDENT_ALTERNATE_ENDPOINT_VERIFIED_NO_REFERENCE_SUBSTITUTION'
             return alt,other
