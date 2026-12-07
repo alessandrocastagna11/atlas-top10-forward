@@ -1,6 +1,6 @@
 """Six independent fresh PAPER accounts, one common release; no legacy writes."""
 from __future__ import annotations
-import shutil,tempfile,copy,datetime as dt,hashlib,importlib.util,json,math,os,subprocess,sys
+import inspect,shutil,tempfile,copy,datetime as dt,hashlib,importlib.util,json,math,os,subprocess,sys
 from pathlib import Path
 UTC=dt.timezone.utc
 BASE='2026-12-07'
@@ -81,8 +81,11 @@ def isolated(root,name,fn,*,target):
             # Preserve a fresh ranking for display, not a financial proof.
             ranking=folder/'ranking_latest.json'
             rank=read(ranking) if ranking.exists() else None
+            observed=folder/'observation'/'latest.json'
+            alpha_rank=read(observed) if observed.exists() else None
             shutil.rmtree(folder);shutil.copytree(backup,folder)
             if rank is not None:save(ranking,rank)
+            if alpha_rank and alpha_rank.get('signal'):save(folder/'ranking_latest.json',{'status':'OBSERVED_NOT_EXECUTION_PROOF','session':alpha_rank['signal']['session'],'ranking':alpha_rank['signal']['ranking']})
             result={'status':'DEFERRED_ENGINE_ONLY','reason':str(e)[:300],
                     'requested_session':target,'real_money_orders':0,
                     'last_verified_ledger_unchanged':True}
@@ -102,7 +105,43 @@ def ranking_snapshot(folder,model,meta,day,q):
              'execution_eligible':issue is None})
     save(folder/'ranking_latest.json',{'session':str(day.date()),'status':'REFERENCE_RANKING_AVAILABLE',
         'ranking':rows,'quarantine_source':q.get('reference_sha256'),
-        'reference_only':True,'real_money_orders':0})
+        'reference_only':not bool(os.environ.get('ATLAS_NATIVE_FORWARD')),'real_money_orders':0})
+def guarded_simulator(simulator,journal,meta,deferred):
+    """Inject an execution-only veto into the pinned simulator, not its ranking.
+    Preserve the original valuation, tax, sizing, and target construction.
+    Keep the veto journal immutable for replay of accepted sessions.
+    """
+    fn=simulator.simulate_tax_aware
+    source=inspect.getsource(fn)
+    a='        nonlocal cash, total_fees, total_slippage, total_traded, capital_tax'
+    b='        nonlocal cash, total_fees, total_slippage, total_traded\n'
+    need(source.count(a)==1 and source.count(b)==1,'PINNED_EXECUTION_GUARD_ANCHOR_CHANGED')
+    source=source.replace(a,a+"\n        if _atlas_quarantine_veto(date,ticker,'SELL',reason):return")
+    source=source.replace(b,b+"        if _atlas_quarantine_veto(date,ticker,'BUY',reason):return\n")
+    mapping=meta.get('ticker_to_market_symbol',{})
+    def veto(date,ticker,action,reason):
+        day=str(date.date());sym=str(mapping.get(ticker,ticker)).removeprefix('G::').upper()
+        blocked=sym in journal.get(day,{}).get('symbols',[])
+        if blocked:
+            deferred.append({'session':day,'ticker':ticker,'symbol':sym,'action':action,'reason':reason})
+        return blocked
+    namespace=dict(fn.__globals__,_atlas_quarantine_veto=veto)
+    exec(compile(source,'<pinned-paper-execution-quality-veto>','exec'),namespace)
+    # Globals remain tied to the same module objects; no model parameters changed.
+    return fn,namespace[fn.__name__]
+def run_guarded(folder,target,q,meta,simulator,call):
+    p=folder/'execution_quarantine.json'
+    journal=read(p) if p.exists() else {}
+    if target not in journal:
+        journal[target]={'symbols':sorted(q['instruments']),'source_sha256':q.get('reference_sha256'),
+                         'current_for_reference':q.get('current_for_reference',False)}
+    deferred=[]
+    original,guarded=guarded_simulator(simulator,journal,meta,deferred)
+    simulator.simulate_tax_aware=guarded
+    try:result=call()
+    finally:simulator.simulate_tax_aware=original
+    save(p,journal);save(folder/'deferred_orders.json',deferred)
+    return result
 def main(root,workspace,now):
     root=root.resolve();workspace=workspace.resolve();d=root/'equity_cohort';init(root)
     sys.path[:0]=[str(root),str(workspace/'candidate/strict_shadow/v4_exact_source'),str(workspace/'candidate/strict_shadow/live_v4')]
@@ -121,14 +160,14 @@ def main(root,workspace,now):
             if e['ledger']['session']==BASE:need(e['ledger_sha256']==release['ledger_receipts'][n],'INITIAL_RECEIPT_CHANGED_'+n)
         a=read(root/'alpha_v2_dec08/ledger.json')['state']
         if a['session']==BASE:need(digest(a)==release['ledger_receipts']['alpha_v2'],'INITIAL_ALPHA_RECEIPT_CHANGED')
-    source=workspace/'reference/strict_shadow/v4_exact_source/forward'
+    source=Path(os.environ['ATLAS_NATIVE_FORWARD']) if os.environ.get('ATLAS_NATIVE_FORWARD') else workspace/'reference/strict_shadow/v4_exact_source/forward'
     status=read(source/'latest_status.json');desc=status.get('shared_input') or {}
     need(status.get('shared_input_status')=='PUBLISHED_LOSSLESS' and desc.get('decision_session')==target,'WAITING_CURRENT_SHARED_INPUT')
     q=read(workspace/'hub/datahub_shadow/pairs/quarantine.json')
     # A late independent audit cannot invalidate the already verified primary
     # feed. Retain the last known quarantines until the new audit arrives.
     # Never label stale quarantine as full independent parity.
-    q_current=q['session']==target and q['reference_sha256']==desc['sha256']
+    q_current=q['session']==target and q['reference_sha256']==(status.get('native_reference_sha256') or desc['sha256'])
     q=dict(q,current_for_reference=q_current)
     code_sha=git(root,'rev-parse','HEAD:equity_cohort/runner.py')
     need(git(workspace/'candidate','rev-parse','HEAD')=='07796266887140709d5f76362255fcdfa5252f3d','PINNED_T9_CHANGED')
@@ -149,7 +188,7 @@ def main(root,workspace,now):
         weekly=lm.v1._weekly_execution_map(model.features.close_eur.index,pd.Timestamp('2026-11-10'))
         count=sum(e<=pd.Timestamp(BASE) for e in weekly)
         # Keep the original W-FRI phase and first seed day cash only.
-        r=calculate(model,BASE,CAPITAL,minimum=600 if n=='confidence70' else 500,seed=True,prior_count=count)
+        r=run_guarded(d/n,target,q,meta,lm.live_sim,lambda:calculate(model,BASE,CAPITAL,minimum=600 if n=='confidence70' else 500,seed=True,prior_count=count))
         rows=rl.serialize(r);proofs={}
         for exe,dec in weekly.items():
             es,ds=str(exe.date()),str(dec.date())
@@ -161,7 +200,12 @@ def main(root,workspace,now):
             need(row['ticker'] in proofs[str(row['decision_date'])[:10]]['per_symbol'],'UNATTESTED_ORDER')
             if n=='confidence70' and row['action']=='BUY':need(row['shares']*row['execution_price_eur']+row['fee_eur']>=600.-1e-8,'BELOW_T9_FLOOR')
         # Previously committed orders cannot be suspended retroactively.
-        qgate(q,[o['ticker'] for o in rows[len(old['orders']):]]+list(r.paper_positions)+['SPY'],meta)
+        # Guard prevents affected trades, not healthy positions. The primary
+        # uses the verified reference marks; disputed dividends are provisional.
+        for t in r.paper_positions:
+            sym=str(meta.get('ticker_to_market_symbol',{}).get(t,t)).removeprefix('G::').upper()
+            if sym in q['instruments'] and not q['instruments'][sym]['rank_allowed_if_price_features_verified']:
+                raise ValueError('HELD_PRICE_HISTORY_REQUIRES_RECONCILIATION_'+sym)
         for t in r.paper_positions:need(np.isfinite(model.raw.close_eur.at[pd.Timestamp(target),t]),'MISSING_HELD_CLOSE')
         new={'session':target,'orders':rows,'positions':r.paper_positions,'cash_eur':float(r.paper_cash_eur),'nav_net_eur':float(r.equity.iloc[-1]),'equity_history':{str(k.date()):float(x) for k,x in r.equity.items()},'tax_ledger':json.loads(r.tax_ledger.to_json(orient='records',date_format='iso',double_precision=15))}
         check_prefix(old,new)
@@ -193,9 +237,12 @@ def main(root,workspace,now):
         for exe,dec in lm.v1._weekly_execution_map(model.features.close_eur.index,top.START).items():
             if str(exe.date())>BASE:need(str(dec.date()) in signals,'TOP5_MISSING_WEEKLY_PROOF')
         sim={'first_decision_session':BASE,'created_at':'2026-12-07T00:00:00+00:00'}
-        result,rows,missed=top.replay(model,cfg,pd.Timestamp(target),{'simulation':sim,'orders':old['orders']},signals)
+        result,rows,missed=run_guarded(d/'top5_mom10',target,q,meta,lm.live_sim,lambda:top.replay(model,cfg,pd.Timestamp(target),{'simulation':sim,'orders':old['orders']},signals))
         need(not missed,'TOP5_MISSED_DECISION')
-        qgate(q,[o['ticker'] for o in rows[len(old['orders']):]]+list(result.paper_positions)+['SPY'],meta)
+        for t in result.paper_positions:
+            sym=str(meta.get('ticker_to_market_symbol',{}).get(t,t)).removeprefix('G::').upper()
+            if sym in q['instruments'] and not q['instruments'][sym]['rank_allowed_if_price_features_verified']:
+                raise ValueError('HELD_PRICE_HISTORY_REQUIRES_RECONCILIATION_'+sym)
         new={'session':target,'orders':rows,'positions':result.paper_positions,'cash_eur':float(result.paper_cash_eur),'nav_net_eur':float(result.equity.iloc[-1]),'equity_history':{str(k.date()):float(x) for k,x in result.equity.items()},'tax_ledger':json.loads(result.tax_ledger.to_json(orient='records',date_format='iso',double_precision=15))}
         check_prefix(old,new)
         nxt=core.next_session(target)
@@ -210,7 +257,8 @@ def main(root,workspace,now):
     def alpha_engine():
         # Guard the original Alpha decision set before its unchanged transition.
         # Alpha has different pinned numpy/Numba versions; use its own Python environment.
-        rc=subprocess.run([os.environ['ALPHA_PYTHON'],'-m','research.global_predictive_alpha_v2.fresh_cycle','--root',str(root)],cwd=root,env=dict(os.environ,ATLAS_EXECUTION_QUARANTINE=json.dumps(q['instruments']))).returncode
+        module='equity_cohort.shadow_alpha' if os.environ.get('ATLAS_NATIVE_FORWARD') else 'research.global_predictive_alpha_v2.fresh_cycle'
+        rc=subprocess.run([os.environ['ALPHA_PYTHON'],'-m',module,'--root',str(root)],cwd=root,env=dict(os.environ,ATLAS_EXECUTION_QUARANTINE=json.dumps(q['instruments']))).returncode
         need(rc==0,'ALPHA_FORWARD_NOT_READY')
         ast=read(root/'alpha_v2_dec08/ledger.json')['state']
         qgate(q,[o['symbol'] for o in ast['events'] if o.get('session')==target and o.get('action') in ('BUY','SELL')],{})
@@ -219,7 +267,7 @@ def main(root,workspace,now):
     # publication and creates one shared release. No proof is backdated.
     ar=read(root/'alpha_v2_dec08/latest.json')
     release_error=None
-    if target==BASE and ar['proof_status']=='PUBLISHED_VERIFIED':
+    if target==BASE and ar.get('proof_status')=='PUBLISHED_VERIFIED':
         try:release_gate(root,now,q,srcsha)
         except Exception as e:release_error=str(e)[:300]
     released=(d/'release.json').exists()

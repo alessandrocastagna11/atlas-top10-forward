@@ -38,3 +38,28 @@ class Cohort(unittest.TestCase):
         q={'instruments':{'BP.L':{'rank_allowed_if_price_features_verified':False}}}
         r.qgate(q,['AAPL'],{})
         with self.assertRaises(ValueError):r.qgate(q,['BP.L'],{})
+
+    def test_guard_masks_trade_not_valuation(self):
+        import types
+        from datetime import date
+        class D:
+            def date(self):return date(2026,12,8)
+        sim=types.SimpleNamespace(simulate_tax_aware=fixture_sim)
+        j={'2026-12-08':{'symbols':['BP.L']}};d=[]
+        original,guarded=r.guarded_simulator(sim,j,{},d)
+        self.assertEqual(guarded(D()),['SELL:AAPL','BUY:AAPL'])
+        self.assertEqual(len(d),2)
+        self.assertEqual(original(D()),['SELL:BP.L','BUY:BP.L','SELL:AAPL','BUY:AAPL'])
+
+def fixture_sim(date):
+    cash=total_fees=total_slippage=total_traded=capital_tax=0
+    events=[]
+    def sell(date,ticker,reason):
+        nonlocal cash, total_fees, total_slippage, total_traded, capital_tax
+        events.append('SELL:'+ticker)
+    def buy(date,ticker,reason):
+        nonlocal cash, total_fees, total_slippage, total_traded
+        events.append('BUY:'+ticker)
+    for t in ('BP.L','AAPL'):
+        sell(date,t,'test');buy(date,t,'test')
+    return events
