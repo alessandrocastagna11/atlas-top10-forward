@@ -1,7 +1,7 @@
 """Causal prospective PAPER adapter for the historical accounting kernel.
 No broker orders. Conditional close rules are simulated, not executable market
-orders. Historical daily French RF is unavailable in real time; a disclosed,
-sealed prior-observed rate proxy is used, never a future daily observation.
+orders. Cash interest is zero, independent of broker. The original macro
+risk-free indicator is kept unchanged for the strategy's stress signal.
 """
 from __future__ import annotations
 import copy,datetime as dt,hashlib,json,math,subprocess
@@ -31,14 +31,40 @@ def cutoff(c,target):
 def history_hash(feeds,day):
     return digest({k:[r for r in feeds[k] if r['date']<=day] for k in ('equity','bond')})
 def rf_proxy(macro,day):
-    if not macro or not macro.get('rf_annualized'):raise ValueError('NO_OBSERVED_CASH_RATE')
-    maxmonth=legacy.v23.previous_month_key(day)
-    observed=max((k for k in macro['rf_annualized'] if k<=maxmonth),default=None)
-    if observed is None:raise ValueError('NO_PRIOR_OBSERVED_CASH_RATE')
-    annual=float(macro['rf_annualized'][observed])/100.
-    if not math.isfinite(annual) or annual<=-1:raise ValueError('INVALID_CASH_RATE')
-    return {'month':observed,'annualized_rate':annual,'daily_rate':(1+annual)**(1/252)-1,
-            'policy':'SEALED_PRIOR_OBSERVED_FRENCH_MONTHLY_PROXY_NOT_HISTORICAL_DAILY_RF'}
+    # Cash remuneration is a broker-specific feature, deliberately excluded.
+    # Macro RF remains in CausalStress: it is NOT the account's cash interest.
+    return {'month':None,'annualized_rate':0.,'daily_rate':0.,
+            'policy':'ZERO_CASH_INTEREST_BROKER_INDEPENDENT'}
+
+def migrate_sealed_plan(c,root,now):
+    """Supersede only the unexecuted plan's cash-interest assumption.
+    Preserve the original plan, macro snapshot, targets, and all ledger bytes.
+    A new Git publication before cutoff is mandatory for execution.
+    """
+    env=legacy.read(root/'ledger.json');st=env['state'];day=st['last_session']
+    if env['state_sha256']!=digest(st):raise ValueError('LEDGER_HASH_MISMATCH')
+    path=root/'plans'/(day+'.json')
+    if not path.exists():return False
+    old=legacy.read(path)
+    if old['rf']==rf_proxy(old['macro'],day):return False
+    target=next_session(c,day);limit=cutoff(c,target)
+    if now>=limit or old['execution_session']!=target or old['decision_session']!=day:
+        raise ValueError('ZERO_INTEREST_CHANGE_AFTER_CUTOFF')
+    if old['state_sha256']!=digest(st) or old['config_sha256']!=digest(c) or old['macro_sha256']!=digest(old['macro']):
+        raise ValueError('ORIGINAL_PLAN_INTEGRITY_FAILURE')
+    if old['policy']!=POLICY or old['cutoff_utc']!=limit.isoformat() or old['real_broker_orders']!=0:
+        raise ValueError('ORIGINAL_PLAN_POLICY_MISMATCH')
+    published=publication(path)
+    if not dt.datetime.fromisoformat(old['created_at_utc'])<=published<=now<limit:
+        raise ValueError('ORIGINAL_PLAN_NOT_PUBLISHED_BEFORE_CUTOFF')
+    archive=root/'plans'/'superseded'/(day+'_'+digest(old)+'.json')
+    if archive.exists() and legacy.read(archive)!=old:raise ValueError('SUPERSESSION_ARCHIVE_CHANGED')
+    legacy.save(archive,old)
+    p=copy.deepcopy(old);p['rf']=rf_proxy(old['macro'],day);p['created_at_utc']=now.isoformat()
+    p['supersedes_sha256']=digest(old);p['supersession_reason']='USER_AUTHORIZED_ZERO_CASH_INTEREST'
+    legacy.save(path,p)
+    return True
+
 def build_plan(c,st,feeds,now):
     day=st['last_session'];target=next_session(c,day)
     if feeds['session']!=day or now>=cutoff(c,target):raise ValueError('NO_PROSPECTIVE_PLAN_WINDOW')
@@ -118,6 +144,7 @@ def finalize_verified_session(c,env,feeds,root,now):
     reason=None;proof_status='NOT_AVAILABLE'
     if path.exists():
         p=legacy.read(path)
+        if p['rf']!=rf_proxy(p['macro'],st['last_session']):raise ValueError('ZERO_INTEREST_PLAN_MIGRATION_REQUIRED')
         if p['state_sha256']!=digest(st) or p['config_sha256']!=digest(c) or p['prior_history_sha256']!=history_hash(feeds,st['last_session']):
             raise ValueError('FROZEN_PLAN_REVISED')
         proof_status='EXISTING_SEALED_PLAN'
@@ -135,7 +162,8 @@ def finalize_verified_session(c,env,feeds,root,now):
           'state_sha256':env['state_sha256'],'policy':POLICY,'rf':p['rf'] if p else None,
           'next_plan_status':proof_status,'next_plan_blocker':reason,
           'verified_nav_points':len(env['nav']),
-          'historical_parity_on_matched_inputs':True,'live_full_parity_certified':False,
+          'historical_parity_on_matched_inputs':True,'cash_interest_policy':'ZERO_CASH_INTEREST_BROKER_INDEPENDENT',
+          'historical_cash_rate_policy_differs':True,'live_full_parity_certified':False,
           'real_broker_orders':0,'authoritative':False}
     legacy.save(root/'latest.json',report)
     return report
@@ -165,4 +193,8 @@ def main():
     except Exception as e:
         legacy.save(latest,{'status':'BLOCKED','reason':str(e)[:250],'real_broker_orders':0,'authoritative':False})
         print(latest.read_text());return 2
-if __name__=='__main__':raise SystemExit(main())
+if __name__=='__main__':
+    import sys
+    if sys.argv[1:]==['--migrate-zero-interest-plan']:
+        print('ZERO_INTEREST_PLAN_SUPERSEDED',migrate_sealed_plan(legacy.read(legacy.CONFIG),legacy.ROOT/'exact_forward',dt.datetime.now(UTC)))
+    else:raise SystemExit(main())
