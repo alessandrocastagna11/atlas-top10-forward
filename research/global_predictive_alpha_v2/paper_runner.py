@@ -21,6 +21,7 @@ from .paper_execution import QUOTE_DELAY, STAMP, new_account, plan_orders, portf
 from .preflight import file_sha256, read_document, require, timestamp
 from .shared_ranking import local_sessions, read_price_frame
 from .cutover_gate import validate_request, prepare_seed, MODE
+from .migration_bridge import fingerprint
 
 ACTIVATION = "execution.json"
 
@@ -234,7 +235,15 @@ def run_paper(directory: Path, now: datetime) -> dict:
         migration_status={"status":"WAITING_VERIFIED_CURRENT_MARKS","release_authorized":False}
         if state["pending"]:
             migration_status={"status":"WAITING_PREEXISTING_PENDING_ORDERS","pending_ids":sorted(state["pending"]),"release_authorized":False}
-        if signal and report["status"]=="OBSERVING_SIGNALS" and signal.get("session")==session:
+        seed_path=directory/'migration_seed.json'
+        if seed_path.exists():
+            # Once sealed, the previous account is an immutable archival
+            # checkpoint. Continue publishing fresh signal observations only.
+            sealed,_=read_document(seed_path)
+            require(not state['pending'] and sealed['source_ledger_sha256']==fingerprint(state),
+                    'Sealed legacy Alpha state changed')
+            migration_status=sealed
+        elif signal and report["status"]=="OBSERVING_SIGNALS" and signal.get("session")==session:
             try:
                 references=pinned_references(signal,state["positions"],include_adjusted=True)
                 if fresh:

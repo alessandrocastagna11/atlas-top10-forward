@@ -30,3 +30,18 @@ class AdapterTests(unittest.TestCase):
         with self.assertRaises(ValueError):transition(state,p,sig,current,anchors,end,end)
         anchors[symbols[0]]=99.
         with self.assertRaisesRegex(ValueError,'ANCHOR_REVISED'):transition(state,p,sig,current,anchors,created,end)
+    def test_nse_deadline_is_not_an_alias_for_bse(self):
+        from research.global_predictive_alpha_v2.exact_forward import cutoff_for
+        c,limit=cutoff_for(['RELIANCE.NS','AAPL'],'2026-12-08')
+        self.assertEqual(c['RELIANCE.NS'],'2026-12-08T10:00:00+00:00')
+        self.assertEqual(limit.isoformat(),'2026-12-08T09:55:00+00:00')
+    def test_new_roster_member_cannot_trade_using_yesterdays_rank(self):
+        symbols=['A%02d'%j for j in range(12)]
+        state={'session':'2026-12-07','symbols':symbols,'kernel':serialize(dict(empty_state(12),last_index=0)),'origin':{},'legacy_stamp_liability_eur':0.,'nav_net_eur':10000.,'events':[],'equity':{'2026-12-07':10000.},'profile':PROFILE,'real_money_orders':0}
+        sig={'session':'2026-12-07','ranking':[{'symbol':s,'rank':j+1} for j,s in enumerate(symbols)],'producer_commit':'a','archive_sha256':'b'}
+        marks={s:{'session':'2026-12-07','adjusted_eur':100.,'eur':100.} for s in symbols}
+        created=dt.datetime(2026,12,7,23,tzinfo=dt.timezone.utc)
+        p=plan(state,sig,marks,created)
+        current={s:{'session':'2026-12-08','adjusted_eur':101.,'eur':101.} for s in symbols+['NEW']}
+        new=transition(state,p,sig,current,{s:100. for s in symbols},created,dt.datetime(2026,12,8,22,tzinfo=dt.timezone.utc))
+        self.assertEqual(new['kernel']['q'][new['symbols'].index('NEW')],0.)

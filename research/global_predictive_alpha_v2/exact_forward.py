@@ -25,6 +25,16 @@ def cutoff_for(symbols,target):
     closes={}
     for s in symbols:
         suffix=s.rsplit('.',1)[1] if '.' in s else ''
+        if suffix in ('A','B','C'):suffix=''
+        if suffix=='NS':
+            # Do not alias NSE to BSE. This is a conservative publication
+            # deadline, not proof of a session. The actual NSE bulletin is
+            # independently verified by the current signal preflight.
+            from zoneinfo import ZoneInfo
+            d=dt.date.fromisoformat(target)
+            if d.weekday()<5:
+                closes[s]=dt.datetime.combine(d,dt.time(15,30),ZoneInfo('Asia/Kolkata')).astimezone(UTC).isoformat()
+            continue
         require(suffix in CALENDARS,'UNSUPPORTED_ALPHA_CALENDAR_'+s)
         cal=xc.get_calendar(CALENDARS[suffix]);d=pd.Timestamp(target)
         if cal.is_session(d):
@@ -79,6 +89,7 @@ def transition(state,p,signal,current_marks,prior_marks,publication,now):
         if s in p['rank']:
             mask[i-1,j]=True
             if p['rank'][s] is not None:rank[i-1,j]=p['rank'][s]
+        if s not in p['rank'] and old['q'][j]<=0:continue
         x=current_marks.get(s,{})
         if x.get('session')==target and not x.get('carried_forward'):
             a=float(x['adjusted_eur']);r=float(x['eur'])
@@ -159,7 +170,8 @@ def run(directory,out,now):
             require(target==next_day(day),'MISSED_ALPHA_SESSION_NO_BACKFILL')
             path=out/'proofs'/(day+'.json');require(path.exists(),'MISSING_PUBLISHED_PROOF')
             p=read(path);sig=read(directory/'signals'/(target+'.json'))
-            marks=pinned_references(sig,{s:{} for s,q in zip(st['symbols'],st['kernel']['q']) if q>0},include_adjusted=True)
+            held={s:raw['positions'].get(s,{}) for s,q in zip(st['symbols'],st['kernel']['q']) if q>0}
+            marks=pinned_references(sig,held,include_adjusted=True)
             anchors=prior_anchors(sig,day,p['anchor'])
             st=transition(st,p,prev,marks,anchors,publication(path),now)
             day=target;prev=sig
@@ -167,7 +179,8 @@ def run(directory,out,now):
         # the next session is already past its first permitted close.
         path=out/'proofs'/(day+'.json')
         if not path.exists():
-            marks=pinned_references(prev,{},include_adjusted=True)
+            held={s:raw['positions'].get(s,{}) for s,q in zip(st['symbols'],st['kernel']['q']) if q>0}
+            marks=pinned_references(prev,held,include_adjusted=True)
             observer.save(path,plan(st,prev,marks,now))
         else:
             p=read(path);require(p['state_sha256']==fingerprint(st) and p['signal_sha256']==fingerprint(prev),'FROZEN_ALPHA_PROOF_CHANGED')

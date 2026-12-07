@@ -80,7 +80,7 @@ def advance_audited(P,raw,rank,order,mask,ex,years,s,e,state):
     np.testing.assert_allclose(a[0],nav,rtol=1e-12,atol=1e-8)
     np.testing.assert_allclose(a[1],exp,rtol=1e-12,atol=1e-12)
     assert a[2]==new['orders']-state['orders'] and a[4]==new['writeoffs']-state['writeoffs'] and a[5]==new['missing']-state['missing']
-    assert math.isclose(a[3],new['maxw'] if new['maxw']>=state['maxw'] and a[3]>=state['maxw'] else a[3],rel_tol=1e-12,abs_tol=1e-12)
+    assert math.isclose(max(a[3],state['maxw']),new['maxw'],rel_tol=1e-12,abs_tol=1e-12)
     assert math.isclose(a[6],new['cash'],rel_tol=1e-12,abs_tol=1e-8)
     for k,v in zip(('q','basis','bad','last','stale','entered','loss'),a[7:]):
         np.testing.assert_allclose(v,new[k],rtol=1e-12,atol=1e-8)
