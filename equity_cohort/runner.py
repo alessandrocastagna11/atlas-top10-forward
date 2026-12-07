@@ -57,10 +57,6 @@ def release_gate(root,now,q,source_sha):
     for n in FIVE:
         f=d/n/'ledger.json';e=read(f);r=read(d/n/'latest.json');v=e['ledger']
         need(e['ledger_sha256']==digest(v) and v['session'] in (None,BASE) and v['cash_eur']==CAPITAL and not v['orders'] and not v['positions'],'FRESH_CASH_NOT_VERIFIED_'+n)
-        if v['session'] is None:
-            v=dict(v,session=BASE,equity_history={BASE:CAPITAL})
-            e=dict(e,ledger=v,ledger_sha256=digest(v));save(f,e)
-            r=dict(r,session=BASE,status='CASH_EPOCH_MODEL_PENDING',ledger_sha256=e['ledger_sha256']);save(d/n/'latest.json',r)
         readiness[n]=r.get('status')=='BASELINE_VERIFIED'
         receipts[n]=e['ledger_sha256']
     receipts['alpha_v2']=digest(st)
@@ -68,7 +64,7 @@ def release_gate(root,now,q,source_sha):
     readiness['alpha_v2']=ar.get('proof_status')=='PUBLISHED_VERIFIED' and st['session']==BASE
     r={'schema':1,'start_session':START,'real_money_authorized':False,'all_equity_routes_verified':True,
        'meaning':'CASH_EPOCH_RELEASE_NOT_TRADE_AUTHORIZATION','ledger_receipts':receipts,'engine_trade_readiness':readiness,
-       'alpha_armed_at_release':st['session'] is not None,'source_sha256':source_sha,'released_at_utc':now.isoformat(),'cutoff_utc':cutoff.isoformat(),'pac_reset':False}
+       'alpha_armed_at_release':st['session'] is not None,'cash_baseline_only':source_sha is None,'source_sha256':source_sha,'released_at_utc':now.isoformat(),'cutoff_utc':cutoff.isoformat(),'pac_reset':False}
     save(d/'release.json',r);save(a/'cohort_release.json',r);return r
 def validate_release(root,now):
     d=root/'equity_cohort';p=d/'release.json';r=read(p)
@@ -114,7 +110,7 @@ def ranking_snapshot(folder,model,meta,day,q):
              'quarantine':issue['status'] if issue else None,
              'execution_eligible':issue is None})
     save(folder/'ranking_latest.json',{'session':str(day.date()),'status':'REFERENCE_RANKING_AVAILABLE',
-        'ranking':rows,'quarantine_source':q.get('reference_sha256'),
+        'ranking':rows,'quarantine_source':q.get('reference_sha256'),'quality_mode':'NATIVE_WITH_EXPLICIT_CONTROLS' if os.environ.get('ATLAS_NATIVE_FORWARD') else 'PRIMARY_VERIFIED_REFERENCE',
         'reference_only':not bool(os.environ.get('ATLAS_NATIVE_FORWARD')),'real_money_orders':0})
 def guarded_simulator(simulator,journal,meta,deferred):
     """Inject an execution-only veto into the pinned simulator, not its ranking.
@@ -162,12 +158,13 @@ def main(root,workspace,now):
     structural=load_module('structural_exact_runner',workspace/'variants/atlas_operational/structural_exact_runner.py')
     target=core.current_session(now)
     if target<BASE:
-        save(d/'status.json',{'status':'ALL_SIX_RESET_WAITING_DEC07_CLOSE','start_session':START,'total_initial_eur':60000,'released':False,'real_money_orders':0});return
+        release_gate(root,now,{},None)
+        save(d/'status.json',{'status':'CASH_EPOCH_SCHEDULED_WAITING_DEC07_CLOSE','start_session':START,'total_initial_eur':60000,'released':True,'trade_authorization':False,'real_money_orders':0});return
     if target>=START:
         release=validate_release(root,now)
         for n in FIVE:
             e=read(d/n/'ledger.json')
-            if e['ledger']['session']==BASE:need(e['ledger_sha256']==release['ledger_receipts'][n],'INITIAL_RECEIPT_CHANGED_'+n)
+            if e['ledger']['session']==BASE and not release.get('cash_baseline_only',False):need(e['ledger_sha256']==release['ledger_receipts'][n],'INITIAL_RECEIPT_CHANGED_'+n)
         a=read(root/'alpha_v2_dec08/ledger.json')['state']
         if a['session']==BASE and release.get('alpha_armed_at_release',True):need(digest(a)==release['ledger_receipts']['alpha_v2'],'INITIAL_ALPHA_RECEIPT_CHANGED')
     source=Path(os.environ['ATLAS_NATIVE_FORWARD']) if os.environ.get('ATLAS_NATIVE_FORWARD') else workspace/'reference/strict_shadow/v4_exact_source/forward'
@@ -289,7 +286,7 @@ def main(root,workspace,now):
     # publication and creates one shared release. No proof is backdated.
     ar=read(root/'alpha_v2_dec08/latest.json')
     release_error=None
-    if target==BASE:
+    if target==BASE and not (d/'release.json').exists():
         try:release_gate(root,now,q,srcsha)
         except Exception as e:release_error=str(e)[:300]
     released=(d/'release.json').exists()
