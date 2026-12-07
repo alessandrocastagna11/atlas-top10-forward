@@ -14,8 +14,10 @@ VERSION='SELECTIVE_QUARANTINE_V1'
 DIVIDEND_REASONS={'DIVIDEND_RECONCILIATION_REQUIRED','ISSUER_RECONCILIATION_BLOCKED'}
 def symbol(x):
     return str(x).removeprefix('G::').upper()
-def registry(violations,*,session,reference_sha256,received,required,previous=None,checked_at=None):
-    if received!=required:raise ValueError('INCOMPLETE_UNIVERSE_CANNOT_QUALIFY_QUARANTINE')
+def registry(violations,*,session,reference_sha256,received,required,previous=None,checked_at=None,missing_symbols=()):
+    missing=set(map(symbol,missing_symbols))
+    if received>required or required-received!=len(missing):raise ValueError('INCOMPLETE_UNIVERSE_CANNOT_QUALIFY_QUARANTINE')
+    violations=list(violations)+[{'symbol':s,'reason':'NATIVE_SOURCE_UNAVAILABLE'} for s in sorted(missing)]
     grouped={}
     for v in violations:grouped.setdefault(symbol(v['symbol']),[]).append(v)
     checked_at=checked_at or dt.datetime.now(dt.timezone.utc).isoformat()
@@ -35,7 +37,7 @@ def registry(violations,*,session,reference_sha256,received,required,previous=No
     return {'schema':1,'policy':VERSION,'session':session,'reference_sha256':reference_sha256,
             'checked_at_utc':checked_at,'coverage':received,'required':required,'instruments':rows,
             'released_symbols':sorted(set(old)-set(rows)),
-            'full_data_parity':not rows,'real_money_orders':0,
+            'full_data_parity':not rows and received==required,'missing_symbols':sorted(missing),'real_money_orders':0,
             'formal_30_session_window_started':False,
             'policy_sha256':digest(encode({'policy':VERSION,'session':session,'reference_sha256':reference_sha256,'instruments':rows}))}
 def dependency_gate(q,*,historical_holdings=(),held=(),pending=(),targets=(),global_inputs=()):

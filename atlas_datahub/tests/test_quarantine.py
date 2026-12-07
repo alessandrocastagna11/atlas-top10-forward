@@ -27,3 +27,12 @@ class QuarantineTests(unittest.TestCase):
     def test_mixed_issues_never_classified_dividend_only(self):
         q=self.make([{'symbol':'BP.L','reason':'DIVIDEND_RECONCILIATION_REQUIRED'},{'symbol':'BP.L','reason':'ADJUSTED_HISTORY_REVIEW_REQUIRED'}])
         self.assertEqual(q['instruments']['BP.L']['status'],'PRICE_OR_HISTORY_QUARANTINE')
+
+    def test_partial_coverage_requires_exact_missing_list_and_keeps_quarantine(self):
+        old=self.make([{'symbol':'BP.L','reason':'DIVIDEND_RECONCILIATION_REQUIRED'}])
+        q=registry([],session='2026-12-07',reference_sha256='b',received=384,required=385,previous=old,missing_symbols=['BP.L'])
+        self.assertIn('BP.L',q['instruments'])
+        self.assertFalse(q['full_data_parity'])
+        self.assertEqual(q['coverage'],384)
+        self.assertEqual(q['missing_symbols'],['BP.L'])
+        self.assertNotIn('BP.L',q['released_symbols'])

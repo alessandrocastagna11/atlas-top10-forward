@@ -326,18 +326,22 @@ def run(root,out):
     if qual['coverage']['received']!=qual['coverage']['required'] or any(qual['engines'][k]['status']!='SIGNAL_PARITY_VERIFIED' for k in ('confidence70','top5_mom10')):
         raise ValueError('BASELINE_QUALIFICATION_NOT_VERIFIED')
     vintages,ref,cash=shared_inputs.load(forward,desc,target,desc['roster_sha256'])
-    frames={};audit={};gate=RateGate()
+    frames={};audit={};missing=[];gate=RateGate()
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
         jobs={pool.submit(acquire_verified_history,s,session,f,sessions,gate):s for s,f in ref.items()}
         for future in concurrent.futures.as_completed(jobs):
-            s=jobs[future];f,a=future.result();audit[s]=a
-            if f is not None:frames[s]=f
-    if set(ref)!=set(frames):raise ValueError('INCOMPLETE_INDEPENDENT_HISTORY')
+            s=jobs[future]
+            try:
+                f,a=future.result()
+                if f is None:raise ValueError('NO_NATIVE_FRAME')
+                audit[s]=a;frames[s]=f
+            except Exception:missing.append(s)
     frames,evidence,violations=qualify_native_frames(ref,frames,audit,now.astimezone(ZoneInfo('Europe/Rome')).date().isoformat())
     qpath=out/'quarantine.json'
     quarantine=registry(violations,session=target,reference_sha256=desc['sha256'],received=len(frames),
-                       required=len(ref),previous=read(qpath) if qpath.exists() else None)
+                       required=len(ref),previous=read(qpath) if qpath.exists() else None,missing_symbols=missing)
     save(qpath,quarantine)
+    violations=[v for x in quarantine['instruments'].values() for v in x['evidence']]
     sha=digest(encode({'native_hashes':{s:a['source_sha256'] for s,a in audit.items()},'issuer_evidence':evidence,'quarantine_policy_sha256':quarantine['policy_sha256']}))
     summary={'schema':1,'mode':'ISOLATED_EQUITY_PAPER_PILOTS','session':target,'input_sha256':sha,
          'reference_sha256':desc['sha256'],'coverage':len(frames),'roster_control':'LEGACY_AS_RECORDED',
@@ -345,6 +349,12 @@ def run(root,out):
          'checked_at_utc':dt.datetime.now(UTC).isoformat(),'issuer_evidence':evidence,
          'violations':violations,'quarantine':quarantine,'full_data_parity':quarantine['full_data_parity'],
          'corporate_action_control':'ISSUER_CANONICAL_AMOUNTS_SHARED_NOT_INDEPENDENT','engines':{}}
+    if missing:
+        summary['status']='QUARANTINE_AUDIT_ACTIVE_PARTIAL_COVERAGE'
+        summary['engines']={k:{'status':'INDEPENDENT_REPLAY_NOT_QUALIFIED_PARTIAL_COVERAGE','real_money_orders':0} for k in ('confidence70','top5_mom10')}
+        save(out/'equity_latest.json',summary)
+        print('QUARANTINE_AUDIT_ACTIVE_PARTIAL_COVERAGE',len(frames),len(ref))
+        return
     route=read(forward/'active_execution.json')
     if route.get('active_financial_engine')!='T9_ORIGINAL_PROSPECTIVE' or route.get('real_money_authorized') is not False:
         raise ValueError('UNVERIFIED_CONFIDENCE70_ACTIVE_ROUTE')
