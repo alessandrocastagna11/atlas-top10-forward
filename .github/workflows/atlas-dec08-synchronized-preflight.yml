@@ -1,0 +1,73 @@
+name: Atlas synchronized six-equity PAPER cohort preflight
+on:
+  push:
+    branches: [research/atlas-dec08-synchronized-cycle]
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: work
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: research/atlas-live-backtest-equivalence
+          path: t9
+          sparse-checkout: equivalence_audit/confidence_forward
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-top5-mom10-live-paper
+          path: top5
+          sparse-checkout: challenger_top5
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-global-alpha-v2-live-paper
+          path: alpha
+          sparse-checkout: alpha_v2_live
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-v66-hybrid-live-paper
+          path: hybrid
+          sparse-checkout: hybrid_v66/ledger
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-structural-live-paper
+          path: structural
+          sparse-checkout: structural_live/ledger
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-etf-pac-exact-forward-paper
+          path: pac
+          sparse-checkout: atlas_etf_pac/exact_forward
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-datahub-shadow-live
+          path: hub
+          sparse-checkout: datahub_shadow/pairs/confidence70_t9
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-v4-confidence70-live-paper
+          path: reference
+          sparse-checkout: strict_shadow/v4_exact_source/forward
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s work/atlas_operational -p test_synchronized_cycle.py -v
+      - run: python work/atlas_operational/synchronized_cycle.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synchronized-cohort-preflight
+          path: cohort_gate.json
+          retention-days: 30
