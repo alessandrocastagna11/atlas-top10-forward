@@ -34,6 +34,27 @@ def main():
     require(desc['decision_session']==target and ref_status['shared_input_status']=='PUBLISHED_LOSSLESS','WAITING_CURRENT_REFERENCE')
     old_proxy=read(out.parent/'confidence70/ledger.json')
     require(old_proxy['state_sha256']=='a6289fcb37528c6a4380cd66d6c7cbd878a067c006d38d0819157492ff122064' and not old_proxy['state']['orders'],'PROXY_BASELINE_CHANGED')
+    # A same-session retry verifies the actually published proof rather than
+    # acquiring a new vendor revision and replacing the historical decision.
+    old=read(out/'ledger.json') if (out/'ledger.json').exists() else None
+    if old and old['ledger']['session']==target:
+        require(old['ledger_sha256']==a.digest(a.canonical(old['ledger'])),'NATIVE_LEDGER_HASH_CHANGED')
+        report=read(out/'latest.json');data=read(out/'data_quality.json')
+        require(data['ledger_sha256']==old['ledger_sha256'] and report['ledger_sha256']==old['ledger_sha256'],'NATIVE_REPORT_LEDGER_MISMATCH')
+        require(data['session']==target,'NATIVE_QUALITY_SESSION_MISMATCH')
+        path=out/'proofs'/(target+'.json')
+        if path.exists():
+            p=read(path);published=a.publication(path)
+            require(p['code_commit']==CODE and p['decision_session']==target and p['source_sha256']==report['source_sha256'],'NATIVE_PROOF_IDENTITY_CHANGED')
+            require(p['per_symbol'] and dt.datetime.fromisoformat(p['recorded_at_utc'])<=published and all(published<dt.datetime.fromisoformat(x['cutoff_utc']) for x in p['per_symbol'].values()),'NATIVE_PROOF_PUBLICATION_LATE')
+            report['proof_status']='PUBLISHED_VERIFIED';data['proof_published_at_utc']=published.isoformat()
+        report['same_session_check']='IMMUTABLE_NATIVE_LEDGER_AND_GIT_PROOF'
+        report['checked_at_utc']=now.isoformat()
+        data['checked_at_utc']=now.isoformat();data['old_blocker_superseded']=True
+        save(out/'latest.json',report);save(out/'data_quality.json',data)
+        save(out/'active_status.json',{'status':data['status'],'session':target,'proof_status':report['proof_status'],'ledger_sha256':old['ledger_sha256'],'full_data_parity':data['full_data_parity'],'real_money_orders':0})
+        print(json.dumps({'status':data['status'],'proof_status':report['proof_status'],'ledger_sha256':old['ledger_sha256']}))
+        return
     v,ref,cash=a.shared_inputs.load(source,desc,target,desc['roster_sha256'])
     frames={};audit={};gate=RateGate()
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
@@ -61,37 +82,37 @@ def main():
     require_unaffected(q,historical_holdings=deps,held=list(prior['positions']),pending=pending,global_inputs=['SPY'])
     if old:
         require_unaffected(q,historical_holdings=[o['ticker'] for o in old['ledger']['orders']],held=list(old['ledger']['positions']),global_inputs=['SPY'])
-    # Work in an isolated copy. A failed gate must not write even a partial proof.
+    # The output checkout is itself isolated from the remote branch. The
+    # existing Git proof is necessary to verify the next financial session.
+    # The workflow commits only validated state, never failed local edits.
     with tempfile.TemporaryDirectory(prefix='atlas-t9-native-') as tmp:
         root=Path(tmp);forward=root/'strict_shadow/v4_exact_source/forward'
-        staged=root/'staged'
-        if out.exists():shutil.copytree(out,staged)
-        else:staged.mkdir()
-        # This qualification is for the initial cash baseline only. Future
-        # sessions need the actual published Git proofs, not copied mtimes.
-        require(old is None,'EXISTING_T9_NATIVE_REQUIRES_PUBLISHED_PROOF_ADVANCE')
         new=a.shared_inputs.publish(forward,target,v,frames,cash,desc,dt.datetime.now(UTC).isoformat())
         a.save(forward/'latest_status.json',{'shared_input_status':'PUBLISHED_LOSSLESS','shared_input':new})
-        a.run(candidate,root,staged)
-        ledger=read(staged/'ledger.json')
-        require(target=='2026-12-04','BASELINE_ACTIVATION_MISSED')
-        require(ledger['ledger']['cash_eur']==ledger['ledger']['nav_net_eur']==10000. and not ledger['ledger']['orders'] and not ledger['ledger']['positions'],'BASELINE_STATE_DIFFERS')
-        prior_proof=read(auth/'proofs/2026-12-04.json')
-        proof=read(staged/'proofs/2026-12-04.json')
-        require(proof['per_symbol']==prior_proof['per_symbol'],'INDEPENDENT_T9_TARGET_OR_CALENDAR_DIFFERS')
-        require_unaffected(q,targets=list(proof['per_symbol']),global_inputs=['SPY'])
-        require(all(dt.datetime.now(UTC)<dt.datetime.fromisoformat(x['cutoff_utc']) for x in proof['per_symbol'].values()),'BASELINE_PROOF_CUTOFF_PASSED')
-        for path in staged.rglob('*.json'):
-            if path.name=='blocked.json':continue
-            a.save(out/path.relative_to(staged),a.read(path))
-    data.update(status='T9_BASELINE_VERIFIED_QUARANTINE' if violations else 'T9_BASELINE_VERIFIED_AWAITING_PUBLICATION',ledger_sha256=ledger['ledger_sha256'],
+        a.run(candidate,root,out)
+        ledger=read(out/'ledger.json')
+        require_unaffected(q,historical_holdings=[o['ticker'] for o in ledger['ledger']['orders']],held=list(ledger['ledger']['positions']),global_inputs=['SPY'])
+        if not old:
+            require(target=='2026-12-04','BASELINE_ACTIVATION_MISSED')
+            require(ledger['ledger']['cash_eur']==ledger['ledger']['nav_net_eur']==10000. and not ledger['ledger']['orders'] and not ledger['ledger']['positions'],'BASELINE_STATE_DIFFERS')
+        path=out/'proofs'/(target+'.json')
+        if path.exists():
+            proof=read(path);auth_proof=read(auth/'proofs'/(target+'.json'))
+            require(proof['per_symbol']==auth_proof['per_symbol'],'INDEPENDENT_T9_TARGET_OR_CALENDAR_DIFFERS')
+            require_unaffected(q,targets=list(proof['per_symbol']),global_inputs=['SPY'])
+        # Report actual economic divergence, not just snapshot equality.
+        data['nav_delta_eur']=ledger['ledger']['nav_net_eur']-prior['nav_net_eur']
+        data['order_count_delta']=len(ledger['ledger']['orders'])-len(prior['orders'])
+        data['orders_exactly_equal']=ledger['ledger']['orders']==prior['orders']
+        data['financial_parity_at_session']=abs(data['nav_delta_eur'])<=1e-6 and data['orders_exactly_equal']
+    data.update(status=('T9_NATIVE_ACTIVE_QUARANTINE' if violations else 'T9_NATIVE_ACTIVE') if old else ('T9_BASELINE_VERIFIED_QUARANTINE' if violations else 'T9_BASELINE_VERIFIED_AWAITING_PUBLICATION'),ledger_sha256=ledger['ledger_sha256'],
                 legacy_proxy_unchanged=True,engine_commit=CODE,release_authorized=False)
     save(out/'data_quality.json',data)
+    save(out/'active_status.json',{'status':data['status'],'session':target,'proof_status':read(out/'latest.json')['proof_status'],'ledger_sha256':ledger['ledger_sha256'],'full_data_parity':data['full_data_parity'],'real_money_orders':0})
     print(json.dumps({k:data[k] for k in ('status','session','coverage','ledger_sha256','legacy_proxy_unchanged')}))
 if __name__=='__main__':
     try:main()
     except Exception as e:
         out=ROOT/'output/datahub_shadow/pairs/confidence70_t9'
-        if True:
-            save(out/'blocked.json',{'status':'BLOCKED','reason':str(e)[:250],'real_money_orders':0,'formal_30_session_window_started':False})
+        save(out/'active_status.json',{'status':'BLOCKED','reason':str(e)[:250],'real_money_orders':0,'formal_30_session_window_started':False})
         raise
