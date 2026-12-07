@@ -10,6 +10,7 @@ on:
   schedule:
     - cron: '12 6 * * 1-5'
     - cron: '17 8 * * 1-5'
+    - cron: '40 9 * * 1-5'
     - cron: '31 10 * * 1-5'
     - cron: '21 13 * * 1-6'
     - cron: '11 17 * * 1-5'
@@ -59,6 +60,16 @@ jobs:
               assert math.isclose(seed['old_nav_net_eur'],seed['new_nav_net_eur'],rel_tol=1e-12,abs_tol=1e-8)
           print('ALPHA CUTOVER',mig.get('status'),'pending',len(state['pending']))
           PY
+      - name: Advance isolated exact Alpha candidate
+        id: exact
+        run: |
+          git diff --exit-code 12e06488fca5ac3491b3af73feb98d7093cfc822 -- research/global_predictive_alpha_v2/forward_kernel.py research/global_predictive_alpha_v2/audited_kernel.py research/global_predictive_alpha_v2/exact_forward.py research/global_predictive_alpha_v2/recovered
+          if python -m research.global_predictive_alpha_v2.exact_forward --legacy alpha_v2_live --out alpha_v2_exact_forward; then
+            echo "qualified=true" >> "$GITHUB_OUTPUT"
+          else
+            test -f alpha_v2_exact_forward/latest.json
+            echo "qualified=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Publish Alpha V2 signals and ledger
         run: |
           git config user.name "Atlas Alpha V2 PAPER"
@@ -68,7 +79,12 @@ jobs:
           if [ -e alpha_v2_live/plans ]; then git add -- alpha_v2_live/plans; fi
           if [ -e alpha_v2_live/state.json ]; then git add -- alpha_v2_live/state.json; fi
           if [ -e alpha_v2_live/migration_seed.json ]; then git add -- alpha_v2_live/migration_seed.json; fi
+          git add -- alpha_v2_exact_forward/latest.json
+          if [ "${{ steps.exact.outputs.qualified }}" = "true" ]; then
+            git add -- alpha_v2_exact_forward/ledger.json alpha_v2_exact_forward/proofs
+          fi
           if git diff --cached --quiet; then exit 0; fi
+          sleep 1
           git commit -m "Update Alpha V2 PAPER on $(date -u +%F)"
           timeout 90s git push origin HEAD:refs/heads/atlas-global-alpha-v2-live-paper
       - name: Report Alpha V2 readiness and execution
