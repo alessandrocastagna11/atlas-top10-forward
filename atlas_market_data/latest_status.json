@@ -443,7 +443,7 @@
     "vendor_rankings_fetched": 3463,
     "vendor_requested_pages": 35
   },
-  "capture_duration_seconds": 7.866753,
+  "capture_duration_seconds": 6.021318,
   "challenger_top5": {
     "cash_eur": 10000.810442440801,
     "holdings": [],
@@ -458,7 +458,7 @@
     "BBD.B.TO",
     "TECK.B.TO"
   ],
-  "finished_at_utc": "2026-12-07T03:52:35.043358+00:00",
+  "finished_at_utc": "2026-12-07T04:14:37.634419+00:00",
   "monitor_only": true,
   "normal_session_calendar_only": true,
   "not_decision_input": true,
@@ -469,17 +469,18 @@
     "nav_eur": 10000.0,
     "status": "INDICATIVE_MIXED_TIMESTAMP_NOT_LEDGER"
   },
-  "previous_finished_at_utc": "2026-12-07T03:52:08.079278+00:00",
+  "previous_finished_at_utc": "2026-12-07T03:52:35.043358+00:00",
   "prior_gap_over_30_minutes": false,
   "provider": "Yahoo Chart public unofficial; delay not guaranteed",
   "quote_counts": {
-    "INDICATIVE_INTRADAY": 171,
+    "INDICATIVE_INTRADAY": 170,
     "INDICATIVE_POST_CLOSE_PENDING_EOD": 4,
     "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 594,
-    "PENDING_PROVIDER_ERROR": 2
+    "PENDING_PROVIDER_ERROR": 2,
+    "STALE_DURING_REPORTED_SESSION": 1
   },
   "schedule_target_seconds": 900,
-  "seconds_since_previous_snapshot": 26.96408,
-  "started_at_utc": "2026-12-07T03:52:27.176605+00:00",
+  "seconds_since_previous_snapshot": 1322.591061,
+  "started_at_utc": "2026-12-07T04:14:31.613101+00:00",
   "symbols_requested": 771
 }
