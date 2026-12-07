@@ -114,13 +114,7 @@ jobs:
               # Never persist partial financial modifications on failure.
               git -C output reset --hard HEAD
               git -C output clean -fd -- equity_cohort alpha_v2_dec08
-              python - <<'PY'
-              import json,os,datetime
-              from pathlib import Path
-              d=Path('output/equity_cohort');p=Path(os.environ['RUNNER_TEMP'])/'cohort.log'
-              s={'status':'BLOCKED_OR_WAITING_CURRENT_DATA','reason':p.read_text().splitlines()[-1][:250],'start_session':'2026-12-08','released':(d/'release.json').exists(),'real_money_orders':0,'checked_at_utc':datetime.datetime.now(datetime.timezone.utc).isoformat()}
-              (d/'status.json').write_text(json.dumps(s,indent=2))
-              PY
+              python -c "import json,os,datetime; from pathlib import Path; d=Path('output/equity_cohort'); p=Path(os.environ['RUNNER_TEMP'])/'cohort.log'; s={'status':'BLOCKED_OR_WAITING_CURRENT_DATA','reason':p.read_text().splitlines()[-1][:250],'start_session':'2026-12-08','released':(d/'release.json').exists(),'real_money_orders':0,'checked_at_utc':datetime.datetime.now(datetime.timezone.utc).isoformat()}; (d/'status.json').write_text(json.dumps(s,indent=2))"
               git -C output add -- equity_cohort/status.json
               git -C output commit -m "Record common cycle blocker without financial changes"
               git -C output push origin HEAD:refs/heads/atlas-equity-dec08-paper
