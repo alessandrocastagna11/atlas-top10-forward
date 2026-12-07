@@ -3,7 +3,7 @@
 **Stato:** `T9_ROUTED_SHARED_INPUT_PRODUCER_READY` — **Validità della valutazione:** `LAST_VERIFIED_PORTFOLIO_NOT_NEW_VALUATION`
 
 **Motore segnali:** SIGNAL_READY; errore: nessuno
-**Capitalizzazione osservata:** 2026-12-07; copertura USA/RoW: 316/255; NON PIT storico
+**Capitalizzazione osservata:** 2026-12-07; copertura USA/RoW: 321/258; NON PIT storico
 **Titoli sostituiti per storico insufficiente:** ANT, SPCX
 
 **Ultima sessione decisionale:** 2026-12-04
@@ -13,8 +13,8 @@
 **Dati mercato / universo:** MARKET_CAP_USD_AS_RECORDED_WITHIN_ACWI_NOT_HISTORICAL_PIT; fotografia utilizzata al 2026-12-04
 **Universo dinamico:** 27 fotografie cronologiche, ultima disponibile 2026-12-04; nuove società eleggibili SOLO dalla data registrata
 **Primo segnale / apertura successiva:** 2026-12-04 / 2026-12-07
-**Candidati segnalati (NON ORDINI):** PANW, CRWD, AMD, DE, CB, KO, V, LMT, UNP, GILD; verifica: ATTESTED_CORRECTION_BEFORE_OPEN
-**Segnale originale pubblicato:** SÌ; esito: ATTESTED_CORRECTION_BEFORE_OPEN
+**Candidati segnalati (NON ORDINI):** PANW, CRWD, AMD, DE, CB, KO, V, LMT, UNP, GILD; verifica: SIGNAL_REVISION_AFTER_FIRST_OPEN_REQUIRES_FRESH_PROOF
+**Segnale originale pubblicato:** SÌ; esito: SIGNAL_REVISION_AFTER_FIRST_OPEN_REQUIRES_FRESH_PROOF
 **Contabilità paper:** attesa — prezzi degli ordini non verificati; nessun ordine reale.
 **Ultimo aggiornamento portafoglio:** 2026-12-06T03:31:04.837052+00:00; fonte ultimo prezzo 2026-12-04.
 **Recuperi dopo interruzioni:** 0 sedute; in attesa
@@ -59,16 +59,16 @@
 
 | Titolo | Primo mercato utile | Stato del segnale | Prossima apertura locale prevista (UTC)* |
 |---|---|---|---|
-| AMD | 2026-12-07 | PENDING_FIRST_LOCAL_OPEN | 2026-12-07T14:30:00+00:00 |
-| CB | 2026-12-07 | PENDING_FIRST_LOCAL_OPEN | 2026-12-07T14:30:00+00:00 |
-| CRWD | 2026-12-07 | PENDING_FIRST_LOCAL_OPEN | 2026-12-07T14:30:00+00:00 |
-| DE | 2026-12-07 | PENDING_FIRST_LOCAL_OPEN | 2026-12-07T14:30:00+00:00 |
-| GILD | 2026-12-07 | PENDING_FIRST_LOCAL_OPEN | 2026-12-07T14:30:00+00:00 |
-| KO | 2026-12-07 | PENDING_FIRST_LOCAL_OPEN | 2026-12-07T14:30:00+00:00 |
-| LMT | 2026-12-07 | PENDING_FIRST_LOCAL_OPEN | 2026-12-07T14:30:00+00:00 |
-| PANW | 2026-12-07 | PENDING_FIRST_LOCAL_OPEN | 2026-12-07T14:30:00+00:00 |
-| UNP | 2026-12-07 | PENDING_FIRST_LOCAL_OPEN | 2026-12-07T14:30:00+00:00 |
-| V | 2026-12-07 | PENDING_FIRST_LOCAL_OPEN | 2026-12-07T14:30:00+00:00 |
+| AMD | 2026-12-07 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-08T14:30:00+00:00 |
+| CB | 2026-12-07 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-08T14:30:00+00:00 |
+| CRWD | 2026-12-07 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-08T14:30:00+00:00 |
+| DE | 2026-12-07 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-08T14:30:00+00:00 |
+| GILD | 2026-12-07 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-08T14:30:00+00:00 |
+| KO | 2026-12-07 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-08T14:30:00+00:00 |
+| LMT | 2026-12-07 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-08T14:30:00+00:00 |
+| PANW | 2026-12-07 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-08T14:30:00+00:00 |
+| UNP | 2026-12-07 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-08T14:30:00+00:00 |
+| V | 2026-12-07 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-08T14:30:00+00:00 |
 
 *Orari indicativi: festività, sospensioni e quotazioni reali devono essere verificate dal provider. Il segnale non equivale a un acquisto; un mercato già aperto non autorizza esecuzioni retroattive.*
 
