@@ -2,7 +2,7 @@
   "schema": 1,
   "activated_at_utc": "2026-12-03T16:28:04+00:00",
   "initial_eur": 10000,
-  "cash_eur": 3000.0,
+  "cash_eur": 1000.0,
   "positions": {
     "EQNR.OL": {
       "quantity": 27.184837299279415,
@@ -66,29 +66,27 @@
       "mark_session": "2026-12-04",
       "currency": "CAD",
       "unit_scale": 1.0
+    },
+    "4502.T": {
+      "quantity": 23.537520587906787,
+      "cost_eur": 1000.0,
+      "rank_misses": 0,
+      "mark_eur": 42.40047265278893,
+      "mark_session": "2026-12-07",
+      "currency": "JPY",
+      "unit_scale": 1.0
+    },
+    "6098.T": {
+      "quantity": 10.394799762027734,
+      "cost_eur": 1000.0,
+      "rank_misses": 0,
+      "mark_eur": 96.0097376428265,
+      "mark_session": "2026-12-07",
+      "currency": "JPY",
+      "unit_scale": 1.0
     }
   },
   "pending": {
-    "2026-12-03:6098.T:BUY": {
-      "id": "2026-12-03:6098.T:BUY",
-      "symbol": "6098.T",
-      "side": "BUY",
-      "reason": "Ingresso nella Top 10",
-      "local_session": "2026-12-07",
-      "close_at_utc": "2026-12-07T06:30:00+00:00",
-      "reference": {
-        "session": "2026-12-03",
-        "currency": "JPY",
-        "currency_per_eur": 174.1490020752,
-        "unit_scale": 1.0,
-        "eur": 99.22537478875849
-      },
-      "budget_eur": 1000.0,
-      "plan_session": "2026-12-03",
-      "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
-      "eligible_session": "2026-12-07",
-      "eligible_close_at_utc": "2026-12-07T06:30:00+00:00"
-    },
     "2026-12-03:O39.SI:BUY": {
       "id": "2026-12-03:O39.SI:BUY",
       "symbol": "O39.SI",
@@ -108,26 +106,6 @@
       "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
       "eligible_session": "2026-12-07",
       "eligible_close_at_utc": "2026-12-07T09:00:00+00:00"
-    },
-    "2026-12-03:4502.T:BUY": {
-      "id": "2026-12-03:4502.T:BUY",
-      "symbol": "4502.T",
-      "side": "BUY",
-      "reason": "Ingresso nella Top 10",
-      "local_session": "2026-12-07",
-      "close_at_utc": "2026-12-07T06:30:00+00:00",
-      "reference": {
-        "session": "2026-12-03",
-        "currency": "JPY",
-        "currency_per_eur": 174.1490020752,
-        "unit_scale": 1.0,
-        "eur": 42.56699671927469
-      },
-      "budget_eur": 1000.0,
-      "plan_session": "2026-12-03",
-      "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
-      "eligible_session": "2026-12-07",
-      "eligible_close_at_utc": "2026-12-07T06:30:00+00:00"
     }
   },
   "orders": [
@@ -324,6 +302,62 @@
       "execution_price_eur": 103.91499777682482,
       "commission_eur": 1.0,
       "slippage_eur": 0.9980019980018667,
+      "tax_eur": 0.0,
+      "cash_change_eur": -1000.0
+    },
+    {
+      "id": "2026-12-03:4502.T:BUY",
+      "symbol": "4502.T",
+      "side": "BUY",
+      "reason": "Ingresso nella Top 10",
+      "decision_session": "2026-12-03",
+      "local_session": "2026-12-07",
+      "close_at_utc": "2026-12-07T06:30:00+00:00",
+      "processed_at_utc": "2026-12-07T08:51:20.402162+00:00",
+      "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
+      "quote": {
+        "local_session": "2026-12-07",
+        "currency": "JPY",
+        "unit_scale": 1.0,
+        "native_close": 7384.0,
+        "observed_at_utc": "2026-12-07T08:51:20.402009+00:00",
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/4502.T?interval=1d&period1=1796083200&period2=1796774400&events=div%2Csplits%2CcapitalGains",
+        "sha256": "d2e4349ab5ca7172fb951093733b1d25a96ef7472a7c4d5563ebd82eadc1fc76"
+      },
+      "currency_per_eur": 174.1490020752,
+      "quantity": 23.537520587906787,
+      "price_eur": 42.40047265278893,
+      "execution_price_eur": 42.442873125441714,
+      "commission_eur": 1.0,
+      "slippage_eur": 0.9980019980019504,
+      "tax_eur": 0.0,
+      "cash_change_eur": -1000.0
+    },
+    {
+      "id": "2026-12-03:6098.T:BUY",
+      "symbol": "6098.T",
+      "side": "BUY",
+      "reason": "Ingresso nella Top 10",
+      "decision_session": "2026-12-03",
+      "local_session": "2026-12-07",
+      "close_at_utc": "2026-12-07T06:30:00+00:00",
+      "processed_at_utc": "2026-12-07T08:51:20.405436+00:00",
+      "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
+      "quote": {
+        "local_session": "2026-12-07",
+        "currency": "JPY",
+        "unit_scale": 1.0,
+        "native_close": 16720.0,
+        "observed_at_utc": "2026-12-07T08:51:20.405255+00:00",
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/6098.T?interval=1d&period1=1796083200&period2=1796774400&events=div%2Csplits%2CcapitalGains",
+        "sha256": "3c20c2f9692dd6920a56bf3b30775ba8e8ecb9ab5564203a9412f6ce9abc486a"
+      },
+      "currency_per_eur": 174.1490020752,
+      "quantity": 10.394799762027734,
+      "price_eur": 96.0097376428265,
+      "execution_price_eur": 96.10574738046931,
+      "commission_eur": 1.0,
+      "slippage_eur": 0.9980019980018954,
       "tax_eur": 0.0,
       "cash_change_eur": -1000.0
     }

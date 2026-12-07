@@ -11487,13 +11487,35 @@
   },
   "real_money_authorized": false,
   "portfolio": {
-    "cash_eur": 3000.0,
-    "cash_reserved_eur": 3000.0,
-    "invested_eur": 6986.013986013986,
-    "nav_mark_to_market_eur": 9986.013986013986,
-    "nav_net_liquidation_eur": 9971.972527472528,
+    "cash_eur": 1000.0,
+    "cash_reserved_eur": 1000.0,
+    "invested_eur": 8982.017982017982,
+    "nav_mark_to_market_eur": 9982.017982017982,
+    "nav_net_liquidation_eur": 9963.98051948052,
     "stamp_eur": 0.05544455544455544,
     "holdings": [
+      {
+        "ticker": "4502.T",
+        "quantity": 23.537520587906787,
+        "cost_eur": 1000.0,
+        "rank_misses": 0,
+        "mark_eur": 42.40047265278893,
+        "mark_session": "2026-12-07",
+        "currency": "JPY",
+        "unit_scale": 1.0,
+        "value_eur": 998.0019980019981
+      },
+      {
+        "ticker": "6098.T",
+        "quantity": 10.394799762027734,
+        "cost_eur": 1000.0,
+        "rank_misses": 0,
+        "mark_eur": 96.0097376428265,
+        "mark_session": "2026-12-07",
+        "currency": "JPY",
+        "unit_scale": 1.0,
+        "value_eur": 998.001998001998
+      },
       {
         "ticker": "CNQ.TO",
         "quantity": 22.985177446645896,
@@ -11572,8 +11594,8 @@
         "value_eur": 998.0019980019981
       }
     ],
-    "positions_count": 7,
-    "orders_total": 7,
+    "positions_count": 9,
+    "orders_total": 9,
     "valuation_session": "2026-12-04"
   },
   "simulation": {
@@ -11590,26 +11612,6 @@
   "activated_at_utc": "2026-12-03T16:28:04+00:00",
   "paper_status": "MIGRATION_DRAIN_ONLY",
   "pending_orders": [
-    {
-      "id": "2026-12-03:6098.T:BUY",
-      "symbol": "6098.T",
-      "side": "BUY",
-      "reason": "Ingresso nella Top 10",
-      "local_session": "2026-12-07",
-      "close_at_utc": "2026-12-07T06:30:00+00:00",
-      "reference": {
-        "session": "2026-12-03",
-        "currency": "JPY",
-        "currency_per_eur": 174.1490020752,
-        "unit_scale": 1.0,
-        "eur": 99.22537478875849
-      },
-      "budget_eur": 1000.0,
-      "plan_session": "2026-12-03",
-      "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
-      "eligible_session": "2026-12-07",
-      "eligible_close_at_utc": "2026-12-07T06:30:00+00:00"
-    },
     {
       "id": "2026-12-03:O39.SI:BUY",
       "symbol": "O39.SI",
@@ -11629,26 +11631,6 @@
       "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
       "eligible_session": "2026-12-07",
       "eligible_close_at_utc": "2026-12-07T09:00:00+00:00"
-    },
-    {
-      "id": "2026-12-03:4502.T:BUY",
-      "symbol": "4502.T",
-      "side": "BUY",
-      "reason": "Ingresso nella Top 10",
-      "local_session": "2026-12-07",
-      "close_at_utc": "2026-12-07T06:30:00+00:00",
-      "reference": {
-        "session": "2026-12-03",
-        "currency": "JPY",
-        "currency_per_eur": 174.1490020752,
-        "unit_scale": 1.0,
-        "eur": 42.56699671927469
-      },
-      "budget_eur": 1000.0,
-      "plan_session": "2026-12-03",
-      "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
-      "eligible_session": "2026-12-07",
-      "eligible_close_at_utc": "2026-12-07T06:30:00+00:00"
     }
   ],
   "paper_orders": [
@@ -11847,6 +11829,62 @@
       "slippage_eur": 0.9980019980018667,
       "tax_eur": 0.0,
       "cash_change_eur": -1000.0
+    },
+    {
+      "id": "2026-12-03:4502.T:BUY",
+      "symbol": "4502.T",
+      "side": "BUY",
+      "reason": "Ingresso nella Top 10",
+      "decision_session": "2026-12-03",
+      "local_session": "2026-12-07",
+      "close_at_utc": "2026-12-07T06:30:00+00:00",
+      "processed_at_utc": "2026-12-07T08:51:20.402162+00:00",
+      "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
+      "quote": {
+        "local_session": "2026-12-07",
+        "currency": "JPY",
+        "unit_scale": 1.0,
+        "native_close": 7384.0,
+        "observed_at_utc": "2026-12-07T08:51:20.402009+00:00",
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/4502.T?interval=1d&period1=1796083200&period2=1796774400&events=div%2Csplits%2CcapitalGains",
+        "sha256": "d2e4349ab5ca7172fb951093733b1d25a96ef7472a7c4d5563ebd82eadc1fc76"
+      },
+      "currency_per_eur": 174.1490020752,
+      "quantity": 23.537520587906787,
+      "price_eur": 42.40047265278893,
+      "execution_price_eur": 42.442873125441714,
+      "commission_eur": 1.0,
+      "slippage_eur": 0.9980019980019504,
+      "tax_eur": 0.0,
+      "cash_change_eur": -1000.0
+    },
+    {
+      "id": "2026-12-03:6098.T:BUY",
+      "symbol": "6098.T",
+      "side": "BUY",
+      "reason": "Ingresso nella Top 10",
+      "decision_session": "2026-12-03",
+      "local_session": "2026-12-07",
+      "close_at_utc": "2026-12-07T06:30:00+00:00",
+      "processed_at_utc": "2026-12-07T08:51:20.405436+00:00",
+      "plan_sha256": "17c1c34a042731a1a93b78509918a30372eb6040e2ba1264c04130605c9dc100",
+      "quote": {
+        "local_session": "2026-12-07",
+        "currency": "JPY",
+        "unit_scale": 1.0,
+        "native_close": 16720.0,
+        "observed_at_utc": "2026-12-07T08:51:20.405255+00:00",
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/6098.T?interval=1d&period1=1796083200&period2=1796774400&events=div%2Csplits%2CcapitalGains",
+        "sha256": "3c20c2f9692dd6920a56bf3b30775ba8e8ecb9ab5564203a9412f6ce9abc486a"
+      },
+      "currency_per_eur": 174.1490020752,
+      "quantity": 10.394799762027734,
+      "price_eur": 96.0097376428265,
+      "execution_price_eur": 96.10574738046931,
+      "commission_eur": 1.0,
+      "slippage_eur": 0.9980019980018954,
+      "tax_eur": 0.0,
+      "cash_change_eur": -1000.0
     }
   ],
   "cancelled_orders": [],
@@ -11859,13 +11897,11 @@
   "migration_status": {
     "status": "WAITING_PREEXISTING_PENDING_ORDERS",
     "pending_ids": [
-      "2026-12-03:4502.T:BUY",
-      "2026-12-03:6098.T:BUY",
       "2026-12-03:O39.SI:BUY"
     ],
     "stamp_reconciliation": {
-      "cash_eur": 3000.0,
-      "reserved_buy_eur": 3000.0,
+      "cash_eur": 1000.0,
+      "reserved_buy_eur": 1000.0,
       "accrued_stamp_eur": 0.05544455544455544,
       "free_cash_eur": 0.0,
       "stamp_shortfall_eur": 0.05544455544455544
