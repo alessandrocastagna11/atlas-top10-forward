@@ -5,47 +5,94 @@
   "automatic_legacy_fallback": false,
   "routes": {
     "confidence70": {
-      "branch": "research/atlas-live-backtest-equivalence",
-      "ledger": "equivalence_audit/confidence_forward/ledger.json",
-      "report": "equivalence_audit/confidence_forward/latest.json",
+      "branch": "atlas-equity-dec08-paper",
+      "ledger": "equity_cohort/confidence70/ledger.json",
+      "report": "equity_cohort/confidence70/latest.json",
       "route": "T9_ORIGINAL_PROSPECTIVE",
-      "first_execution_verified": false
+      "first_execution_verified": false,
+      "archived_previous_route": {
+        "branch": "research/atlas-live-backtest-equivalence",
+        "ledger": "equivalence_audit/confidence_forward/ledger.json",
+        "report": "equivalence_audit/confidence_forward/latest.json",
+        "commit": "436d68098bd9632d36b8fff180b9eb7afc98d733",
+        "mode": "READ_ONLY_ARCHIVE"
+      },
+      "cohort": "2026-12-08"
     },
     "top5_mom10": {
-      "branch": "atlas-top5-mom10-live-paper",
-      "ledger": "challenger_top5/state.json",
-      "report": "challenger_top5/latest_status.json",
+      "branch": "atlas-equity-dec08-paper",
+      "ledger": "equity_cohort/top5_mom10/ledger.json",
+      "report": "equity_cohort/top5_mom10/latest.json",
       "route": "ORIGINAL_TOP5_MOM10",
-      "first_execution_verified": false
+      "first_execution_verified": false,
+      "archived_previous_route": {
+        "branch": "atlas-top5-mom10-live-paper",
+        "ledger": "challenger_top5/state.json",
+        "report": "challenger_top5/latest_status.json",
+        "commit": "d4f63c47b9ba5ce8b609e52f6f2ff6b5593210cf",
+        "mode": "READ_ONLY_ARCHIVE"
+      },
+      "cohort": "2026-12-08"
     },
     "alpha_v2": {
-      "branch": "atlas-alpha-v2-dec08-paper",
+      "branch": "atlas-equity-dec08-paper",
       "ledger": "alpha_v2_dec08/ledger.json",
       "report": "alpha_v2_dec08/latest.json",
       "route": "ORIGINAL_ALPHA_V2_RISK_FREE_SYNTHETIC",
       "cohort": "2026-12-08",
-      "first_execution_verified": false
+      "first_execution_verified": false,
+      "archived_previous_route": {
+        "branch": "atlas-alpha-v2-dec08-paper",
+        "ledger": "alpha_v2_dec08/ledger.json",
+        "report": "alpha_v2_dec08/latest.json",
+        "commit": "557ba5870c5f523f3dd3eec09d4a9f4e279f6946",
+        "mode": "READ_ONLY_ARCHIVE"
+      }
     },
     "hybrid_v66": {
-      "branch": "atlas-structural-exact-forward-paper",
-      "ledger": "structural_exact_forward/hybrid/ledger.json",
-      "report": "structural_exact_forward/hybrid/latest.json",
+      "branch": "atlas-equity-dec08-paper",
+      "ledger": "equity_cohort/hybrid/ledger.json",
+      "report": "equity_cohort/hybrid/latest.json",
       "route": "ORIGINAL_T9_WITH_PINNED_STRUCTURAL_TRANSFORM",
-      "first_execution_verified": false
+      "first_execution_verified": false,
+      "archived_previous_route": {
+        "branch": "atlas-structural-exact-forward-paper",
+        "ledger": "structural_exact_forward/hybrid/ledger.json",
+        "report": "structural_exact_forward/hybrid/latest.json",
+        "commit": "85bb03eef0625cf3b58d9f9cc28d02868efeba55",
+        "mode": "READ_ONLY_ARCHIVE"
+      },
+      "cohort": "2026-12-08"
     },
     "ensemble40": {
-      "branch": "atlas-structural-exact-forward-paper",
-      "ledger": "structural_exact_forward/ensemble40/ledger.json",
-      "report": "structural_exact_forward/ensemble40/latest.json",
+      "branch": "atlas-equity-dec08-paper",
+      "ledger": "equity_cohort/ensemble40/ledger.json",
+      "report": "equity_cohort/ensemble40/latest.json",
       "route": "ORIGINAL_T9_WITH_PINNED_STRUCTURAL_TRANSFORM",
-      "first_execution_verified": false
+      "first_execution_verified": false,
+      "archived_previous_route": {
+        "branch": "atlas-structural-exact-forward-paper",
+        "ledger": "structural_exact_forward/ensemble40/ledger.json",
+        "report": "structural_exact_forward/ensemble40/latest.json",
+        "commit": "85bb03eef0625cf3b58d9f9cc28d02868efeba55",
+        "mode": "READ_ONLY_ARCHIVE"
+      },
+      "cohort": "2026-12-08"
     },
     "robust": {
-      "branch": "atlas-structural-exact-forward-paper",
-      "ledger": "structural_exact_forward/robust/ledger.json",
-      "report": "structural_exact_forward/robust/latest.json",
+      "branch": "atlas-equity-dec08-paper",
+      "ledger": "equity_cohort/robust/ledger.json",
+      "report": "equity_cohort/robust/latest.json",
       "route": "ORIGINAL_T9_WITH_PINNED_STRUCTURAL_TRANSFORM",
-      "first_execution_verified": false
+      "first_execution_verified": false,
+      "archived_previous_route": {
+        "branch": "atlas-structural-exact-forward-paper",
+        "ledger": "structural_exact_forward/robust/ledger.json",
+        "report": "structural_exact_forward/robust/latest.json",
+        "commit": "85bb03eef0625cf3b58d9f9cc28d02868efeba55",
+        "mode": "READ_ONLY_ARCHIVE"
+      },
+      "cohort": "2026-12-08"
     },
     "etf_pac": {
       "branch": "atlas-etf-pac-exact-forward-paper",
@@ -60,12 +107,14 @@
     "confidence70": {
       "branch": "atlas-datahub-shadow-live",
       "report": "datahub_shadow/pairs/confidence70_t9/active_status.json",
-      "ledger": "datahub_shadow/pairs/confidence70_t9/ledger.json"
+      "ledger": "datahub_shadow/pairs/confidence70_t9/ledger.json",
+      "mode": "ARCHIVED_PREVIOUS_COHORT"
     },
     "top5_mom10": {
       "branch": "atlas-datahub-shadow-live",
       "report": "datahub_shadow/pairs/top5_mom10/latest.json",
-      "ledger": "datahub_shadow/pairs/top5_mom10/ledger.json"
+      "ledger": "datahub_shadow/pairs/top5_mom10/ledger.json",
+      "mode": "ARCHIVED_PREVIOUS_COHORT"
     },
     "quarantine": {
       "branch": "atlas-datahub-shadow-live",
@@ -74,5 +123,14 @@
   },
   "full_parity_certified": false,
   "common_cohort_released": false,
-  "notes": "Route catalog only; report statuses and first financial execution must be read from current verified ledgers. Do not equate routes with complete historical parity."
+  "notes": "All six equity routes point to new cash accounts; live activation requires the shared release. PAC preserved. The old independent shadow ledgers are archived, quarantine acquisition remains active. Read current release status from common_cohort.status, not this static catalog.",
+  "common_cohort": {
+    "branch": "atlas-equity-dec08-paper",
+    "manifest": "equity_cohort/manifest.json",
+    "status": "equity_cohort/status.json",
+    "release": "equity_cohort/release.json",
+    "start_session": "2026-12-08",
+    "release_required": true,
+    "initial_capital_eur": 60000
+  }
 }

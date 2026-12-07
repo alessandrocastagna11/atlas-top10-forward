@@ -1,11 +1,13 @@
-name: Atlas DataHub — isolated equity PAPER pilots
+name: Atlas DataHub — independent equity quarantine
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths: ['.github/workflows/atlas-datahub-equity-pairs.yml']
   schedule:
-    - cron: '35 23 * * 1-5'
+    - cron: '20 23 * * 1-5'
+    - cron: '50 23 * * 1-5'
+    - cron: '20 0 * * 2-6'
     - cron: '35 6 * * 2-6'
 permissions:
   contents: write
@@ -57,7 +59,17 @@ jobs:
         env:
           PYTHONPATH: hub
         run: python -m unittest atlas_datahub.tests.test_equity_pairs atlas_datahub.tests.test_issuer_dividends atlas_datahub.tests.test_equity_parity atlas_datahub.tests.test_alternate_history atlas_datahub.tests.test_dated_payout atlas_datahub.tests.test_quarantine -v
-      - name: Acquire independently and advance isolated PAPER ledgers
+      - name: Preserve previous shadow financial ledgers, refresh quarantine only
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('hub/atlas_datahub/equity_pairs.py');s=p.read_text()
+          anchor="    route=read(forward/'active_execution.json')"
+          assert s.count(anchor)==1
+          replacement="    summary['status']='QUARANTINE_AUDIT_ACTIVE'\n    summary['engines']={k:{'status':'ARCHIVED_PREVIOUS_COHORT','real_money_orders':0} for k in ('confidence70','top5_mom10')}\n    save(out/'equity_latest.json',summary)\n    print('QUARANTINE_AUDIT_ACTIVE',target)\n    return\n"
+          p.write_text(s.replace(anchor,replacement+anchor))
+          PY
+      - name: Acquire independently and publish quarantine only
         env:
           PYTHONPATH: hub
           OPENBLAS_NUM_THREADS: '1'
@@ -72,9 +84,6 @@ jobs:
           git config user.email "atlas-equity-shadow@users.noreply.github.com"
           git add -A datahub_shadow/pairs/equity_latest.json
           if [ -f datahub_shadow/pairs/quarantine.json ]; then git add -- datahub_shadow/pairs/quarantine.json; fi
-          for engine in confidence70 top5_mom10; do
-            if [ -d "datahub_shadow/pairs/$engine" ]; then git add -A "datahub_shadow/pairs/$engine"; fi
-          done
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Isolated equity PAPER audit $(date -u +%FT%TZ)"
           git pull --rebase origin atlas-datahub-shadow-live

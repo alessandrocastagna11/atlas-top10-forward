@@ -1,0 +1,151 @@
+name: Atlas six equity PAPER synchronized cycle
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/atlas-equity-synchronized-cycle.yml']
+  workflow_run:
+    workflows: ['Atlas DataHub — independent equity quarantine']
+    types: [completed]
+  schedule:
+    - cron: '20 23 * * 1-5'
+    - cron: '50 23 * * 1-5'
+    - cron: '20 0 * * 2-6'
+    - cron: '40 1 * * 2-6'
+    - cron: '20 3 * * 2-6'
+    - cron: '20 5 * * 2-6'
+    - cron: '10 7 * * 2-6'
+permissions:
+  contents: write
+concurrency:
+  group: atlas-equity-dec08-synchronized-cycle
+  cancel-in-progress: false
+jobs:
+  cycle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      PYTHONHASHSEED: '0'
+      NUMBA_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-equity-dec08-paper
+          path: output
+          persist-credentials: true
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          ref: 07796266887140709d5f76362255fcdfa5252f3d
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-v4-confidence70-live-paper
+          path: reference
+          persist-credentials: false
+          sparse-checkout: strict_shadow/v4_exact_source/forward
+      - uses: actions/checkout@v4
+        with:
+          ref: d0d1a61be1b3ce03af6feb1b9af07e3926f42efc
+          path: variants
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 5672b66040b4166e410ccd6bd2a3b23547de1cb6
+          path: hybrid
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 628ca15fe9aaf3b7c3ec80564ae73b36209aca12
+          path: structural
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ddb05f000edee0083e31d6e4c47b0024432ab575
+          path: top5
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-datahub-shadow-live
+          path: hub
+          persist-credentials: false
+          sparse-checkout: datahub_shadow/pairs
+      - uses: actions/setup-python@v5
+        id: alpha-python
+        with:
+          python-version: '3.13.5'
+      - run: |
+          python -m venv "$RUNNER_TEMP/alpha-env"
+          "$RUNNER_TEMP/alpha-env/bin/python" -m pip install -r output/research/global_predictive_alpha_v2/live-requirements.txt
+          echo "ALPHA_PYTHON=$RUNNER_TEMP/alpha-env/bin/python" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r candidate/strict_shadow/v4_exact_source/requirements-live.txt
+      - name: Verify pinned engines and initialize six independent accounts
+        run: |
+          git -C output diff --exit-code 3ca848aaf05b46391285c66724984f6b519e2b5b -- equity_cohort/runner.py equity_cohort/manifest.json research/global_predictive_alpha_v2 alpha_v2_live alpha_v2_dec08/reset_manifest.json
+          python -m unittest discover -s output/equity_cohort -v
+          python output/equity_cohort/runner.py output . init
+          git -C output config user.name "Atlas synchronized PAPER"
+          git -C output config user.email "atlas-synchronized-paper@users.noreply.github.com"
+          git -C output add -- equity_cohort
+          if ! git -C output diff --cached --quiet; then
+            git -C output commit -m "Initialize six independent Dec08 cash accounts, no activation"
+            git -C output push origin HEAD:refs/heads/atlas-equity-dec08-paper
+          fi
+      - name: Advance common prospective cycle, commit only all verified states
+        run: |
+          set -euo pipefail
+          for pass in 1 2; do
+            if python output/equity_cohort/runner.py output . > "$RUNNER_TEMP/cohort.log" 2>&1; then
+              cat "$RUNNER_TEMP/cohort.log"
+              git -C output add -- equity_cohort alpha_v2_dec08
+              if ! git -C output diff --cached --quiet; then
+                sleep 1
+                git -C output commit -m "Publish all six verified cohort states and prospective proofs"
+                git -C output push origin HEAD:refs/heads/atlas-equity-dec08-paper
+              fi
+            else
+              cat "$RUNNER_TEMP/cohort.log"
+              # Never persist partial financial modifications on failure.
+              git -C output reset --hard HEAD
+              git -C output clean -fd -- equity_cohort alpha_v2_dec08
+              python - <<'PY'
+              import json,os,datetime
+              from pathlib import Path
+              d=Path('output/equity_cohort');p=Path(os.environ['RUNNER_TEMP'])/'cohort.log'
+              s={'status':'BLOCKED_OR_WAITING_CURRENT_DATA','reason':p.read_text().splitlines()[-1][:250],'start_session':'2026-12-08','released':(d/'release.json').exists(),'real_money_orders':0,'checked_at_utc':datetime.datetime.now(datetime.timezone.utc).isoformat()}
+              (d/'status.json').write_text(json.dumps(s,indent=2))
+              PY
+              git -C output add -- equity_cohort/status.json
+              git -C output commit -m "Record common cycle blocker without financial changes"
+              git -C output push origin HEAD:refs/heads/atlas-equity-dec08-paper
+              exit 0
+            fi
+          done
+      - name: Verify common release publication if present
+        run: |
+          python - <<'PY'
+          import sys,datetime,json
+          from pathlib import Path
+          sys.path.insert(0,'output/equity_cohort')
+          import runner
+          root=Path('output').resolve();d=root/'equity_cohort'
+          if (d/'release.json').exists():
+              release=runner.validate_release(root,datetime.datetime.now(datetime.timezone.utc))
+              s=runner.read(d/'status.json')
+              s['release_publication_verified']=True
+              s['release_commit_time_utc']=runner.publication(d/'release.json').isoformat()
+              runner.save(d/'status.json',s)
+              print('COMMON_RELEASE_PUBLISHED_VERIFIED',release['start_session'])
+          else:print('WAITING_REAL_DEC07_INPUTS_NO_RELEASE')
+          PY
+          git -C output add -- equity_cohort/status.json
+          if ! git -C output diff --cached --quiet; then
+            git -C output commit -m "Verify common release publication before cutoff"
+            git -C output push origin HEAD:refs/heads/atlas-equity-dec08-paper
+          fi

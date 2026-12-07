@@ -1,82 +1,10 @@
-name: Atlas Alpha V2 fresh exact PAPER cycle
+name: Atlas Alpha V2 previous separate account — previous cohort read-only
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/atlas-alpha-v2-dispatcher.yml']
-  workflow_run:
-    workflows: ['Atlas V4 ORIGINAL Confidence70 — forward PAPER']
-    types: [completed]
-  schedule:
-    - cron: '12 6 * * 1-5'
-    - cron: '31 10 * * 1-5'
-    - cron: '21 13 * * 1-5'
-    - cron: '11 17 * * 1-5'
-    - cron: '27 19 * * 1-5'
-    - cron: '11 22 * * 1-5'
-    - cron: '37 23 * * 1-5'
 permissions:
-  contents: write
-concurrency:
-  group: atlas-alpha-v2-paper-observation
-  cancel-in-progress: false
+  contents: read
 jobs:
-  fresh:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 18
-    env:
-      NUMBA_NUM_THREADS: 2
+  archive:
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: atlas-alpha-v2-dec08-paper
-          fetch-depth: 0
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.13.5'
-      - run: pip install -r research/global_predictive_alpha_v2/live-requirements.txt
-      - name: Verify unchanged financial kernel and archive
-        run: |
-          git diff --exit-code 10f6ef9cda08c1156fc436ba2ff84df3e0d02946 -- research/global_predictive_alpha_v2 alpha_v2_live alpha_v2_dec08/reset_manifest.json
-          test "$(git hash-object alpha_v2_live/state.json)" = "112399f8e9db3dc5beacac9ef1ba7655b3df0fac"
-          python -m unittest discover -s research/global_predictive_alpha_v2/tests -v
-      - name: Initialize new account once, then observe and advance prospectively
-        id: fresh
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          from research.global_predictive_alpha_v2.fresh_cycle import blank
-          from research.global_predictive_alpha_v2.migration_bridge import fingerprint
-          d=Path('alpha_v2_dec08');p=d/'ledger.json'
-          if not p.exists():
-              st=blank(json.loads((d/'reset_manifest.json').read_text()))
-              p.write_text(json.dumps({'schema':1,'state':st,'state_sha256':fingerprint(st)},indent=2))
-          PY
-          # Save the initial zero-account independently of prospective signals.
-          git config user.name "Atlas Alpha Exact PAPER"
-          git config user.email "atlas-alpha-paper@users.noreply.github.com"
-          git add -- alpha_v2_dec08/ledger.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Initialize independent Dec08 Alpha cash account"
-            git push origin HEAD:refs/heads/atlas-alpha-v2-dec08-paper
-          fi
-          if python -m research.global_predictive_alpha_v2.fresh_cycle; then
-            echo "qualified=true" >> "$GITHUB_OUTPUT"
-          else
-            test -f alpha_v2_dec08/latest.json
-            echo "qualified=false" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Publish new account status and verified state only
-        run: |
-          git add -- alpha_v2_dec08/latest.json
-          if [ -d alpha_v2_dec08/observation ]; then git add -- alpha_v2_dec08/observation; fi
-          if [ "${{ steps.fresh.outputs.qualified }}" = "true" ]; then
-            git add -- alpha_v2_dec08/ledger.json
-            if [ -d alpha_v2_dec08/proofs ]; then git add -- alpha_v2_dec08/proofs; fi
-          fi
-          if git diff --cached --quiet; then exit 0; fi
-          sleep 1
-          git commit -m "Publish fresh Alpha exact PAPER status"
-          git push origin HEAD:refs/heads/atlas-alpha-v2-dec08-paper
+      - run: echo "Previous cohort archived. Use Atlas six equity PAPER synchronized cycle."

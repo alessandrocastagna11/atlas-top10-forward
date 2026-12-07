@@ -1,93 +1,10 @@
-name: Atlas Confidence70 — authoritative T9 PAPER execution
+name: Atlas Confidence70 T9 — previous cohort read-only
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows: ['Atlas V4 ORIGINAL Confidence70 — forward PAPER']
-    types: [completed]
-  push:
-    branches: [main]
-    paths: ['.github/workflows/atlas-confidence-exact-candidate.yml']
-  schedule:
-    - cron: '10 23 * * 1-5'
-    - cron: '45 6 * * 2-6'
 permissions:
-  contents: write
-concurrency:
-  group: atlas-confidence-exact-candidate
-  cancel-in-progress: false
+  contents: read
 jobs:
-  qualify:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+  archive:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: a78ef20a9d7f952e9206ccfc27ff1f7b6e76e483
-          path: repair
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          ref: 07796266887140709d5f76362255fcdfa5252f3d
-          path: candidate
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          ref: atlas-v4-confidence70-live-paper
-          path: reference
-          fetch-depth: 30
-          persist-credentials: false
-          sparse-checkout: strict_shadow/v4_exact_source/forward
-      - uses: actions/checkout@v4
-        with:
-          ref: research/atlas-live-backtest-equivalence
-          path: output
-          fetch-depth: 0
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: pip install -r candidate/strict_shadow/v4_exact_source/requirements-live.txt
-      - name: Make the offline smoke test actually offline (test fixture only)
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          p=Path('candidate/strict_shadow/v4_exact_source/live_tests/test_engine_smoke.py')
-          s=p.read_text()
-          old="dt.date(2026,11,11),frames)"
-          assert s.count(old)==1
-          p.write_text(s.replace(old,"dt.date(2026,11,11),frames,shared_cash_rate=pd.Series(.025,index=index))"))
-          PY
-          test "$(git -C candidate diff --name-only)" = "strict_shadow/v4_exact_source/live_tests/test_engine_smoke.py"
-      - name: Validate exact T9 and prospective proof guards
-        env:
-          PYTHONPATH: candidate/strict_shadow/v4_exact_source
-        run: python -m unittest discover -s candidate/strict_shadow/v4_exact_source/live_tests -v
-      - name: Verify the explicit active route
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          p=Path('reference/strict_shadow/v4_exact_source/forward/active_execution.json')
-          r=json.loads(p.read_text())
-          assert r['active_financial_engine']=='T9_ORIGINAL_PROSPECTIVE' and r['real_money_authorized'] is False
-          assert r['pinned_execution_code']=='07796266887140709d5f76362255fcdfa5252f3d'
-          PY
-      - name: Advance authoritative original T9 PAPER
-        env:
-          PYTHONPATH: candidate/strict_shadow/v4_exact_source
-          OPENBLAS_NUM_THREADS: '1'
-          OMP_NUM_THREADS: '1'
-        run: |
-          python repair/atlas_operational/t9_frozen_input.py --seed candidate --reference reference --out output/equivalence_audit/confidence_forward
-      - name: Persist candidate proofs and ledger (never legacy)
-        if: always()
-        working-directory: output
-        run: |
-          test -f equivalence_audit/confidence_forward/latest.json
-          git config user.name "Atlas Confidence Equivalence Bot"
-          git config user.email "atlas-confidence-equivalence@users.noreply.github.com"
-          git add -A equivalence_audit/confidence_forward
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Prospective exact T9 candidate evidence $(date -u +%FT%TZ)"
-          git pull --rebase origin research/atlas-live-backtest-equivalence
-          git push origin HEAD:research/atlas-live-backtest-equivalence
+      - run: echo "Previous cohort archived. Use Atlas six equity PAPER synchronized cycle."
