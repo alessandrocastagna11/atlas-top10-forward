@@ -1,0 +1,26 @@
+{
+  "status": "RESET_CASH_READY_WAITING_DEC07_SIGNAL",
+  "reason": null,
+  "session": null,
+  "cohort_start": "2026-12-08",
+  "nav_net_eur": 10000.0,
+  "cash_eur": 10000.0,
+  "orders": 0,
+  "positions": 0,
+  "legacy_stamp_liability_eur": 0.0,
+  "state_sha256": "37176efd16313e1d58b2170b1e0d4a14bd4879ebe216ac0b45a352d4ce244598",
+  "proof_status": null,
+  "authoritative": true,
+  "real_money_orders": 0,
+  "first_financial_execution_verified": false,
+  "archived_old_account": {
+    "branch": "atlas-global-alpha-v2-live-paper",
+    "commit": "5eb3e6b411256074c48c3bf88de6fb360e2aafab",
+    "state_blob": "112399f8e9db3dc5beacac9ef1ba7655b3df0fac",
+    "path": "alpha_v2_live/state.json",
+    "orders": 10,
+    "pending": 0,
+    "stamp_eur": 0.05544455544455544,
+    "valuation": "MIXED_SESSION_FINAL_ARCHIVAL_CHECKPOINT_NOT_LIQUIDATED"
+  }
+}
