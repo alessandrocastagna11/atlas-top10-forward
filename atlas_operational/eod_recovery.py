@@ -14,6 +14,7 @@ PRODUCER = "atlas-v4-exact-forward.yml"
 BRANCH = "atlas-v4-confidence70-live-paper"
 FORWARD = "strict_shadow/v4_exact_source/forward"
 ACTIVE_RUN_STATES = {"queued", "in_progress", "requested", "waiting", "pending"}
+SAME_SESSION_RETRY_DELAY = dt.timedelta(minutes=45)
 
 
 def due_session(now):
@@ -43,30 +44,44 @@ def reconcile(now, status, read_runs, dispatch):
         return "VERIFIED", session
     if any(run["status"] in ACTIVE_RUN_STATES for run in read_runs()):
         return "ALREADY_RUNNING", session
+    if recently_checked(now, status, session):
+        return "WAITING_FOR_PROVIDER", session
     dispatch()
     return "RECOVERY_REQUESTED", session
+
+
+def recently_checked(now, status, session):
+    if status.get("requested_session") != session:
+        return False
+    recorded = status.get("checked_at_utc")
+    try:
+        checked = dt.datetime.fromisoformat(recorded.replace("Z", "+00:00"))
+        return dt.timedelta() <= now - checked < SAME_SESSION_RETRY_DELAY
+    except (AttributeError, TypeError, ValueError):
+        return False
 
 
 def main():
     repo = os.environ["GITHUB_REPOSITORY"]
     token = os.environ["GH_TOKEN"]
-    api = f"https://api.github.com/repos/{repo}/actions/workflows/{PRODUCER}"
+    repository_api = f"https://api.github.com/repos/{repo}"
+    api = f"{repository_api}/actions/workflows/{PRODUCER}"
 
-    def request(url, data=None, github_api=False):
-        headers = {"User-Agent": "Atlas-PAPER-EOD"}
-        if github_api:
-            headers.update(Authorization=f"Bearer {token}", Accept="application/vnd.github+json")
+    def request(path, data=None, accept="application/vnd.github+json"):
+        headers = {"User-Agent": "Atlas-PAPER-EOD", "Authorization": f"Bearer {token}",
+                   "Accept": accept, "Cache-Control": "no-cache"}
         if data:
             headers["Content-Type"] = "application/json"
-        with urlopen(Request(url, data=data, headers=headers), timeout=20) as response:
+        with urlopen(Request(path, data=data, headers=headers), timeout=20) as response:
             body = response.read()
         return json.loads(body) if body else {}
 
-    status = request(f"https://raw.githubusercontent.com/{repo}/{BRANCH}/{FORWARD}/latest_status.json")
+    status = request(f"{repository_api}/contents/{FORWARD}/latest_status.json?ref={BRANCH}",
+                     accept="application/vnd.github.raw+json")
     outcome, session = reconcile(
         dt.datetime.now(dt.timezone.utc), status,
-        lambda: request(api + "/runs?branch=main&per_page=12", github_api=True)["workflow_runs"],
-        lambda: request(api + "/dispatches", data=b'{"ref":"main"}', github_api=True),
+        lambda: request(api + "/runs?branch=main&per_page=12")["workflow_runs"],
+        lambda: request(api + "/dispatches", data=b'{"ref":"main"}'),
     )
     print(outcome, session, flush=True)
 
