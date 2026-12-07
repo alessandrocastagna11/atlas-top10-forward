@@ -1,0 +1,22 @@
+name: Atlas PAC full prospective session qualification
+on:
+  push:
+    branches: [fix/atlas-pac-full-session-qualification]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy==1.26.4 pandas==2.2.3 exchange-calendars==4.13.1
+      - run: python -m unittest discover -s atlas_etf_pac/tests -p 'test_*.py' -v
+      - name: Confirm operational seed and prior plans unchanged
+        run: |
+          test "$(git hash-object atlas_etf_pac/exact_forward/ledger.json)" = "151eecfa35d84c365fd45c650b9b6c72ed198ad6"

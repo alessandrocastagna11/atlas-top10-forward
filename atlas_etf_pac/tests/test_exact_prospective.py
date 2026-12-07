@@ -67,3 +67,56 @@ class ExactProspective(unittest.TestCase):
             for k in old:
                 if k not in ('rf','created_at_utc'):self.assertEqual(new[k],old[k])
             self.assertEqual((root/'ledger.json').read_bytes(),before)
+
+    def test_full_real_signal_and_accounting_path_zero_interest(self):
+        from test_engine import feed
+        from exact_accounting import seed,advance
+        import math
+        c=dict(CFG);f=feed('2026-12-04')
+        sig=a.legacy.signal(f,c);self.assertTrue(sig['core_in'] and sig['satellite_in'])
+        s,_=advance(seed(a.cfg_exact(c)),a.cfg_exact(c),{'date':'2026-12-04','equity':f['equity'][-1]['close'],'bond':f['bond'][-1]['close'],'rf':0.},
+            transitions=[],core_in=True,sat_in=True,defensive='CASH')
+        initial_orders=len(s['orders']);self.assertEqual(initial_orders,2)
+        now=dt.datetime(2026,12,4,20,tzinfo=dt.timezone.utc)
+        p=a.build_plan(c,s,f,now)
+        # Synthetic future price only; actual frozen model, calendars, and
+        # accounting routines are exercised end-to-end.
+        f2=feed('2026-12-07');end=dt.datetime(2026,12,7,20,tzinfo=dt.timezone.utc)
+        before=a.digest(s)
+        new,point=a.step(c,s,p,f2,now+dt.timedelta(seconds=2),end)
+        self.assertEqual(a.digest(s),before)
+        self.assertEqual(new['last_session'],'2026-12-07')
+        self.assertEqual(len(new['orders']),initial_orders)
+        self.assertEqual(new['contributions'],1000.)
+        self.assertEqual(p['rf']['daily_rate'],0.)
+        expected=(s['core']['units']+s['sat']['units'])*f2['equity'][-1]['close']
+        expected-=expected*c['annual_stamp_proxy']/252
+        self.assertAlmostEqual(point['nav_eur'],expected,places=7)
+
+    def test_real_state_sealed_plan_with_hypothetical_close(self):
+        import csv
+        from pathlib import Path
+        d=a.legacy.ROOT;root=d/'exact_forward';env=a.legacy.read(root/'ledger.json')
+        st=env['state'];p=a.legacy.read(root/'plans/2026-12-04.json')
+        self.assertEqual(st['last_session'],'2026-12-04')
+        self.assertEqual(p['rf']['daily_rate'],0.)
+        def rows(path):
+            with path.open() as f:
+                return [{'date':r['date'],'close':float(r['close'])} for r in csv.DictReader(f) if r['date']<='2026-12-04']
+        f={'session':'2026-12-04','equity':rows(d/'live_cache/yahoo_EUNL_DE.csv'),
+           'bond':rows(d/'live_cache/yahoo_CSBGE3_MI.csv'),'bond_usable':True,'macro':p['macro']}
+        self.assertEqual(a.history_hash(f,'2026-12-04'),p['prior_history_sha256'])
+        f2=copy.deepcopy(f);f2['session']='2026-12-07'
+        for k in ('equity','bond'):
+            f2[k].append({'date':'2026-12-07','close':f[k][-1]['close']})
+        now=dt.datetime(2026,12,7,20,tzinfo=dt.timezone.utc)
+        published=a.publication(root/'plans/2026-12-04.json')
+        before=a.digest(st)
+        new,point=a.step(CFG,st,p,f2,published,now)
+        self.assertEqual(a.digest(st),before)
+        self.assertEqual(new['last_session'],'2026-12-07')
+        self.assertEqual(new['sat']['cash'],625.)
+        self.assertEqual(new['contributions'],1250.)
+        self.assertEqual(new['orders'],st['orders'])
+        self.assertAlmostEqual(new['core']['units'],st['core']['units'])
+        self.assertLess(point['nav_eur'],st['last_nav']) # unchanged quote, only stamp
