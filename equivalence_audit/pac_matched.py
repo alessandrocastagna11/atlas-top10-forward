@@ -72,11 +72,14 @@ def run_window(days,E,B,macro,rf,cfg0,hcfg0,variant):
         peak=max(peak,p);h.dd.append(p/peak-1);h.dd5.append(hist.rolling_mean(h.dd,i,5));h.dd10.append(hist.rolling_mean(h.dd,i,10))
         s=hist.sma(h.price,i,150);h.sma150.append(s);h.bull.append(i>=154 and math.isfinite(s) and p>s and s>h.sma150[i-5]);h.r10.append(hist.mom(h.price,i,10))
     hr,hnav,_=h.run()
-    if variant=='zero_rf':return metric(hnav,hr['orders_total'],10000,hr['total_contributions_eur']-10000)
     stress=live.CausalStress(cfg,macro)
     traced=trace_original_signal(eq,cfg,stress)
     from pac_historical_accounting import audit as accounting_audit
     exact_accounting=accounting_audit(h,histrows,traced,signal.replay_strategy(eq,cfg,stress).events,hnav)
+    if variant=='zero_rf':
+        result=metric(hnav,hr['orders_total'],10000,hr['total_contributions_eur']-10000)
+        result['historical_accounting_candidate']=exact_accounting
+        return result
     calendar=CommonCalendar(days)
     state=live.seed(cfg)
     # Synchronize invested starting state, not the different real launch dates.
@@ -122,7 +125,7 @@ def main():
         with zipfile.ZipFile(P/'v23_original/pinned_reference.zip') as z:
             z.extract('data/F-F_Research_Data_Factors_daily.csv',d);hcfg=json.loads(z.read('config.json'))
         with patch.object(hist,'DATA',Path(d)/'data'):rf={r['date']:r['rf'] for r in hist.load_ff('2010-01-01','2025-12-31')}
-    result={'method':'EXACT_ARCHIVED_HISTORICAL_SIMULATOR_VS_LIVE_LEDGER_PROCESS_WITH_MATCHED_INPUTS','research_only':True,
+    result={'method':'ORIGINAL_AND_ZERO_CASH_INTEREST_MATCHED_INPUTS_MACRO_UNCHANGED','research_only':True,
         'assumptions':['Common ETF date intersection; artificial completed-session calendar for research only',
                        'Revised observed macro history, not historical publication vintage',
                        'Real daily FF RF on dates available, zero on missing US dates',
@@ -136,5 +139,7 @@ def main():
         r['historical_zero_rf']=run_window(days,E,B,macro,rf,cfg,hcfg,'zero_rf')
         result['windows'].append(r)
         (out/'pac_matched.json').write_text(json.dumps(result,indent=2,allow_nan=False))
-        print(json.dumps(r),flush=True)
+        a=r['historical_zero_rf']['historical_accounting_candidate']
+        assert a['order_mismatches']==0 and a['daily_field_mismatches']==0
+        print(json.dumps({'start':start,'original':r['historical'],'zero_rf':r['historical_zero_rf']},allow_nan=False),flush=True)
 if __name__=='__main__':main()

@@ -1,0 +1,25 @@
+name: Atlas PAC historical zero cash interest parity
+on:
+  push:
+    branches: [research/atlas-pac-zero-rf-parity]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy==1.26.4 pandas==2.2.3 exchange-calendars==4.13.1
+      - run: python equivalence_audit/pac_matched.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pac-zero-interest-parity
+          path: equivalence_audit/pac_matched.json
+          retention-days: 30
