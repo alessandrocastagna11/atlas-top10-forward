@@ -2,6 +2,8 @@
   "archived_orders": 2,
   "authoritative": false,
   "cash_eur": 625.0,
+  "cash_interest_policy": "ZERO_CASH_INTEREST_BROKER_INDEPENDENT",
+  "historical_cash_rate_policy_differs": true,
   "historical_parity_on_matched_inputs": true,
   "live_full_parity_certified": false,
   "nav_eur": 1259.80485,
@@ -11,10 +13,10 @@
   "policy": "PRECOMMITTED_CONDITIONAL_CLOSE_PAPER_V23_ACCOUNTING",
   "real_broker_orders": 0,
   "rf": {
-    "annualized_rate": 0.025518911987691073,
-    "daily_rate": 9.999999999998899e-05,
-    "month": "2026-09",
-    "policy": "SEALED_PRIOR_OBSERVED_FRENCH_MONTHLY_PROXY_NOT_HISTORICAL_DAILY_RF"
+    "annualized_rate": 0.0,
+    "daily_rate": 0.0,
+    "month": null,
+    "policy": "ZERO_CASH_INTEREST_BROKER_INDEPENDENT"
   },
   "session": "2026-12-04",
   "state_sha256": "1a668baae5ded3ab0fef9d76e13ef634a942808e87c17c300a3233cc54a46747",
