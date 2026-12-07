@@ -1,7 +1,7 @@
 """One-time pre-open recovery of the original T9 cash-only account.
 Never creates an order or changes the financial kernel/ledger.
 """
-import datetime as dt, json, os, shutil, subprocess
+import datetime as dt, json, os, shutil, subprocess, time
 from pathlib import Path
 import pandas as pd
 import exact_candidate_account as a
@@ -72,6 +72,9 @@ a.save(path,new)
 git('config','user.name','Atlas T9 Controlled Recovery')
 git('config','user.email','atlas-t9-recovery@users.noreply.github.com')
 git('add','--',str(path.relative_to(output)),str(archive.relative_to(output)))
+created=dt.datetime.fromisoformat(new['recorded_at_utc'])
+# Git committer timestamps have second precision; do not backdate the proof.
+time.sleep(max(0.,created.timestamp()+1.-time.time()))
 git('commit','-m','Archive superseded pre-open proof and attest corrected causal inputs before cutoff')
 a.verify_proof(new,a.publication(path),m,rows,'2026-12-04','2026-12-07',expected_code)
 # Invoke the unchanged authoritative runner on the new proof. Cash/ledger
