@@ -4,7 +4,7 @@
     "MONTHLY_UNDERWEIGHT_AT_CLOSE"
   ],
   "config_sha256": "ddb9b28456f25cba63a037480cdc941e8466c03bc5bacc55a60d216ada53476d",
-  "created_at_utc": "2026-12-06T23:50:00.725904+00:00",
+  "created_at_utc": "2026-12-07T10:00:35.617051+00:00",
   "cutoff_utc": "2026-12-07T16:00:00+00:00",
   "decision_session": "2026-12-04",
   "execution_session": "2026-12-07",
@@ -14387,10 +14387,12 @@
   "prior_history_sha256": "d9618edd42e42d2a94b139f739bb1116f56a44a4403b7a88d99beb88d8ee8ec1",
   "real_broker_orders": 0,
   "rf": {
-    "annualized_rate": 0.025518911987691073,
-    "daily_rate": 9.999999999998899e-05,
-    "month": "2026-09",
-    "policy": "SEALED_PRIOR_OBSERVED_FRENCH_MONTHLY_PROXY_NOT_HISTORICAL_DAILY_RF"
+    "annualized_rate": 0.0,
+    "daily_rate": 0.0,
+    "month": null,
+    "policy": "ZERO_CASH_INTEREST_BROKER_INDEPENDENT"
   },
-  "state_sha256": "1a668baae5ded3ab0fef9d76e13ef634a942808e87c17c300a3233cc54a46747"
+  "state_sha256": "1a668baae5ded3ab0fef9d76e13ef634a942808e87c17c300a3233cc54a46747",
+  "supersedes_sha256": "dfc518ddd6c6c6f398d92fbaab1121049f8ce8f7a17bcb7e1cb4219299b98c71",
+  "supersession_reason": "USER_AUTHORIZED_ZERO_CASH_INTEREST"
 }
