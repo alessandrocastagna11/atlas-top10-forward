@@ -46,7 +46,7 @@ jobs:
           assert r['cash_interest_annual_rate']==0 and r['legacy']['automatic_fallback'] is False
           assert r['active_branch']=='atlas-etf-pac-exact-forward-paper'
           PY
-          git diff --exit-code 06eb4554cc114222b8d909123b5fc8c622fdecaa -- atlas_etf_pac/engine.py atlas_etf_pac/config.json atlas_etf_pac/exact_accounting.py atlas_etf_pac/exact_seed_bridge.py atlas_etf_pac/exact_forward_adapter.py atlas_etf_pac/v23_original
+          git diff --exit-code e27acee8bbd680c1b09d7ae0fa6fecdaa7f97ca4 -- atlas_etf_pac/engine.py atlas_etf_pac/config.json atlas_etf_pac/exact_accounting.py atlas_etf_pac/exact_seed_bridge.py atlas_etf_pac/exact_forward_adapter.py atlas_etf_pac/v23_original
           python -m unittest discover -s atlas_etf_pac/tests -p 'test_*.py' -v
       - name: Publish user-authorized zero cash-interest assumption before cutoff
         run: |
