@@ -57,6 +57,7 @@ jobs:
         run: python strict_shadow/v4_exact_source/readiness.py
       - name: Original engine smoke tests and fail-closed controls
         run: python -m unittest discover -s strict_shadow/v4_exact_source/live_tests -p 'test_*.py' -v
+      # Dec08 qualified provider recovery: bounded chart requests, unchanged freshness gates.
       - name: Update adjusted global market and generate original-engine PAPER
         env:
           ATLAS_EXACT_DEBUG: '1'
