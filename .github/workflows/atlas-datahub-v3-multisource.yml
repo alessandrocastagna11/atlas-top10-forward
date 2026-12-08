@@ -1,0 +1,47 @@
+name: Atlas DataHub V3 multisource qualification
+on:
+  push:
+    branches: [research/atlas-datahub-v3-multisource]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: atlas-datahub-v3-qualification
+  cancel-in-progress: true
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: hub
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: b750ff41af3c042a6b3c28c0354819c10ecfa25d
+          path: conf_code
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-v4-confidence70-live-paper
+          path: reference
+          persist-credentials: false
+          sparse-checkout: strict_shadow/v4_exact_source/forward
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pandas==2.2.3 numpy==2.2.6 exchange-calendars==4.13.1 scipy==1.15.3 xlrd==2.0.2
+      - name: Complete DataHub regression suite
+        run: python -m unittest discover -s hub/atlas_datahub/tests -v
+        env:
+          PYTHONPATH: hub
+      - name: Bounded actual provider diagnostic, no financial writes
+        env:
+          PYTHONPATH: hub:conf_code/strict_shadow/v4_exact_source:conf_code/strict_shadow/live_v4
+          MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          INSIGHTS_API_KEY: ${{ secrets.INSIGHTS_API_KEY }}
+          INSIGHTSENTRY_API_KEY: ${{ secrets.INSIGHTSENTRY_API_KEY }}
+        run: python -m atlas_datahub.recovery_v3_probe reference/strict_shadow/v4_exact_source/forward
