@@ -1,0 +1,37 @@
+name: Atlas Dec08 PAC session gate qualification
+on:
+  push:
+    branches: [fix/atlas-dec08-pac-session-gate]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy==1.26.4 pandas==2.2.3 exchange-calendars==4.13.1
+      - run: python -m unittest discover -s atlas_etf_pac/tests -p 'test_*.py' -v
+      - name: Check actual sealed plan before close without ledger writes
+        run: |
+          python - <<'PY'
+          import datetime as dt, sys
+          from pathlib import Path
+          sys.path.insert(0,'atlas_etf_pac')
+          import exact_forward_adapter as a
+          root=Path('atlas_etf_pac/exact_forward')
+          env=a.legacy.read(root/'ledger.json')
+          before=(root/'ledger.json').read_bytes()
+          now=dt.datetime.now(dt.timezone.utc)
+          result=a.wait_for_next_completed_session(a.legacy.read(a.legacy.CONFIG),env,root,now)
+          if result is None: print('No longer pre-close; observed check not applicable')
+          else: print(result)
+          assert before==(root/'ledger.json').read_bytes()
+          PY

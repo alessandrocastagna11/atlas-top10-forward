@@ -167,6 +167,34 @@ def finalize_verified_session(c,env,feeds,root,now):
           'real_broker_orders':0,'authoritative':False}
     legacy.save(root/'latest.json',report)
     return report
+def wait_for_next_completed_session(c,env,root,now):
+    """Report an already booked session without re-reading stale vendor prices.
+    Never change ledger or plan; only the normal step may advance accounting.
+    """
+    st=env['state'];day=st['last_session'];target=next_session(c,day)
+    due=legacy.completed_cutoff(now,c['equity_ticker']).isoformat()
+    if due<day:raise ValueError('CLOCK_OR_CALENDAR_BEHIND_LEDGER')
+    if due!=day:return None
+    path=root/'plans'/(day+'.json')
+    if not path.exists():return None
+    p=legacy.read(path);limit=cutoff(c,target)
+    if p['policy']!=POLICY or p['decision_session']!=day or p['execution_session']!=target:
+        raise ValueError('SEALED_PLAN_SESSION_MISMATCH')
+    if p['state_sha256']!=digest(st) or p['config_sha256']!=digest(c) or p['macro_sha256']!=digest(p['macro']):
+        raise ValueError('PLAN_STATE_OR_CONFIG_CHANGED')
+    if p['rf']!=rf_proxy(p['macro'],day) or p['cutoff_utc']!=limit.isoformat() or p['real_broker_orders']!=0:
+        raise ValueError('SEALED_PLAN_POLICY_MISMATCH')
+    created=dt.datetime.fromisoformat(p['created_at_utc']);published=publication(path)
+    if not created<=published<limit or published>now:
+        raise ValueError('PLAN_NOT_PUBLISHED_BEFORE_CUTOFF')
+    return {'status':'WAITING_NEXT_COMPLETED_SESSION','session':day,'next_session':target,
+            'nav_eur':st['last_nav'],'cash_eur':st['core']['cash']+st['sat']['cash']+st['def_cash'],
+            'archived_orders':env['origin']['archived_order_count'],'new_orders':len(st['orders']),
+            'state_sha256':env['state_sha256'],'policy':POLICY,'rf':p['rf'],
+            'next_plan_status':'SEALED_PUBLISHED_AWAITING_CLOSE','verified_nav_points':len(env['nav']),
+            'data_status':'NOT_REACQUIRED_NO_NEW_COMPLETED_SESSION',
+            'live_full_parity_certified':False,'real_broker_orders':0,'authoritative':False}
+
 def main():
     now=dt.datetime.now(UTC);c=legacy.read(legacy.CONFIG)
     root=legacy.ROOT/'exact_forward';root.mkdir(exist_ok=True)
@@ -181,8 +209,16 @@ def main():
             if blob!=SEED_BLOB:raise ValueError('ACTUAL_BASELINE_CHANGED_REQUALIFY')
             seed=from_live(raw,cfg_exact(c),source_commit=SEED_COMMIT,source_blob=blob)
             env={'schema':1,'origin':seed,'state':seed['state'],'state_sha256':digest(seed['state']),'nav':[]}
-        st=env['state'];feeds=legacy.historical_feeds(c,now)
-        day=st['last_session']
+        st=env['state'];day=st['last_session']
+        if state_path.exists():
+            waiting=wait_for_next_completed_session(c,env,root,now)
+            if waiting is not None:
+                legacy.save(latest,waiting)
+                print(latest.read_text());return 0
+        feeds=legacy.historical_feeds(c,now)
+        due=legacy.completed_cutoff(now,c['equity_ticker']).isoformat()
+        if feeds['session']<day or feeds['session']<due:
+            raise ValueError('STALE_PROVIDER_SESSION expected='+due+' observed='+feeds['session']+' ledger='+day)
         path=root/'plans'/(day+'.json')
         if feeds['session']!=day:
             if not path.exists():raise ValueError('MISSING_PUBLISHED_PLAN_NO_BACKFILL')

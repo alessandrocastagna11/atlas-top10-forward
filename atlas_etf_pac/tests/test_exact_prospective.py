@@ -67,3 +67,35 @@ class ExactProspective(unittest.TestCase):
             for k in old:
                 if k not in ('rf','created_at_utc'):self.assertEqual(new[k],old[k])
             self.assertEqual((root/'ledger.json').read_bytes(),before)
+
+    def test_preclose_wait_preserves_sealed_plan_and_ledger(self):
+        import tempfile
+        from pathlib import Path
+        now=dt.datetime(2026,12,8,8,tzinfo=dt.timezone.utc)
+        created=dt.datetime(2026,12,7,20,tzinfo=dt.timezone.utc)
+        st={'last_session':'2026-12-07','last_nav':1250.,'core':{'cash':0.,'units':1},
+            'sat':{'cash':625.,'units':0},'def_cash':0.,'orders':[]}
+        env={'origin':{'archived_order_count':2},'state':st,'state_sha256':a.digest(st),'nav':[{}]}
+        macro={'rf_annualized':{}}
+        p={'policy':a.POLICY,'decision_session':'2026-12-07','execution_session':'2026-12-08',
+           'created_at_utc':created.isoformat(),'cutoff_utc':a.cutoff(CFG,'2026-12-08').isoformat(),
+           'state_sha256':a.digest(st),'config_sha256':a.digest(CFG),'macro':macro,
+           'macro_sha256':a.digest(macro),'rf':a.rf_proxy(macro,'2026-12-07'),'real_broker_orders':0}
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);path=root/'plans/2026-12-07.json'
+            a.legacy.save(path,p);a.legacy.save(root/'ledger.json',env)
+            before=(path.read_bytes(),(root/'ledger.json').read_bytes())
+            with patch.object(a,'publication',return_value=created+dt.timedelta(minutes=1)):
+                with patch.object(a.legacy,'completed_cutoff',return_value=dt.date(2026,12,7)):
+                    result=a.wait_for_next_completed_session(CFG,env,root,now)
+                    self.assertEqual(result['status'],'WAITING_NEXT_COMPLETED_SESSION')
+                    self.assertEqual(result['session'],'2026-12-07')
+                    self.assertEqual(result['nav_eur'],1250.)
+                    self.assertEqual(result['real_broker_orders'],0)
+                    self.assertEqual(before,(path.read_bytes(),(root/'ledger.json').read_bytes()))
+                with patch.object(a.legacy,'completed_cutoff',return_value=dt.date(2026,12,8)):
+                    self.assertIsNone(a.wait_for_next_completed_session(CFG,env,root,now+dt.timedelta(hours=12)))
+            with patch.object(a.legacy,'completed_cutoff',return_value=dt.date(2026,12,7)):
+                with patch.object(a,'publication',return_value=a.cutoff(CFG,'2026-12-08')):
+                    with self.assertRaisesRegex(ValueError,'PLAN_NOT_PUBLISHED_BEFORE_CUTOFF'):
+                        a.wait_for_next_completed_session(CFG,env,root,now)
