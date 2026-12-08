@@ -1,0 +1,35 @@
+name: Atlas Dec08 producer query window qualification
+on:
+  push:
+    branches: [fix/atlas-dec08-producer-query-window]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r strict_shadow/v4_exact_source/requirements-live.txt
+      - run: python strict_shadow/v4_exact_source/readiness.py
+      - run: python -m unittest discover -s strict_shadow/v4_exact_source/live_tests -p 'test_*.py' -v
+      - name: Read-only provider probe with exact session checks
+        run: |
+          cd strict_shadow/v4_exact_source
+          python - <<'PY'
+          import datetime as dt
+          import live_model as lm
+          symbols=['AAL.L','ALV.DE','ASML.AS','AZN.L','BARC.L','1120.SR','1180.SR','SPY']
+          day=dt.date(2026,12,7)
+          frames,errors=lm.get_adjusted(symbols,day,max_workers=4,require_current_us=set(symbols))
+          for s in symbols:
+              if s in frames: print(s,'verified',frames[s].index[-1].date())
+              else: print(s,errors.get(s))
+          if errors: raise SystemExit(2)
+          PY
