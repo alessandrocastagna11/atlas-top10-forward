@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
     paths: ['.github/workflows/atlas-datahub-equity-pairs.yml']
+  workflow_run:
+    workflows: ['Atlas V4 ORIGINAL Confidence70 — forward PAPER']
+    types: [completed]
+    branches: [main]
   schedule:
     - cron: '20 23 * * 1-5'
     - cron: '50 23 * * 1-5'
@@ -16,6 +20,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   pilots:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
