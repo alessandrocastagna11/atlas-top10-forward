@@ -2,14 +2,15 @@
   "any_market_preopen_eligible": true,
   "candidate_count": 300,
   "cutoff_utc": "2026-12-07T23:30:00+00:00",
-  "decision_model_sha256": "cbc7969c499204bec39fce9c87a8c09cb26b396436f217897e3af359cb91e461",
+  "decision_model_sha256": "9c46649a80e5ffe14248ef824fa1a074a2f42b5909b721d1f41ddc05730e86ec",
   "decision_session": "2026-12-07",
   "earliest_open_utc": "2026-12-08T00:00:00+00:00",
   "engine_id": "ATLAS_UNIFIED_REGION_ROTATE_V4_CONFIDENCE_BETA070_2026-10-07",
   "exchange_execution_policy": "PER_SYMBOL_NEXT_UNOBSERVED_OPEN",
   "execution_session": "2026-12-08",
   "market_data_first_observed_before_open": false,
-  "model_source_sha256": "c47b2b237d4a68f402572bf1b6f9519e8510d330a34ab6ed5ccd2b8a90d07837",
+  "model_source_sha256": "89d1ae0818a5dfeb2c2b3c53f078feb6325e86f223864f020664c94bc791b3e5",
+  "not_authorized_for_original_past_open": true,
   "per_symbol_exchange_plan": {
     "1303.TW": {
       "attested_before_first_candidate_open": false,
@@ -204,9 +205,11 @@
     "1303.TW",
     "6098.T"
   ],
-  "produced_at_utc": "2026-12-08T09:19:03.452246+00:00",
-  "risk_state": 0.4907231952962921,
+  "prior_sha256": "cbc7969c499204bec39fce9c87a8c09cb26b396436f217897e3af359cb91e461",
+  "produced_at_utc": "2026-12-08T09:24:35.902575+00:00",
+  "recomputed_sha256": "9c46649a80e5ffe14248ef824fa1a074a2f42b5909b721d1f41ddc05730e86ec",
+  "risk_state": 0.49072319529628905,
   "roster_sha256": "743ca52922a11e80c89059aeb80ef5b78d48e06e67c36558879aa72d9c8bb101",
   "signal_published": true,
-  "status": "SIGNAL_PUBLISHED_PER_EXCHANGE"
+  "status": "SIGNAL_REVISION_AFTER_FIRST_OPEN_REQUIRES_FRESH_PROOF"
 }
