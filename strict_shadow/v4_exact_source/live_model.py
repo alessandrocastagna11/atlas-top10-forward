@@ -333,6 +333,10 @@ def _equity_chart_upper_bound(end_day, now, attempt=0, stale_close_seen=False):
     if attempt>=2 and stale_close_seen:
         # Distinct bounded key without cutting off the requested local day.
         cap=midnight+dt.timedelta(days=1,hours=12)
+    # Keep a rolling key even after the cap has passed, but never cut off
+    # the requested day or ask for a future bar.
+    if now>cap:
+        cap-=dt.timedelta(seconds=int(now.timestamp())%3600)
     return int(min(now.astimezone(dt.timezone.utc),cap).timestamp())
 
 
@@ -367,7 +371,7 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
         # same sessions. Keep the full adjustment window and all date gates.
         # Alternate a bounded rolling key and the completed-day boundary.
         if not fx_pair:
-            params['period2']=_equity_chart_upper_bound(end_day, dt.datetime.now(dt.timezone.utc), attempt, stale_close_seen)
+            params['period2']=_equity_chart_upper_bound(end_day, dt.datetime.fromtimestamp(time.time(),dt.timezone.utc), attempt, stale_close_seen)
         query=urllib.parse.urlencode(params)
         url=f'https://{host}/v8/finance/chart/{urllib.parse.quote(symbol,safe="")}?{query}'
         try:
