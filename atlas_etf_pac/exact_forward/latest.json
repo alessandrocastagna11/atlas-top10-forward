@@ -2,14 +2,16 @@
   "archived_orders": 2,
   "authoritative": true,
   "cash_eur": 625.0,
-  "data_status": "NOT_REACQUIRED_NO_NEW_COMPLETED_SESSION",
+  "cash_interest_policy": "ZERO_CASH_INTEREST_BROKER_INDEPENDENT",
   "financial_route": "V23_EXACT_ACCOUNTING_ZERO_CASH_INTEREST",
   "first_financial_execution_verified": true,
+  "historical_cash_rate_policy_differs": true,
+  "historical_parity_on_matched_inputs": true,
   "live_full_parity_certified": false,
-  "nav_eur": 1250.3468218296491,
+  "nav_eur": 1249.553621506051,
   "new_orders": 0,
-  "next_plan_status": "SEALED_PUBLISHED_AWAITING_CLOSE",
-  "next_session": "2026-12-08",
+  "next_plan_blocker": null,
+  "next_plan_status": "SEALED_AWAITING_GIT_PUBLICATION",
   "policy": "PRECOMMITTED_CONDITIONAL_CLOSE_PAPER_V23_ACCOUNTING",
   "real_broker_orders": 0,
   "rf": {
@@ -18,8 +20,8 @@
     "month": null,
     "policy": "ZERO_CASH_INTEREST_BROKER_INDEPENDENT"
   },
-  "session": "2026-12-07",
-  "state_sha256": "f1c785e681f9e7e65cd0422fceb8b7cbe35f6bedff471bf93812c62967cbdb8b",
-  "status": "WAITING_NEXT_COMPLETED_SESSION",
-  "verified_nav_points": 1
+  "session": "2026-12-08",
+  "state_sha256": "3a65b392aa6d794a8fd315d03ab6f62e36fbdb6b2dcf5d78f19e8a6f22c9b6ab",
+  "status": "EXACT_ACCOUNTING_PAPER_SHADOW_READY",
+  "verified_nav_points": 2
 }
