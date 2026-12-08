@@ -1,0 +1,104 @@
+name: Atlas DataHub V3 — daily multisource SHADOW
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/atlas-datahub-v3-shadow-daily.yml']
+  schedule:
+    # Once per completed US trading day, after overnight recovery.
+    - cron: '15 8 * * 2-6'
+permissions:
+  contents: read
+concurrency:
+  group: atlas-datahub-v3-shadow-daily
+  cancel-in-progress: false
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 093b0de1e918bc87c4a9140161630aa13bd05ffb
+          path: hub
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: b750ff41af3c042a6b3c28c0354819c10ecfa25d
+          path: conf_code
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-v4-confidence70-live-paper
+          path: reference
+          persist-credentials: false
+          sparse-checkout: strict_shadow/v4_exact_source/forward
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pandas==2.2.3 numpy==2.2.6 exchange-calendars==4.13.1 scipy==1.15.3 xlrd==2.0.2
+      - name: Current reference gate and bounded read-only multisource diagnostic
+        env:
+          PYTHONPATH: hub:conf_code/strict_shadow/v4_exact_source:conf_code/strict_shadow/live_v4
+          MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          INSIGHTS_API_KEY: ${{ secrets.INSIGHTS_API_KEY }}
+          INSIGHTSENTRY_API_KEY: ${{ secrets.INSIGHTSENTRY_API_KEY }}
+        run: |
+          mkdir -p v3-diagnostic
+          python - <<'PY'
+          import datetime as dt,json,os
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+          import exchange_calendars as xc
+          from atlas_datahub.parallel import due
+          from atlas_datahub.recovery_v3_probe import run
+          now=dt.datetime.now(dt.timezone.utc)
+          target=due(now)
+          forward=Path('reference/strict_shadow/v4_exact_source/forward')
+          output=Path('v3-diagnostic/latest.json')
+          state={'mode':'SCHEDULED_V3_SHADOW_DIAGNOSTIC_ONLY','target_session':target,
+                 'checked_at_utc':now.isoformat(),'execution_authorized':False,
+                 'full_fallback_authorized':False,'real_money_orders':0,
+                 'qualification_commit':'093b0de1e918bc87c4a9140161630aa13bd05ffb'}
+          try:
+              reference=json.loads((forward/'latest_status.json').read_text())
+              desc=reference.get('shared_input') or {}
+              state['reference_session']=desc.get('decision_session')
+              state['reference_sha256']=desc.get('sha256')
+              # On scheduled runs, skip US holidays: the preceding day must
+              # be an actual completed session. No repeated weekend/holiday API calls.
+              yesterday=now.astimezone(ZoneInfo('America/New_York')).date()-dt.timedelta(days=1)
+              if os.getenv('GITHUB_EVENT_NAME')=='schedule' and not xc.get_calendar('XNYS').is_session(yesterday.isoformat()):
+                  state['status']='SKIPPED_NO_NEW_US_SESSION'
+              elif reference.get('shared_input_status')!='PUBLISHED_LOSSLESS' or desc.get('decision_session')!=target:
+                  state['status']='WAITING_CURRENT_SHARED_INPUT'
+              else:
+                  state['diagnostic']=run(forward)
+                  state['status']='DIAGNOSTIC_COMPLETED_NOT_FALLBACK_QUALIFIED'
+          except Exception as exc:
+              # Never log a provider response or credential-bearing exception.
+              state['status']='DIAGNOSTIC_ERROR'
+              state['error_type']=type(exc).__name__
+          output.write_text(json.dumps(state,indent=2,sort_keys=True,allow_nan=False)+'\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('## Atlas DataHub V3 — SHADOW only\n')
+              f.write('- Status: '+state['status']+'\n')
+              f.write('- Reference session: '+str(state.get('reference_session'))+'\n')
+              f.write('- Target session: '+target+'\n')
+              f.write('- Full fallback authorized: NO\n- Portfolio and broker writes: ZERO\n')
+              d=state.get('diagnostic',{})
+              f.write('- US diagnostic: '+str(d.get('raw_us',{}).get('active',{}).get('counts',{}))+'\n')
+              f.write('- International diagnostic: '+str(d.get('international',{}).get('counts',{}))+'\n')
+          print('ATLAS_V3_SHADOW',state['status'],target)
+          if state['status']=='DIAGNOSTIC_ERROR':raise SystemExit(2)
+          PY
+      - name: Retain diagnostic receipts only (no vendor price histories)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-datahub-v3-shadow-${{ github.run_id }}
+          path: v3-diagnostic/latest.json
+          retention-days: 30
+          if-no-files-found: warn
