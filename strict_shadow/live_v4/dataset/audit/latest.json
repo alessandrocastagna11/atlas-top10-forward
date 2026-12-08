@@ -1,14 +1,14 @@
 {
   "base_date": "2024-01-01",
   "cached_required_quotes_complete": true,
-  "checked_at_utc": "2026-12-07T16:57:52.494204+00:00",
+  "checked_at_utc": "2026-12-08T07:21:30.583466+00:00",
   "data_ready_for_confidence70_model": false,
   "dataset_use": "FORWARD_RESEARCH_NOT_PIT_CERTIFIED",
   "forward_universe": {
     "count": 500,
     "mapped_symbols": 500,
     "raw_sha256": "85a1157360f5dbf0f011618926b7627b7ff7f051815bcf697c7bce8cd631f71e",
-    "recorded_on": "2026-12-07",
+    "recorded_on": "2026-12-08",
     "source_as_of": "Dec 04, 2026",
     "type": "ETF_HOLDING_VALUE_PROXY_NOT_MARKET_CAP"
   },
@@ -28,7 +28,7 @@
   "price_symbols_cached": 588,
   "processed_price_symbols": 557,
   "provider_errors": [],
-  "provisional_bars_blocked": 478,
+  "provisional_bars_blocked": 95,
   "quote_prices_in_declared_currency_units": true,
   "quotes_cache_status": "ALL_ACTIVE_SYMBOLS_HAVE_SOME_DATA",
   "reason_not_model_ready": "PIT validated forward USA100 rankings, RoW issuer scores, full technical features, independent daily FX provenance and true engine forward signal still missing",
