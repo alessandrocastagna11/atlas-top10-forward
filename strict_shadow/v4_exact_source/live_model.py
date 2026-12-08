@@ -324,6 +324,18 @@ def check_required_local_closes(frames,symbols,asof,observed_utc=None):
                      'PARTIAL_CALENDAR_COVERAGE' if audit['calendar_unverified'] else 'COMPLETE')
     return audit
 
+def _equity_chart_upper_bound(end_day, now, attempt=0, stale_close_seen=False):
+    """Exclusive Yahoo bound; never future-dated, even in a late retry."""
+    if now.tzinfo is None:
+        raise ValueError('UTC-aware observation required')
+    midnight=dt.datetime.combine(end_day,dt.time(0),dt.timezone.utc)
+    cap=midnight+dt.timedelta(days=2)
+    if attempt>=2 and stale_close_seen:
+        # Distinct bounded key without cutting off the requested local day.
+        cap=midnight+dt.timedelta(days=1,hours=12)
+    return int(min(now.astimezone(dt.timezone.utc),cap).timestamp())
+
+
 def _chart(symbol,end_day,refresh=True,require_current_us=False):
     import gzip
     CACHE.mkdir(parents=True,exist_ok=True)
@@ -350,13 +362,12 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
     stale_close_seen=False
     for attempt in range(4):
         host='query1.finance.yahoo.com' if attempt%2==0 else 'query2.finance.yahoo.com'
-        # A midnight-only period2 produces identical cache keys across every
-        # scheduled retry of the same session. Use a second-granularity bound
-        # (as the PAC feed does), staying after the requested local session.
-        # Full adjusted history, source validation and exact date gates remain.
+        # Never request an upper bound in the future. The independent EOD
+        # fetch uses a current-time-capped query and recovered many of the
+        # same sessions. Keep the full adjustment window and all date gates.
+        # Alternate a bounded rolling key and the completed-day boundary.
         if not fx_pair:
-            offset=(int(time.time())+attempt)%86400
-            params['period2']=end-(2 if attempt>=2 and stale_close_seen else 1)*86400+offset
+            params['period2']=_equity_chart_upper_bound(end_day, dt.datetime.now(dt.timezone.utc), attempt, stale_close_seen)
         query=urllib.parse.urlencode(params)
         url=f'https://{host}/v8/finance/chart/{urllib.parse.quote(symbol,safe="")}?{query}'
         try:
