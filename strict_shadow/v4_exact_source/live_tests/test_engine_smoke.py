@@ -19,7 +19,9 @@ class OfflineSourceEngineTests(unittest.TestCase):
         for r in us+row:frames[r['symbol']]=chart(100. if r['country']=='United States' else 17000.)
         def cash(index,cache,refresh,haircut_bps):return pd.Series(.025,index=index), 'test ECB'
         original=mod.v2.fetch_ecb_cash_rate
+        original_refresh=mod.refresh_ecb_cash_cache
         mod.v2.fetch_ecb_cash_rate=cash
+        mod.refresh_ecb_cash_cache=lambda asof: {'status':'OFFLINE_TEST_FIXTURE'}
         try:
             m,meta=mod.build_model((dt.date(2026,11,9),dt.date(2026,11,6),'fixture',us,row),dt.date(2026,11,11),frames)
             self.assertEqual(len(m.features.close_eur.columns),24)
@@ -29,6 +31,8 @@ class OfflineSourceEngineTests(unittest.TestCase):
             self.assertNotIn('end_of_test',result.orders.get('reason',pd.Series(dtype=str)).tolist())
             self.assertEqual(m.bundle['cfg'].decision_interval_weeks,5)
             self.assertEqual(m.bundle['cfg'].minimum_holding_calendar_days,35)
-        finally:mod.v2.fetch_ecb_cash_rate=original
+        finally:
+            mod.v2.fetch_ecb_cash_rate=original
+            mod.refresh_ecb_cash_cache=original_refresh
 
 if __name__=='__main__':unittest.main()
