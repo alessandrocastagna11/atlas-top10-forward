@@ -183,6 +183,24 @@ def main(root,workspace,now):
     srcsha=desc['sha256'];asof=dt.date.fromisoformat(target)
     v,frames,cash=core.shared_inputs.load(source,desc,asof,desc['roster_sha256'])
     outcomes={}
+    def alpha_engine():
+        # Guard the original Alpha decision set before its unchanged transition.
+        # Alpha has different pinned numpy/Numba versions; use its own Python environment.
+        module='equity_cohort.shadow_alpha' if os.environ.get('ATLAS_NATIVE_FORWARD') else 'research.global_predictive_alpha_v2.fresh_cycle'
+        rc=subprocess.run([os.environ['ALPHA_PYTHON'],'-m',module,'--root',str(root)],cwd=root,env=dict(os.environ,ATLAS_EXECUTION_QUARANTINE=json.dumps(q['instruments']))).returncode
+        if rc!=0:
+            failure=read(root/'alpha_v2_dec08/latest.json')
+            need(False,'ALPHA_FORWARD_NOT_READY: '+str(failure.get('reason') or failure.get('status') or 'NO_REASON_RECORDED')[:200])
+        ast=read(root/'alpha_v2_dec08/ledger.json')['state']
+        obs=root/'alpha_v2_dec08/observation/latest.json'
+        if obs.exists():
+            sig=read(obs).get('signal')
+            if sig:
+                save(root/'alpha_v2_dec08/ranking_latest.json',{'status':'RANKING_AVAILABLE','session':sig['session'],
+                  'ranking':[dict(row,execution_eligible=row['symbol'].upper() not in q['instruments']) for row in sig['ranking']],
+                  'reference_only':not bool(os.environ.get('ATLAS_NATIVE_FORWARD')),'real_money_orders':0})
+        qgate(q,[o['symbol'] for o in ast['events'] if o.get('session')==target and o.get('action') in ('BUY','SELL')],{})
+    outcomes['alpha_v2']=isolated(root,'alpha_v2',alpha_engine,target=target)
     def weekly_engine(n):
         p=d/n/'ledger.json';env=read(p);old=env['ledger']
         need(env['ledger_sha256']==digest(old),'LEDGER_HASH_MISMATCH_'+n)
@@ -266,22 +284,6 @@ def main(root,workspace,now):
         save(p,dict(env,ledger=new,ledger_sha256=digest(new)))
         save(d/'top5_mom10/latest.json',{'status':'BASELINE_VERIFIED' if target==BASE else 'COHORT_ACTIVE','session':target,'cohort_start':START,'cash_eur':new['cash_eur'],'nav_net_eur':new['nav_net_eur'],'orders':len(rows),'positions':len(new['positions']),'source_sha256':srcsha,'ledger_sha256':digest(new),'real_money_orders':0})
     outcomes['top5_mom10']=isolated(root,'top5_mom10',top5_engine,target=target)
-    def alpha_engine():
-        # Guard the original Alpha decision set before its unchanged transition.
-        # Alpha has different pinned numpy/Numba versions; use its own Python environment.
-        module='equity_cohort.shadow_alpha' if os.environ.get('ATLAS_NATIVE_FORWARD') else 'research.global_predictive_alpha_v2.fresh_cycle'
-        rc=subprocess.run([os.environ['ALPHA_PYTHON'],'-m',module,'--root',str(root)],cwd=root,env=dict(os.environ,ATLAS_EXECUTION_QUARANTINE=json.dumps(q['instruments']))).returncode
-        need(rc==0,'ALPHA_FORWARD_NOT_READY')
-        ast=read(root/'alpha_v2_dec08/ledger.json')['state']
-        obs=root/'alpha_v2_dec08/observation/latest.json'
-        if obs.exists():
-            sig=read(obs).get('signal')
-            if sig:
-                save(root/'alpha_v2_dec08/ranking_latest.json',{'status':'RANKING_AVAILABLE','session':sig['session'],
-                  'ranking':[dict(row,execution_eligible=row['symbol'].upper() not in q['instruments']) for row in sig['ranking']],
-                  'reference_only':not bool(os.environ.get('ATLAS_NATIVE_FORWARD')),'real_money_orders':0})
-        qgate(q,[o['symbol'] for o in ast['events'] if o.get('session')==target and o.get('action') in ('BUY','SELL')],{})
-    outcomes['alpha_v2']=isolated(root,'alpha_v2',alpha_engine,target=target)
     # First pass publishes baseline/proof. Second pass verifies actual Git
     # publication and creates one shared release. No proof is backdated.
     ar=read(root/'alpha_v2_dec08/latest.json')
