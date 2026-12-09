@@ -75,3 +75,39 @@ class RecentHistoryRecoveryTests(unittest.TestCase):
         self.recent['listing_exchange_vendor']='NMS'
         with self.assertRaisesRegex(ValueError,'RECOVERY_BASIS_MISMATCH'):
             self.merge()
+
+
+    def test_duplicate_session_rejected(self):
+        self.recent=self.pd.concat([self.recent,self.recent.iloc[-1:]])
+        with self.assertRaisesRegex(ValueError,'RECOVERY_DUPLICATE_SESSION'):
+            self.merge()
+
+    def test_missing_full_history_rejected(self):
+        self.full=None
+        with self.assertRaisesRegex(ValueError,'RECOVERY_NO_HISTORY'):
+            self.merge()
+
+    def test_tail_currency_change_rejected(self):
+        self.recent.loc[self.recent.index[-1],'quote_currency']='USD'
+        with self.assertRaisesRegex(ValueError,'RECOVERY_TAIL_BASIS_MISMATCH'):
+            self.merge()
+
+    def test_nonfinite_tail_volume_rejected(self):
+        self.recent.loc[self.recent.index[-1],'volume']=float('nan')
+        with self.assertRaisesRegex(ValueError,'RECOVERY_INVALID_TAIL'):
+            self.merge()
+
+    def test_negative_tail_price_rejected(self):
+        self.recent.loc[self.recent.index[-1],'raw_close']=-1.0
+        with self.assertRaisesRegex(ValueError,'RECOVERY_INVALID_TAIL'):
+            self.merge()
+
+    def test_multiple_tail_sessions_rejected(self):
+        self.full=self.full.iloc[:-1]
+        with self.assertRaisesRegex(ValueError,'RECOVERY_EXPECTED_ONE_SESSION'):
+            self.merge()
+
+    def test_unsorted_recent_history_rejected(self):
+        self.recent=self.recent.iloc[::-1]
+        with self.assertRaisesRegex(ValueError,'RECOVERY_UNSORTED_HISTORY'):
+            self.merge()
