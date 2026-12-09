@@ -271,7 +271,9 @@ def main(root,workspace,now):
         # Alpha has different pinned numpy/Numba versions; use its own Python environment.
         module='equity_cohort.shadow_alpha' if os.environ.get('ATLAS_NATIVE_FORWARD') else 'research.global_predictive_alpha_v2.fresh_cycle'
         rc=subprocess.run([os.environ['ALPHA_PYTHON'],'-m',module,'--root',str(root)],cwd=root,env=dict(os.environ,ATLAS_EXECUTION_QUARANTINE=json.dumps(q['instruments']))).returncode
-        need(rc==0,'ALPHA_FORWARD_NOT_READY')
+        if rc!=0:
+            failure=read(root/'alpha_v2_dec08/latest.json')
+            need(False,'ALPHA_FORWARD_NOT_READY: '+str(failure.get('reason') or failure.get('status') or 'NO_REASON_RECORDED')[:200])
         ast=read(root/'alpha_v2_dec08/ledger.json')['state']
         obs=root/'alpha_v2_dec08/observation/latest.json'
         if obs.exists():
