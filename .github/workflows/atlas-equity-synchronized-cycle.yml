@@ -30,6 +30,8 @@ jobs:
       OMP_NUM_THREADS: '1'
       PYTHONHASHSEED: '0'
       NUMBA_NUM_THREADS: '2'
+      # Qualified for the currently empty Alpha account only; strict shadow unchanged.
+      ATLAS_PAPER_FLEX: '1'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -88,10 +90,10 @@ jobs:
       - run: pip install -r candidate/strict_shadow/v4_exact_source/requirements-live.txt
       - name: Verify pinned engines and initialize six independent accounts
         run: |
-          git -C output diff --exit-code 02d06d5f05b9a271917279c0c513b43b18c8c619 -- equity_cohort/manifest.json research/global_predictive_alpha_v2 alpha_v2_live alpha_v2_dec08/reset_manifest.json ':(exclude)research/global_predictive_alpha_v2/tests/test_fresh_cycle.py'
-          git -C output diff --exit-code bb031ef49d8a56ef2a420c67c6448e6ec7309e88 -- equity_cohort/runner.py equity_cohort/test_runner.py research/global_predictive_alpha_v2/tests/test_fresh_cycle.py
+          git -C output diff --exit-code 02d06d5f05b9a271917279c0c513b43b18c8c619 -- equity_cohort/manifest.json research/global_predictive_alpha_v2 alpha_v2_live alpha_v2_dec08/reset_manifest.json ':(exclude)research/global_predictive_alpha_v2/tests/test_fresh_cycle.py' ':(exclude)research/global_predictive_alpha_v2/paper_flex.py' ':(exclude)research/global_predictive_alpha_v2/tests/test_paper_flex.py'
+          git -C output diff --exit-code 71ddd81c55abe96b113f89e60b54ca3da12bd406 -- equity_cohort/runner.py equity_cohort/test_runner.py research/global_predictive_alpha_v2/tests/test_fresh_cycle.py research/global_predictive_alpha_v2/paper_flex.py research/global_predictive_alpha_v2/tests/test_paper_flex.py
           python -m unittest discover -s output/equity_cohort -v
-          (cd output && "$ALPHA_PYTHON" -m unittest research.global_predictive_alpha_v2.tests.test_fresh_cycle -v)
+          (cd output && "$ALPHA_PYTHON" -m unittest research.global_predictive_alpha_v2.tests.test_exact_forward research.global_predictive_alpha_v2.tests.test_fresh_cycle research.global_predictive_alpha_v2.tests.test_paper_flex -v)
           python output/equity_cohort/runner.py output . init
           git -C output config user.name "Atlas synchronized PAPER"
           git -C output config user.email "atlas-synchronized-paper@users.noreply.github.com"
