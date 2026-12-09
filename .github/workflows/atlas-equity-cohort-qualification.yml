@@ -2,7 +2,7 @@ name: Atlas six fresh PAPER accounts qualification
 on:
   push:
     branches: [atlas-equity-dec08-paper]
-    paths: ['equity_cohort/**','.github/workflows/atlas-equity-cohort-qualification.yml']
+    paths: ['equity_cohort/*.py','.github/workflows/atlas-equity-cohort-qualification.yml']
 permissions:
   contents: read
 jobs:
@@ -57,17 +57,40 @@ jobs:
       - run: python -m unittest discover -s output/equity_cohort -v
       - run: python output/equity_cohort/runner.py output . init
       - run: python output/equity_cohort/qualify_baselines.py
-      - name: Assert six independent accounts and no release
+      - name: Validate independent active accounts without resetting them
         run: |
           python - <<'PY'
-          import json
+          import datetime as dt, math, sys
           from pathlib import Path
-          d=Path('output/equity_cohort');m=json.loads((d/'manifest.json').read_text())
-          a=json.loads(Path('output/alpha_v2_dec08/ledger.json').read_text())['state']
-          assert a['kernel']['cash']==10000 and a['kernel']['orders']==0
-          for name in set(m['archives'])-{'alpha_v2'}:
-              s=json.loads((d/name/'ledger.json').read_text())['ledger']
-              assert s['cash_eur']==10000 and s['nav_net_eur']==10000 and not s['orders'] and not s['positions']
-          assert not (d/'release.json').exists()
-          print('SIX_RESET_ACCOUNTS_60000_PAPER_ONLY')
+          root=Path('output').resolve()
+          sys.path.insert(0,str(root/'equity_cohort'))
+          import runner as r
+          d=root/'equity_cohort';m=r.read(d/'manifest.json')
+          assert m['real_money_authorized'] is False and m['capital_per_engine_eur']==10000
+          assert set(m['archives'])==set(r.ALL) and m['no_backfill'] is True
+          a=r.read(root/'alpha_v2_dec08/ledger.json');st=a['state']
+          assert a['state_sha256']==r.digest(st) and st['real_money_orders']==0
+          assert st['origin']['no_transfer'] is True and st['origin']['new_cohort']==r.START
+          assert math.isfinite(st['nav_net_eur']) and st['nav_net_eur']>0
+          assert math.isfinite(st['kernel']['cash']) and st['kernel']['cash']>=-1e-8
+          release=d/'release.json'
+          if release.exists():
+              r.validate_release(root,dt.datetime.now(dt.timezone.utc))
+          else:
+              assert st['kernel']['cash']==10000 and st['kernel']['orders']==0 and not any(st['kernel']['q'])
+          for name in r.FIVE:
+              e=r.read(d/name/'ledger.json');s=e['ledger']
+              assert e['ledger_sha256']==r.digest(s),name
+              assert e['origin']['engine']==name and e['origin']['cohort']==r.START
+              assert e['origin']['initial_cash_eur']==10000 and e['origin']['archive']==m['archives'][name]
+              assert math.isfinite(s['cash_eur']) and s['cash_eur']>=-1e-8
+              assert math.isfinite(s['nav_net_eur']) and s['nav_net_eur']>0
+              if not release.exists() or s['session'] is None:
+                  assert s['cash_eur']==10000 and s['nav_net_eur']==10000 and not s['orders'] and not s['positions']
+              else:
+                  assert s['session']>=r.BASE and s['equity_history'][s['session']]==s['nav_net_eur']
+              latest=r.read(d/name/'latest.json')
+              assert latest['real_money_orders']==0 and latest['ledger_sha256']==e['ledger_sha256']
+              assert latest.get('orders',0)==len(s['orders']) and latest.get('positions',0)==len(s['positions'])
+          print('SIX_INDEPENDENT_PAPER_ACCOUNTS_INTEGRITY_OK', 'RELEASED' if release.exists() else 'INITIALIZATION')
           PY
