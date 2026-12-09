@@ -88,9 +88,10 @@ jobs:
       - run: pip install -r candidate/strict_shadow/v4_exact_source/requirements-live.txt
       - name: Verify pinned engines and initialize six independent accounts
         run: |
-          git -C output diff --exit-code 02d06d5f05b9a271917279c0c513b43b18c8c619 -- equity_cohort/test_runner.py equity_cohort/manifest.json research/global_predictive_alpha_v2 alpha_v2_live alpha_v2_dec08/reset_manifest.json
-          git -C output diff --exit-code 885dbbd73d1b05419ade4e398b2bf3065c64c7a1 -- equity_cohort/runner.py
+          git -C output diff --exit-code 02d06d5f05b9a271917279c0c513b43b18c8c619 -- equity_cohort/manifest.json research/global_predictive_alpha_v2 alpha_v2_live alpha_v2_dec08/reset_manifest.json ':(exclude)research/global_predictive_alpha_v2/tests/test_fresh_cycle.py'
+          git -C output diff --exit-code bb031ef49d8a56ef2a420c67c6448e6ec7309e88 -- equity_cohort/runner.py equity_cohort/test_runner.py research/global_predictive_alpha_v2/tests/test_fresh_cycle.py
           python -m unittest discover -s output/equity_cohort -v
+          (cd output && "$ALPHA_PYTHON" -m unittest research.global_predictive_alpha_v2.tests.test_fresh_cycle -v)
           python output/equity_cohort/runner.py output . init
           git -C output config user.name "Atlas synchronized PAPER"
           git -C output config user.email "atlas-synchronized-paper@users.noreply.github.com"
