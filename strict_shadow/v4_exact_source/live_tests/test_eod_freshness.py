@@ -151,6 +151,45 @@ class ExactUSPriceFreshnessTests(unittest.TestCase):
             minimum=int(dt.datetime.combine(day+dt.timedelta(days=1),dt.time.min,dt.timezone.utc).timestamp())
             self.assertTrue(all(int(parse_qs(req.query)['period2'][0])>=minimum for req in requests))
 
+    def test_short_chart_recovery_end_to_end_and_stale_rejection(self):
+        day=dt.date(2026,12,8)
+        previous=day-dt.timedelta(days=1)
+        full_dates=pd.date_range(end=previous,periods=350,freq='B',tz='UTC')
+        current_dates=pd.date_range(end=day,periods=30,freq='B',tz='UTC')
+        def chart(dates,volume=1000.):
+            prices=[100.]*len(dates)
+            data={'timestamp':[int(t.timestamp()) for t in dates],
+                  'meta':{'symbol':'AZN.L','currency':'GBP','exchangeName':'LSE','exchangeTimezoneName':'Europe/London'},
+                  'indicators':{'quote':[{'open':prices,'close':prices,'volume':[volume]*len(dates)}],
+                                'adjclose':[{'adjclose':prices}]}}
+            return io.BytesIO(json.dumps({'chart':{'result':[data]}}).encode())
+        for good in (True,False):
+            with self.subTest(good=good), tempfile.TemporaryDirectory() as folder:
+                cache=Path(folder)
+                requests=[]
+                def respond(request,**kwargs):
+                    requests.append(urlsplit(request.full_url))
+                    return chart(full_dates) if len(requests)<=4 else chart(current_dates,1000. if good else 1001.)
+                with mock.patch.object(live_model,'CACHE',cache), mock.patch.object(
+                    live_model.urllib.request,'urlopen',side_effect=respond
+                ), mock.patch.object(live_model,'expected_local_close',side_effect=lambda symbol,d,*args:d), mock.patch.object(
+                    live_model,'is_final_bar',return_value=True
+                ), mock.patch.object(live_model.time,'sleep'):
+                    if good:
+                        result=live_model._chart('AZN.L',day,require_current_us=True)
+                        self.assertEqual(len(result),351)
+                        self.assertEqual(result.index[-1].date(),day)
+                        self.assertTrue((cache/live_model._cache_filename('AZN.L')).exists())
+                        self.assertEqual(len(requests),5)
+                    else:
+                        with self.assertRaisesRegex(RuntimeError,'STALE_REQUIRED_LOCAL_EOD'):
+                            live_model._chart('AZN.L',day,require_current_us=True)
+                        self.assertFalse((cache/live_model._cache_filename('AZN.L')).exists())
+                        self.assertEqual(len(requests),6)
+                windows=[int(parse_qs(req.query)['period1'][0]) for req in requests]
+                self.assertEqual(len(set(windows[:4])),1)
+                self.assertGreater(windows[4],windows[0])
+
     def test_batch_retries_only_required_late_closes_and_keeps_unrecovered_errors(self):
         day=dt.date(2026,11,19)
         accepted=frame('2026-11-19')
