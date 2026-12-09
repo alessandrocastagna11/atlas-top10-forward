@@ -415,9 +415,11 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
         # First retry alternate full-window cache keys, then use a recent
         # chart ONLY if its historical overlap certifies the same basis.
         short_recovery=not fx_pair and expected is not None and stale_full is not None and attempt>=4
+        if attempt>=4 and not short_recovery:
+            break
         if not fx_pair:
             params['period1']=(int((dt.datetime.combine(end_day,dt.time(0),dt.timezone.utc)-dt.timedelta(days=45+attempt)).timestamp())
-                               if short_recovery else beg-86400*(attempt%4))
+                               if short_recovery else beg)
         query=urllib.parse.urlencode(params)
         url=f'https://{host}/v8/finance/chart/{urllib.parse.quote(symbol,safe="")}?{query}'
         try:
@@ -517,7 +519,7 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
             if getattr(exc,'code',None)==429:
                 try:retry_after=min(30,max(0,int(exc.headers.get('Retry-After','0'))))
                 except (TypeError,ValueError,AttributeError):pass
-            if attempt<attempts-1:time.sleep(max(retry_after,min(12,2**attempt+random.random())))
+            if attempt<attempts-1 and (attempt<3 or stale_full is not None):time.sleep(max(retry_after,min(12,2**attempt+random.random())))
     if recent_fx is not None:
         temporary=path.with_suffix('.tmp')
         recent_fx.to_csv(temporary,compression='gzip',float_format='%.10g')
