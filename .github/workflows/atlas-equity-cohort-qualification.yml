@@ -19,6 +19,7 @@ jobs:
           ref: atlas-equity-dec08-paper
           path: output
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/checkout@v4
         with:
           ref: 07796266887140709d5f76362255fcdfa5252f3d
