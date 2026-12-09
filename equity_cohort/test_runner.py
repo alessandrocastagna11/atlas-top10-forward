@@ -34,6 +34,46 @@ class Cohort(unittest.TestCase):
             self.assertEqual(r.read(root/'equity_cohort/confidence70/ledger.json')['cash'],10000)
             self.assertEqual(r.read(root/'equity_cohort/hybrid/ledger.json')['cash'],10000)
             self.assertEqual(r.read(root/'equity_cohort/confidence70/ranking_latest.json')['ranking'],['AAPL'])
+    def test_late_alpha_preserves_empty_cash_and_records_missed_decision(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);d=root/'alpha_v2_dec08'
+            state={'session':None,'kernel':{'cash':10000.,'orders':0,'q':[]},
+                   'events':[],'equity':{}}
+            original={'state':state,'state_sha256':r.digest(state)}
+            r.save(d/'ledger.json',original)
+            def fail():
+                r.save(d/'ledger.json',{'state':{'cash':1}})
+                r.save(d/'proofs/2026-12-08.json',{'unpublished':True})
+                r.save(d/'latest.json',{'status':'BLOCKED','reason':'ALPHA_PROOF_AFTER_CLOSE_CUTOFF','state_sha256':original['state_sha256']})
+                r.save(d/'observation/latest.json',{'signal':{'session':'2026-12-08','ranking':[]}})
+                raise ValueError('ALPHA_FORWARD_NOT_READY: ALPHA_PROOF_AFTER_CLOSE_CUTOFF')
+            for _ in range(2):
+                result=r.isolated(root,'alpha_v2',fail,target='2026-12-08')
+                self.assertEqual(result['status'],'DEFERRED_ENGINE_ONLY')
+                self.assertEqual(r.read(d/'ledger.json'),original)
+                self.assertFalse((d/'proofs/2026-12-08.json').exists())
+                self.assertEqual(r.read(d/'latest.json')['reason'],'ALPHA_PROOF_AFTER_CLOSE_CUTOFF')
+                receipt=r.read(d/'missed_decisions/2026-12-08.json')
+                self.assertFalse(receipt['financial_state_changed'])
+                self.assertEqual(receipt['next_action'],'ARM_ON_NEXT_TIMELY_CURRENT_SIGNAL')
+                if _==0:first=receipt
+                else:self.assertEqual(first,receipt)
+
+    def test_alpha_with_existing_positions_is_never_rearmed(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);d=root/'alpha_v2_dec08'
+            state={'session':'2026-12-07','kernel':{'cash':9000.,'orders':1,'q':[1.]},
+                   'events':[{'action':'BUY'}],'equity':{'2026-12-07':10000.}}
+            original={'state':state,'state_sha256':r.digest(state)}
+            r.save(d/'ledger.json',original)
+            def fail():
+                r.save(d/'latest.json',{'status':'BLOCKED','reason':'ALPHA_PROOF_AFTER_CLOSE_CUTOFF','state_sha256':original['state_sha256']})
+                r.save(d/'observation/latest.json',{'signal':{'session':'2026-12-08','ranking':[]}})
+                raise ValueError('ALPHA_FORWARD_NOT_READY: ALPHA_PROOF_AFTER_CLOSE_CUTOFF')
+            r.isolated(root,'alpha_v2',fail,target='2026-12-08')
+            self.assertEqual(r.read(d/'ledger.json'),original)
+            self.assertFalse((d/'missed_decisions/2026-12-08.json').exists())
+
     def test_unrelated_price_quarantine_does_not_block_reference_engine(self):
         q={'instruments':{'BP.L':{'rank_allowed_if_price_features_verified':False}}}
         r.qgate(q,['AAPL'],{})
