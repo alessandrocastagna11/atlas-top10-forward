@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths: ['.github/workflows/atlas-equity-synchronized-cycle.yml']
   workflow_run:
-    workflows: ['Atlas DataHub — independent equity quarantine']
+    workflows: ['Atlas V4 ORIGINAL Confidence70 — forward PAPER']
     types: [completed]
   schedule:
     - cron: '20 23 * * 1-5'
@@ -22,6 +22,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   cycle:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
@@ -118,7 +119,7 @@ jobs:
               git -C output add -- equity_cohort/status.json
               git -C output commit -m "Record common cycle blocker without financial changes"
               git -C output push origin HEAD:refs/heads/atlas-equity-dec08-paper
-              exit 0
+              exit 1
             fi
           done
       - name: Verify common release publication if present
@@ -143,3 +144,14 @@ jobs:
             git -C output commit -m "Verify common release publication before cutoff"
             git -C output push origin HEAD:refs/heads/atlas-equity-dec08-paper
           fi
+      - name: Require actual common cycle completion after release
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          s=json.loads(Path('output/equity_cohort/status.json').read_text())
+          if s.get('status')=='COHORT_PARTIAL_ACTIVE':
+              raise SystemExit('One or more engine outcomes blocked: '+str(s.get('engine_outcomes')))
+          if s.get('released') and s.get('status')!='COMMON_RELEASE_SEALED':
+              raise SystemExit('No verified common cycle: '+str(s.get('status')))
+          PY
