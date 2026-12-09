@@ -346,6 +346,8 @@ def _merge_verified_recent_history(full, recent, expected):
         raise ValueError('RECOVERY_NO_HISTORY')
     if not full.index.is_unique or not recent.index.is_unique:
         raise ValueError('RECOVERY_DUPLICATE_SESSION')
+    if not full.index.is_monotonic_increasing or not recent.index.is_monotonic_increasing:
+        raise ValueError('RECOVERY_UNSORTED_HISTORY')
     if recent.index[-1].date()!=expected or recent.index[-1]<=full.index[-1]:
         raise ValueError('RECOVERY_NOT_CURRENT')
     overlap=recent.loc[:full.index[-1]]
@@ -361,7 +363,13 @@ def _merge_verified_recent_history(full, recent, expected):
         if not np.allclose(left,right,rtol=0 if field=='volume' else 1e-9,atol=0 if field=='volume' else 1e-10,equal_nan=False):
             raise ValueError('RECOVERY_HISTORY_MISMATCH '+field)
     tail=recent.loc[recent.index>full.index[-1]].copy()
-    if tail.empty or not tail['dividend'].eq(0).all():
+    if len(tail)!=1:
+        raise ValueError('RECOVERY_EXPECTED_ONE_SESSION')
+    for field in ('adj_open','adj_close','raw_close','volume','dividend'):
+        values=pd.to_numeric(tail[field],errors='coerce').to_numpy()
+        if not np.isfinite(values).all() or (values<0).any() or (field in ('adj_open','adj_close','raw_close') and (values<=0).any()):
+            raise ValueError('RECOVERY_INVALID_TAIL '+field)
+    if not tail['dividend'].eq(0).all():
         raise ValueError('RECOVERY_NEW_CORPORATE_ACTION')
     for field in ('quote_currency','listing_exchange_vendor','quote_unit_scale','adjustment_source'):
         if not tail[field].eq(reference[field].iloc[-1]).all():
