@@ -11,6 +11,9 @@ on:
     # daytime recovery when a venue or provider published after that window.
     - cron: '42 21 * * 1-5'
     - cron: '19 23 * * 1-5'
+    # Recover before the first Asian/Australian Alpha execution close.
+    # Controller skips dispatch if the due snapshot is verified or a run is active.
+    - cron: '17 0,1,2,3 * * 2-6'
     - cron: '47 5,8,12 * * 1-6'
 permissions:
   contents: read
