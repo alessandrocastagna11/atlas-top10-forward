@@ -394,7 +394,8 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
     recent_fx=None
     stale_close_seen=False
     stale_full=None
-    for attempt in range(6):
+    attempts=4 if fx_pair or expected is None else 6
+    for attempt in range(attempts):
         host='query1.finance.yahoo.com' if attempt%2==0 else 'query2.finance.yahoo.com'
         # Never request an upper bound in the future. The independent EOD
         # fetch uses a current-time-capped query and recovered many of the
@@ -473,6 +474,11 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
             if fx_pair:frame=frame[frame.index.dayofweek<5]
             if len(frame)<(10 if short_recovery else 300):raise RuntimeError('few clean adjusted closes')
             if short_recovery:
+                if str(raw.get('meta',{}).get('symbol','')).upper()!=symbol.upper():
+                    raise ValueError('RECOVERY_WRONG_SYMBOL')
+                previous=expected_local_close(symbol,expected-dt.timedelta(days=1),observed_utc)
+                if previous is None or stale_full.index[-1].date()!=previous:
+                    raise ValueError('RECOVERY_HISTORY_GAP')
                 # The overlap check protects adjusted price basis. A split or
                 # distribution in the new tail still requires a complete chart.
                 for label in ('splits','dividends','capitalGains'):
@@ -503,7 +509,7 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
             if getattr(exc,'code',None)==429:
                 try:retry_after=min(30,max(0,int(exc.headers.get('Retry-After','0'))))
                 except (TypeError,ValueError,AttributeError):pass
-            if attempt<5:time.sleep(max(retry_after,min(12,2**attempt+random.random())))
+            if attempt<attempts-1:time.sleep(max(retry_after,min(12,2**attempt+random.random())))
     if recent_fx is not None:
         temporary=path.with_suffix('.tmp')
         recent_fx.to_csv(temporary,compression='gzip',float_format='%.10g')
@@ -520,6 +526,8 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
                 and (expected is None or old.index[-1].date()==expected
                      or (fx_pair and fx_missed_weekdays(old.index[-1].date(),expected)==1))):
             return old
+    if stale_full is not None:
+        raise RuntimeError(f'Yahoo adjusted chart unavailable: {symbol}: STALE_REQUIRED_LOCAL_EOD; recovery rejected: {type(last).__name__}')
     raise RuntimeError(f'Yahoo adjusted chart unavailable: {symbol}: {last}')
 
 
