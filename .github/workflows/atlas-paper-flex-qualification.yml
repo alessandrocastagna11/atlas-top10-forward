@@ -1,0 +1,35 @@
+name: Atlas PAPER FLEX qualification (read only)
+on:
+  push:
+    branches: [staging/atlas-paper-flex-dec09]
+    paths:
+      - 'research/global_predictive_alpha_v2/**'
+      - '.github/workflows/atlas-paper-flex-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '2'
+      PYTHONHASHSEED: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - run: pip install -r research/global_predictive_alpha_v2/live-requirements.txt
+      - name: Assert frozen financial sources
+        run: |
+          git diff --exit-code 02d06d5f05b9a271917279c0c513b43b18c8c619 -- research/global_predictive_alpha_v2/recovered research/global_predictive_alpha_v2/forward_kernel.py research/global_predictive_alpha_v2/audited_kernel.py research/global_predictive_alpha_v2/exact_forward.py research/global_predictive_alpha_v2/fresh_cycle.py research/global_predictive_alpha_v2/ranking.py research/global_predictive_alpha_v2/shared_ranking.py
+      - name: Test strict engine and flexible price fallback
+        run: python -m unittest research.global_predictive_alpha_v2.tests.test_exact_forward research.global_predictive_alpha_v2.tests.test_fresh_cycle research.global_predictive_alpha_v2.tests.test_paper_flex -v
+      - name: Test existing account isolation
+        run: python -m unittest discover -s equity_cohort -v
