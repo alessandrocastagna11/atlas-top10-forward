@@ -99,7 +99,9 @@ def isolated(root,name,fn,*,target):
                 if (failure_report.get('status')=='BLOCKED' and
                     failure_report.get('state_sha256')==verified['state_sha256']==digest(st)):
                     save(folder/'latest.json',failure_report)
-                    if (failure_report.get('reason')=='ALPHA_PROOF_AFTER_CLOSE_CUTOFF'
+                    if (str(e)=='ALPHA_FORWARD_NOT_READY: ALPHA_PROOF_AFTER_CLOSE_CUTOFF'
+                        and failure_report.get('reason')=='ALPHA_PROOF_AFTER_CLOSE_CUTOFF'
+                        and alpha_rank and alpha_rank.get('signal',{}).get('session')==target
                         and st['session'] is None and st['kernel']['orders']==0
                         and st['kernel']['cash']==CAPITAL and not any(st['kernel']['q'])
                         and not st['events'] and not st['equity']):
