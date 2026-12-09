@@ -209,7 +209,12 @@ def main(root,workspace,now):
     def alpha_engine():
         # Guard the original Alpha decision set before its unchanged transition.
         # Alpha has different pinned numpy/Numba versions; use its own Python environment.
-        module='equity_cohort.shadow_alpha' if os.environ.get('ATLAS_NATIVE_FORWARD') else 'research.global_predictive_alpha_v2.fresh_cycle'
+        previous=read(root/'alpha_v2_dec08/ledger.json')['state']
+        native=bool(os.environ.get('ATLAS_NATIVE_FORWARD'))
+        flex=os.environ.get('ATLAS_PAPER_FLEX')=='1' and not native
+        module=('equity_cohort.shadow_alpha' if native else
+                'research.global_predictive_alpha_v2.paper_flex' if flex else
+                'research.global_predictive_alpha_v2.fresh_cycle')
         rc=subprocess.run([os.environ['ALPHA_PYTHON'],'-m',module,'--root',str(root)],cwd=root,env=dict(os.environ,ATLAS_EXECUTION_QUARANTINE=json.dumps(q['instruments']))).returncode
         if rc!=0:
             failure=read(root/'alpha_v2_dec08/latest.json')
@@ -222,8 +227,17 @@ def main(root,workspace,now):
                 save(root/'alpha_v2_dec08/ranking_latest.json',{'status':'RANKING_AVAILABLE','session':sig['session'],
                   'ranking':[dict(row,execution_eligible=row['symbol'].upper() not in q['instruments']) for row in sig['ranking']],
                   'reference_only':not bool(os.environ.get('ATLAS_NATIVE_FORWARD')),'real_money_orders':0})
-        qgate(q,[o['symbol'] for o in ast['events'] if o.get('session')==target and o.get('action') in ('BUY','SELL')],{})
+        need(ast['events'][:len(previous['events'])]==previous['events'],'ALPHA_EVENT_PREFIX_CHANGED')
+        new_events=ast['events'][len(previous['events']):]
+        qgate(q,[o['symbol'] for o in new_events if o.get('action') in ('BUY','SELL')],{})
+        need(ast['real_money_orders']==0,'ALPHA_REAL_ORDER_FORBIDDEN')
     outcomes['alpha_v2']=isolated(root,'alpha_v2',alpha_engine,target=target)
+    if outcomes['alpha_v2']['status']=='OK':
+        report=read(root/'alpha_v2_dec08/latest.json')
+        outcomes['alpha_v2'].update(financial_session=report.get('session'),
+            execution_mode=report.get('execution_mode','STRICT'),
+            strict_execution_parity=report.get('strict_execution_parity',True),
+            approximate_orders=report.get('approximate_orders',report.get('historical_approximate_orders',0)))
     def weekly_engine(n):
         p=d/n/'ledger.json';env=read(p);old=env['ledger']
         need(env['ledger_sha256']==digest(old),'LEDGER_HASH_MISMATCH_'+n)
@@ -315,7 +329,7 @@ def main(root,workspace,now):
         try:release_gate(root,now,q,srcsha)
         except Exception as e:release_error=str(e)[:300]
     released=(d/'release.json').exists()
-    save(d/'status.json',{'status':('COHORT_PARTIAL_ACTIVE' if any(x['status']!='OK' for x in outcomes.values()) else 'COMMON_RELEASE_SEALED') if released else 'WAITING_PUBLISHED_BASELINE_PROOF','session':target,'start_session':START,'total_initial_eur':60000,'released':released,'real_money_orders':0,'engine_outcomes':outcomes,'release_blocker':release_error,'quarantine_current':q_current})
+    save(d/'status.json',{'status':('COHORT_PARTIAL_ACTIVE' if any(x['status']!='OK' for x in outcomes.values()) else 'COMMON_RELEASE_SEALED') if released else 'WAITING_PUBLISHED_BASELINE_PROOF','session':target,'start_session':START,'total_initial_eur':60000,'released':released,'real_money_orders':0,'engine_outcomes':outcomes,'release_blocker':release_error,'quarantine_current':q_current,'paper_flex_enabled':os.environ.get('ATLAS_PAPER_FLEX')=='1' and not bool(os.environ.get('ATLAS_NATIVE_FORWARD')),'strict_execution_parity':all(o.get('strict_execution_parity',True) for o in outcomes.values()) and all(o['status']=='OK' for o in outcomes.values())})
     for n,v in outcomes.items():
         if v['status']=='OK':
             folder=root/'alpha_v2_dec08' if n=='alpha_v2' else d/n
