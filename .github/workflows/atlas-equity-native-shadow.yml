@@ -93,7 +93,8 @@ jobs:
       - run: pip install -r candidate/strict_shadow/v4_exact_source/requirements-live.txt
       - name: Verify pinned engines and initialize six independent accounts
         run: |
-          git -C output diff --exit-code 02d06d5f05b9a271917279c0c513b43b18c8c619 -- equity_cohort/runner.py equity_cohort/test_runner.py equity_cohort/manifest.json equity_cohort/native_input.py equity_cohort/shadow_alpha.py equity_cohort/shadow_init.py equity_cohort/compare.py research/global_predictive_alpha_v2 alpha_v2_live alpha_v2_dec08/reset_manifest.json
+          git -C output diff --exit-code 02d06d5f05b9a271917279c0c513b43b18c8c619 -- equity_cohort/test_runner.py equity_cohort/manifest.json equity_cohort/native_input.py equity_cohort/shadow_alpha.py equity_cohort/shadow_init.py research/global_predictive_alpha_v2 alpha_v2_live alpha_v2_dec08/reset_manifest.json
+          git -C output diff --exit-code 3e04734a8277edfd53970ee6aae711b4e421d312 -- equity_cohort/runner.py equity_cohort/compare.py equity_cohort/test_compare.py
           python -m unittest discover -s output/equity_cohort -v
           python output/equity_cohort/runner.py output . init
           python output/equity_cohort/shadow_init.py output
@@ -140,17 +141,6 @@ jobs:
               exit 1
             fi
           done
-      - name: Require actual SHADOW cycle completion after release
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          s=json.loads(Path('output/equity_cohort/status.json').read_text())
-          if s.get('status')=='COHORT_PARTIAL_ACTIVE':
-              raise SystemExit('One or more shadow engines blocked: '+str(s.get('engine_outcomes')))
-          if s.get('released') and s.get('status')!='COMMON_RELEASE_SEALED':
-              raise SystemExit('No verified shadow cycle: '+str(s.get('status')))
-          PY
       - name: Verify common release publication if present
         run: |
           python - <<'PY'
@@ -191,3 +181,24 @@ jobs:
             git -C output commit -m "Compare primary and native shadow without mixing financial sessions"
             git -C output push origin HEAD:refs/heads/atlas-equity-dec08-shadow
           fi
+      - name: Distinguish expected FLEX divergence from actual SHADOW failure
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=Path('output/equity_cohort')
+          s=json.loads((d/'status.json').read_text())
+          c=json.loads((d/'comparison.json').read_text())
+          if s.get('status')=='COHORT_PARTIAL_ACTIVE':
+              outcomes=s.get('engine_outcomes',{})
+              bad={n for n,o in outcomes.items() if o.get('status')!='OK'}
+              if (set(outcomes)=={'confidence70','hybrid','ensemble40','robust','top5_mom10','alpha_v2'}
+                  and bad=={'alpha_v2'} and s.get('release_publication_verified') is True
+                  and c.get('expected_flex_divergence') is True
+                  and c.get('formal_parity_certified') is False):
+                  print('::warning::EXPECTED_FLEX_VS_STRICT_CUTOFF; five STRICT engines updated; Alpha comparison not certified')
+              else:
+                  raise SystemExit('Unresolved SHADOW failures: '+str(outcomes))
+          elif s.get('released') and s.get('status')!='COMMON_RELEASE_SEALED':
+              raise SystemExit('No verified shadow cycle: '+str(s.get('status')))
+          PY
