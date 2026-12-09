@@ -340,6 +340,35 @@ def _equity_chart_upper_bound(end_day, now, attempt=0, stale_close_seen=False):
     return int(min(now.astimezone(dt.timezone.utc),cap).timestamp())
 
 
+def _merge_verified_recent_history(full, recent, expected):
+    """Same-provider recovery; no synthetic adjustments or incomplete history."""
+    if full is None or full.empty or recent.empty:
+        raise ValueError('RECOVERY_NO_HISTORY')
+    if not full.index.is_unique or not recent.index.is_unique:
+        raise ValueError('RECOVERY_DUPLICATE_SESSION')
+    if recent.index[-1].date()!=expected or recent.index[-1]<=full.index[-1]:
+        raise ValueError('RECOVERY_NOT_CURRENT')
+    overlap=recent.loc[:full.index[-1]]
+    reference=full.loc[overlap.index[0]:full.index[-1]] if len(overlap) else full.iloc[:0]
+    if len(overlap)<10 or not overlap.index.equals(reference.index):
+        raise ValueError('RECOVERY_OVERLAP_INCOMPLETE')
+    for field in ('quote_currency','listing_exchange_vendor','quote_unit_scale','adjustment_source'):
+        if not reference[field].eq(overlap[field]).all():
+            raise ValueError('RECOVERY_BASIS_MISMATCH '+field)
+    for field in ('adj_open','adj_close','raw_close','dividend','volume'):
+        left=pd.to_numeric(reference[field],errors='coerce').to_numpy()
+        right=pd.to_numeric(overlap[field],errors='coerce').to_numpy()
+        if not np.allclose(left,right,rtol=0 if field=='volume' else 1e-9,atol=0 if field=='volume' else 1e-10,equal_nan=False):
+            raise ValueError('RECOVERY_HISTORY_MISMATCH '+field)
+    tail=recent.loc[recent.index>full.index[-1]].copy()
+    if tail.empty or not tail['dividend'].eq(0).all():
+        raise ValueError('RECOVERY_NEW_CORPORATE_ACTION')
+    for field in ('quote_currency','listing_exchange_vendor','quote_unit_scale','adjustment_source'):
+        if not tail[field].eq(reference[field].iloc[-1]).all():
+            raise ValueError('RECOVERY_TAIL_BASIS_MISMATCH '+field)
+    return pd.concat([full,tail]).sort_index()
+
+
 def _chart(symbol,end_day,refresh=True,require_current_us=False):
     import gzip
     CACHE.mkdir(parents=True,exist_ok=True)
@@ -364,7 +393,8 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
     fx_pair=venue(symbol)[0]=='FOREX_NY_ROLLOVER'
     recent_fx=None
     stale_close_seen=False
-    for attempt in range(4):
+    stale_full=None
+    for attempt in range(6):
         host='query1.finance.yahoo.com' if attempt%2==0 else 'query2.finance.yahoo.com'
         # Never request an upper bound in the future. The independent EOD
         # fetch uses a current-time-capped query and recovered many of the
@@ -372,6 +402,13 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
         # Alternate a bounded rolling key and the completed-day boundary.
         if not fx_pair:
             params['period2']=_equity_chart_upper_bound(end_day, dt.datetime.fromtimestamp(time.time(),dt.timezone.utc), attempt, stale_close_seen)
+        # A long chart may be cached independently from a recent chart.
+        # First retry alternate full-window cache keys, then use a recent
+        # chart ONLY if its historical overlap certifies the same basis.
+        short_recovery=not fx_pair and expected is not None and stale_full is not None and attempt>=4
+        if not fx_pair:
+            params['period1']=(int((dt.datetime.combine(end_day,dt.time(0),dt.timezone.utc)-dt.timedelta(days=45+attempt)).timestamp())
+                               if short_recovery else beg-86400*(attempt%4))
         query=urllib.parse.urlencode(params)
         url=f'https://{host}/v8/finance/chart/{urllib.parse.quote(symbol,safe="")}?{query}'
         try:
@@ -390,7 +427,7 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
                 adjustment_source='FX_RAW_CLOSE_NO_CORPORATE_ACTIONS'
             if not aj or len(aj)!=len(timestamps):
                 raise RuntimeError('ADJUSTED_SERIES_MISSING_OR_MALFORMED')
-            if len(timestamps)<300:raise RuntimeError('insufficient history')
+            if len(timestamps)<(10 if short_recovery else 300):raise RuntimeError('insufficient history')
             zone=raw.get('meta',{}).get('exchangeTimezoneName','UTC')
             try:timezone=ZoneInfo(zone)
             except Exception:raise RuntimeError('unknown exchange timezone '+str(zone))
@@ -431,16 +468,27 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
             complete=[is_final_bar(symbol,day.date(),observed_utc)
                       for day in frame.index]
             frame=frame.loc[complete]
-            frame=frame.loc[:pd.Timestamp(end_day)].dropna(subset=['adj_open','adj_close'])
+            frame=frame.loc[pd.Timestamp('2023-01-01'):pd.Timestamp(end_day)].dropna(subset=['adj_open','adj_close'])
             frame=frame[(frame.adj_open>0)&(frame.adj_close>0)&(frame.raw_close>0)&np.isfinite(frame.adj_open)&np.isfinite(frame.adj_close)&np.isfinite(frame.raw_close)]
             if fx_pair:frame=frame[frame.index.dayofweek<5]
-            if len(frame)<300:raise RuntimeError('few clean adjusted closes')
+            if len(frame)<(10 if short_recovery else 300):raise RuntimeError('few clean adjusted closes')
+            if short_recovery:
+                # The overlap check protects adjusted price basis. A split or
+                # distribution in the new tail still requires a complete chart.
+                for label in ('splits','dividends','capitalGains'):
+                    for event in (raw.get('events',{}).get(label) or {}).values():
+                        day=pd.Timestamp(int(event['date']),unit='s',tz='UTC').tz_convert(timezone).date()
+                        if day>stale_full.index[-1].date():
+                            raise ValueError('RECOVERY_NEW_CORPORATE_ACTION '+label)
+                frame=_merge_verified_recent_history(stale_full,frame,expected)
             if expected is not None:
                 latest=frame.index[-1].date() if len(frame) else None
                 if latest!=expected:
                     if fx_pair and fx_missed_weekdays(latest,expected)==1:
                         recent_fx=frame
                     stale_close_seen=True
+                    if not fx_pair and not short_recovery and (stale_full is None or frame.index[-1]>stale_full.index[-1]):
+                        stale_full=frame.copy()
                     raise RuntimeError('STALE_REQUIRED_LOCAL_EOD '+symbol+
                                        ' expected='+str(expected)+' observed='+str(latest)+
                                        ' provider='+host)
@@ -455,7 +503,7 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
             if getattr(exc,'code',None)==429:
                 try:retry_after=min(30,max(0,int(exc.headers.get('Retry-After','0'))))
                 except (TypeError,ValueError,AttributeError):pass
-            if attempt<3:time.sleep(max(retry_after,min(12,2**attempt+random.random())))
+            if attempt<5:time.sleep(max(retry_after,min(12,2**attempt+random.random())))
     if recent_fx is not None:
         temporary=path.with_suffix('.tmp')
         recent_fx.to_csv(temporary,compression='gzip',float_format='%.10g')
