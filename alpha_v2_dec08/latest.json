@@ -1,1 +1,33 @@
-{"archived_old_account":{"branch":"atlas-global-alpha-v2-live-paper","commit":"5eb3e6b411256074c48c3bf88de6fb360e2aafab","orders":10,"path":"alpha_v2_live/state.json","pending":0,"stamp_eur":0.05544455544455544,"state_blob":"112399f8e9db3dc5beacac9ef1ba7655b3df0fac","valuation":"MIXED_SESSION_FINAL_ARCHIVAL_CHECKPOINT_NOT_LIQUIDATED"},"authoritative":true,"cash_eur":10000.0,"cohort_start":"2026-12-08","first_financial_execution_verified":false,"legacy_stamp_liability_eur":0.0,"nav_net_eur":10000.0,"orders":0,"positions":0,"proof_status":null,"real_money_orders":0,"reason":"ALPHA_PROOF_AFTER_CLOSE_CUTOFF","session":null,"state_sha256":"37176efd16313e1d58b2170b1e0d4a14bd4879ebe216ac0b45a352d4ce244598","status":"BLOCKED"}
+{
+  "status": "FRESH_ALPHA_FLEX_PAPER_ESTIMATE",
+  "reason": null,
+  "session": "2026-12-09",
+  "cohort_start": "2026-12-08",
+  "nav_net_eur": 9959.97878406826,
+  "cash_eur": 8.90947896167354,
+  "orders": 10,
+  "positions": 10,
+  "legacy_stamp_liability_eur": 0.0,
+  "state_sha256": "8ab070d427d902b19a4d25158c574a9dc962c440e9487508b69492344d83dadb",
+  "proof_status": "NOT_EXACT_EXECUTION_PROOF",
+  "authoritative": true,
+  "real_money_orders": 0,
+  "first_financial_execution_verified": false,
+  "archived_old_account": {
+    "branch": "atlas-global-alpha-v2-live-paper",
+    "commit": "5eb3e6b411256074c48c3bf88de6fb360e2aafab",
+    "state_blob": "112399f8e9db3dc5beacac9ef1ba7655b3df0fac",
+    "path": "alpha_v2_live/state.json",
+    "orders": 10,
+    "pending": 0,
+    "stamp_eur": 0.05544455544455544,
+    "valuation": "MIXED_SESSION_FINAL_ARCHIVAL_CHECKPOINT_NOT_LIQUIDATED"
+  },
+  "execution_mode": "PAPER_FLEX_PREVIOUS_VERIFIED_CLOSE",
+  "strict_execution_parity": false,
+  "approximate_orders": 10,
+  "decision_session": "2026-12-08",
+  "quote_session": "2026-12-08",
+  "executed_at_utc": "2026-12-09T13:18:51.833313+00:00",
+  "nav_quality": "ESTIMATED_PREVIOUS_CLOSE"
+}
