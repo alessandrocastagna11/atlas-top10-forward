@@ -22,3 +22,56 @@ class EquityChartWindowTests(unittest.TestCase):
     def test_naive_clock_rejected(self):
         with self.assertRaisesRegex(ValueError,'UTC-aware'):
             _equity_chart_upper_bound(dt.date(2026,12,7),dt.datetime(2026,12,8))
+
+
+class RecentHistoryRecoveryTests(unittest.TestCase):
+    def setUp(self):
+        import pandas as pd
+        self.pd=pd
+        self.index=pd.bdate_range('2026-10-01','2026-12-08')
+        self.series=pd.DataFrame({
+            'adj_open':100.0,'adj_close':101.0,'raw_close':101.0,
+            'dividend':0.0,'volume':10000,'quote_currency':'EUR',
+            'listing_exchange_vendor':'GER','quote_unit_scale':1.0,
+            'adjustment_source':'VENDOR_ADJUSTED_CLOSE',
+            'source_sha256':'test'},index=self.index)
+        self.full=self.series.iloc[:-1].copy()
+        self.recent=self.series.iloc[-21:].copy()
+        self.expected=self.index[-1].date()
+
+    def merge(self):
+        from live_model import _merge_verified_recent_history
+        return _merge_verified_recent_history(self.full,self.recent,self.expected)
+
+    def test_verified_overlap_recovers_one_missing_session(self):
+        self.pd.testing.assert_frame_equal(self.merge(),self.series)
+
+    def test_changed_adjustment_basis_rejected(self):
+        self.recent.loc[self.recent.index[0],'adj_close']=99.0
+        with self.assertRaisesRegex(ValueError,'RECOVERY_HISTORY_MISMATCH'):
+            self.merge()
+
+    def test_changed_volume_rejected(self):
+        self.recent.loc[self.recent.index[0],'volume']=10001
+        with self.assertRaisesRegex(ValueError,'RECOVERY_HISTORY_MISMATCH'):
+            self.merge()
+
+    def test_missing_overlap_day_rejected(self):
+        self.recent=self.recent.drop(self.recent.index[4])
+        with self.assertRaisesRegex(ValueError,'RECOVERY_OVERLAP_INCOMPLETE'):
+            self.merge()
+
+    def test_new_dividend_rejected(self):
+        self.recent.loc[self.recent.index[-1],'dividend']=1.0
+        with self.assertRaisesRegex(ValueError,'RECOVERY_NEW_CORPORATE_ACTION'):
+            self.merge()
+
+    def test_stale_recent_chart_rejected(self):
+        self.recent=self.recent.iloc[:-1]
+        with self.assertRaisesRegex(ValueError,'RECOVERY_NOT_CURRENT'):
+            self.merge()
+
+    def test_wrong_listing_rejected(self):
+        self.recent['listing_exchange_vendor']='NMS'
+        with self.assertRaisesRegex(ValueError,'RECOVERY_BASIS_MISMATCH'):
+            self.merge()
