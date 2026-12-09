@@ -89,7 +89,28 @@ def isolated(root,name,fn,*,target):
             rank=read(ranking) if ranking.exists() else None
             observed=folder/'observation'/'latest.json'
             alpha_rank=read(observed) if observed.exists() else None
+            failure_report=read(folder/'latest.json') if name=='alpha_v2' and (folder/'latest.json').exists() else None
             shutil.rmtree(folder);shutil.copytree(backup,folder)
+            # Preserve the actual failed Alpha diagnostic, not any mutated
+            # financial state or unpublished execution proof.
+            if name=='alpha_v2' and failure_report:
+                verified=read(folder/'ledger.json')
+                st=verified['state']
+                if (failure_report.get('status')=='BLOCKED' and
+                    failure_report.get('state_sha256')==verified['state_sha256']==digest(st)):
+                    save(folder/'latest.json',failure_report)
+                    if (failure_report.get('reason')=='ALPHA_PROOF_AFTER_CLOSE_CUTOFF'
+                        and st['session'] is None and st['kernel']['orders']==0
+                        and st['kernel']['cash']==CAPITAL and not any(st['kernel']['q'])
+                        and not st['events'] and not st['equity']):
+                        receipt=folder/'missed_decisions'/(target+'.json')
+                        if not receipt.exists():
+                            save(receipt,{'decision_session':target,
+                                'status':'MISSED_CUTOFF_NO_TRADE_UNARMED_CASH_ACCOUNT',
+                                'recorded_at_utc':dt.datetime.now(UTC).isoformat(),
+                                'ledger_sha256':verified['state_sha256'],
+                                'next_action':'ARM_ON_NEXT_TIMELY_CURRENT_SIGNAL',
+                                'financial_state_changed':False,'real_money_orders':0})
             if rank is not None:save(ranking,rank)
             if alpha_rank and alpha_rank.get('signal'):save(folder/'ranking_latest.json',{'status':'OBSERVED_NOT_EXECUTION_PROOF','session':alpha_rank['signal']['session'],'ranking':alpha_rank['signal']['ranking']})
             result={'status':'DEFERRED_ENGINE_ONLY','reason':str(e)[:300],
