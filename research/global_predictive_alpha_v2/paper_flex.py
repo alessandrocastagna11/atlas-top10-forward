@@ -148,7 +148,17 @@ def run(root,now,clock=observer.utc_now):
         report_flex(out,state,receipt)
         return 0
     rc=strict.run(root,now)
-    if rc==0 or not empty(state):
+    if rc==0:
+        # A later exact cycle does not erase the earlier estimated fills.
+        after=x.read(out/'ledger.json')['state']
+        approximate=[e for e in after['events'] if e.get('execution_mode')==MODE and e['action'] in ('BUY','SELL')]
+        if approximate:
+            p=out/'latest.json';r=x.read(p)
+            r.update(strict_execution_parity=False,historical_approximate_orders=len(approximate),
+                     first_financial_execution_verified=any(e.get('execution_mode')!=MODE and e['action'] in ('BUY','SELL') for e in after['events']))
+            observer.save(p,r)
+        return rc
+    if not empty(state):
         return rc
     failure=x.read(out/'latest.json')
     if failure.get('reason')!='ALPHA_PROOF_AFTER_CLOSE_CUTOFF':
