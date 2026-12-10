@@ -172,3 +172,14 @@ class PaperFlexTests(unittest.TestCase):
                         f.observer.fetch(prefix+'shared_inputs/latest.zip',2)
                     self.assertEqual(f.observer.fetch('https://example.test/other',1000),b'outside')
                 self.assertIs(f.observer.fetch,remote)
+
+
+    def test_quarantine_is_not_missing_quote_coverage(self):
+        _,st,sig,marks=self.fixtures()
+        quarantine={'A10':{},'A11':{},'A12':{},'A13':{}}
+        new,proof=f.initial_estimate(st,sig,marks,NOW,quarantine)
+        self.assertEqual(proof['observed_price_count'],20)
+        self.assertEqual(proof['quarantined_rank_count'],4)
+        self.assertEqual(proof['usable_price_count'],16)
+        self.assertEqual(new['kernel']['orders'],10)
+        self.assertFalse(any(e.get('symbol') in quarantine for e in new['events']))
