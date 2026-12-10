@@ -100,3 +100,54 @@ class PaperFlexTests(unittest.TestCase):
             with patch.dict('os.environ',{'ATLAS_PAPER_FLEX':'0'}),patch.object(c,'run',return_value=2) as strict:
                 self.assertEqual(f.run(root,NOW),2)
                 strict.assert_called_once_with(root,NOW)
+
+
+    def test_contiguous_held_account_preserves_history_and_matches_kernel(self):
+        _,st,sig,marks=self.fixtures()
+        first,receipt=f.initial_estimate(st,sig,marks,NOW,{})
+        second_signal=dict(sig,session='2026-12-09',
+            cutoff_utc='2026-12-10T09:10:00+00:00',computed_at_utc='2026-12-10T09:11:00+00:00')
+        now=dt.datetime(2026,12,10,10,tzinfo=UTC)
+        current={s:dict(m,session='2026-12-09',eur=101.,adjusted_eur=101.) for s,m in marks.items()}
+        anchors={s:float(v) for s,v,q in zip(first['symbols'],first['kernel']['last'],first['kernel']['q']) if q>0}
+        new,proof=f.estimate(first,second_signal,current,now,{},prior_receipt=receipt,prior_anchors=anchors)
+        self.assertEqual(new['session'],'2026-12-10')
+        self.assertEqual(new['events'][:len(first['events'])],first['events'])
+        self.assertEqual(new['equity']['2026-12-09'],first['equity']['2026-12-09'])
+        self.assertEqual(new['kernel']['orders'],10)
+        self.assertEqual(proof['new_approximate_orders'],0)
+        self.assertEqual(proof['approximate_orders'],10)
+        self.assertEqual(proof['held_anchor_count'],10)
+        # Exact kernel at the same numerical marks: identical accounting.
+        earlier=dt.datetime(2026,12,9,23,tzinfo=UTC)
+        p=f.x.plan(first,second_signal,{},earlier)
+        close={s:dict(m,session='2026-12-10') for s,m in current.items()}
+        strict=f.x.transition(first,p,second_signal,close,{},earlier,dt.datetime(2026,12,10,22,tzinfo=UTC))
+        self.assertEqual(strict['kernel'],new['kernel'])
+        self.assertEqual(strict['nav_net_eur'],new['nav_net_eur'])
+        self.assertEqual(proof['state_sha256'],f.fingerprint(new))
+        # A corrupt/revised denomination, missing receipt or held quote may not trade.
+        with self.assertRaisesRegex(ValueError,'MISSING_PRIOR_RECEIPT'):
+            f.estimate(first,second_signal,current,now,{})
+        bad=dict(anchors);bad[next(iter(bad))]*=1.1
+        with self.assertRaisesRegex(ValueError,'HELD_ANCHOR_REVISED'):
+            f.estimate(first,second_signal,current,now,{},prior_receipt=receipt,prior_anchors=bad)
+        with self.assertRaisesRegex(ValueError,'HELD_MARK_MISSING_OR_QUARANTINED'):
+            f.estimate(first,second_signal,current,now,{next(iter(anchors)):{}},prior_receipt=receipt,prior_anchors=anchors)
+        with self.assertRaisesRegex(ValueError,'PRIOR_RECEIPT_MISMATCH'):
+            f.estimate(new,second_signal,current,now,{},prior_receipt=receipt,prior_anchors=anchors)
+
+    def test_contiguous_flex_executes_original_membership_exit(self):
+        _,st,sig,marks=self.fixtures()
+        first,receipt=f.initial_estimate(st,sig,marks,NOW,{})
+        anchors={s:float(v) for s,v,q in zip(first['symbols'],first['kernel']['last'],first['kernel']['q']) if q>0}
+        removed='BHP.AX'
+        second=dict(sig,session='2026-12-09',
+            cutoff_utc='2026-12-10T09:10:00+00:00',computed_at_utc='2026-12-10T09:11:00+00:00')
+        second['ranking']=[dict(r,rank=i+1) for i,r in enumerate(r for r in sig['ranking'] if r['symbol']!=removed)]
+        current={s:dict(m,session='2026-12-09') for s,m in marks.items()}
+        new,proof=f.estimate(first,second,current,dt.datetime(2026,12,10,10,tzinfo=UTC),{},prior_receipt=receipt,prior_anchors=anchors)
+        trades=[e for e in new['events'][len(first['events']):] if e['action'] in ('BUY','SELL')]
+        self.assertTrue(any(e['action']=='SELL' and e['symbol']==removed for e in trades))
+        self.assertEqual(proof['new_approximate_orders'],len(trades))
+        self.assertEqual(new['kernel']['orders'],10+len(trades))
