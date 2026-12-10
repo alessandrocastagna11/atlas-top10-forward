@@ -151,3 +151,24 @@ class PaperFlexTests(unittest.TestCase):
         self.assertTrue(any(e['action']=='SELL' and e['symbol']==removed for e in trades))
         self.assertEqual(proof['new_approximate_orders'],len(trades))
         self.assertEqual(new['kernel']['orders'],10+len(trades))
+
+
+    def test_local_reference_does_not_use_public_api_or_mutate_observer(self):
+        import json
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td);(p/'shared_inputs').mkdir()
+            (p/'latest_status.json').write_text('{}')
+            (p/'shared_inputs/latest.zip').write_bytes(b'archive')
+            sha='a'*40
+            url=f'https://api.github.com/repos/{f.observer.REPOSITORY}/git/ref/heads/{f.observer.SOURCE_BRANCH}'
+            prefix=f'https://raw.githubusercontent.com/{f.observer.REPOSITORY}/{sha}/{f.observer.SOURCE_DIR}/'
+            with patch.dict('os.environ',{'ATLAS_REFERENCE_FORWARD':td,'ATLAS_REFERENCE_COMMIT':sha}),patch.object(f.observer,'fetch',return_value=b'outside') as remote:
+                with f.local_reference():
+                    self.assertEqual(json.loads(f.observer.fetch(url,1000))['object']['sha'],sha)
+                    self.assertEqual(f.observer.fetch(prefix+'shared_inputs/latest.zip',1000),b'archive')
+                    self.assertEqual(f.observer.fetch(prefix+'latest_status.json',1000),b'{}')
+                    remote.assert_not_called()
+                    with self.assertRaisesRegex(ValueError,'TOO_LARGE'):
+                        f.observer.fetch(prefix+'shared_inputs/latest.zip',2)
+                    self.assertEqual(f.observer.fetch('https://example.test/other',1000),b'outside')
+                self.assertIs(f.observer.fetch,remote)
