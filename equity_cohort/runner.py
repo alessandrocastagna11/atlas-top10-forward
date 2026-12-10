@@ -231,7 +231,11 @@ def main(root,workspace,now):
         module=('equity_cohort.shadow_alpha' if native else
                 'research.global_predictive_alpha_v2.paper_flex' if flex else
                 'research.global_predictive_alpha_v2.fresh_cycle')
-        rc=subprocess.run([os.environ['ALPHA_PYTHON'],'-m',module,'--root',str(root)],cwd=root,env=dict(os.environ,ATLAS_EXECUTION_QUARANTINE=json.dumps(q['instruments']))).returncode
+        child_env=dict(os.environ,ATLAS_EXECUTION_QUARANTINE=json.dumps(q['instruments']))
+        if flex:
+            child_env.update(ATLAS_REFERENCE_FORWARD=str(source.resolve()),
+                             ATLAS_REFERENCE_COMMIT=git(workspace/'reference','rev-parse','HEAD'))
+        rc=subprocess.run([os.environ['ALPHA_PYTHON'],'-m',module,'--root',str(root)],cwd=root,env=child_env).returncode
         if rc!=0:
             failure=read(root/'alpha_v2_dec08/latest.json')
             need(False,'ALPHA_FORWARD_NOT_READY: '+str(failure.get('reason') or failure.get('status') or 'NO_REASON_RECORDED')[:200])
