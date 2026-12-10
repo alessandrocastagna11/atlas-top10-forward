@@ -6,6 +6,14 @@ on:
     paths:
       - '.github/workflows/atlas-eod-recovery.yml'
       - 'atlas_operational/eod_recovery.py'
+  # Independent heartbeats already observed to run when the producer missed
+  # its cron. Never depend solely on another scheduled recovery job.
+  workflow_run:
+    workflows:
+      - 'Atlas shared asynchronous market data monitor (READ ONLY)'
+      - 'Atlas PAC V2.3 exact accounting authoritative PAPER'
+      - 'Atlas DataHub V3 — daily multisource SHADOW'
+    types: [completed]
   schedule:
     # Early release in US daylight time, a retry before Tokyo opens, and
     # daytime recovery when a venue or provider published after that window.
