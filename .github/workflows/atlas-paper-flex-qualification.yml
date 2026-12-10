@@ -1,7 +1,7 @@
 name: Atlas PAPER FLEX qualification (read only)
 on:
   push:
-    branches: [staging/atlas-paper-flex-dec09]
+    branches: [staging/atlas-paper-flex-dec09, staging/atlas-paper-flex-continuation]
     paths:
       - 'research/global_predictive_alpha_v2/**'
       - 'equity_cohort/runner.py'
@@ -34,7 +34,7 @@ jobs:
         run: python -m unittest research.global_predictive_alpha_v2.tests.test_exact_forward research.global_predictive_alpha_v2.tests.test_fresh_cycle research.global_predictive_alpha_v2.tests.test_paper_flex -v
       - name: Test existing account isolation
         run: python -m unittest discover -s equity_cohort -v
-      - name: Dry run on a disposable copy of the actual empty Alpha account
+      - name: Dry run held Alpha account on a disposable copy of actual ledger
         env:
           ATLAS_PAPER_FLEX: '1'
         run: |
@@ -50,22 +50,22 @@ jobs:
               shutil.copytree(root/'alpha_v2_dec08',test/'alpha_v2_dec08')
               state=f.x.read(test/'alpha_v2_dec08/ledger.json')['state']
               now=o.utc_now()
-              if o.closed_session(now).isoformat()!='2026-12-08' or not f.empty(state):
-                  print('LIVE_FIXTURE_WINDOW_ELAPSED; UNIT_TESTS_ONLY')
-              else:
-                  base=f'https://raw.githubusercontent.com/{o.REPOSITORY}/atlas-datahub-shadow-live/datahub_shadow/pairs/quarantine.json'
-                  q=json.loads(o.fetch(base,2_000_000))
-                  os.environ['ATLAS_EXECUTION_QUARANTINE']=json.dumps(q['instruments'])
-                  rc=f.run(test,now)
-                  report=f.x.read(test/'alpha_v2_dec08/latest.json')
-                  print('DISPOSABLE_ALPHA_REPORT',json.dumps(report,sort_keys=True))
-                  assert rc==0 and report.get('execution_mode')==f.MODE
-                  assert report['real_money_orders']==0 and report['approximate_orders']>0
-                  receipt=f.x.read(test/'alpha_v2_dec08/flex_receipts/2026-12-09.json')
-                  print('DISPOSABLE_FLEX_RECEIPT',json.dumps(receipt,sort_keys=True))
-                  print('DISPOSABLE_FLEX_BUYS',json.dumps([{'symbol':e['symbol'],'reference_eur':e['raw_reference_eur'],'cash_change_eur':e['cash_change_eur']} for e in f.x.read(test/'alpha_v2_dec08/ledger.json')['state']['events'] if e['action']=='BUY']))
-                  digest=f.x.read(test/'alpha_v2_dec08/ledger.json')['state_sha256']
-                  assert f.run(test,o.utc_now())==0
-                  assert f.x.read(test/'alpha_v2_dec08/ledger.json')['state_sha256']==digest
+              if o.closed_session(now).isoformat()!='2026-12-09' or state['session']!='2026-12-09':
+                  raise SystemExit('LIVE_FIXTURE_WINDOW_ELAPSED_OR_BASELINE_CHANGED')
+              base=f'https://raw.githubusercontent.com/{o.REPOSITORY}/atlas-datahub-shadow-live/datahub_shadow/pairs/quarantine.json'
+              q=json.loads(o.fetch(base,2_000_000))
+              os.environ['ATLAS_EXECUTION_QUARANTINE']=json.dumps(q['instruments'])
+              rc=f.run(test,now)
+              report=f.x.read(test/'alpha_v2_dec08/latest.json')
+              print('DISPOSABLE_ALPHA_REPORT',json.dumps(report,sort_keys=True))
+              assert rc==0 and report.get('execution_mode')==f.MODE
+              assert report['real_money_orders']==0 and report['approximate_orders']>=10
+              ledger=f.x.read(test/'alpha_v2_dec08/ledger.json')
+              assert ledger['state']['events'][:len(state['events'])]==state['events']
+              assert all(ledger['state']['equity'][d]==v for d,v in state['equity'].items())
+              receipt=f.x.read(test/'alpha_v2_dec08/flex_receipts/2026-12-10.json')
+              print('DISPOSABLE_FLEX_RECEIPT',json.dumps(receipt,sort_keys=True))
+              assert f.run(test,o.utc_now())==0
+              assert f.x.read(test/'alpha_v2_dec08/ledger.json')['state_sha256']==ledger['state_sha256']
           assert (root/'alpha_v2_dec08/ledger.json').read_bytes()==before
           PY
