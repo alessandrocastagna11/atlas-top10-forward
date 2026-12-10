@@ -47,6 +47,18 @@ def reconcile(now, status, read_runs, dispatch):
     return "RECOVERY_REQUESTED", session
 
 
+def reconcile_cohort(session, status, read_runs, dispatch):
+    """Repair a missed handoff, not an already recorded strategy decision."""
+    if status.get("session")==session and status.get("status") in {
+        "COMMON_RELEASE_SEALED", "COHORT_PARTIAL_ACTIVE", "WAITING_PUBLISHED_BASELINE_PROOF"
+    }:
+        return "COHORT_RECORDED"
+    if any(run["status"] in ACTIVE_RUN_STATES for run in read_runs()):
+        return "COHORT_ALREADY_RUNNING"
+    dispatch()
+    return "COHORT_RECOVERY_REQUESTED"
+
+
 def main():
     repo = os.environ["GITHUB_REPOSITORY"]
     token = os.environ["GH_TOKEN"]
@@ -69,6 +81,15 @@ def main():
         lambda: request(api + "/dispatches", data=b'{"ref":"main"}', github_api=True),
     )
     print(outcome, session, flush=True)
+    if outcome == "VERIFIED":
+        # A published data snapshot does not imply the consumer was scheduled.
+        # Retry only a missing handoff; do not loop on a recorded partial cycle.
+        cohort_api=f"https://api.github.com/repos/{repo}/actions/workflows/atlas-equity-synchronized-cycle.yml"
+        cohort=request(f"https://raw.githubusercontent.com/{repo}/atlas-equity-dec08-paper/equity_cohort/status.json")
+        result=reconcile_cohort(session,cohort,
+            lambda:request(cohort_api+"/runs?branch=main&per_page=12",github_api=True)["workflow_runs"],
+            lambda:request(cohort_api+"/dispatches",data=b'{"ref":"main"}',github_api=True))
+        print(result, session, flush=True)
 
 
 if __name__ == "__main__":
