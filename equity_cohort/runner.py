@@ -89,8 +89,24 @@ def isolated(root,name,fn,*,target):
             rank=read(ranking) if ranking.exists() else None
             observed=folder/'observation'/'latest.json'
             alpha_rank=read(observed) if observed.exists() else None
+            observation_file=folder/'observation'/'signals'/(target+'.json')
+            frozen_observation=read(observation_file) if name=='alpha_v2' and observation_file.exists() else None
             failure_report=read(folder/'latest.json') if name=='alpha_v2' and (folder/'latest.json').exists() else None
             shutil.rmtree(folder);shutil.copytree(backup,folder)
+            # A fully observed, frozen ranking is independent of financial
+            # execution. Preserve it across a failed cutoff, not any proof or
+            # mutated ledger. Never overwrite an earlier observation.
+            if (name=='alpha_v2' and alpha_rank and
+                alpha_rank.get('status')=='OBSERVING_SIGNALS' and
+                alpha_rank.get('requested_session')==target and
+                frozen_observation and frozen_observation==alpha_rank.get('signal') and
+                frozen_observation.get('session')==target and
+                len(frozen_observation.get('archive_sha256',''))==64 and
+                len(frozen_observation.get('producer_commit',''))==40):
+                if not observation_file.exists():
+                    save(observation_file,frozen_observation)
+                if read(observation_file)==frozen_observation:
+                    save(observed,alpha_rank)
             # Preserve the actual failed Alpha diagnostic, not any mutated
             # financial state or unpublished execution proof.
             if name=='alpha_v2' and failure_report:
