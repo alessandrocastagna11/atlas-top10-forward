@@ -58,6 +58,11 @@ jobs:
               rc=f.run(test,now)
               report=f.x.read(test/'alpha_v2_dec08/latest.json')
               print('DISPOSABLE_ALPHA_REPORT',json.dumps(report,sort_keys=True))
+              if rc:
+                  observed=test/'alpha_v2_dec08/observation/latest.json'
+                  if observed.exists():
+                      ob=f.x.read(observed)
+                      print('OBSERVATION_FAILURE',ob.get('reason'),ob.get('requested_session'),ob.get('status'))
               assert rc==0 and report.get('execution_mode')==f.MODE
               assert report['real_money_orders']==0 and report['approximate_orders']>=10
               ledger=f.x.read(test/'alpha_v2_dec08/ledger.json')
