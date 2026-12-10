@@ -1,0 +1,143 @@
+"""Read-only, commit-pinned Atlas status report. No financial or model writes."""
+from __future__ import annotations
+import base64, concurrent.futures, datetime as dt, hashlib, json, math, os, sys
+from pathlib import Path
+from urllib.parse import quote, urlencode
+from urllib.request import Request, urlopen
+
+UTC=dt.timezone.utc
+ROUTES={'confidence70','top5_mom10','hybrid_v66','ensemble40','robust','alpha_v2','etf_pac'}
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+
+def require(ok,why):
+    if not ok: raise ValueError(why)
+
+def finite(v):
+    return isinstance(v,(float,int)) and not isinstance(v,bool) and math.isfinite(v)
+
+def summarize(name,ledger,report):
+    if name=='alpha_v2':
+        s=ledger['state']; h=ledger['state_sha256']
+        day=s['session']; nav=s['nav_net_eur']; cash=s['kernel']['cash']
+        orders=s['kernel']['orders']; positions=sum(q>0 for q in s['kernel']['q'])
+        approx=sum(e.get('execution_mode','').startswith('PAPER_FLEX') and e['action'] in ('BUY','SELL') for e in s['events'])
+        require(s['real_money_orders']==0 and report['real_money_orders']==0,'NON_PAPER')
+        require(report['state_sha256']==h and report['session']==day,'REPORT_LEDGER_MISMATCH')
+        require(report['orders']==orders and report['positions']==positions,'REPORT_COUNTS_MISMATCH')
+        require(sum(e['action'] in ('BUY','SELL') for e in s['events'])==orders,'ORDER_COUNT_MISMATCH')
+        extra={'approximate_orders':approx,'nav_quality':report.get('nav_quality','EXACT_OR_UNSPECIFIED'),
+               'decision_session':report.get('decision_session'),'quote_session':report.get('quote_session'),
+               'executed_at_utc':report.get('executed_at_utc')}
+    elif name=='etf_pac':
+        s=ledger['state']; h=ledger['state_sha256'];day=s['last_session']
+        nav=s['last_nav']; cash=s['core']['cash']+s['sat']['cash']+s['def_cash']
+        orders=ledger['origin']['archived_order_count']+len(s['orders'])
+        positions=sum(v>0 for v in (s['core']['units'],s['sat']['units'],s['def_units']))
+        require(report['state_sha256']==h and report['session']==day,'REPORT_LEDGER_MISMATCH')
+        require(report['real_broker_orders']==0,'NON_PAPER')
+        extra={'contributed_eur':s['contributions'],'twr_pct':100*(s['twr']-1),
+               'next_plan_status':report.get('next_plan_status')}
+    else:
+        s=ledger['ledger'];h=ledger['ledger_sha256'];day=s['session']
+        nav=s['nav_net_eur'];cash=s['cash_eur'];orders=len(s['orders']);positions=len(s['positions'])
+        require(report['ledger_sha256']==h and report['session']==day,'REPORT_LEDGER_MISMATCH')
+        require(report['real_money_orders']==0 and report['orders']==orders and report['positions']==positions,'REPORT_COUNTS_MISMATCH')
+        extra={}
+    require(digest(s)==h,'LEDGER_HASH_MISMATCH')
+    require(finite(nav) and nav>0 and finite(cash) and cash>=-1e-8,'INVALID_NAV_OR_CASH')
+    require(math.isclose(nav,report.get('nav_net_eur',report.get('nav_eur')),abs_tol=1e-7,rel_tol=0),'NAV_MISMATCH')
+    require(math.isclose(cash,report['cash_eur'],abs_tol=1e-7,rel_tol=0),'CASH_MISMATCH')
+    return dict(session=day,nav_net_eur=nav,cash_eur=cash,orders=orders,positions=positions,
+                ledger_sha256=h,engine_status=report.get('status'),**extra)
+
+class GitHub:
+    def __init__(self,repo,token):
+        self.base='https://api.github.com/repos/'+repo
+        self.headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json',
+                      'User-Agent':'Atlas-operational-report','X-GitHub-Api-Version':'2022-11-28'}
+    def get(self,path):
+        with urlopen(Request(self.base+path,headers=self.headers),timeout=15) as f:
+            return json.load(f)
+    def ref(self,branch):
+        obj=self.get('/git/ref/heads/'+quote(branch,safe='/'))['object']
+        require(obj['type']=='commit','NON_COMMIT_REF')
+        return obj['sha']
+    def read(self,commit,path):
+        j=self.get('/contents/'+quote(path,safe='/')+'?'+urlencode({'ref':commit}))
+        require(j['type']=='file' and j['encoding']=='base64','UNSUPPORTED_FILE')
+        return json.loads(base64.b64decode(j['content']))
+
+def collect(api,now):
+    root=api.ref('main')
+    registry=api.read(root,'atlas_operational/active_paper_routes.json')
+    require(registry['mode']=='PAPER_ONLY' and registry['real_money_authorized'] is False
+            and registry['automatic_legacy_fallback'] is False and set(registry['routes'])==ROUTES,'INVALID_REGISTRY')
+    specs={'cohort':('atlas-equity-dec08-paper','equity_cohort/status.json'),
+           'release':('atlas-equity-dec08-paper','equity_cohort/release.json'),
+           'producer':('atlas-v4-confidence70-live-paper','strict_shadow/v4_exact_source/forward/latest_status.json'),
+           'datahub':('atlas-datahub-shadow-live','datahub_shadow/latest.json'),
+           'monitor':('atlas-market-data-live','atlas_market_data/latest_status.json'),
+           'shadow_comparison':('atlas-equity-dec08-shadow','equity_cohort/comparison.json'),
+           'pac_shadow':('atlas-datahub-shadow-live','datahub_shadow/pairs/etf_pac_exact/latest.json')}
+    branches={r['branch'] for r in registry['routes'].values()}|{b for b,p in specs.values()}
+    pins={};errors={}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        jobs={pool.submit(api.ref,b):b for b in branches}
+        for f in concurrent.futures.as_completed(jobs):
+            b=jobs[f]
+            try:pins[b]=f.result()
+            except Exception as e:errors['branch:'+b]=str(e)[:250]
+        def engine(name,r):
+            c=pins[r['branch']]
+            v=summarize(name,api.read(c,r['ledger']),api.read(c,r['report']))
+            return dict(v,commit=c,branch=r['branch'],ledger_path=r['ledger'],report_path=r['report'])
+        jobs={pool.submit(engine,n,r):('engines',n) for n,r in registry['routes'].items()}
+        jobs.update({pool.submit(lambda b,p:api.read(pins[b],p),b,p):('infra',n) for n,(b,p) in specs.items()})
+        engines={};infra={}
+        for f in concurrent.futures.as_completed(jobs):
+            typ,n=jobs[f]
+            try:(engines if typ=='engines' else infra)[n]=f.result()
+            except Exception as e:errors[typ+':'+n]=str(e)[:250]
+    # Do not publish hundreds of source hashes or vendor cells in the report.
+    p=infra.get('producer',{});h=infra.get('datahub',{});m=infra.get('monitor',{})
+    infra['producer']={k:p.get(k) for k in ('decision_session','shared_input_status','signal_engine_status','signal_engine_error','shared_input')}
+    infra['datahub']={k:h.get(k) for k in ('session','reference_session','native_coverage','comparison_counts','finished_at_utc','fx_received','fx_expected','state')}
+    infra['monitor']={k:m.get(k) for k in ('finished_at_utc','seconds_since_previous_snapshot','symbols_requested','quote_counts','schedule_target_seconds')}
+    return {'schema':1,'generated_at_utc':now.isoformat(),'registry_commit':root,'source_commits':pins,
+            'mode':'PAPER_ONLY','engines':engines,'infrastructure':infra,'errors':errors,
+            'read_complete':not errors and set(engines)==ROUTES,'real_money_orders':0,
+            'formal_parity_certified':False}
+
+def markdown(report):
+    lines=['# Atlas PAPER — ultimo stato verificato','',
+           'Acquisizione UTC: '+report['generated_at_utc'],
+           'Lettura completa: '+str(report['read_complete']),
+           '', '| Motore | Sessione ledger | NAV netto EUR | Liquidità EUR | Ordini cumulativi | Posizioni |',
+           '|---|---|---:|---:|---:|---:|']
+    for n in sorted(ROUTES):
+        s=report['engines'].get(n)
+        if not s:lines.append('| '+n+' | NON VERIFICATO | — | — | — | — |');continue
+        lines.append(f"| {n} | {s['session'] or 'BASELINE'} | {s['nav_net_eur']:.2f} | {s['cash_eur']:.2f} | {s['orders']} | {s['positions']} |")
+        if s.get('approximate_orders'):lines.append('') if False else None
+    lines+=['','## Infrastruttura','']
+    for n,s in report['infrastructure'].items():
+        if n=='shadow_comparison':
+            s={'expected_flex_divergence':s.get('expected_flex_divergence'),'formal_parity_certified':s.get('formal_parity_certified')}
+        if n=='release':s={k:s.get(k) for k in ('start_session','released_at_utc','meaning')}
+        lines.append('- **'+n+'**: '+json.dumps(s,ensure_ascii=False,sort_keys=True))
+    lines+=['','## Note','- Le sessioni non allineate non sono confrontabili. Nessun NAV storico è dichiarato corrente.',
+            '- Alpha FLEX: ordini stimati cumulativi '+str(report['engines'].get('alpha_v2',{}).get('approximate_orders','NON VERIFICATO')),
+            '- Parità integrale non certificata. Nessun ordine reale.','',
+            '## Errori di acquisizione','']
+    lines+=['- '+k+': '+v for k,v in report['errors'].items()] or ['- Nessuno']
+    return '\n'.join(lines)+'\n'
+
+def main():
+    report=collect(GitHub(os.environ['GITHUB_REPOSITORY'],os.environ['GH_TOKEN']),dt.datetime.now(UTC))
+    out=Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=True)
+    (out/'latest.json').write_text(json.dumps(report,indent=2,sort_keys=True,allow_nan=False)+'\n')
+    (out/'latest.md').write_text(markdown(report))
+    print('ATLAS_REPORT',len(report['engines']),'/7', 'errors=',report['errors'])
+if __name__=='__main__':main()
