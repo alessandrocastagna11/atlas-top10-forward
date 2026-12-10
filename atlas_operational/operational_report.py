@@ -4,6 +4,7 @@ import base64, concurrent.futures, datetime as dt, hashlib, json, math, os, sys
 from pathlib import Path
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
+from eod_recovery import due_session
 
 UTC=dt.timezone.utc
 ROUTES={'confidence70','top5_mom10','hybrid_v66','ensemble40','robust','alpha_v2','etf_pac'}
@@ -34,7 +35,7 @@ def summarize(name,ledger,report):
         s=ledger['state']; h=ledger['state_sha256'];day=s['last_session']
         nav=s['last_nav']; cash=s['core']['cash']+s['sat']['cash']+s['def_cash']
         orders=ledger['origin']['archived_order_count']+len(s['orders'])
-        positions=sum(v>0 for v in (s['core']['units'],s['sat']['units'],s['def_units']))
+        positions=int(s['core']['units']>0 or s['sat']['units']>0)+int(s['def_units']>0)
         require(report['state_sha256']==h and report['session']==day,'REPORT_LEDGER_MISMATCH')
         require(report['real_broker_orders']==0,'NON_PAPER')
         extra={'contributed_eur':s['contributions'],'twr_pct':100*(s['twr']-1),
@@ -105,7 +106,11 @@ def collect(api,now):
     infra['producer']={k:p.get(k) for k in ('decision_session','shared_input_status','signal_engine_status','signal_engine_error','shared_input')}
     infra['datahub']={k:h.get(k) for k in ('session','reference_session','native_coverage','comparison_counts','finished_at_utc','fx_received','fx_expected','state')}
     infra['monitor']={k:m.get(k) for k in ('finished_at_utc','seconds_since_previous_snapshot','symbols_requested','quote_counts','schedule_target_seconds')}
-    return {'schema':1,'generated_at_utc':now.isoformat(),'registry_commit':root,'source_commits':pins,
+    target=due_session(now)
+    for row in engines.values():
+        day=row['session']
+        row['freshness']='BASELINE' if day is None else 'CURRENT' if day==target else 'LAGGING' if day<target else 'AHEAD_OF_DUE_SESSION'
+    return {'schema':1,'generated_at_utc':now.isoformat(),'target_session':target,'registry_commit':root,'source_commits':pins,
             'mode':'PAPER_ONLY','engines':engines,'infrastructure':infra,'errors':errors,
             'read_complete':not errors and set(engines)==ROUTES,'real_money_orders':0,
             'formal_parity_certified':False}
@@ -113,6 +118,7 @@ def collect(api,now):
 def markdown(report):
     lines=['# Atlas PAPER — ultimo stato verificato','',
            'Acquisizione UTC: '+report['generated_at_utc'],
+           'Seduta target: '+report['target_session'],
            'Lettura completa: '+str(report['read_complete']),
            '', '| Motore | Sessione ledger | NAV netto EUR | Liquidità EUR | Ordini cumulativi | Posizioni |',
            '|---|---|---:|---:|---:|---:|']
@@ -120,7 +126,6 @@ def markdown(report):
         s=report['engines'].get(n)
         if not s:lines.append('| '+n+' | NON VERIFICATO | — | — | — | — |');continue
         lines.append(f"| {n} | {s['session'] or 'BASELINE'} | {s['nav_net_eur']:.2f} | {s['cash_eur']:.2f} | {s['orders']} | {s['positions']} |")
-        if s.get('approximate_orders'):lines.append('') if False else None
     lines+=['','## Infrastruttura','']
     for n,s in report['infrastructure'].items():
         if n=='shadow_comparison':
