@@ -2,7 +2,7 @@ import datetime as dt
 import unittest
 from unittest.mock import Mock
 
-from eod_recovery import due_session, reconcile
+from eod_recovery import due_session, reconcile, reconcile_cohort
 
 
 class RecoveryTests(unittest.TestCase):
@@ -33,4 +33,18 @@ class RecoveryTests(unittest.TestCase):
         dispatch.assert_not_called()
         read_runs.return_value = [{"status": "completed", "conclusion": "failure"}]
         self.assertEqual(reconcile(now, status, read_runs, dispatch), ("RECOVERY_REQUESTED", "2026-12-02"))
+        dispatch.assert_called_once_with()
+
+    def test_missing_consumer_is_recovered_without_repeating_partial_cycle(self):
+        day='2026-12-09'
+        read_runs,dispatch=Mock(),Mock()
+        for state in ('COMMON_RELEASE_SEALED','COHORT_PARTIAL_ACTIVE','WAITING_PUBLISHED_BASELINE_PROOF'):
+            self.assertEqual(reconcile_cohort(day,{'session':day,'status':state},read_runs,dispatch),'COHORT_RECORDED')
+        read_runs.assert_not_called()
+        dispatch.assert_not_called()
+        read_runs.return_value=[{'status':'queued'}]
+        self.assertEqual(reconcile_cohort(day,{'session':'2026-12-08'},read_runs,dispatch),'COHORT_ALREADY_RUNNING')
+        dispatch.assert_not_called()
+        read_runs.return_value=[{'status':'completed','conclusion':'failure'}]
+        self.assertEqual(reconcile_cohort(day,{'status':'BLOCKED_OR_WAITING_CURRENT_DATA'},read_runs,dispatch),'COHORT_RECOVERY_REQUESTED')
         dispatch.assert_called_once_with()
