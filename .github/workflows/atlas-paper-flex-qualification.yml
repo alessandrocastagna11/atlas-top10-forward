@@ -34,10 +34,18 @@ jobs:
         run: python -m unittest research.global_predictive_alpha_v2.tests.test_exact_forward research.global_predictive_alpha_v2.tests.test_fresh_cycle research.global_predictive_alpha_v2.tests.test_paper_flex -v
       - name: Test existing account isolation
         run: python -m unittest discover -s equity_cohort -v
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-v4-confidence70-live-paper
+          path: reference
+          persist-credentials: false
+          sparse-checkout: strict_shadow/v4_exact_source/forward
       - name: Dry run held Alpha account on a disposable copy of actual ledger
         env:
           ATLAS_PAPER_FLEX: '1'
         run: |
+          export ATLAS_REFERENCE_COMMIT="$(git -C reference rev-parse HEAD)"
+          export ATLAS_REFERENCE_FORWARD="$PWD/reference/strict_shadow/v4_exact_source/forward"
           python - <<'PY'
           import json,os,shutil,tempfile
           from pathlib import Path
