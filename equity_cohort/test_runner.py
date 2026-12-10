@@ -74,6 +74,33 @@ class Cohort(unittest.TestCase):
             self.assertEqual(r.read(d/'ledger.json'),original)
             self.assertFalse((d/'missed_decisions/2026-12-08.json').exists())
 
+    def test_alpha_current_frozen_observation_survives_financial_rollback(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);d=root/'alpha_v2_dec08'
+            state={'session':None,'kernel':{'cash':10000.,'orders':0,'q':[]},
+                   'events':[],'equity':{}}
+            original={'state':state,'state_sha256':r.digest(state)}
+            r.save(d/'ledger.json',original)
+            signal={'session':'2026-12-09','archive_sha256':'a'*64,'producer_commit':'b'*40,'ranking':[]}
+            def fail():
+                r.save(d/'ledger.json',{'state':{'cash':1}})
+                r.save(d/'observation/signals/2026-12-09.json',signal)
+                r.save(d/'observation/latest.json',{'status':'OBSERVING_SIGNALS','requested_session':'2026-12-09','signal':signal})
+                r.save(d/'proofs/2026-12-09.json',{'unpublished':True})
+                raise ValueError('late')
+            r.isolated(root,'alpha_v2',fail,target='2026-12-09')
+            self.assertEqual(r.read(d/'ledger.json'),original)
+            self.assertEqual(r.read(d/'observation/signals/2026-12-09.json'),signal)
+            self.assertFalse((d/'proofs/2026-12-09.json').exists())
+            def changed():
+                bad=dict(signal,archive_sha256='c'*64)
+                r.save(d/'observation/signals/2026-12-09.json',bad)
+                r.save(d/'observation/latest.json',{'status':'OBSERVING_SIGNALS','requested_session':'2026-12-09','signal':bad})
+                raise ValueError('late')
+            r.isolated(root,'alpha_v2',changed,target='2026-12-09')
+            self.assertEqual(r.read(d/'observation/signals/2026-12-09.json'),signal)
+            self.assertEqual(r.read(d/'ledger.json'),original)
+
     def test_unrelated_price_quarantine_does_not_block_reference_engine(self):
         q={'instruments':{'BP.L':{'rank_allowed_if_price_features_verified':False}}}
         r.qgate(q,['AAPL'],{})
