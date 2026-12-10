@@ -1,0 +1,291 @@
+{
+  "engines": {
+    "alpha_v2": {
+      "approximate_orders": 10,
+      "branch": "atlas-equity-dec08-paper",
+      "cash_eur": 8.90947896167354,
+      "commit": "160f4f287c0a088aba3a568056f51c15304fc974",
+      "decision_session": "2026-12-08",
+      "engine_status": "FRESH_ALPHA_FLEX_PAPER_ESTIMATE",
+      "executed_at_utc": "2026-12-09T13:18:51.833313+00:00",
+      "freshness": "CURRENT",
+      "ledger_path": "alpha_v2_dec08/ledger.json",
+      "ledger_sha256": "8ab070d427d902b19a4d25158c574a9dc962c440e9487508b69492344d83dadb",
+      "nav_net_eur": 9959.97878406826,
+      "nav_quality": "ESTIMATED_PREVIOUS_CLOSE",
+      "orders": 10,
+      "positions": 10,
+      "quote_session": "2026-12-08",
+      "report_path": "alpha_v2_dec08/latest.json",
+      "session": "2026-12-09"
+    },
+    "confidence70": {
+      "branch": "atlas-equity-dec08-paper",
+      "cash_eur": 10000.405213010521,
+      "commit": "160f4f287c0a088aba3a568056f51c15304fc974",
+      "engine_status": "COHORT_ACTIVE",
+      "freshness": "LAGGING",
+      "ledger_path": "equity_cohort/confidence70/ledger.json",
+      "ledger_sha256": "8356d8056d86a35e0015bf132272ab915c72f75873ca6cbeb92b0e223df2839e",
+      "nav_net_eur": 10000.405213010521,
+      "orders": 0,
+      "positions": 0,
+      "report_path": "equity_cohort/confidence70/latest.json",
+      "session": "2026-12-08"
+    },
+    "ensemble40": {
+      "branch": "atlas-equity-dec08-paper",
+      "cash_eur": 10000.405213010521,
+      "commit": "160f4f287c0a088aba3a568056f51c15304fc974",
+      "engine_status": "COHORT_ACTIVE",
+      "freshness": "LAGGING",
+      "ledger_path": "equity_cohort/ensemble40/ledger.json",
+      "ledger_sha256": "8356d8056d86a35e0015bf132272ab915c72f75873ca6cbeb92b0e223df2839e",
+      "nav_net_eur": 10000.405213010521,
+      "orders": 0,
+      "positions": 0,
+      "report_path": "equity_cohort/ensemble40/latest.json",
+      "session": "2026-12-08"
+    },
+    "etf_pac": {
+      "branch": "atlas-etf-pac-exact-forward-paper",
+      "cash_eur": 625.0,
+      "commit": "ffb762d38ff05299b4ca2f39473f7331225f70fd",
+      "contributed_eur": 1250.0,
+      "engine_status": "WAITING_NEXT_COMPLETED_SESSION",
+      "freshness": "CURRENT",
+      "ledger_path": "atlas_etf_pac/exact_forward/ledger.json",
+      "ledger_sha256": "0230ce1fa980c6ec6f625ed9257375b0552659739309add4e5162e767644fb27",
+      "nav_net_eur": 1253.141803473146,
+      "next_plan_status": "SEALED_PUBLISHED_AWAITING_CLOSE",
+      "orders": 2,
+      "positions": 1,
+      "report_path": "atlas_etf_pac/exact_forward/latest.json",
+      "session": "2026-12-09",
+      "twr_pct": 0.4865712588076443
+    },
+    "hybrid_v66": {
+      "branch": "atlas-equity-dec08-paper",
+      "cash_eur": 10000.405213010521,
+      "commit": "160f4f287c0a088aba3a568056f51c15304fc974",
+      "engine_status": "COHORT_ACTIVE",
+      "freshness": "LAGGING",
+      "ledger_path": "equity_cohort/hybrid/ledger.json",
+      "ledger_sha256": "8356d8056d86a35e0015bf132272ab915c72f75873ca6cbeb92b0e223df2839e",
+      "nav_net_eur": 10000.405213010521,
+      "orders": 0,
+      "positions": 0,
+      "report_path": "equity_cohort/hybrid/latest.json",
+      "session": "2026-12-08"
+    },
+    "robust": {
+      "branch": "atlas-equity-dec08-paper",
+      "cash_eur": 10000.405213010521,
+      "commit": "160f4f287c0a088aba3a568056f51c15304fc974",
+      "engine_status": "COHORT_ACTIVE",
+      "freshness": "LAGGING",
+      "ledger_path": "equity_cohort/robust/ledger.json",
+      "ledger_sha256": "8356d8056d86a35e0015bf132272ab915c72f75873ca6cbeb92b0e223df2839e",
+      "nav_net_eur": 10000.405213010521,
+      "orders": 0,
+      "positions": 0,
+      "report_path": "equity_cohort/robust/latest.json",
+      "session": "2026-12-08"
+    },
+    "top5_mom10": {
+      "branch": "atlas-equity-dec08-paper",
+      "cash_eur": 10000.405213010521,
+      "commit": "160f4f287c0a088aba3a568056f51c15304fc974",
+      "engine_status": "COHORT_ACTIVE",
+      "freshness": "LAGGING",
+      "ledger_path": "equity_cohort/top5_mom10/ledger.json",
+      "ledger_sha256": "8356d8056d86a35e0015bf132272ab915c72f75873ca6cbeb92b0e223df2839e",
+      "nav_net_eur": 10000.405213010521,
+      "orders": 0,
+      "positions": 0,
+      "report_path": "equity_cohort/top5_mom10/latest.json",
+      "session": "2026-12-08"
+    }
+  },
+  "errors": {},
+  "formal_parity_certified": false,
+  "generated_at_utc": "2026-12-10T09:13:51.778157+00:00",
+  "infrastructure": {
+    "cohort": {
+      "checked_at_utc": "2026-12-09T22:22:19.201642+00:00",
+      "real_money_orders": 0,
+      "reason": "ValueError: WAITING_CURRENT_SHARED_INPUT",
+      "released": true,
+      "start_session": "2026-12-08",
+      "status": "BLOCKED_OR_WAITING_CURRENT_DATA"
+    },
+    "datahub": {
+      "comparison_counts": {
+        "MATCH": 422
+      },
+      "finished_at_utc": "2026-12-09T20:59:29.225094+00:00",
+      "fx_expected": 14,
+      "fx_received": 14,
+      "native_coverage": {
+        "received": 410,
+        "requested": 410
+      },
+      "reference_session": "2026-12-08",
+      "session": "2026-12-08",
+      "state": "EXECUTION_BLOCKED"
+    },
+    "monitor": {
+      "finished_at_utc": "2026-12-10T05:26:04.388585+00:00",
+      "quote_counts": {
+        "INDICATIVE_INTRADAY": 154,
+        "INDICATIVE_POST_CLOSE_PENDING_EOD": 130,
+        "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 484,
+        "PENDING_PROVIDER_ERROR": 2,
+        "STALE_DURING_REPORTED_SESSION": 1
+      },
+      "schedule_target_seconds": 900,
+      "seconds_since_previous_snapshot": 37666.588027,
+      "symbols_requested": 771
+    },
+    "pac_shadow": {
+      "authoritative": false,
+      "real_broker_orders": 0,
+      "reason": "NO_VERIFIED_HISTORY_EUNL.DE",
+      "status": "BLOCKED"
+    },
+    "producer": {
+      "decision_session": "2026-12-09",
+      "shared_input": {
+        "bytes": 13734973,
+        "decision_session": "2026-12-09",
+        "frame_count": 425,
+        "lossless_roundtrip_verified": true,
+        "path": "shared_inputs/latest.zip",
+        "recorded_at_utc": "2026-12-10T09:12:30.308305+00:00",
+        "roster_recorded_date": "2026-12-09",
+        "roster_sha256": "d8f88310591d6a9d8d1e9225a88872c52b45987a36532c38dd03f7ecdb6b0041",
+        "schema": 1,
+        "sha256": "0246530fc1fe7c6f8568d6afd39476bfb384fadcb693ac6988c4864c80fa297f"
+      },
+      "shared_input_status": "PUBLISHED_LOSSLESS",
+      "signal_engine_error": null,
+      "signal_engine_status": "SIGNAL_READY"
+    },
+    "release": {
+      "all_equity_routes_verified": true,
+      "alpha_armed_at_release": false,
+      "cash_baseline_only": true,
+      "cutoff_utc": "2026-12-08T00:00:00+00:00",
+      "engine_trade_readiness": {
+        "alpha_v2": false,
+        "confidence70": false,
+        "ensemble40": false,
+        "hybrid": false,
+        "robust": false,
+        "top5_mom10": false
+      },
+      "ledger_receipts": {
+        "alpha_v2": "37176efd16313e1d58b2170b1e0d4a14bd4879ebe216ac0b45a352d4ce244598",
+        "confidence70": "23003c79038129c43f45024f81dac67c2f5355c259047d9d53c6cb65ed884160",
+        "ensemble40": "23003c79038129c43f45024f81dac67c2f5355c259047d9d53c6cb65ed884160",
+        "hybrid": "23003c79038129c43f45024f81dac67c2f5355c259047d9d53c6cb65ed884160",
+        "robust": "23003c79038129c43f45024f81dac67c2f5355c259047d9d53c6cb65ed884160",
+        "top5_mom10": "23003c79038129c43f45024f81dac67c2f5355c259047d9d53c6cb65ed884160"
+      },
+      "meaning": "CASH_EPOCH_RELEASE_NOT_TRADE_AUTHORIZATION",
+      "pac_reset": false,
+      "real_money_authorized": false,
+      "released_at_utc": "2026-12-07T11:11:54.093624+00:00",
+      "schema": 1,
+      "source_sha256": null,
+      "start_session": "2026-12-08"
+    },
+    "shadow_comparison": {
+      "cohort_start": "2026-12-08",
+      "engines": {
+        "alpha_v2": {
+          "nav_delta_eur": null,
+          "primary_nav_eur": 9959.97878406826,
+          "primary_orders": 10,
+          "primary_session": "2026-12-09",
+          "shadow_nav_eur": 10000.0,
+          "shadow_orders": 0,
+          "shadow_session": null,
+          "status": "EXPECTED_FLEX_VS_STRICT_CUTOFF"
+        },
+        "confidence70": {
+          "nav_delta_eur": 0.0,
+          "primary_nav_eur": 10000.405213010521,
+          "primary_orders": 0,
+          "primary_session": "2026-12-08",
+          "shadow_nav_eur": 10000.405213010521,
+          "shadow_orders": 0,
+          "shadow_session": "2026-12-08",
+          "status": "MATCHED_SESSION"
+        },
+        "ensemble40": {
+          "nav_delta_eur": 0.0,
+          "primary_nav_eur": 10000.405213010521,
+          "primary_orders": 0,
+          "primary_session": "2026-12-08",
+          "shadow_nav_eur": 10000.405213010521,
+          "shadow_orders": 0,
+          "shadow_session": "2026-12-08",
+          "status": "MATCHED_SESSION"
+        },
+        "hybrid": {
+          "nav_delta_eur": 0.0,
+          "primary_nav_eur": 10000.405213010521,
+          "primary_orders": 0,
+          "primary_session": "2026-12-08",
+          "shadow_nav_eur": 10000.405213010521,
+          "shadow_orders": 0,
+          "shadow_session": "2026-12-08",
+          "status": "MATCHED_SESSION"
+        },
+        "robust": {
+          "nav_delta_eur": 0.0,
+          "primary_nav_eur": 10000.405213010521,
+          "primary_orders": 0,
+          "primary_session": "2026-12-08",
+          "shadow_nav_eur": 10000.405213010521,
+          "shadow_orders": 0,
+          "shadow_session": "2026-12-08",
+          "status": "MATCHED_SESSION"
+        },
+        "top5_mom10": {
+          "nav_delta_eur": 0.0,
+          "primary_nav_eur": 10000.405213010521,
+          "primary_orders": 0,
+          "primary_session": "2026-12-08",
+          "shadow_nav_eur": 10000.405213010521,
+          "shadow_orders": 0,
+          "shadow_session": "2026-12-08",
+          "status": "MATCHED_SESSION"
+        }
+      },
+      "expected_flex_divergence": true,
+      "fallback_symbols": [
+        "BP.L",
+        "CPG.L"
+      ],
+      "formal_parity_certified": false,
+      "native_audit_session": "2026-12-08",
+      "real_money_orders": 0
+    }
+  },
+  "mode": "PAPER_ONLY",
+  "read_complete": true,
+  "real_money_orders": 0,
+  "registry_commit": "bbba3f23144b2e59ce0dcd5caf304031281f9a17",
+  "schema": 1,
+  "source_commits": {
+    "atlas-datahub-shadow-live": "b94709a18efa0f940507f3d981e727365f7df37d",
+    "atlas-equity-dec08-paper": "160f4f287c0a088aba3a568056f51c15304fc974",
+    "atlas-equity-dec08-shadow": "0e9cbfda4c7186bda0e1036efd79fce07b46718f",
+    "atlas-etf-pac-exact-forward-paper": "ffb762d38ff05299b4ca2f39473f7331225f70fd",
+    "atlas-market-data-live": "5398a7d61d6be889fe3784dafd3bea6ce9716c72",
+    "atlas-v4-confidence70-live-paper": "6311f37547a934c90cc4fb9f2a10c3d33ca97f14"
+  },
+  "target_session": "2026-12-09"
+}
