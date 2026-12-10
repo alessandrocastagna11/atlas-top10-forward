@@ -11,6 +11,7 @@ import datetime as dt
 import json
 import math
 import os
+from contextlib import contextmanager
 from zoneinfo import ZoneInfo
 from pathlib import Path
 import numpy as np
@@ -172,7 +173,51 @@ def report_flex(out,state,receipt):
              nav_quality=receipt['nav_quality'])
     observer.save(p,r)
 
+@contextmanager
+def local_reference():
+    """Use the already checked-out producer commit, not a second API call.
+
+    Only the exact branch-ref URL and the two files at that immutable
+    commit are intercepted; all validation in the observer stays intact.
+    """
+    folder=os.environ.get('ATLAS_REFERENCE_FORWARD')
+    commit=os.environ.get('ATLAS_REFERENCE_COMMIT')
+    if not folder:
+        yield
+        return
+    require(commit and len(commit)==40 and all(c in '0123456789abcdef' for c in commit),
+            'FLEX_INVALID_LOCAL_COMMIT')
+    path=Path(folder)
+    status=path/'latest_status.json';bundle=path/'shared_inputs/latest.zip'
+    require(status.is_file() and bundle.is_file(),'FLEX_LOCAL_REFERENCE_MISSING')
+    url=f'https://api.github.com/repos/{observer.REPOSITORY}/git/ref/heads/{observer.SOURCE_BRANCH}'
+    prefix=f'https://raw.githubusercontent.com/{observer.REPOSITORY}/{commit}/{observer.SOURCE_DIR}/'
+    original=observer.fetch
+    def fetch(uri,limit):
+        if uri==url:
+            body=json.dumps({'ref':'refs/heads/'+observer.SOURCE_BRANCH,
+                             'object':{'type':'commit','sha':commit}}).encode()
+        elif uri==prefix+'latest_status.json':
+            require(status.stat().st_size<=limit,'FLEX_LOCAL_STATUS_TOO_LARGE')
+            body=status.read_bytes()
+        elif uri==prefix+'shared_inputs/latest.zip':
+            require(bundle.stat().st_size<=limit,'FLEX_LOCAL_ARCHIVE_TOO_LARGE')
+            body=bundle.read_bytes()
+        else:
+            return original(uri,limit)
+        require(len(body)<=limit,'FLEX_LOCAL_INPUT_TOO_LARGE')
+        return body
+    observer.fetch=fetch
+    try:
+        yield
+    finally:
+        observer.fetch=original
+
 def run(root,now,clock=observer.utc_now):
+    with local_reference():
+        return _run(root,now,clock)
+
+def _run(root,now,clock):
     out=root/'alpha_v2_dec08'
     env=x.read(out/'ledger.json');state=env['state']
     require(env['state_sha256']==fingerprint(state),'LEDGER_HASH_MISMATCH')
