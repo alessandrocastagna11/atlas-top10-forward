@@ -1,6 +1,6 @@
 # Atlas PAPER — ultimo stato verificato
 
-Acquisizione UTC: 2026-12-10T11:22:30.035125+00:00
+Acquisizione UTC: 2026-12-10T11:23:01.643383+00:00
 Seduta target: 2026-12-09
 Lettura completa: True
 
@@ -20,9 +20,9 @@ Lettura completa: True
 - **release**: {"meaning": "CASH_EPOCH_RELEASE_NOT_TRADE_AUTHORIZATION", "released_at_utc": "2026-12-07T11:11:54.093624+00:00", "start_session": "2026-12-08"}
 - **datahub**: {"comparison_counts": {"MATCH": 425}, "finished_at_utc": "2026-12-10T11:19:34.552011+00:00", "fx_expected": 14, "fx_received": 14, "native_coverage": {"received": 413, "requested": 413}, "reference_session": "2026-12-09", "session": "2026-12-09", "state": "EXECUTION_BLOCKED"}
 - **pac_shadow**: {"authoritative": false, "real_broker_orders": 0, "reason": "step() missing 1 required positional argument: 'now'", "status": "BLOCKED"}
+- **monitor**: {"finished_at_utc": "2026-12-10T11:18:47.472861+00:00", "quote_counts": {"INDICATIVE_INTRADAY": 161, "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 608, "PENDING_PROVIDER_ERROR": 2, "STALE_DURING_REPORTED_SESSION": 1}, "schedule_target_seconds": 900, "seconds_since_previous_snapshot": 1737.923753, "symbols_requested": 772}
 - **shadow_comparison**: {"expected_flex_divergence": false, "formal_parity_certified": false}
 - **producer**: {"decision_session": "2026-12-09", "shared_input": {"bytes": 13736982, "decision_session": "2026-12-09", "frame_count": 425, "lossless_roundtrip_verified": true, "path": "shared_inputs/latest.zip", "recorded_at_utc": "2026-12-10T11:17:55.684516+00:00", "roster_recorded_date": "2026-12-09", "roster_sha256": "d8f88310591d6a9d8d1e9225a88872c52b45987a36532c38dd03f7ecdb6b0041", "schema": 1, "sha256": "dd2dd123e54d0e94a55563a2fe7b177217dd4ca854dc484f2017632ba91fe5b9"}, "shared_input_status": "PUBLISHED_LOSSLESS", "signal_engine_error": null, "signal_engine_status": "SIGNAL_READY"}
-- **monitor**: {"finished_at_utc": "2026-12-10T11:18:47.472861+00:00", "quote_counts": {"INDICATIVE_INTRADAY": 161, "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 608, "PENDING_PROVIDER_ERROR": 2, "STALE_DURING_REPORTED_SESSION": 1}, "schedule_target_seconds": 900, "seconds_since_previous_snapshot": 1737.923753, "symbols_requested": 772}
 
 ## Note
 - Le sessioni non allineate non sono confrontabili. Nessun NAV storico è dichiarato corrente.
