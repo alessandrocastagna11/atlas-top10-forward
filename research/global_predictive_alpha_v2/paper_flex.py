@@ -95,10 +95,11 @@ def estimate(st,signal,marks,now,quarantine,*,prior_receipt=None,prior_anchors=N
             and len(set(ranked.values()))==len(ranked),'FLEX_INVALID_RANK')
     closes,cutoff=x.cutoff_for(set(ranks)|held,target)
     require(now>=cutoff,'FLEX_STRICT_WINDOW_STILL_OPEN')
-    good={s for s in ranked if s in closes and s.upper() not in quarantine
-          and usable_mark(marks.get(s),source)}
-    # Local holidays and quarantines are not substituted by fabricated prices.
-    require(len(good)*100>=95*len(ranked),'FLEX_PRICE_COVERAGE_BELOW_95_PERCENT')
+    covered={s for s in ranked if usable_mark(marks.get(s),source)}
+    # Availability and trade permission are separate. A quarantined
+    # instrument can have a valid observed price but must not be traded.
+    require(len(covered)*100>=95*len(ranked),'FLEX_PRICE_COVERAGE_BELOW_95_PERCENT')
+    good={s for s in covered if s in closes and s.upper() not in quarantine}
     valid={s for s in set(ranks)|held if s in closes and s.upper() not in quarantine
            and usable_mark(marks.get(s),source)}
     require(held<=valid,'FLEX_HELD_MARK_MISSING_OR_QUARANTINED')
@@ -155,6 +156,7 @@ def estimate(st,signal,marks,now,quarantine,*,prior_receipt=None,prior_anchors=N
     approximate=sum(e.get('execution_mode')==MODE and e['action'] in ('BUY','SELL') for e in state['events'])
     receipt=dict(audit,previous_state_sha256=fingerprint(st),state_sha256=fingerprint(state),
                  eligible_rank_count=len(ranked),usable_price_count=len(good),
+                 observed_price_count=len(covered),quarantined_rank_count=sum(s.upper() in quarantine for s in ranked),
                  approximate_orders=approximate,new_approximate_orders=new_orders,
                  nav_quality='ESTIMATED_PREVIOUS_CLOSE',held_anchor_count=len(anchors),
                  max_held_anchor_relative_difference=max((abs(float(prior_anchors[s])/v-1) for s,v in anchors.items()),default=0.),
