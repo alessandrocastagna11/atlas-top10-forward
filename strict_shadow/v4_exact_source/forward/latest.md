@@ -3,18 +3,18 @@
 **Stato:** `T9_ROUTED_SHARED_INPUT_PRODUCER_READY` — **Validità della valutazione:** `LAST_VERIFIED_PORTFOLIO_NOT_NEW_VALUATION`
 
 **Motore segnali:** SIGNAL_READY; errore: nessuno
-**Capitalizzazione osservata:** 2026-12-09; copertura USA/RoW: 324/262; NON PIT storico
+**Capitalizzazione osservata:** 2026-12-10; copertura USA/RoW: 320/258; NON PIT storico
 **Titoli sostituiti per storico insufficiente:** ANT, SPCX
 
-**Ultima sessione decisionale:** 2026-12-08
-**Seduta verificata sul benchmark:** 2026-12-08
-**Ultimo pacchetto condiviso verificato:** 2026-12-08; stato acquisizione: PUBLISHED_LOSSLESS
+**Ultima sessione decisionale:** 2026-12-09
+**Seduta verificata sul benchmark:** 2026-12-09
+**Ultimo pacchetto condiviso verificato:** 2026-12-09; stato acquisizione: PUBLISHED_LOSSLESS
 **Ultima sessione valorizzata:** 2026-12-04
-**Dati mercato / universo:** MARKET_CAP_USD_AS_RECORDED_WITHIN_ACWI_NOT_HISTORICAL_PIT; fotografia utilizzata al 2026-12-08
-**Universo dinamico:** 31 fotografie cronologiche, ultima disponibile 2026-12-08; nuove società eleggibili SOLO dalla data registrata
-**Primo segnale / apertura successiva:** 2026-12-08 / 2026-12-09
-**Candidati segnalati (NON ORDINI):** MRNA, MPC, ABNB, MSI, PANW, DE, VLO, KO, 6098.T, 1303.TW; verifica: SIGNAL_REVISION_AFTER_FIRST_OPEN_REQUIRES_FRESH_PROOF
-**Segnale originale pubblicato:** SÌ; esito: SIGNAL_REVISION_AFTER_FIRST_OPEN_REQUIRES_FRESH_PROOF
+**Dati mercato / universo:** MARKET_CAP_USD_AS_RECORDED_WITHIN_ACWI_NOT_HISTORICAL_PIT; fotografia utilizzata al 2026-12-09
+**Universo dinamico:** 32 fotografie cronologiche, ultima disponibile 2026-12-09; nuove società eleggibili SOLO dalla data registrata
+**Primo segnale / apertura successiva:** 2026-12-09 / 2026-12-10
+**Candidati segnalati (NON ORDINI):** MRNA, MPC, CRWD, DE, ABNB, MAR, VLO, PANW, KO, PSX; verifica: SIGNAL_PUBLISHED_PER_EXCHANGE
+**Segnale originale pubblicato:** SÌ; esito: SIGNAL_PUBLISHED_PER_EXCHANGE
 **Contabilità paper:** attesa — prezzi degli ordini non verificati; nessun ordine reale.
 **Ultimo aggiornamento portafoglio:** 2026-12-06T03:31:04.837052+00:00; fonte ultimo prezzo 2026-12-04.
 **Recuperi dopo interruzioni:** 0 sedute; in attesa
@@ -31,7 +31,7 @@
 
 **Numero di chiusure di mercato distinte:** n/d; **revisioni di valutazione:** 0.
 **Revisione della stessa chiusura durante il run:** NO. Una revisione non genera una seconda giornata di rendimento.
-**Cambio EUR/USD:** 1.0871455669 USD per EUR; seduta FX 2026-12-08. Il fixing giornaliero non e un cambio di broker.
+**Cambio EUR/USD:** 1.086602211 USD per EUR; seduta FX 2026-12-09. Il fixing giornaliero non e un cambio di broker.
 **Fingerprint dei dati:** n/d.
 **Attenzione:** l’universo ACWI attuale è un proxy, non la classifica originale PIT per capitalizzazione.
 
@@ -59,16 +59,16 @@
 
 | Titolo | Primo mercato utile | Stato del segnale | Prossima apertura locale prevista (UTC)* |
 |---|---|---|---|
-| 1303.TW | 2026-12-09 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-10T01:00:00+00:00 |
-| 6098.T | 2026-12-09 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-10T00:00:00+00:00 |
-| ABNB | 2026-12-09 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-10T14:30:00+00:00 |
-| DE | 2026-12-09 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-10T14:30:00+00:00 |
-| KO | 2026-12-09 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-10T14:30:00+00:00 |
-| MPC | 2026-12-09 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-10T14:30:00+00:00 |
-| MRNA | 2026-12-09 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-10T14:30:00+00:00 |
-| MSI | 2026-12-09 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-10T14:30:00+00:00 |
-| PANW | 2026-12-09 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-10T14:30:00+00:00 |
-| VLO | 2026-12-09 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-10T14:30:00+00:00 |
+| ABNB | 2026-12-10 | PENDING_FIRST_LOCAL_OPEN | 2026-12-10T14:30:00+00:00 |
+| CRWD | 2026-12-10 | PENDING_FIRST_LOCAL_OPEN | 2026-12-10T14:30:00+00:00 |
+| DE | 2026-12-10 | PENDING_FIRST_LOCAL_OPEN | 2026-12-10T14:30:00+00:00 |
+| KO | 2026-12-10 | PENDING_FIRST_LOCAL_OPEN | 2026-12-10T14:30:00+00:00 |
+| MAR | 2026-12-10 | PENDING_FIRST_LOCAL_OPEN | 2026-12-10T14:30:00+00:00 |
+| MPC | 2026-12-10 | PENDING_FIRST_LOCAL_OPEN | 2026-12-10T14:30:00+00:00 |
+| MRNA | 2026-12-10 | PENDING_FIRST_LOCAL_OPEN | 2026-12-10T14:30:00+00:00 |
+| PANW | 2026-12-10 | PENDING_FIRST_LOCAL_OPEN | 2026-12-10T14:30:00+00:00 |
+| PSX | 2026-12-10 | PENDING_FIRST_LOCAL_OPEN | 2026-12-10T14:30:00+00:00 |
+| VLO | 2026-12-10 | PENDING_FIRST_LOCAL_OPEN | 2026-12-10T14:30:00+00:00 |
 
 *Orari indicativi: festività, sospensioni e quotazioni reali devono essere verificate dal provider. Il segnale non equivale a un acquisto; un mercato già aperto non autorizza esecuzioni retroattive.*
 
