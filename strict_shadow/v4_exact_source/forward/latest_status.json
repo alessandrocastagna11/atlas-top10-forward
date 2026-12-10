@@ -33,7 +33,7 @@
     "sha256": "b060985062fc1182cc10c570e864693d74fdc4aa8961448d9ead40d7cbe8edfd",
     "status": "REFRESHED"
   },
-  "checked_at_utc": "2026-12-10T09:11:40.990132+00:00",
+  "checked_at_utc": "2026-12-10T10:48:08.162638+00:00",
   "close_feed_retries": [],
   "daily_universe_replacement_rounds": 1,
   "data_universe": "MARKET_CAP_USD_AS_RECORDED_WITHIN_ACWI_NOT_HISTORICAL_PIT",
@@ -152,24 +152,25 @@
   "holding_policy": "FLEX35_ROTATION_ONLY",
   "holding_policy_effective_decision_date": "2026-11-30",
   "holding_policy_reference_session": "2026-12-09",
+  "immutable_historical_proposal_preserved": "2026-12-09",
   "indicative_order_test": {
     "actual_fills": 0,
     "decision_session": "2026-12-09",
     "possible_buys_meeting_threshold": 0,
     "status": "INDICATIVE_ONLY_NO_ORDER_NO_FILL"
   },
-  "last_report_recorded_at_utc": "2026-12-10T09:12:37.345225+00:00",
+  "last_report_recorded_at_utc": "2026-12-10T10:48:57.755823+00:00",
   "last_verified_shared_input": {
-    "bytes": 13734973,
+    "bytes": 13736727,
     "decision_session": "2026-12-09",
     "frame_count": 425,
     "lossless_roundtrip_verified": true,
     "path": "shared_inputs/latest.zip",
-    "recorded_at_utc": "2026-12-10T09:12:30.308305+00:00",
+    "recorded_at_utc": "2026-12-10T10:48:50.631399+00:00",
     "roster_recorded_date": "2026-12-09",
     "roster_sha256": "d8f88310591d6a9d8d1e9225a88872c52b45987a36532c38dd03f7ecdb6b0041",
     "schema": 1,
-    "sha256": "0246530fc1fe7c6f8568d6afd39476bfb384fadcb693ac6988c4864c80fa297f"
+    "sha256": "dc2f133624dec0a88ced2f0db6791da2daa00c4ba43842ad7bed0943c4274332"
   },
   "latest_available_roster_recorded_date": "2026-12-09",
   "local_eod_quote_audit": {
@@ -876,7 +877,7 @@
         "status": "NOT_ENABLED"
       }
     },
-    "recorded_at_utc": "2026-12-10T09:12:18.249755+00:00",
+    "recorded_at_utc": "2026-12-10T10:48:43.386836+00:00",
     "schema": 1,
     "status": "AUDITED"
   },
@@ -886,14 +887,15 @@
     "any_market_preopen_eligible": true,
     "candidate_count": 300,
     "cutoff_utc": "2026-12-10T14:00:00+00:00",
-    "decision_model_sha256": "54fbb48b3f02104aebd4f582f72973538dae6838a78928ad631682d14eeed564",
+    "decision_model_sha256": "2d5905fab76624cb7f132e10e007f2dd3299fad140becb762480d60fa0388b34",
     "decision_session": "2026-12-09",
     "earliest_open_utc": "2026-12-10T14:30:00+00:00",
     "engine_id": "ATLAS_UNIFIED_REGION_ROTATE_V4_CONFIDENCE_BETA070_2026-10-07",
     "exchange_execution_policy": "PER_SYMBOL_NEXT_UNOBSERVED_OPEN",
     "execution_session": "2026-12-10",
     "market_data_first_observed_before_open": true,
-    "model_source_sha256": "38a755767b7dacdc623cbdd509f78eb6a5df17dc62b54beccb428c7ab994bb59",
+    "model_source_sha256": "6967a64a137bf8ae97495633b3cbad3cdc59a2e0d4875f55e673df2a89987166",
+    "original_proof_archived": true,
     "per_symbol_exchange_plan": {
       "ABNB": {
         "attested_before_first_candidate_open": true,
@@ -1088,11 +1090,14 @@
       "KO",
       "PSX"
     ],
-    "produced_at_utc": "2026-12-10T09:12:37.232697+00:00",
+    "produced_at_utc": "2026-12-10T10:48:57.639169+00:00",
+    "revision_reason": "CORRECTED_CAUSAL_ROSTER_AND_INITIAL_ALPHA",
     "risk_state": 0.5335285136717083,
     "roster_sha256": "d8f88310591d6a9d8d1e9225a88872c52b45987a36532c38dd03f7ecdb6b0041",
     "signal_published": true,
-    "status": "SIGNAL_PUBLISHED_PER_EXCHANGE"
+    "status": "ATTESTED_CORRECTION_BEFORE_OPEN",
+    "superseded_archive": "superseded/2026-12-09_54fbb48b3f02104a.json",
+    "supersedes_sha256": "54fbb48b3f02104aebd4f582f72973538dae6838a78928ad631682d14eeed564"
   },
   "orders_cumulative": 0,
   "ordinary_rotation_min_hold_calendar_days": 35,
@@ -1283,20 +1288,21 @@
   "portfolio_report_session": "2026-12-04",
   "portfolio_values_are_archived": true,
   "producer_only": true,
+  "proposal_revised_after_recording": true,
   "proxy_ledger_unchanged": true,
   "real_money_orders": 0,
   "requested_session": "2026-12-09",
   "shared_input": {
-    "bytes": 13734973,
+    "bytes": 13736727,
     "decision_session": "2026-12-09",
     "frame_count": 425,
     "lossless_roundtrip_verified": true,
     "path": "shared_inputs/latest.zip",
-    "recorded_at_utc": "2026-12-10T09:12:30.308305+00:00",
+    "recorded_at_utc": "2026-12-10T10:48:50.631399+00:00",
     "roster_recorded_date": "2026-12-09",
     "roster_sha256": "d8f88310591d6a9d8d1e9225a88872c52b45987a36532c38dd03f7ecdb6b0041",
     "schema": 1,
-    "sha256": "0246530fc1fe7c6f8568d6afd39476bfb384fadcb693ac6988c4864c80fa297f"
+    "sha256": "dc2f133624dec0a88ced2f0db6791da2daa00c4ba43842ad7bed0943c4274332"
   },
   "shared_input_status": "PUBLISHED_LOSSLESS",
   "short_history_excluded_from_daily_universe": [
@@ -1306,7 +1312,7 @@
   "signal_engine_error": null,
   "signal_engine_status": "SIGNAL_READY",
   "signal_published": true,
-  "signal_status": "SIGNAL_PUBLISHED_PER_EXCHANGE",
+  "signal_status": "ATTESTED_CORRECTION_BEFORE_OPEN",
   "source": {
     "active_roster_names": 300,
     "cash_rate_audit": {
@@ -2593,18 +2599,18 @@
   "tax_simulator": "FROZEN_T9_WITH_TERMINAL_LIQUIDATION_DISABLED",
   "universe_lock_recorded_date": "2026-11-05",
   "universe_market_cap_pit_certified": false,
-  "universe_observed_capture_at_utc": "2026-12-10T09:11:14.962914+00:00",
+  "universe_observed_capture_at_utc": "2026-12-10T10:47:46.033782+00:00",
   "universe_observed_capture_day": "2026-12-10",
   "universe_observed_is_historical_pit": false,
-  "universe_observed_marketcap_nonusa_count": 258,
+  "universe_observed_marketcap_nonusa_count": 261,
   "universe_observed_marketcap_ready": true,
   "universe_observed_marketcap_usa_count": 320,
   "universe_observed_match_methods": {
-    "UNIQUE_NORMALIZED_ISSUER_NAME_AND_COUNTRY": 578
+    "UNIQUE_NORMALIZED_ISSUER_NAME_AND_COUNTRY": 581
   },
   "universe_observed_nonusa_fragile": false,
   "universe_observed_nonusa_quality": "QUALIFIED_WITH_NONUSA_REPLACEMENT_BUFFER",
-  "universe_observed_nonusa_spare_count": 58,
+  "universe_observed_nonusa_spare_count": 61,
   "universe_policy": "DAILY_CAUSAL_AS_RECORDED_ROSTERS_WITH_GAP_REPLAY",
   "universe_transition_audit": {
     "activation_not_before": "2026-11-30",
