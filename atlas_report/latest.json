@@ -94,7 +94,7 @@
     "engines:etf_pac": "'state_sha256'"
   },
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-11T00:04:44.021787+00:00",
+  "generated_at_utc": "2026-12-11T02:51:35.415276+00:00",
   "infrastructure": {
     "cohort": {
       "checked_at_utc": "2026-12-11T00:01:21.381152+00:00",
@@ -144,7 +144,7 @@
       "decision_session": null,
       "shared_input": null,
       "shared_input_status": "WAITING_FOR_VERIFIED_INPUT",
-      "signal_engine_error": "Required market/FX data unavailable; no fake substitute: [('1120.SR', 'Yahoo adjusted chart unavailable: 1120.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('1180.SR', 'Yahoo adjusted chart unavailable: 1180.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('ABBN.SW', 'Yahoo adjusted chart unavailable: ABBN.SW: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('ALC.SW', 'Yahoo adjusted chart unavailable: ALC.SW: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('ALV.DE', 'Yahoo adjusted chart unavailable: ALV.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('ASML.AS', 'Yahoo adjusted chart unavailable: ASML.AS: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('BAS.DE', 'Yahoo adjusted chart unavailable: BAS.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('BAYN.DE', 'Yahoo adjusted chart unavailable: BAYN.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('BBVA.MC', 'Yahoo adjusted chart unavailable: BBVA.MC: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('BN.PA', 'Yahoo adjusted chart unavailable: BN.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError')]",
+      "signal_engine_error": "US EOD benchmark unavailable: {'SPY': 'Yahoo adjusted chart unavailable: SPY: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'}",
       "signal_engine_status": "FAILED"
     },
     "release": {
@@ -266,7 +266,7 @@
     "atlas-equity-dec08-shadow": "174369e480c40cf95cfc4002c0ba5ec91bf3908f",
     "atlas-etf-pac-exact-forward-paper": "b87977fbd6f4bf20b19cce05273d08518b50fbc4",
     "atlas-market-data-live": "45b43206f482796a0a3fffbd2c4908da546fe332",
-    "atlas-v4-confidence70-live-paper": "7c44edcc7c64f45fa48da442851f70c19c5ff92d"
+    "atlas-v4-confidence70-live-paper": "17eecfd15ab1d457a6eb40633026cd1aa4da56a3"
   },
   "target_session": "2026-12-10"
 }
