@@ -130,7 +130,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-11T12:28:58.402833+00:00",
+  "generated_at_utc": "2026-12-11T15:12:57.627707+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -344,7 +344,11 @@
       },
       "expected_flex_divergence": false,
       "fallback_symbols": [
-        "CPG.L"
+        "0939.HK",
+        "3988.HK",
+        "9618.HK",
+        "CPG.L",
+        "VOD.L"
       ],
       "formal_parity_certified": false,
       "native_audit_session": "2026-12-10",
@@ -359,7 +363,7 @@
   "source_commits": {
     "atlas-datahub-shadow-live": "0e22f665f00f60fe44e40814524c445c06f3fc18",
     "atlas-equity-dec08-paper": "0c10528b8a693f394400a645ebc2cef7c1074eb8",
-    "atlas-equity-dec08-shadow": "4e24bab378816c828139d5c1212c51b7b8b40ead",
+    "atlas-equity-dec08-shadow": "5d1b7b283f3f369d8eb8b01839e9904f04aa68e2",
     "atlas-etf-pac-exact-forward-paper": "cf1d8b2547c1726ffc8b63030920532bc28c0957",
     "atlas-market-data-live": "faeec3e19a22e10fc5b34b070a7bfe4c2e59c335",
     "atlas-v4-confidence70-live-paper": "657911691bd01c471a3fc6a2d08b63146e6aff08"
