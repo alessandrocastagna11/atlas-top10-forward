@@ -4,7 +4,9 @@ The original ranking and audited financial kernel remain unchanged.
 A delayed current signal can be used with the last verified close for a
 prospective estimated fill. This is NOT a historical fill or exact parity.
 Existing FLEX holdings may continue only with an intact prior receipt and
-verified price-denomination anchors. No missed sessions are replayed.
+verified price-denomination anchors. One missed observation may be skipped
+prospectively, with a separately disclosed estimated stamp charge. No
+historical fills or invented historical NAV are recorded.
 """
 from __future__ import annotations
 import datetime as dt
@@ -55,12 +57,15 @@ def initial_estimate(st, signal, marks, now, quarantine):
     require(empty(st),'FLEX_ONLY_UNARMED_EMPTY_ACCOUNT')
     return estimate(st,signal,marks,now,quarantine)
 
-def estimate(st,signal,marks,now,quarantine,*,prior_receipt=None,prior_anchors=None):
+def estimate(st,signal,marks,now,quarantine,*,prior_receipt=None,prior_anchors=None,allow_one_gap=False):
     starting=empty(st)
+    gap=None
     held={s for s,q in zip(st['symbols'],st['kernel']['q']) if q>0}
     if not starting:
         require(prior_receipt and prior_anchors is not None,'FLEX_MISSING_PRIOR_RECEIPT')
-        require(st['session']==signal['session']==prior_receipt['execution_session']
+        if allow_one_gap and signal['session']==x.next_day(st['session']):
+            gap=signal['session']
+        require((st['session']==signal['session'] or gap is not None) and st['session']==prior_receipt['execution_session']
                 and prior_receipt['state_sha256']==fingerprint(st)
                 and prior_receipt['execution_mode']==MODE
                 and prior_receipt['quote_session']==prior_receipt['decision_session']
@@ -106,6 +111,17 @@ def estimate(st,signal,marks,now,quarantine,*,prior_receipt=None,prior_anchors=N
     names=sorted(set(st['symbols'])|set(ranks))
     armed=strict.arm(st,signal) if starting else st
     old=x.remap(armed,names)
+    gap_levy=0.
+    if gap:
+        # The missed decision was never executed. Do not invent a ranking,
+        # fill, or a historical NAV point. Age the positions by one session
+        # and account for the omitted daily synthetic stamp using the
+        # currently verified mark. No change to quantities or tax basis.
+        gap_levy=sum(float(q)*float(marks[s]['adjusted_eur'])
+                     for s,q in zip(names,old['q']) if q>0)*.002/252
+        require(math.isfinite(gap_levy) and 0<=gap_levy<=old['cash'],'FLEX_GAP_STAMP_CASH_INSUFFICIENT')
+        old['cash']-=gap_levy
+        old['last_index']+=1
     i=old['last_index']+1
     P=np.full((i+1,len(names)),np.nan);raw=P.copy();rank=P.copy()
     mask=np.zeros(P.shape,bool)
@@ -129,6 +145,11 @@ def estimate(st,signal,marks,now,quarantine,*,prior_receipt=None,prior_anchors=N
            'producer_commit':signal['producer_commit'],'signal_sha256':fingerprint(signal),
            'strict_execution_parity':False,'synthetic_only':True,'real_money_orders':0}
     result=[]
+    if gap:
+        result.append(dict(audit,session=target,action='FLEX_MISSED_SESSION_ACCOUNTING',
+                           missed_session=gap,stamp_eur=gap_levy,cash_change_eur=-gap_levy,
+                           historical_orders=0,historical_nav_created=False,
+                           rank_confirmation_advanced=False))
     for event in events:
         event=dict(event,session=target,**audit)
         if 'column' in event:
@@ -160,7 +181,8 @@ def estimate(st,signal,marks,now,quarantine,*,prior_receipt=None,prior_anchors=N
                  approximate_orders=approximate,new_approximate_orders=new_orders,
                  nav_quality='ESTIMATED_PREVIOUS_CLOSE',held_anchor_count=len(anchors),
                  max_held_anchor_relative_difference=max((abs(float(prior_anchors[s])/v-1) for s,v in anchors.items()),default=0.),
-                 exposure=float(exp[0]),deferred_symbols=sorted(top-good))
+                 exposure=float(exp[0]),deferred_symbols=sorted(top-good),
+                 missed_session=gap,missed_stamp_eur=gap_levy)
     return state,receipt
 
 def report_flex(out,state,receipt):
@@ -172,7 +194,8 @@ def report_flex(out,state,receipt):
              decision_session=receipt['decision_session'],
              quote_session=receipt['quote_session'],
              executed_at_utc=receipt['executed_at_utc'],
-             nav_quality=receipt['nav_quality'])
+             nav_quality=receipt['nav_quality'],missed_session=receipt.get('missed_session'),
+             missed_stamp_eur=receipt.get('missed_stamp_eur',0.))
     observer.save(p,r)
 
 @contextmanager
@@ -238,7 +261,26 @@ def _run(root,now,clock):
                 and receipt['execution_mode']==MODE,'FLEX_RECEIPT_MISMATCH')
         report_flex(out,state,receipt)
         return 0
-    rc=strict.run(root,now)
+    # A missing proof must not force a permanent freeze of a previously
+    # estimated account. Skip only ONE session, only when no proof exists;
+    # if any proof exists, let the exact adapter validate it, never bypass it.
+    one_gap=bool(state['session'] and day==x.next_day(state['session']) and
+                 (out/'flex_receipts'/(state['session']+'.json')).exists() and
+                 not (out/'proofs'/(state['session']+'.json')).exists())
+    if one_gap:
+        try:
+            manifest=x.read(out/'reset_manifest.json')
+            require(state['origin']['old_account']==manifest['old_account'],'ARCHIVE_IDENTITY_CHANGED')
+            observed=observer.observe(out/'observation',now)
+            require(observed['status']=='OBSERVING_SIGNALS' and observed['signal']['session']==day,
+                    'FLEX_WAITING_CURRENT_SIGNAL')
+            strict.report(out,state,'BLOCKED','FLEX_MISSING_PROOF_ONE_SESSION')
+            rc=2
+        except Exception as e:
+            strict.report(out,state,'BLOCKED',str(e)[:200])
+            return 2
+    else:
+        rc=strict.run(root,now)
     if rc==0:
         # A later exact cycle does not erase the earlier estimated fills.
         after=x.read(out/'ledger.json')['state']
@@ -250,7 +292,7 @@ def _run(root,now,clock):
             observer.save(p,r)
         return rc
     failure=x.read(out/'latest.json')
-    if failure.get('reason')!='ALPHA_PROOF_AFTER_CLOSE_CUTOFF':
+    if failure.get('reason')!='ALPHA_PROOF_AFTER_CLOSE_CUTOFF' and not (one_gap and failure.get('reason')=='FLEX_MISSING_PROOF_ONE_SESSION'):
         return rc
     # The strict adapter already validated the common release and current
     # observed signal before rejecting its elapsed execution deadline.
@@ -272,7 +314,7 @@ def _run(root,now,clock):
             held={s for s,q in zip(state['symbols'],state['kernel']['q']) if q>0}
             anchors=x.prior_anchors(signal,prior['quote_session'],held)
             updated,receipt=estimate(state,signal,marks,clock(),quarantine,
-                                     prior_receipt=prior,prior_anchors=anchors)
+                                     prior_receipt=prior,prior_anchors=anchors,allow_one_gap=one_gap)
         path=out/'flex_receipts'/(updated['session']+'.json')
         require(not path.exists(),'FLEX_RECEIPT_ALREADY_EXISTS')
         observer.save(path,receipt)
