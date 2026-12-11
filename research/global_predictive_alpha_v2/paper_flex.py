@@ -1,15 +1,19 @@
-"""Opt-in PAPER-only fallback for Alpha's first, still-empty cash account.
+"""Opt-in PAPER-only fallback for Alpha's initial and contiguous FLEX sessions.
 
 The original ranking and audited financial kernel remain unchanged.
-A delayed first signal can be used with the last verified close for a
+A delayed current signal can be used with the last verified close for a
 prospective estimated fill. This is NOT a historical fill or exact parity.
-No recovery of an account with existing trades/holdings is authorized here.
+Existing FLEX holdings may continue only with an intact prior receipt and
+verified price-denomination anchors. One missed observation may be skipped
+prospectively, with a separately disclosed estimated stamp charge. No
+historical fills or invented historical NAV are recorded.
 """
 from __future__ import annotations
 import datetime as dt
 import json
 import math
 import os
+from contextlib import contextmanager
 from zoneinfo import ZoneInfo
 from pathlib import Path
 import numpy as np
@@ -51,6 +55,36 @@ def usable_mark(mark,source):
 
 def initial_estimate(st, signal, marks, now, quarantine):
     require(empty(st),'FLEX_ONLY_UNARMED_EMPTY_ACCOUNT')
+    return estimate(st,signal,marks,now,quarantine)
+
+def estimate(st,signal,marks,now,quarantine,*,prior_receipt=None,prior_anchors=None,allow_one_gap=False):
+    starting=empty(st)
+    gap=None
+    held={s for s,q in zip(st['symbols'],st['kernel']['q']) if q>0}
+    if not starting:
+        require(prior_receipt and prior_anchors is not None,'FLEX_MISSING_PRIOR_RECEIPT')
+        if allow_one_gap and signal['session']==x.next_day(st['session']):
+            gap=signal['session']
+        require((st['session']==signal['session'] or gap is not None) and st['session']==prior_receipt['execution_session']
+                and prior_receipt['state_sha256']==fingerprint(st)
+                and prior_receipt['execution_mode']==MODE
+                and prior_receipt['quote_session']==prior_receipt['decision_session']
+                and x.next_day(prior_receipt['quote_session'])==st['session']
+                and prior_receipt['real_money_orders']==st['real_money_orders']==0,
+                'FLEX_PRIOR_RECEIPT_MISMATCH')
+        require(st['legacy_stamp_liability_eur']==0 and st['profile']==x.PROFILE,
+                'FLEX_UNSUPPORTED_ACCOUNT')
+        require(st['kernel']['last_index']>=1 and st['session'] in st['equity'],
+                'FLEX_PRIOR_STATE_INVALID')
+        # The synthetic units depend on the adjusted denomination. Never
+        # silently rescale committed units after a provider history revision.
+        anchors={s:float(v) for s,v in zip(st['symbols'],st['kernel']['last']) if s in held}
+        require(held<=set(prior_anchors),'FLEX_MISSING_HELD_ANCHOR')
+        for s,v in anchors.items():
+            require(math.isfinite(v) and v>0 and math.isclose(v,float(prior_anchors[s]),rel_tol=.001,abs_tol=1e-8),
+                    'FLEX_HELD_ANCHOR_REVISED_'+s)
+    else:
+        anchors={}
     require(now.tzinfo is not None,'FLEX_TIMESTAMP_WITHOUT_ZONE')
     source=signal['session'];target=x.next_day(source)
     require(source>=strict.START and observer.closed_session(now).isoformat()==source,
@@ -64,27 +98,44 @@ def initial_estimate(st, signal, marks, now, quarantine):
     require(len(ranked)>=10 and all(isinstance(r,int) and not isinstance(r,bool) and r>0
                                    for r in ranked.values())
             and len(set(ranked.values()))==len(ranked),'FLEX_INVALID_RANK')
-    closes,cutoff=x.cutoff_for(set(ranks),target)
+    closes,cutoff=x.cutoff_for(set(ranks)|held,target)
     require(now>=cutoff,'FLEX_STRICT_WINDOW_STILL_OPEN')
-    good={s for s in ranked if s in closes and s.upper() not in quarantine
-          and usable_mark(marks.get(s),source)}
-    # Local holidays and quarantines are not substituted by fabricated prices.
-    require(len(good)*100>=95*len(ranked),'FLEX_PRICE_COVERAGE_BELOW_95_PERCENT')
-    names=sorted(ranks)
-    armed=strict.arm(st,signal)
+    covered={s for s in ranked if usable_mark(marks.get(s),source)}
+    # Availability and trade permission are separate. A quarantined
+    # instrument can have a valid observed price but must not be traded.
+    require(len(covered)*100>=95*len(ranked),'FLEX_PRICE_COVERAGE_BELOW_95_PERCENT')
+    good={s for s in covered if s in closes and s.upper() not in quarantine}
+    valid={s for s in set(ranks)|held if s in closes and s.upper() not in quarantine
+           and usable_mark(marks.get(s),source)}
+    require(held<=valid,'FLEX_HELD_MARK_MISSING_OR_QUARANTINED')
+    names=sorted(set(st['symbols'])|set(ranks))
+    armed=strict.arm(st,signal) if starting else st
     old=x.remap(armed,names)
-    P=np.full((2,len(names)),np.nan);raw=P.copy();rank=P.copy()
+    gap_levy=0.
+    if gap:
+        # The missed decision was never executed. Do not invent a ranking,
+        # fill, or a historical NAV point. Age the positions by one session
+        # and account for the omitted daily synthetic stamp using the
+        # currently verified mark. No change to quantities or tax basis.
+        gap_levy=sum(float(q)*float(marks[s]['adjusted_eur'])
+                     for s,q in zip(names,old['q']) if q>0)*.002/252
+        require(math.isfinite(gap_levy) and 0<=gap_levy<=old['cash'],'FLEX_GAP_STAMP_CASH_INSUFFICIENT')
+        old['cash']-=gap_levy
+        old['last_index']+=1
+    i=old['last_index']+1
+    P=np.full((i+1,len(names)),np.nan);raw=P.copy();rank=P.copy()
     mask=np.zeros(P.shape,bool)
     for j,s in enumerate(names):
-        mask[0,j]=True
-        if ranks[s] is not None:
-            rank[0,j]=ranks[s]
-        if s in good:
-            P[1,j]=float(marks[s]['adjusted_eur'])
-            raw[1,j]=float(marks[s]['eur'])
+        if s in ranks:
+            mask[i-1,j]=True
+            if ranks[s] is not None:
+                rank[i-1,j]=ranks[s]
+        if s in valid:
+            P[i,j]=float(marks[s]['adjusted_eur'])
+            raw[i,j]=float(marks[s]['eur'])
     order=np.argsort(np.where(np.isfinite(rank),rank,np.inf),axis=1)
-    nav,exp,new,events=advance_audited(P,raw,rank,order,mask,np.ones(2),
-                                    np.full(2,int(target[:4]),dtype=np.int64),1,1,old)
+    nav,exp,new,events=advance_audited(P,raw,rank,order,mask,np.ones(i+1),
+                                    np.full(i+1,int(target[:4]),dtype=np.int64),i,i,old)
     require(not any(e['action']=='WRITE_OFF' for e in events),'FLEX_UNEXPECTED_WRITE_OFF')
     # Never replace a quarantined/unpriced name with a lower-ranked buy.
     top=set(sorted(ranked,key=ranked.get)[:10])
@@ -94,26 +145,44 @@ def initial_estimate(st, signal, marks, now, quarantine):
            'producer_commit':signal['producer_commit'],'signal_sha256':fingerprint(signal),
            'strict_execution_parity':False,'synthetic_only':True,'real_money_orders':0}
     result=[]
+    if gap:
+        result.append(dict(audit,session=target,action='FLEX_MISSED_SESSION_ACCOUNTING',
+                           missed_session=gap,stamp_eur=gap_levy,cash_change_eur=-gap_levy,
+                           historical_orders=0,historical_nav_created=False,
+                           rank_confirmation_advanced=False))
     for event in events:
         event=dict(event,session=target,**audit)
         if 'column' in event:
             symbol=names[event['column']]
             event['symbol']=symbol
             if event['action'] in ('BUY','SELL'):
-                require(symbol in good and symbol in top and event['action']=='BUY','FLEX_UNEXPECTED_TRADE')
+                require(symbol in valid,'FLEX_UNVERIFIED_TRADE')
+                if event['action']=='SELL':
+                    require(not starting and symbol in held,'FLEX_UNEXPECTED_SELL')
+                else:
+                    require(symbol in top or (not starting and event['reason']=='TOPUP' and
+                            symbol in held and ranked.get(symbol,math.inf)<=25),'FLEX_UNEXPECTED_BUY')
                 event['raw_reference_eur']=float(marks[symbol]['eur'])
                 event['price_quality']='PREVIOUS_VERIFIED_CLOSE'
         result.append(event)
     for s in sorted(top-good):
         result.append(dict(audit,session=target,action='FLEX_DEFERRED_BUY',symbol=s,
                            reason='QUARANTINED_OR_NO_VERIFIED_PREVIOUS_CLOSE'))
-    require(sum(e['action']=='BUY' for e in result)==new['orders']>0,'FLEX_NO_VALID_INITIAL_BUYS')
+    new_orders=sum(e['action'] in ('BUY','SELL') for e in result)
+    require(new_orders==new['orders']-st['kernel']['orders'],'FLEX_ORDER_COUNT_MISMATCH')
+    if starting:require(new_orders>0,'FLEX_NO_VALID_INITIAL_BUYS')
+    require(target not in st['equity'],'FLEX_DUPLICATE_SESSION')
     state=dict(st,session=target,symbols=names,kernel=serialize(new),nav_net_eur=float(nav[0]),
-               events=result,equity={target:float(nav[0])})
+               events=st['events']+result,equity=dict(st['equity'],**{target:float(nav[0])}))
+    approximate=sum(e.get('execution_mode')==MODE and e['action'] in ('BUY','SELL') for e in state['events'])
     receipt=dict(audit,previous_state_sha256=fingerprint(st),state_sha256=fingerprint(state),
                  eligible_rank_count=len(ranked),usable_price_count=len(good),
-                 approximate_orders=new['orders'],nav_quality='ESTIMATED_PREVIOUS_CLOSE',
-                 exposure=float(exp[0]),deferred_symbols=sorted(top-good))
+                 observed_price_count=len(covered),quarantined_rank_count=sum(s.upper() in quarantine for s in ranked),
+                 approximate_orders=approximate,new_approximate_orders=new_orders,
+                 nav_quality='ESTIMATED_PREVIOUS_CLOSE',held_anchor_count=len(anchors),
+                 max_held_anchor_relative_difference=max((abs(float(prior_anchors[s])/v-1) for s,v in anchors.items()),default=0.),
+                 exposure=float(exp[0]),deferred_symbols=sorted(top-good),
+                 missed_session=gap,missed_stamp_eur=gap_levy)
     return state,receipt
 
 def report_flex(out,state,receipt):
@@ -125,10 +194,55 @@ def report_flex(out,state,receipt):
              decision_session=receipt['decision_session'],
              quote_session=receipt['quote_session'],
              executed_at_utc=receipt['executed_at_utc'],
-             nav_quality=receipt['nav_quality'])
+             nav_quality=receipt['nav_quality'],missed_session=receipt.get('missed_session'),
+             missed_stamp_eur=receipt.get('missed_stamp_eur',0.))
     observer.save(p,r)
 
+@contextmanager
+def local_reference():
+    """Use the already checked-out producer commit, not a second API call.
+
+    Only the exact branch-ref URL and the two files at that immutable
+    commit are intercepted; all validation in the observer stays intact.
+    """
+    folder=os.environ.get('ATLAS_REFERENCE_FORWARD')
+    commit=os.environ.get('ATLAS_REFERENCE_COMMIT')
+    if not folder:
+        yield
+        return
+    require(commit and len(commit)==40 and all(c in '0123456789abcdef' for c in commit),
+            'FLEX_INVALID_LOCAL_COMMIT')
+    path=Path(folder)
+    status=path/'latest_status.json';bundle=path/'shared_inputs/latest.zip'
+    require(status.is_file() and bundle.is_file(),'FLEX_LOCAL_REFERENCE_MISSING')
+    url=f'https://api.github.com/repos/{observer.REPOSITORY}/git/ref/heads/{observer.SOURCE_BRANCH}'
+    prefix=f'https://raw.githubusercontent.com/{observer.REPOSITORY}/{commit}/{observer.SOURCE_DIR}/'
+    original=observer.fetch
+    def fetch(uri,limit):
+        if uri==url:
+            body=json.dumps({'ref':'refs/heads/'+observer.SOURCE_BRANCH,
+                             'object':{'type':'commit','sha':commit}}).encode()
+        elif uri==prefix+'latest_status.json':
+            require(status.stat().st_size<=limit,'FLEX_LOCAL_STATUS_TOO_LARGE')
+            body=status.read_bytes()
+        elif uri==prefix+'shared_inputs/latest.zip':
+            require(bundle.stat().st_size<=limit,'FLEX_LOCAL_ARCHIVE_TOO_LARGE')
+            body=bundle.read_bytes()
+        else:
+            return original(uri,limit)
+        require(len(body)<=limit,'FLEX_LOCAL_INPUT_TOO_LARGE')
+        return body
+    observer.fetch=fetch
+    try:
+        yield
+    finally:
+        observer.fetch=original
+
 def run(root,now,clock=observer.utc_now):
+    with local_reference():
+        return _run(root,now,clock)
+
+def _run(root,now,clock):
     out=root/'alpha_v2_dec08'
     env=x.read(out/'ledger.json');state=env['state']
     require(env['state_sha256']==fingerprint(state),'LEDGER_HASH_MISMATCH')
@@ -147,7 +261,26 @@ def run(root,now,clock=observer.utc_now):
                 and receipt['execution_mode']==MODE,'FLEX_RECEIPT_MISMATCH')
         report_flex(out,state,receipt)
         return 0
-    rc=strict.run(root,now)
+    # A missing proof must not force a permanent freeze of a previously
+    # estimated account. Skip only ONE session, only when no proof exists;
+    # if any proof exists, let the exact adapter validate it, never bypass it.
+    one_gap=bool(state['session'] and day==x.next_day(state['session']) and
+                 (out/'flex_receipts'/(state['session']+'.json')).exists() and
+                 not (out/'proofs'/(state['session']+'.json')).exists())
+    if one_gap:
+        try:
+            manifest=x.read(out/'reset_manifest.json')
+            require(state['origin']['old_account']==manifest['old_account'],'ARCHIVE_IDENTITY_CHANGED')
+            observed=observer.observe(out/'observation',now)
+            require(observed['status']=='OBSERVING_SIGNALS' and observed['signal']['session']==day,
+                    'FLEX_WAITING_CURRENT_SIGNAL')
+            strict.report(out,state,'BLOCKED','FLEX_MISSING_PROOF_ONE_SESSION')
+            rc=2
+        except Exception as e:
+            strict.report(out,state,'BLOCKED',str(e)[:200])
+            return 2
+    else:
+        rc=strict.run(root,now)
     if rc==0:
         # A later exact cycle does not erase the earlier estimated fills.
         after=x.read(out/'ledger.json')['state']
@@ -158,10 +291,8 @@ def run(root,now,clock=observer.utc_now):
                      first_financial_execution_verified=any(e.get('execution_mode')!=MODE and e['action'] in ('BUY','SELL') for e in after['events']))
             observer.save(p,r)
         return rc
-    if not empty(state):
-        return rc
     failure=x.read(out/'latest.json')
-    if failure.get('reason')!='ALPHA_PROOF_AFTER_CLOSE_CUTOFF':
+    if failure.get('reason')!='ALPHA_PROOF_AFTER_CLOSE_CUTOFF' and not (one_gap and failure.get('reason')=='FLEX_MISSING_PROOF_ONE_SESSION'):
         return rc
     # The strict adapter already validated the common release and current
     # observed signal before rejecting its elapsed execution deadline.
@@ -174,7 +305,16 @@ def run(root,now,clock=observer.utc_now):
         signal=report['signal']
         marks=x.pinned_references(signal,{},include_adjusted=True)
         quarantine=json.loads(os.environ.get('ATLAS_EXECUTION_QUARANTINE','{}'))
-        updated,receipt=initial_estimate(state,signal,marks,clock(),quarantine)
+        if empty(state):
+            updated,receipt=initial_estimate(state,signal,marks,clock(),quarantine)
+        else:
+            previous=out/'flex_receipts'/(state['session']+'.json')
+            require(previous.exists(),'FLEX_MISSING_PRIOR_RECEIPT')
+            prior=x.read(previous)
+            held={s for s,q in zip(state['symbols'],state['kernel']['q']) if q>0}
+            anchors=x.prior_anchors(signal,prior['quote_session'],held)
+            updated,receipt=estimate(state,signal,marks,clock(),quarantine,
+                                     prior_receipt=prior,prior_anchors=anchors,allow_one_gap=one_gap)
         path=out/'flex_receipts'/(updated['session']+'.json')
         require(not path.exists(),'FLEX_RECEIPT_ALREADY_EXISTS')
         observer.save(path,receipt)

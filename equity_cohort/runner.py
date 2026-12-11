@@ -89,8 +89,24 @@ def isolated(root,name,fn,*,target):
             rank=read(ranking) if ranking.exists() else None
             observed=folder/'observation'/'latest.json'
             alpha_rank=read(observed) if observed.exists() else None
+            observation_file=folder/'observation'/'signals'/(target+'.json')
+            frozen_observation=read(observation_file) if name=='alpha_v2' and observation_file.exists() else None
             failure_report=read(folder/'latest.json') if name=='alpha_v2' and (folder/'latest.json').exists() else None
             shutil.rmtree(folder);shutil.copytree(backup,folder)
+            # A fully observed, frozen ranking is independent of financial
+            # execution. Preserve it across a failed cutoff, not any proof or
+            # mutated ledger. Never overwrite an earlier observation.
+            if (name=='alpha_v2' and alpha_rank and
+                alpha_rank.get('status')=='OBSERVING_SIGNALS' and
+                alpha_rank.get('requested_session')==target and
+                frozen_observation and frozen_observation==alpha_rank.get('signal') and
+                frozen_observation.get('session')==target and
+                len(frozen_observation.get('archive_sha256',''))==64 and
+                len(frozen_observation.get('producer_commit',''))==40):
+                if not observation_file.exists():
+                    save(observation_file,frozen_observation)
+                if read(observation_file)==frozen_observation:
+                    save(observed,alpha_rank)
             # Preserve the actual failed Alpha diagnostic, not any mutated
             # financial state or unpublished execution proof.
             if name=='alpha_v2' and failure_report:
@@ -215,7 +231,11 @@ def main(root,workspace,now):
         module=('equity_cohort.shadow_alpha' if native else
                 'research.global_predictive_alpha_v2.paper_flex' if flex else
                 'research.global_predictive_alpha_v2.fresh_cycle')
-        rc=subprocess.run([os.environ['ALPHA_PYTHON'],'-m',module,'--root',str(root)],cwd=root,env=dict(os.environ,ATLAS_EXECUTION_QUARANTINE=json.dumps(q['instruments']))).returncode
+        child_env=dict(os.environ,ATLAS_EXECUTION_QUARANTINE=json.dumps(q['instruments']))
+        if flex:
+            child_env.update(ATLAS_REFERENCE_FORWARD=str(source.resolve()),
+                             ATLAS_REFERENCE_COMMIT=git(workspace/'reference','rev-parse','HEAD'))
+        rc=subprocess.run([os.environ['ALPHA_PYTHON'],'-m',module,'--root',str(root)],cwd=root,env=child_env).returncode
         if rc!=0:
             failure=read(root/'alpha_v2_dec08/latest.json')
             need(False,'ALPHA_FORWARD_NOT_READY: '+str(failure.get('reason') or failure.get('status') or 'NO_REASON_RECORDED')[:200])
