@@ -1,8 +1,1 @@
-{
-  "status": "BLOCKED_OR_WAITING_CURRENT_DATA",
-  "reason": "ValueError: WAITING_CURRENT_SHARED_INPUT",
-  "start_session": "2026-12-08",
-  "released": true,
-  "real_money_orders": 0,
-  "checked_at_utc": "2026-12-11T00:01:21.381152+00:00"
-}
+{"engine_outcomes":{"alpha_v2":{"last_verified_ledger_unchanged":true,"real_money_orders":0,"reason":"ALPHA_FORWARD_NOT_READY: [Errno 2] No such file or directory: '/home/runner/work/atlas-top10-forward/atlas-top10-forward/output/alpha_v2_dec08/proofs/2026-12-09.json'","requested_session":"2026-12-10","status":"DEFERRED_ENGINE_ONLY"},"confidence70":{"status":"OK"},"ensemble40":{"status":"OK"},"hybrid":{"status":"OK"},"robust":{"status":"OK"},"top5_mom10":{"status":"OK"}},"paper_flex_enabled":true,"quarantine_current":false,"real_money_orders":0,"release_blocker":null,"released":true,"session":"2026-12-10","start_session":"2026-12-08","status":"COHORT_PARTIAL_ACTIVE","strict_execution_parity":false,"total_initial_eur":60000}
