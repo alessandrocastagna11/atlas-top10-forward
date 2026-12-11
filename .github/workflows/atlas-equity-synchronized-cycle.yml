@@ -91,7 +91,7 @@ jobs:
       - name: Verify pinned engines and initialize six independent accounts
         run: |
           git -C output diff --exit-code 02d06d5f05b9a271917279c0c513b43b18c8c619 -- equity_cohort/manifest.json research/global_predictive_alpha_v2 alpha_v2_live alpha_v2_dec08/reset_manifest.json ':(exclude)research/global_predictive_alpha_v2/tests/test_fresh_cycle.py' ':(exclude)research/global_predictive_alpha_v2/paper_flex.py' ':(exclude)research/global_predictive_alpha_v2/tests/test_paper_flex.py'
-          git -C output diff --exit-code 71ddd81c55abe96b113f89e60b54ca3da12bd406 -- equity_cohort/runner.py equity_cohort/test_runner.py research/global_predictive_alpha_v2/tests/test_fresh_cycle.py research/global_predictive_alpha_v2/paper_flex.py research/global_predictive_alpha_v2/tests/test_paper_flex.py
+          git -C output diff --exit-code 0bcec4d7f4726aca818ce313b2fe2dc1bf7a489c -- equity_cohort/runner.py equity_cohort/test_runner.py research/global_predictive_alpha_v2/tests/test_fresh_cycle.py research/global_predictive_alpha_v2/paper_flex.py research/global_predictive_alpha_v2/tests/test_paper_flex.py
           python -m unittest discover -s output/equity_cohort -v
           (cd output && "$ALPHA_PYTHON" -m unittest research.global_predictive_alpha_v2.tests.test_exact_forward research.global_predictive_alpha_v2.tests.test_fresh_cycle research.global_predictive_alpha_v2.tests.test_paper_flex -v)
           python output/equity_cohort/runner.py output . init
