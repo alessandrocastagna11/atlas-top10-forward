@@ -3,7 +3,7 @@
 **Stato:** `T9_ROUTED_SHARED_INPUT_PRODUCER_READY` — **Validità della valutazione:** `LAST_VERIFIED_PORTFOLIO_NOT_NEW_VALUATION`
 
 **Motore segnali:** SIGNAL_READY; errore: nessuno
-**Capitalizzazione osservata:** 2026-12-11; copertura USA/RoW: 324/262; NON PIT storico
+**Capitalizzazione osservata:** 2026-12-11; copertura USA/RoW: 326/262; NON PIT storico
 **Titoli sostituiti per storico insufficiente:** ANT, SPCX
 
 **Ultima sessione decisionale:** 2026-12-10
@@ -13,8 +13,8 @@
 **Dati mercato / universo:** MARKET_CAP_USD_AS_RECORDED_WITHIN_ACWI_NOT_HISTORICAL_PIT; fotografia utilizzata al 2026-12-10
 **Universo dinamico:** 33 fotografie cronologiche, ultima disponibile 2026-12-10; nuove società eleggibili SOLO dalla data registrata
 **Primo segnale / apertura successiva:** 2026-12-10 / 2026-12-11
-**Candidati segnalati (NON ORDINI):** MRNA, MPC, CRWD, MAR, DE, ABNB, VLO, PANW, 1303.TW, 6098.T; verifica: SIGNAL_PUBLISHED_PER_EXCHANGE
-**Segnale originale pubblicato:** SÌ; esito: SIGNAL_PUBLISHED_PER_EXCHANGE
+**Candidati segnalati (NON ORDINI):** MRNA, MPC, CRWD, MAR, DE, ABNB, VLO, PANW, 1303.TW, 6098.T; verifica: SIGNAL_REVISION_AFTER_FIRST_OPEN_REQUIRES_FRESH_PROOF
+**Segnale originale pubblicato:** SÌ; esito: SIGNAL_REVISION_AFTER_FIRST_OPEN_REQUIRES_FRESH_PROOF
 **Contabilità paper:** attesa — prezzi degli ordini non verificati; nessun ordine reale.
 **Ultimo aggiornamento portafoglio:** 2026-12-06T03:31:04.837052+00:00; fonte ultimo prezzo 2026-12-04.
 **Recuperi dopo interruzioni:** 0 sedute; in attesa
