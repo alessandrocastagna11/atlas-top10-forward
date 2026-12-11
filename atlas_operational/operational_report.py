@@ -19,6 +19,7 @@ def finite(v):
     return isinstance(v,(float,int)) and not isinstance(v,bool) and math.isfinite(v)
 
 def summarize(name,ledger,report):
+    ledger_only=False
     if name=='alpha_v2':
         s=ledger['state']; h=ledger['state_sha256']
         day=s['session']; nav=s['nav_net_eur']; cash=s['kernel']['cash']
@@ -28,16 +29,29 @@ def summarize(name,ledger,report):
         require(report['state_sha256']==h and report['session']==day,'REPORT_LEDGER_MISMATCH')
         require(report['orders']==orders and report['positions']==positions,'REPORT_COUNTS_MISMATCH')
         require(sum(e['action'] in ('BUY','SELL') for e in s['events'])==orders,'ORDER_COUNT_MISMATCH')
-        extra={'approximate_orders':approx,'nav_quality':report.get('nav_quality','EXACT_OR_UNSPECIFIED'),
-               'decision_session':report.get('decision_session'),'quote_session':report.get('quote_session'),
-               'executed_at_utc':report.get('executed_at_utc')}
+        # A later BLOCKED diagnostic may omit FLEX fields. The committed
+        # event log, not that diagnostic, determines the mark provenance.
+        flex=[e for e in s['events'] if e.get('session')==day and
+              e.get('execution_mode','').startswith('PAPER_FLEX')]
+        evidence=flex[-1] if flex else {}
+        quality='ESTIMATED_PREVIOUS_CLOSE' if flex else report.get('nav_quality','EXACT_OR_UNSPECIFIED')
+        extra={'approximate_orders':approx,'nav_quality':quality,
+               'decision_session':evidence.get('decision_session',report.get('decision_session')),
+               'quote_session':evidence.get('quote_session',report.get('quote_session')),
+               'executed_at_utc':evidence.get('executed_at_utc',report.get('executed_at_utc'))}
     elif name=='etf_pac':
         s=ledger['state']; h=ledger['state_sha256'];day=s['last_session']
         nav=s['last_nav']; cash=s['core']['cash']+s['sat']['cash']+s['def_cash']
         orders=ledger['origin']['archived_order_count']+len(s['orders'])
         positions=int(s['core']['units']>0 or s['sat']['units']>0)+int(s['def_units']>0)
-        require(report['state_sha256']==h and report['session']==day,'REPORT_LEDGER_MISMATCH')
-        require(report['real_broker_orders']==0,'NON_PAPER')
+        ledger_only=(report.get('status')=='BLOCKED' and 'state_sha256' not in report)
+        if ledger_only:
+            require(ledger['origin'].get('real_money_orders')==0 and
+                    report.get('real_broker_orders',0)==0,'NON_PAPER')
+            require(report.get('session') in (None,day),'BLOCKED_REPORT_SESSION_MISMATCH')
+        else:
+            require(report['state_sha256']==h and report['session']==day,'REPORT_LEDGER_MISMATCH')
+            require(report['real_broker_orders']==0,'NON_PAPER')
         extra={'contributed_eur':s['contributions'],'twr_pct':100*(s['twr']-1),
                'next_plan_status':report.get('next_plan_status')}
     else:
@@ -48,10 +62,12 @@ def summarize(name,ledger,report):
         extra={}
     require(digest(s)==h,'LEDGER_HASH_MISMATCH')
     require(finite(nav) and nav>0 and finite(cash) and cash>=-1e-8,'INVALID_NAV_OR_CASH')
-    require(math.isclose(nav,report.get('nav_net_eur',report.get('nav_eur')),abs_tol=1e-7,rel_tol=0),'NAV_MISMATCH')
-    require(math.isclose(cash,report['cash_eur'],abs_tol=1e-7,rel_tol=0),'CASH_MISMATCH')
+    if not ledger_only:
+        require(math.isclose(nav,report.get('nav_net_eur',report.get('nav_eur')),abs_tol=1e-7,rel_tol=0),'NAV_MISMATCH')
+        require(math.isclose(cash,report['cash_eur'],abs_tol=1e-7,rel_tol=0),'CASH_MISMATCH')
     return dict(session=day,nav_net_eur=nav,cash_eur=cash,orders=orders,positions=positions,
-                ledger_sha256=h,engine_status=report.get('status'),**extra)
+                ledger_sha256=h,engine_status=report.get('status'),blocker=report.get('reason'),
+                verification='LEDGER_HASH_ONLY_BLOCKED_DIAGNOSTIC' if ledger_only else 'LEDGER_AND_REPORT_MATCH',**extra)
 
 class GitHub:
     def __init__(self,repo,token):
@@ -103,13 +119,14 @@ def collect(api,now):
             except Exception as e:errors[typ+':'+n]=str(e)[:250]
     # Do not publish hundreds of source hashes or vendor cells in the report.
     p=infra.get('producer',{});h=infra.get('datahub',{});m=infra.get('monitor',{})
-    infra['producer']={k:p.get(k) for k in ('decision_session','shared_input_status','signal_engine_status','signal_engine_error','shared_input')}
+    infra['producer']={k:p.get(k) for k in ('decision_session','requested_session','shared_input_status','signal_engine_status','signal_engine_error','shared_input','last_verified_shared_input','sector_metadata_carry_audit')}
     infra['datahub']={k:h.get(k) for k in ('session','reference_session','native_coverage','comparison_counts','finished_at_utc','fx_received','fx_expected','state')}
     infra['monitor']={k:m.get(k) for k in ('finished_at_utc','seconds_since_previous_snapshot','symbols_requested','quote_counts','schedule_target_seconds')}
     target=due_session(now)
     for row in engines.values():
         day=row['session']
         row['freshness']='BASELINE' if day is None else 'CURRENT' if day==target else 'LAGGING' if day<target else 'AHEAD_OF_DUE_SESSION'
+        row['valuation_session']=row.get('quote_session') if row.get('nav_quality')=='ESTIMATED_PREVIOUS_CLOSE' else day
     return {'schema':1,'generated_at_utc':now.isoformat(),'target_session':target,'registry_commit':root,'source_commits':pins,
             'mode':'PAPER_ONLY','engines':engines,'infrastructure':infra,'errors':errors,
             'read_complete':not errors and set(engines)==ROUTES,'real_money_orders':0,
