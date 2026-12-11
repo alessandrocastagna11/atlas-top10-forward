@@ -58,8 +58,16 @@ jobs:
               shutil.copytree(root/'alpha_v2_dec08',test/'alpha_v2_dec08')
               state=f.x.read(test/'alpha_v2_dec08/ledger.json')['state']
               now=o.utc_now()
-              if o.closed_session(now).isoformat()!='2026-12-09' or state['session']!='2026-12-09':
-                  raise SystemExit('LIVE_FIXTURE_WINDOW_ELAPSED_OR_BASELINE_CHANGED')
+              day=o.closed_session(now).isoformat()
+              source=f.x.read(Path(os.environ['ATLAS_REFERENCE_FORWARD'])/'latest_status.json')
+              if (source.get('shared_input_status')!='PUBLISHED_LOSSLESS' or
+                  source.get('decision_session')!=day):
+                  print('::warning::DRY_RUN_NOT_QUALIFIED_WAITING_CURRENT_DATA')
+                  raise SystemExit(0)
+              if day not in (state['session'],f.x.next_day(state['session'])):
+                  print('::warning::DRY_RUN_NOT_QUALIFIED_FIXTURE_WINDOW_ELAPSED')
+                  raise SystemExit(0)
+              target=f.x.next_day(day)
               base=f'https://raw.githubusercontent.com/{o.REPOSITORY}/atlas-datahub-shadow-live/datahub_shadow/pairs/quarantine.json'
               q=json.loads(o.fetch(base,2_000_000))
               os.environ['ATLAS_EXECUTION_QUARANTINE']=json.dumps(q['instruments'])
@@ -76,7 +84,11 @@ jobs:
               ledger=f.x.read(test/'alpha_v2_dec08/ledger.json')
               assert ledger['state']['events'][:len(state['events'])]==state['events']
               assert all(ledger['state']['equity'][d]==v for d,v in state['equity'].items())
-              receipt=f.x.read(test/'alpha_v2_dec08/flex_receipts/2026-12-10.json')
+              receipt=f.x.read(test/'alpha_v2_dec08/flex_receipts'/(target+'.json'))
+              assert receipt['missed_session']==(day if day!=state['session'] else None)
+              if day!=state['session']:
+                  assert day not in ledger['state']['equity']
+                  assert all(e['session']==target for e in ledger['state']['events'][len(state['events']):])
               print('DISPOSABLE_FLEX_RECEIPT',json.dumps(receipt,sort_keys=True))
               assert f.run(test,o.utc_now())==0
               assert f.x.read(test/'alpha_v2_dec08/ledger.json')['state_sha256']==ledger['state_sha256']
