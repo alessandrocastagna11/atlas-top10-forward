@@ -1,6 +1,6 @@
 # Atlas PAPER — ultimo stato verificato
 
-Acquisizione UTC: 2026-12-11T15:14:39.549443+00:00
+Acquisizione UTC: 2026-12-11T15:17:59.033546+00:00
 Seduta target: 2026-12-10
 Lettura completa: True
 
@@ -18,11 +18,11 @@ Lettura completa: True
 
 - **cohort**: {"engine_outcomes": {"alpha_v2": {"approximate_orders": 10, "execution_mode": "PAPER_FLEX_PREVIOUS_VERIFIED_CLOSE", "financial_session": "2026-12-11", "status": "OK", "strict_execution_parity": false}, "confidence70": {"status": "OK"}, "ensemble40": {"status": "OK"}, "hybrid": {"status": "OK"}, "robust": {"status": "OK"}, "top5_mom10": {"status": "OK"}}, "paper_flex_enabled": true, "quarantine_current": true, "real_money_orders": 0, "release_blocker": null, "release_commit_time_utc": "2026-12-07T11:11:57+00:00", "release_publication_verified": true, "released": true, "session": "2026-12-10", "start_session": "2026-12-08", "status": "COMMON_RELEASE_SEALED", "strict_execution_parity": false, "total_initial_eur": 60000}
 - **release**: {"meaning": "CASH_EPOCH_RELEASE_NOT_TRADE_AUTHORIZATION", "released_at_utc": "2026-12-07T11:11:54.093624+00:00", "start_session": "2026-12-08"}
-- **shadow_comparison**: {"expected_flex_divergence": false, "formal_parity_certified": false}
+- **datahub**: {"comparison_counts": {"MATCH": 429}, "finished_at_utc": "2026-12-11T12:05:13.140503+00:00", "fx_expected": 14, "fx_received": 14, "native_coverage": {"received": 417, "requested": 417}, "reference_session": "2026-12-10", "session": "2026-12-10", "state": "EXECUTION_BLOCKED"}
 - **pac_shadow**: {"authoritative": false, "real_broker_orders": 0, "reason": "step() missing 1 required positional argument: 'now'", "status": "BLOCKED"}
 - **monitor**: {"finished_at_utc": "2026-12-11T12:04:25.399687+00:00", "quote_counts": {"INDICATIVE_INTRADAY": 157, "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 612, "PENDING_PROVIDER_ERROR": 2, "STALE_DURING_REPORTED_SESSION": 2}, "schedule_target_seconds": 900, "seconds_since_previous_snapshot": 828.568464, "symbols_requested": 773}
+- **shadow_comparison**: {"expected_flex_divergence": false, "formal_parity_certified": false}
 - **producer**: {"decision_session": "2026-12-10", "last_verified_shared_input": {"bytes": 13868583, "decision_session": "2026-12-10", "frame_count": 429, "lossless_roundtrip_verified": true, "path": "shared_inputs/latest.zip", "recorded_at_utc": "2026-12-11T12:03:24.125538+00:00", "roster_recorded_date": "2026-12-10", "roster_sha256": "27759dadf5e103473a213340767bd7a516fc7ded6ed1f5bab22ae6dc8e14662e", "schema": 1, "sha256": "e5e31e4bdedb51c491b759314cd61def00a2139cc96331fa3c025c3772dabba2"}, "requested_session": "2026-12-10", "sector_metadata_carry_audit": [{"country": "canada", "currency": "CAD", "effective_date": "2026-12-10", "effective_sector": "Financials", "issuer_name": "BROOKFIELD CORP LTD", "policy": "CARRY_KNOWN_SECTOR_ONLY_FOR_IDENTICAL_LISTING_METADATA", "prior_effective_date": "2026-12-09", "prior_roster_sha256": "d8f88310591d6a9d8d1e9225a88872c52b45987a36532c38dd03f7ecdb6b0041", "raw_roster_sha256": "27759dadf5e103473a213340767bd7a516fc7ded6ed1f5bab22ae6dc8e14662e", "raw_sector": "Other", "symbol": "BN.TO"}], "shared_input": {"bytes": 13868583, "decision_session": "2026-12-10", "frame_count": 429, "lossless_roundtrip_verified": true, "path": "shared_inputs/latest.zip", "recorded_at_utc": "2026-12-11T12:03:24.125538+00:00", "roster_recorded_date": "2026-12-10", "roster_sha256": "27759dadf5e103473a213340767bd7a516fc7ded6ed1f5bab22ae6dc8e14662e", "schema": 1, "sha256": "e5e31e4bdedb51c491b759314cd61def00a2139cc96331fa3c025c3772dabba2"}, "shared_input_status": "PUBLISHED_LOSSLESS", "signal_engine_error": null, "signal_engine_status": "SIGNAL_READY"}
-- **datahub**: {"comparison_counts": {"MATCH": 429}, "finished_at_utc": "2026-12-11T12:05:13.140503+00:00", "fx_expected": 14, "fx_received": 14, "native_coverage": {"received": 417, "requested": 417}, "reference_session": "2026-12-10", "session": "2026-12-10", "state": "EXECUTION_BLOCKED"}
 
 ## Note
 - Le sessioni non allineate non sono confrontabili. Nessun NAV storico è dichiarato corrente.
