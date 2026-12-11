@@ -377,6 +377,47 @@ def fetch_closes(symbols,asof,delays,audit,**options):
                       'recovered':sorted(recovered),'still_missing':sorted(retry-set(recovered))})
     return frames,errors
 
+def carry_missing_sector_metadata(vintages):
+    """Carry a previously observed sector only for a matching listing.
+
+    'Other'/unknown is missing classification, not evidence of a change
+    of issuer. Preserve the raw vintage SHA and membership. Publish the
+    actual normalized input plus a receipt; never modify the original CSV.
+    A known-to-known sector change, currency/country/issuer mismatch or
+    missing prior classification still fails the original strict model.
+    """
+    seen={};normalized=[];audit=[]
+    def identity(row):
+        return (str(row.get('currency','')).strip().upper(),
+                str(row.get('country','')).strip().casefold(),
+                ' '.join(str(row.get('company_name') or row.get('name') or '').upper().split()))
+    for v in vintages:
+        groups=[]
+        for rows in v[3:5]:
+            group=[]
+            for row in rows:
+                r=dict(row);symbol=str(r['symbol']).upper()
+                sector=str(r.get('sector','')).strip()
+                ident=identity(r)
+                old=seen.get(symbol)
+                if sector.casefold() in {'other','unknown','unclassified',''} and old:
+                    prior,prior_sector,prior_day,prior_sha=old
+                    if all(ident) and ident==prior and SECTOR.get(prior_sector):
+                        r['sector']=prior_sector
+                        audit.append({'symbol':symbol,'effective_date':str(v[0]),
+                            'raw_roster_sha256':v[2],'raw_sector':sector,
+                            'effective_sector':prior_sector,'prior_effective_date':prior_day,
+                            'prior_roster_sha256':prior_sha,'issuer_name':ident[2],
+                            'currency':ident[0],'country':ident[1],
+                            'policy':'CARRY_KNOWN_SECTOR_ONLY_FOR_IDENTICAL_LISTING_METADATA'})
+                if SECTOR.get(sector):
+                    seen[symbol]=(ident,sector,str(v[0]),v[2])
+                group.append(r)
+            groups.append(group)
+        normalized.append((*v[:3],*groups,*v[5:]))
+    return normalized,audit
+
+
 def main(now=None,retry_delays=()):
     observation=now
     clock=(lambda:dt.datetime.now(UTC)) if observation is None else (lambda:observation)
@@ -539,7 +580,10 @@ def main(now=None,retry_delays=()):
         status['latest_available_roster_recorded_date']=str(vintage[0])
         status['universe_policy']='DAILY_CAUSAL_AS_RECORDED_ROSTERS_WITH_GAP_REPLAY'
         status['historical_universe_vintages']=len(vintages)
+        vintages,sector_carry=carry_missing_sector_metadata(vintages)
+        status['sector_metadata_carry_audit']=sector_carry
         m,meta=build_model(vintages,asof,frames)
+        meta['sector_metadata_carry_audit']=sector_carry
         now=clock().astimezone(UTC)
         meta['listing_exchange_by_symbol']={symbol:str(frame['listing_exchange_vendor'].iloc[-1])
             for symbol,frame in frames.items() if not frame.empty and 'listing_exchange_vendor' in frame}
