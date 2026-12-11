@@ -1,25 +1,8 @@
 {
-  "archived_orders": 2,
   "authoritative": true,
-  "cash_eur": 625.0,
-  "data_status": "NOT_REACQUIRED_NO_NEW_COMPLETED_SESSION",
+  "automatic_fallback": false,
   "financial_route": "V23_EXACT_ACCOUNTING_ZERO_CASH_INTEREST",
-  "first_financial_execution_verified": true,
-  "live_full_parity_certified": false,
-  "nav_eur": 1246.3762623983637,
-  "new_orders": 0,
-  "next_plan_status": "SEALED_PUBLISHED_AWAITING_CLOSE",
-  "next_session": "2026-12-11",
-  "policy": "PRECOMMITTED_CONDITIONAL_CLOSE_PAPER_V23_ACCOUNTING",
   "real_broker_orders": 0,
-  "rf": {
-    "annualized_rate": 0.0,
-    "daily_rate": 0.0,
-    "month": null,
-    "policy": "ZERO_CASH_INTEREST_BROKER_INDEPENDENT"
-  },
-  "session": "2026-12-10",
-  "state_sha256": "e6cd4d694b961226cc61a0ef52e359706e7919f8ce5ade80222df702838eb139",
-  "status": "WAITING_NEXT_COMPLETED_SESSION",
-  "verified_nav_points": 4
+  "reason": "STALE_PROVIDER_SESSION expected=2026-12-11 observed=2026-12-10 ledger=2026-12-10",
+  "status": "BLOCKED"
 }
