@@ -183,3 +183,32 @@ class PaperFlexTests(unittest.TestCase):
         self.assertEqual(proof['usable_price_count'],16)
         self.assertEqual(new['kernel']['orders'],10)
         self.assertFalse(any(e.get('symbol') in quarantine for e in new['events']))
+
+
+    def test_one_missed_session_is_prospective_and_accounted_not_backfilled(self):
+        _,st,sig,marks=self.fixtures()
+        first,receipt=f.initial_estimate(st,sig,marks,NOW,{})
+        second=dict(sig,session='2026-12-10',cutoff_utc='2026-12-11T09:10:00+00:00',
+                    computed_at_utc='2026-12-11T09:11:00+00:00')
+        now=dt.datetime(2026,12,11,10,tzinfo=UTC)
+        current={s:dict(m,session='2026-12-10',eur=101.,adjusted_eur=101.) for s,m in marks.items()}
+        anchors={s:float(v) for s,v,q in zip(first['symbols'],first['kernel']['last'],first['kernel']['q']) if q>0}
+        before=f.fingerprint(first)
+        new,proof=f.estimate(first,second,current,now,{},prior_receipt=receipt,prior_anchors=anchors,allow_one_gap=True)
+        self.assertEqual(f.fingerprint(first),before)
+        self.assertEqual(new['session'],'2026-12-11')
+        self.assertEqual(proof['missed_session'],'2026-12-10')
+        self.assertEqual(new['events'][:len(first['events'])],first['events'])
+        self.assertNotIn('2026-12-10',new['equity'])
+        self.assertEqual(new['kernel']['last_index'],first['kernel']['last_index']+2)
+        self.assertEqual(new['kernel']['orders'],10)
+        self.assertEqual(proof['new_approximate_orders'],0)
+        self.assertTrue(all(e['session']=='2026-12-11' for e in new['events'][len(first['events']):]))
+        gap=new['events'][len(first['events'])]
+        self.assertEqual(gap['action'],'FLEX_MISSED_SESSION_ACCOUNTING')
+        self.assertAlmostEqual(gap['stamp_eur'],sum(first['kernel']['q'])*101*.002/252)
+        self.assertAlmostEqual(first['kernel']['cash']-new['kernel']['cash'],gap['stamp_eur']*2)
+        with self.assertRaisesRegex(ValueError,'PRIOR_RECEIPT_MISMATCH'):
+            f.estimate(first,second,current,now,{},prior_receipt=receipt,prior_anchors=anchors)
+        with self.assertRaisesRegex(ValueError,'PRIOR_RECEIPT_MISMATCH'):
+            f.estimate(first,dict(second,session='2026-12-11'),current,now,{},prior_receipt=receipt,prior_anchors=anchors,allow_one_gap=True)
