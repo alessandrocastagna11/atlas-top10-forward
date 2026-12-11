@@ -130,7 +130,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-11T10:08:03.764765+00:00",
+  "generated_at_utc": "2026-12-11T10:12:07.721257+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -286,9 +286,9 @@
       "engines": {
         "alpha_v2": {
           "nav_delta_eur": null,
-          "primary_nav_eur": 9959.97878406826,
+          "primary_nav_eur": 9915.454881325002,
           "primary_orders": 10,
-          "primary_session": "2026-12-09",
+          "primary_session": "2026-12-11",
           "shadow_nav_eur": 10000.0,
           "shadow_orders": 0,
           "shadow_session": null,
@@ -296,67 +296,61 @@
         },
         "confidence70": {
           "nav_delta_eur": 0.0,
-          "primary_nav_eur": 10000.810442440801,
+          "primary_nav_eur": 10001.215688291504,
           "primary_orders": 0,
-          "primary_session": "2026-12-09",
-          "shadow_nav_eur": 10000.810442440801,
+          "primary_session": "2026-12-10",
+          "shadow_nav_eur": 10001.215688291504,
           "shadow_orders": 0,
-          "shadow_session": "2026-12-09",
+          "shadow_session": "2026-12-10",
           "status": "MATCHED_SESSION"
         },
         "ensemble40": {
           "nav_delta_eur": 0.0,
-          "primary_nav_eur": 10000.810442440801,
+          "primary_nav_eur": 10001.215688291504,
           "primary_orders": 0,
-          "primary_session": "2026-12-09",
-          "shadow_nav_eur": 10000.810442440801,
+          "primary_session": "2026-12-10",
+          "shadow_nav_eur": 10001.215688291504,
           "shadow_orders": 0,
-          "shadow_session": "2026-12-09",
+          "shadow_session": "2026-12-10",
           "status": "MATCHED_SESSION"
         },
         "hybrid": {
           "nav_delta_eur": 0.0,
-          "primary_nav_eur": 10000.810442440801,
+          "primary_nav_eur": 10001.215688291504,
           "primary_orders": 0,
-          "primary_session": "2026-12-09",
-          "shadow_nav_eur": 10000.810442440801,
+          "primary_session": "2026-12-10",
+          "shadow_nav_eur": 10001.215688291504,
           "shadow_orders": 0,
-          "shadow_session": "2026-12-09",
+          "shadow_session": "2026-12-10",
           "status": "MATCHED_SESSION"
         },
         "robust": {
           "nav_delta_eur": 0.0,
-          "primary_nav_eur": 10000.810442440801,
+          "primary_nav_eur": 10001.215688291504,
           "primary_orders": 0,
-          "primary_session": "2026-12-09",
-          "shadow_nav_eur": 10000.810442440801,
+          "primary_session": "2026-12-10",
+          "shadow_nav_eur": 10001.215688291504,
           "shadow_orders": 0,
-          "shadow_session": "2026-12-09",
+          "shadow_session": "2026-12-10",
           "status": "MATCHED_SESSION"
         },
         "top5_mom10": {
           "nav_delta_eur": 0.0,
-          "primary_nav_eur": 10000.810442440801,
+          "primary_nav_eur": 10001.215688291504,
           "primary_orders": 0,
-          "primary_session": "2026-12-09",
-          "shadow_nav_eur": 10000.810442440801,
+          "primary_session": "2026-12-10",
+          "shadow_nav_eur": 10001.215688291504,
           "shadow_orders": 0,
-          "shadow_session": "2026-12-09",
+          "shadow_session": "2026-12-10",
           "status": "MATCHED_SESSION"
         }
       },
       "expected_flex_divergence": false,
       "fallback_symbols": [
-        "0939.HK",
-        "3988.HK",
-        "9618.HK",
-        "9988.HK",
-        "9999.HK",
-        "BP.L",
         "CPG.L"
       ],
       "formal_parity_certified": false,
-      "native_audit_session": "2026-12-09",
+      "native_audit_session": "2026-12-10",
       "real_money_orders": 0
     }
   },
@@ -368,7 +362,7 @@
   "source_commits": {
     "atlas-datahub-shadow-live": "92b719c2c6802dc476522bc9cbafbb12aac70dc0",
     "atlas-equity-dec08-paper": "4433cedd2c51cda6bb6bb5e8d302bf9145c6be8e",
-    "atlas-equity-dec08-shadow": "174369e480c40cf95cfc4002c0ba5ec91bf3908f",
+    "atlas-equity-dec08-shadow": "a06d3793e5fa44095c5f2346ae6f93b8fdb2d2ea",
     "atlas-etf-pac-exact-forward-paper": "7cf61b9b52e1834ccf8ddb74fd75d5c7d6e87fe9",
     "atlas-market-data-live": "45b43206f482796a0a3fffbd2c4908da546fe332",
     "atlas-v4-confidence70-live-paper": "2f9c70a7dea1bc96ebedea303d19dc20a9e767ec"
