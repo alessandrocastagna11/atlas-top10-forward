@@ -130,7 +130,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-11T11:48:47.092388+00:00",
+  "generated_at_utc": "2026-12-11T11:50:59.337365+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -172,31 +172,29 @@
     },
     "datahub": {
       "comparison_counts": {
-        "DATA_QUARANTINED": 11,
-        "LEGACY_NOT_SAME_SESSION": 395,
-        "WAITING_FOR_PROVIDER_PUBLICATION": 19
+        "MATCH": 429
       },
-      "finished_at_utc": "2026-12-10T22:44:01.903638+00:00",
+      "finished_at_utc": "2026-12-11T11:50:48.559689+00:00",
       "fx_expected": 14,
       "fx_received": 14,
       "native_coverage": {
-        "received": 383,
-        "requested": 413
+        "received": 417,
+        "requested": 417
       },
-      "reference_session": "2026-12-09",
+      "reference_session": "2026-12-10",
       "session": "2026-12-10",
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "finished_at_utc": "2026-12-11T11:00:07.274028+00:00",
+      "finished_at_utc": "2026-12-11T11:50:36.831223+00:00",
       "quote_counts": {
-        "INDICATIVE_INTRADAY": 158,
+        "INDICATIVE_INTRADAY": 157,
         "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 612,
         "PENDING_PROVIDER_ERROR": 2,
-        "STALE_DURING_REPORTED_SESSION": 1
+        "STALE_DURING_REPORTED_SESSION": 2
       },
       "schedule_target_seconds": 900,
-      "seconds_since_previous_snapshot": 49534.966427,
+      "seconds_since_previous_snapshot": 3029.557195,
       "symbols_requested": 773
     },
     "pac_shadow": {
@@ -208,16 +206,16 @@
     "producer": {
       "decision_session": "2026-12-10",
       "last_verified_shared_input": {
-        "bytes": 13871261,
+        "bytes": 13868075,
         "decision_session": "2026-12-10",
         "frame_count": 429,
         "lossless_roundtrip_verified": true,
         "path": "shared_inputs/latest.zip",
-        "recorded_at_utc": "2026-12-11T10:00:19.927673+00:00",
+        "recorded_at_utc": "2026-12-11T11:49:48.146987+00:00",
         "roster_recorded_date": "2026-12-10",
         "roster_sha256": "27759dadf5e103473a213340767bd7a516fc7ded6ed1f5bab22ae6dc8e14662e",
         "schema": 1,
-        "sha256": "a656db9791e7a2b8a14c51a39cb864fa34dda86beb93d9e315fd3c2ac4aa1d52"
+        "sha256": "76bcba05b5b00c56845dac9540b959662a54a598ee8d173e828d23bcedd1cec4"
       },
       "requested_session": "2026-12-10",
       "sector_metadata_carry_audit": [
@@ -236,16 +234,16 @@
         }
       ],
       "shared_input": {
-        "bytes": 13871261,
+        "bytes": 13868075,
         "decision_session": "2026-12-10",
         "frame_count": 429,
         "lossless_roundtrip_verified": true,
         "path": "shared_inputs/latest.zip",
-        "recorded_at_utc": "2026-12-11T10:00:19.927673+00:00",
+        "recorded_at_utc": "2026-12-11T11:49:48.146987+00:00",
         "roster_recorded_date": "2026-12-10",
         "roster_sha256": "27759dadf5e103473a213340767bd7a516fc7ded6ed1f5bab22ae6dc8e14662e",
         "schema": 1,
-        "sha256": "a656db9791e7a2b8a14c51a39cb864fa34dda86beb93d9e315fd3c2ac4aa1d52"
+        "sha256": "76bcba05b5b00c56845dac9540b959662a54a598ee8d173e828d23bcedd1cec4"
       },
       "shared_input_status": "PUBLISHED_LOSSLESS",
       "signal_engine_error": null,
@@ -359,12 +357,12 @@
   "registry_commit": "b6e7709e0e9436c3ab9c567d616d32945f77f352",
   "schema": 1,
   "source_commits": {
-    "atlas-datahub-shadow-live": "92b719c2c6802dc476522bc9cbafbb12aac70dc0",
+    "atlas-datahub-shadow-live": "6847d514f970c5a8109d586411d9ae982ba43289",
     "atlas-equity-dec08-paper": "4433cedd2c51cda6bb6bb5e8d302bf9145c6be8e",
     "atlas-equity-dec08-shadow": "a06d3793e5fa44095c5f2346ae6f93b8fdb2d2ea",
     "atlas-etf-pac-exact-forward-paper": "cf1d8b2547c1726ffc8b63030920532bc28c0957",
-    "atlas-market-data-live": "f4f0dd3bc16193661eebf0b5101ba5db18bbbf0d",
-    "atlas-v4-confidence70-live-paper": "2f9c70a7dea1bc96ebedea303d19dc20a9e767ec"
+    "atlas-market-data-live": "76274d61c1c07bae471c41d5efcf2aa7b12ff82a",
+    "atlas-v4-confidence70-live-paper": "22701b28cbb54e72e37db26a26b8aecce858a308"
   },
   "target_session": "2026-12-10"
 }
