@@ -5,7 +5,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 8.751913412506715,
-      "commit": "026807cd98fb036b02ca317ab18f5fef8a91a9fd",
+      "commit": "2d4fa261454694fb83637e070df4265eabfe972d",
       "decision_session": "2026-12-10",
       "engine_status": "FRESH_ALPHA_FLEX_PAPER_ESTIMATE",
       "executed_at_utc": "2026-12-11T10:06:58.945965+00:00",
@@ -26,7 +26,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10001.215688291504,
-      "commit": "026807cd98fb036b02ca317ab18f5fef8a91a9fd",
+      "commit": "2d4fa261454694fb83637e070df4265eabfe972d",
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
       "ledger_path": "equity_cohort/confidence70/ledger.json",
@@ -43,7 +43,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10001.215688291504,
-      "commit": "026807cd98fb036b02ca317ab18f5fef8a91a9fd",
+      "commit": "2d4fa261454694fb83637e070df4265eabfe972d",
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
       "ledger_path": "equity_cohort/ensemble40/ledger.json",
@@ -80,7 +80,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10001.215688291504,
-      "commit": "026807cd98fb036b02ca317ab18f5fef8a91a9fd",
+      "commit": "2d4fa261454694fb83637e070df4265eabfe972d",
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
       "ledger_path": "equity_cohort/hybrid/ledger.json",
@@ -97,7 +97,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10001.215688291504,
-      "commit": "026807cd98fb036b02ca317ab18f5fef8a91a9fd",
+      "commit": "2d4fa261454694fb83637e070df4265eabfe972d",
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
       "ledger_path": "equity_cohort/robust/ledger.json",
@@ -114,7 +114,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10001.215688291504,
-      "commit": "026807cd98fb036b02ca317ab18f5fef8a91a9fd",
+      "commit": "2d4fa261454694fb83637e070df4265eabfe972d",
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
       "ledger_path": "equity_cohort/top5_mom10/ledger.json",
@@ -130,7 +130,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-11T11:56:26.559119+00:00",
+  "generated_at_utc": "2026-12-11T12:04:47.101934+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -158,7 +158,7 @@
         }
       },
       "paper_flex_enabled": true,
-      "quarantine_current": false,
+      "quarantine_current": true,
       "real_money_orders": 0,
       "release_blocker": null,
       "release_commit_time_utc": "2026-12-07T11:11:57+00:00",
@@ -186,7 +186,7 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "finished_at_utc": "2026-12-11T11:50:36.831223+00:00",
+      "finished_at_utc": "2026-12-11T12:04:25.399687+00:00",
       "quote_counts": {
         "INDICATIVE_INTRADAY": 157,
         "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 612,
@@ -194,7 +194,7 @@
         "STALE_DURING_REPORTED_SESSION": 2
       },
       "schedule_target_seconds": 900,
-      "seconds_since_previous_snapshot": 3029.557195,
+      "seconds_since_previous_snapshot": 828.568464,
       "symbols_requested": 773
     },
     "pac_shadow": {
@@ -206,16 +206,16 @@
     "producer": {
       "decision_session": "2026-12-10",
       "last_verified_shared_input": {
-        "bytes": 13868075,
+        "bytes": 13868583,
         "decision_session": "2026-12-10",
         "frame_count": 429,
         "lossless_roundtrip_verified": true,
         "path": "shared_inputs/latest.zip",
-        "recorded_at_utc": "2026-12-11T11:49:48.146987+00:00",
+        "recorded_at_utc": "2026-12-11T12:03:24.125538+00:00",
         "roster_recorded_date": "2026-12-10",
         "roster_sha256": "27759dadf5e103473a213340767bd7a516fc7ded6ed1f5bab22ae6dc8e14662e",
         "schema": 1,
-        "sha256": "76bcba05b5b00c56845dac9540b959662a54a598ee8d173e828d23bcedd1cec4"
+        "sha256": "e5e31e4bdedb51c491b759314cd61def00a2139cc96331fa3c025c3772dabba2"
       },
       "requested_session": "2026-12-10",
       "sector_metadata_carry_audit": [
@@ -234,16 +234,16 @@
         }
       ],
       "shared_input": {
-        "bytes": 13868075,
+        "bytes": 13868583,
         "decision_session": "2026-12-10",
         "frame_count": 429,
         "lossless_roundtrip_verified": true,
         "path": "shared_inputs/latest.zip",
-        "recorded_at_utc": "2026-12-11T11:49:48.146987+00:00",
+        "recorded_at_utc": "2026-12-11T12:03:24.125538+00:00",
         "roster_recorded_date": "2026-12-10",
         "roster_sha256": "27759dadf5e103473a213340767bd7a516fc7ded6ed1f5bab22ae6dc8e14662e",
         "schema": 1,
-        "sha256": "76bcba05b5b00c56845dac9540b959662a54a598ee8d173e828d23bcedd1cec4"
+        "sha256": "e5e31e4bdedb51c491b759314cd61def00a2139cc96331fa3c025c3772dabba2"
       },
       "shared_input_status": "PUBLISHED_LOSSLESS",
       "signal_engine_error": null,
@@ -357,12 +357,12 @@
   "registry_commit": "b6e7709e0e9436c3ab9c567d616d32945f77f352",
   "schema": 1,
   "source_commits": {
-    "atlas-datahub-shadow-live": "410ee2deb9ed2223f0789fad3d5268ced49fc2af",
-    "atlas-equity-dec08-paper": "026807cd98fb036b02ca317ab18f5fef8a91a9fd",
+    "atlas-datahub-shadow-live": "b6e356404dbc9b7e3e91f4716e34d71961b4169d",
+    "atlas-equity-dec08-paper": "2d4fa261454694fb83637e070df4265eabfe972d",
     "atlas-equity-dec08-shadow": "0b576ea07e7fafc673bf4d3e28d49e636539c6a5",
     "atlas-etf-pac-exact-forward-paper": "cf1d8b2547c1726ffc8b63030920532bc28c0957",
-    "atlas-market-data-live": "76274d61c1c07bae471c41d5efcf2aa7b12ff82a",
-    "atlas-v4-confidence70-live-paper": "22701b28cbb54e72e37db26a26b8aecce858a308"
+    "atlas-market-data-live": "faeec3e19a22e10fc5b34b070a7bfe4c2e59c335",
+    "atlas-v4-confidence70-live-paper": "657911691bd01c471a3fc6a2d08b63146e6aff08"
   },
   "target_session": "2026-12-10"
 }
