@@ -1,1 +1,35 @@
-{"archived_old_account":{"branch":"atlas-global-alpha-v2-live-paper","commit":"5eb3e6b411256074c48c3bf88de6fb360e2aafab","orders":10,"path":"alpha_v2_live/state.json","pending":0,"stamp_eur":0.05544455544455544,"state_blob":"112399f8e9db3dc5beacac9ef1ba7655b3df0fac","valuation":"MIXED_SESSION_FINAL_ARCHIVAL_CHECKPOINT_NOT_LIQUIDATED"},"authoritative":true,"cash_eur":8.90947896167354,"cohort_start":"2026-12-08","first_financial_execution_verified":true,"legacy_stamp_liability_eur":0.0,"nav_net_eur":9959.97878406826,"orders":10,"positions":10,"proof_status":null,"real_money_orders":0,"reason":"[Errno 2] No such file or directory: '/home/runner/work/atlas-top10-forward/atlas-top10-forward/output/alpha_v2_dec08/proofs/2026-12-09.json'","session":"2026-12-09","state_sha256":"8ab070d427d902b19a4d25158c574a9dc962c440e9487508b69492344d83dadb","status":"BLOCKED"}
+{
+  "status": "FRESH_ALPHA_FLEX_PAPER_ESTIMATE",
+  "reason": null,
+  "session": "2026-12-11",
+  "cohort_start": "2026-12-08",
+  "nav_net_eur": 9915.454881325002,
+  "cash_eur": 8.751913412506715,
+  "orders": 10,
+  "positions": 10,
+  "legacy_stamp_liability_eur": 0.0,
+  "state_sha256": "426a074a835b01cd721c4319df3a08b0c32d8c347fcb89dfc3f4b038aa045ca2",
+  "proof_status": "NOT_EXACT_EXECUTION_PROOF",
+  "authoritative": true,
+  "real_money_orders": 0,
+  "first_financial_execution_verified": false,
+  "archived_old_account": {
+    "branch": "atlas-global-alpha-v2-live-paper",
+    "commit": "5eb3e6b411256074c48c3bf88de6fb360e2aafab",
+    "state_blob": "112399f8e9db3dc5beacac9ef1ba7655b3df0fac",
+    "path": "alpha_v2_live/state.json",
+    "orders": 10,
+    "pending": 0,
+    "stamp_eur": 0.05544455544455544,
+    "valuation": "MIXED_SESSION_FINAL_ARCHIVAL_CHECKPOINT_NOT_LIQUIDATED"
+  },
+  "execution_mode": "PAPER_FLEX_PREVIOUS_VERIFIED_CLOSE",
+  "strict_execution_parity": false,
+  "approximate_orders": 10,
+  "decision_session": "2026-12-10",
+  "quote_session": "2026-12-10",
+  "executed_at_utc": "2026-12-11T10:06:58.945965+00:00",
+  "nav_quality": "ESTIMATED_PREVIOUS_CLOSE",
+  "missed_session": "2026-12-10",
+  "missed_stamp_eur": 0.07878277458341275
+}
