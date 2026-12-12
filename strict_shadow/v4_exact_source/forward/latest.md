@@ -2,12 +2,12 @@
 
 **Stato:** `PENDING_EXACT_DATA_OR_PARITY` — **Validità della valutazione:** `LAST_VERIFIED_PORTFOLIO_NOT_NEW_VALUATION`
 
-**Motore segnali:** FAILED; errore: US EOD benchmark unavailable: {'SPY': 'Yahoo adjusted chart unavailable: SPY: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'}
+**Motore segnali:** FAILED; errore: Required market/FX data unavailable; no fake substitute: [('AAL.L', 'Yahoo adjusted chart unavailable: AAL.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('ALV.DE', 'Yahoo adjusted chart unavailable: ALV.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('ASM.AS', 'Yahoo adjusted chart unavailable: ASM.AS: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('ASML.AS', 'Yahoo adjusted chart unavailable: ASML.AS: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('AZN.L', 'Yahoo adjusted chart unavailable: AZN.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('BA.L', 'Yahoo adjusted chart unavailable: BA.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('BARC.L', 'Yahoo adjusted chart unavailable: BARC.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('BAS.DE', 'Yahoo adjusted chart unavailable: BAS.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('BATS.L', 'Yahoo adjusted chart unavailable: BATS.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('BAYN.DE', 'Yahoo adjusted chart unavailable: BAYN.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError')]
 **Capitalizzazione osservata:** 2026-12-12; copertura USA/RoW: 320/266; NON PIT storico
 **Titoli sostituiti per storico insufficiente:** nessuno
 
 **Ultima sessione decisionale:** non disponibile
-**Seduta verificata sul benchmark:** non disponibile
+**Seduta verificata sul benchmark:** 2026-12-11
 **Ultimo pacchetto condiviso verificato:** 2026-12-10; stato acquisizione: WAITING_FOR_VERIFIED_INPUT
 **Ultima sessione valorizzata:** 2026-12-04
 **Dati mercato / universo:** in attesa; fotografia utilizzata al n/d
@@ -74,4 +74,4 @@
 
 Il workflow aggiorna i dati e verifica il modello, ma non garantisce che ogni giorno vi sia un acquisto o una vendita.
 
-**Eventuale blocco:** US EOD benchmark unavailable: {'SPY': 'Yahoo adjusted chart unavailable: SPY: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'}
+**Eventuale blocco:** Required market/FX data unavailable; no fake substitute: [('AAL.L', 'Yahoo adjusted chart unavailable: AAL.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('ALV.DE', 'Yahoo adjusted chart unavailable: ALV.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('ASM.AS', 'Yahoo adjusted chart unavailable: ASM.AS: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('ASML.AS', 'Yahoo adjusted chart unavailable: ASML.AS: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('AZN.L', 'Yahoo adjusted chart unavailable: AZN.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('BA.L', 'Yahoo adjusted chart unavailable: BA.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('BARC.L', 'Yahoo adjusted chart unavailable: BARC.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('BAS.DE', 'Yahoo adjusted chart unavailable: BAS.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('BATS.L', 'Yahoo adjusted chart unavailable: BATS.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('BAYN.DE', 'Yahoo adjusted chart unavailable: BAYN.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError')]
