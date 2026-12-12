@@ -162,6 +162,23 @@ class TestOriginalV23(unittest.TestCase):
                 self.assertNotIn('2026-11-21',[r['date'] for r in output])
                 self.assertTrue((Path(temp)/'yahoo_EUNL_DE.csv').exists())
 
+    def test_monitor_window_recovers_only_matching_next_session(self):
+        now=dt.datetime(2026,12,12,9,0,tzinfo=dt.timezone.utc)
+        dates=['2026-12-04','2026-12-07','2026-12-08','2026-12-09','2026-12-10']
+        prior={d:100.+i for i,d in enumerate(dates)}
+        for revised in (False,True):
+            incoming=dict(prior,**{'2026-12-11':105.})
+            if revised:incoming[dates[0]]=99.
+            with tempfile.TemporaryDirectory() as temp:
+                with mock.patch.object(pac.v23,'CACHE',Path(temp)), mock.patch.object(
+                    pac,'yahoo_chart_rows',side_effect=[prior,prior,incoming]) as fetch:
+                    out,source=pac.yahoo_daily_with_secondary_endpoint(CFG,'EUNL.DE',now)
+                self.assertEqual(fetch.call_count,3)
+                self.assertEqual(fetch.call_args.args[-1],now-dt.timedelta(days=12))
+                self.assertEqual(out[:5],[{'date':d,'close':prior[d]} for d in dates])
+                self.assertEqual(out[-1]['date'],'2026-12-10' if revised else '2026-12-11')
+                if not revised:self.assertEqual(source,'YAHOO_QUERY1_MONITOR_WINDOW_VERIFIED_OVERLAP')
+
     def test_bond_quote_must_match_fill_session(self):
         feeds=feed('2026-11-13')
         feeds['bond']=feeds['bond'][:-1]
