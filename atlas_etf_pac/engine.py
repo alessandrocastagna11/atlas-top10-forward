@@ -108,7 +108,8 @@ def seed(cfg):
 
 def yahoo_chart_rows(cfg,ticker,now,host,start_date):
     """Fetch independently of the frozen writer; cache is never overwritten by a provider."""
-    start=dt.datetime.combine(day(start_date),dt.time.min,tzinfo=dt.timezone.utc)
+    short_window=isinstance(start_date,dt.datetime)
+    start=start_date.astimezone(dt.timezone.utc) if short_window else dt.datetime.combine(day(start_date),dt.time.min,tzinfo=dt.timezone.utc)
     end=now.astimezone(dt.timezone.utc)+dt.timedelta(days=2)
     url=('https://'+host+'.finance.yahoo.com/v8/finance/chart/'
          +urllib.parse.quote(ticker,safe='')+'?period1='+str(int(start.timestamp()))
@@ -117,13 +118,18 @@ def yahoo_chart_rows(cfg,ticker,now,host,start_date):
     data=json.loads(v23.fetch_bytes(url,timeout=30).decode('utf-8'))['chart']['result'][0]
     if data.get('meta',{}).get('currency')!='EUR':
         raise ValueError('Unexpected Yahoo currency')
+    if short_window:
+        if data.get('meta',{}).get('symbol','').upper()!=ticker.upper():
+            raise ValueError('Short chart issuer mismatch')
+        if any(data.get('events',{}).get(k) for k in ('dividends','splits','capitalGains')):
+            raise ValueError('Short chart corporate action requires full history')
     cutoff=completed_cutoff(now,ticker).isoformat();cal=listing_calendar(ticker)
     indicator=data['indicators']
     adj=((indicator.get('adjclose') or [{}])[0].get('adjclose') or [])
     close=indicator['quote'][0].get('close') or []
     rows={}
     for i,ts in enumerate(data.get('timestamp') or []):
-        x=adj[i] if i<len(adj) and adj[i] is not None else (close[i] if i<len(close) else None)
+        x=adj[i] if i<len(adj) and adj[i] is not None else (close[i] if not short_window and i<len(close) else None)
         if x is None or not math.isfinite(float(x)) or float(x)<=0:continue
         d=dt.datetime.fromtimestamp(ts,tz=dt.timezone.utc).date().isoformat()
         if cfg['history_start']<=d<=cutoff and cal.is_session(pd.Timestamp(d)):rows[d]=float(x)
@@ -170,6 +176,23 @@ def yahoo_daily_with_secondary_endpoint(cfg,ticker,now):
             if max(rows)==cutoff:break
         except Exception as exc:
             errors.append(host+': '+type(exc).__name__+': '+str(exc)[:140])
+    # Third request matches the monitor's rolling explicit window. It may
+    # only append one real completed session to an unchanged price basis.
+    if rows and max(rows)<cutoff:
+        try:
+            last=max(rows)
+            incoming=yahoo_chart_rows(cfg,ticker,now,'query1',now-dt.timedelta(days=12))
+            overlap=sorted(set(rows)&set(incoming))
+            reference=sorted(d for d in rows if overlap and overlap[0]<=d<=last)
+            tail=sorted(d for d in incoming if d>last)
+            if (len(overlap)<5 or overlap!=reference or
+                any(not math.isclose(rows[d],incoming[d],rel_tol=1e-8,abs_tol=1e-10) for d in overlap) or
+                tail!=[cutoff] or elapsed_market_sessions(last,cutoff,ticker)!=1):
+                raise ValueError('MONITOR_WINDOW_INCOMPATIBLE_HISTORY')
+            rows[cutoff]=incoming[cutoff]
+            source='YAHOO_QUERY1_MONITOR_WINDOW_VERIFIED_OVERLAP'
+        except Exception as exc:
+            errors.append('monitor window: '+type(exc).__name__+': '+str(exc)[:140])
     if not rows:raise InsufficientData('NO_VERIFIED_YAHOO_HISTORY_'+ticker+' '+('; '.join(errors))[:180])
     if errors:print('WARNING: Yahoo source',ticker,'; '.join(errors))
     output=[{'date':k,'close':v} for k,v in sorted(rows.items())]
