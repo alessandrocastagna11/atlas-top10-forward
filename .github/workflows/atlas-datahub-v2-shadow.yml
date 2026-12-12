@@ -1,0 +1,341 @@
+name: Atlas DataHub V2 shadow checks
+on:
+  push:
+    branches: [research/atlas-datahub-v2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  shadow:
+    if: github.ref == 'refs/heads/research/atlas-datahub-v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pandas==2.2.3 numpy==2.2.6 exchange-calendars==4.13.1
+      - run: python -m unittest discover -s atlas_datahub/tests -v
+  legacy-bundle:
+    if: github.ref == 'refs/heads/research/atlas-datahub-v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 5e3bd001b655b2269c3d73a9e000c12c05cb7126
+          path: legacy
+          persist-credentials: false
+          sparse-checkout: |
+            strict_shadow/v4_exact_source
+            strict_shadow/live_v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pandas==2.2.3 numpy==2.2.6 exchange-calendars==4.13.1
+      - name: Verify the original bundle in an isolated database
+        env:
+          PYTHONPATH: legacy/strict_shadow/v4_exact_source
+          ATLAS_LEGACY_INTEGRATION: '1'
+        run: |
+          python -m unittest discover -s atlas_datahub/tests -v
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import shared_inputs
+          from atlas_datahub.shadow import ingest
+          from atlas_datahub.store import Store
+
+          forward = Path('legacy/strict_shadow/v4_exact_source/forward')
+          descriptor = json.loads((forward / 'latest_status.json').read_text())['shared_input']
+          store = Store(Path(os.environ['RUNNER_TEMP']) / 'atlas-shadow.db')
+          key = ingest(
+              store, forward, descriptor, '2026-12-04',
+              '47cf9ed1348080728ed7e298f29900ec9119fe2d8c56b9263e9516e8e4dccabe',
+              shared_inputs,
+          )
+          status = store.status(key)
+          assert status['coverage']['imported_series'] == 385
+          assert status['state'] == 'EXECUTION_BLOCKED'
+          print(f"Snapshot {key} verified with 385 series")
+          PY
+      - name: Probe Yahoo for one historical session
+        id: yahoo
+        continue-on-error: true
+        env:
+          PYTHONPATH: legacy/strict_shadow/live_v4
+        run: |
+          cat > "$RUNNER_TEMP/yahoo-plan.json" <<'JSON'
+          {"session":"2025-11-28","listings":{"IBM: XNYS":{"ticker":"IBM","mic":"XNYS","exchange":"NYQ","timezone":"America/New_York","currency":"USD","unit":"USD"}},"requirements":{"probe":["IBM: XNYS"]}}
+          JSON
+          python -m atlas_datahub --db "$RUNNER_TEMP/yahoo.db" capture-yahoo --plan "$RUNNER_TEMP/yahoo-plan.json" > "$RUNNER_TEMP/yahoo-status.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          status = json.loads((Path(os.environ['RUNNER_TEMP']) / 'yahoo-status.json').read_text())
+          print('Listing states:', status['listing_states'])
+          assert status['coverage']['received'] == 1, 'Yahoo did not supply the exact requested listing and session'
+          assert status['state'] == 'EXECUTION_BLOCKED'
+          print('Native snapshot:', status['snapshot_sha256'])
+          PY
+      - name: Record Yahoo probe outcome
+        if: always()
+        run: echo "Yahoo historical data probe outcome is ${{ steps.yahoo.outcome }}. This probe measures data access separately from the required tests." >> "$GITHUB_STEP_SUMMARY"
+  pac-macro-probe:
+    if: github.ref == 'refs/heads/research/atlas-datahub-v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: atlas-etf-pac-paper
+          path: pac
+          persist-credentials: false
+          sparse-checkout: atlas_etf_pac/live_cache/macro_pit
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Import persistent macro snapshots into isolated DataHub store
+        run: |
+          python -m atlas_datahub --db "$RUNNER_TEMP/pac-shadow.db" import-pac-macro-archive --archive pac/atlas_etf_pac/live_cache/macro_pit --as-of "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)" > "$RUNNER_TEMP/pac-status.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          status = json.loads((Path(os.environ['RUNNER_TEMP']) / 'pac-status.json').read_text())
+          assert status, 'No persisted PAC macro snapshots available'
+          assert all(x['state'] == 'EXECUTION_BLOCKED' and x['historical_pit_certified'] is False for x in status)
+          assert all(len(x['observations']) == 5 for x in status)
+          print('Imported snapshots:', len(status))
+          print('Latest macro archive:', status[-1]['archive_sha256'], status[-1]['macro_state'])
+          PY
+  provider-qualification:
+    if: github.ref == 'refs/heads/research/atlas-datahub-v2' && (github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip provider probe]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 5e3bd001b655b2269c3d73a9e000c12c05cb7126
+          path: reference
+          persist-credentials: false
+          sparse-checkout: |
+            strict_shadow/v4_exact_source/forward
+            strict_shadow/live_v4/dataset/universe
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest atlas_datahub.tests.test_provider_probe -v
+      - name: Run bounded read-only provider qualification
+        env:
+          MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          INSIGHTS_API_KEY: ${{ secrets.INSIGHTS_API_KEY }}
+          INSIGHTSENTRY_API_KEY: ${{ secrets.INSIGHTSENTRY_API_KEY }}
+        run: |
+          python -m atlas_datahub.extended_probe reference/strict_shadow/v4_exact_source/forward reference/strict_shadow/live_v4/dataset/universe/global750_cap_candidates_latest.csv > "$RUNNER_TEMP/provider-probe.json"
+          cat "$RUNNER_TEMP/provider-probe.json"
+          echo '### Provider qualification (diagnostic only)' >> "$GITHUB_STEP_SUMMARY"
+          echo 'No decisions, no price publication, no broker endpoints.' >> "$GITHUB_STEP_SUMMARY"
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, os
+          from pathlib import Path
+          data = json.loads((Path(os.environ['RUNNER_TEMP']) / 'provider-probe.json').read_text())
+          for row in data['us']:
+              print('-', row['session'], row['status'], row.get('active',{}).get('counts',{}))
+          print('International:', data['international'].get('counts',{}))
+          PY
+  scheduler-persistence:
+    if: github.ref == 'refs/heads/research/atlas-datahub-v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 5e3bd001b655b2269c3d73a9e000c12c05cb7126
+          path: legacy
+          persist-credentials: false
+          sparse-checkout: strict_shadow/live_v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pandas==2.2.3 numpy==2.2.6 exchange-calendars==4.13.1
+      - name: Test real calendar plan and persistent restore without network
+        run: |
+          python -m unittest atlas_datahub.tests.test_scheduler -v
+          cat > "$RUNNER_TEMP/scheduler-plan.json" <<'JSON'
+          {"listings":{"IBM":{"ticker":"IBM","mic":"XNYS","exchange":"NYQ","timezone":"America/New_York","currency":"USD","unit":"USD"},"7203.T":{"ticker":"7203.T","mic":"XTKS","exchange":"JPX","timezone":"Asia/Tokyo","currency":"JPY","unit":"JPY"},"TCS.NS":{"ticker":"TCS.NS","mic":"XNSE","timezone":"Asia/Kolkata","currency":"INR","unit":"INR"}}}
+          JSON
+          python -m atlas_datahub.scheduler --db "$RUNNER_TEMP/schedule.db" --plan "$RUNNER_TEMP/scheduler-plan.json" --start 2026-12-03 --end 2026-12-06 --plan-only --backup "$RUNNER_TEMP/restored.db"
+          python -m atlas_datahub.scheduler --db "$RUNNER_TEMP/restored.db" --plan "$RUNNER_TEMP/scheduler-plan.json" --start 2026-12-03 --end 2026-12-06 --plan-only
+      - name: Observe actual native queue for IBM historical close
+        continue-on-error: true
+        env:
+          PYTHONPATH: legacy/strict_shadow/live_v4
+        run: |
+          echo '{"listings":{"IBM":{"ticker":"IBM","mic":"XNYS","exchange":"NYQ","timezone":"America/New_York","currency":"USD","unit":"USD"}}}' > "$RUNNER_TEMP/ibm-plan.json"
+          python -m atlas_datahub.scheduler --db "$RUNNER_TEMP/ibm.db" --plan "$RUNNER_TEMP/ibm-plan.json" --start 2025-11-28 --end 2025-11-28 --cap 1
+          python -m atlas_datahub.scheduler --db "$RUNNER_TEMP/ibm.db" --plan "$RUNNER_TEMP/ibm-plan.json" --start 2025-11-28 --end 2025-11-28 --cap 1
+  router-shadow:
+    if: github.ref == 'refs/heads/research/atlas-datahub-v2' && !contains(github.event.head_commit.message, '[skip router probe]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pandas==2.2.3 numpy==2.2.6 exchange-calendars==4.13.1
+      - run: python -m unittest atlas_datahub.tests.test_router -v
+      - name: Simulate primary outage with real alternative providers
+        env:
+          MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          INSIGHTS_API_KEY: ${{ secrets.INSIGHTS_API_KEY }}
+          INSIGHTSENTRY_API_KEY: ${{ secrets.INSIGHTSENTRY_API_KEY }}
+        run: |
+          python -m atlas_datahub.router --db "$RUNNER_TEMP/router.db" --session 2026-12-04
+  adjusted-history:
+    if: github.ref == 'refs/heads/research/atlas-datahub-v2' && !contains(github.event.head_commit.message, '[skip adjustment probe]')
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [us, international]
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pandas==2.2.3 numpy==2.2.6 exchange-calendars==4.13.1
+      - run: python -m unittest atlas_datahub.tests.test_adjustment_probe -v
+      - name: Compare adjusted historical series and event dates
+        env:
+          MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          INSIGHTS_API_KEY: ${{ secrets.INSIGHTS_API_KEY }}
+          INSIGHTSENTRY_API_KEY: ${{ secrets.INSIGHTSENTRY_API_KEY }}
+        run: python -m atlas_datahub.adjustment_probe ${{ matrix.scope }}
+  crypto-shadow:
+    if: github.ref == 'refs/heads/research/atlas-datahub-v2' && !contains(github.event.head_commit.message, '[skip crypto probe]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest atlas_datahub.tests.test_crypto -v
+      - name: Probe public crypto market data in isolated private database
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+        run: |
+          python -m atlas_datahub.crypto --db "$RUNNER_TEMP/crypto.db" --mode probe
+          python -m atlas_datahub.crypto --db "$RUNNER_TEMP/crypto.db" --mode read
+  bond-shadow:
+    if: github.ref == 'refs/heads/research/atlas-datahub-v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest atlas_datahub.tests.test_bonds -v
+      - name: Discover official Banca d'Italia archives and notices
+        run: python -m atlas_datahub.bonds --db "$RUNNER_TEMP/bonds.db" probe
+      - name: Inspect archive workbook schema without publishing security rows
+        run: |
+          python -m pip install xlrd==2.0.2
+          python - <<'PY'
+          from atlas_datahub.bonds import PAGES, get, discover, archive_inventory
+          import io, zipfile, xlrd, json
+          for p in ('circulation','results'):
+              item=discover(get(PAGES[p],3000000).decode('utf-8'),p)[0]
+              raw=get(item['source_url'],5000000)
+              archive_inventory(raw)
+              with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                  members=[x for x in z.infolist() if x.filename.lower().endswith('.xls')]
+                  assert len(members)==1
+                  book=xlrd.open_workbook(file_contents=z.read(members[0]),on_demand=True)
+                  for sheet in book.sheets():
+                      rows=[]
+                      for i in range(min(12,sheet.nrows)):
+                          cells=sheet.row_values(i)
+                          # Print only likely header rows, not financial data rows.
+                          text=[str(v)[:140] for v in cells if isinstance(v,str) and v.strip()]
+                          if any('isin' in v.lower() for v in text) or len(text)>=5 and not any('IT00' in v for v in text):
+                              rows.append({'row':i,'columns':[(j,str(v)[:100]) for j,v in enumerate(cells) if isinstance(v,str) and v.strip()]})
+                      print(json.dumps({'source':p,'sheet':sheet.name,'nrows':sheet.nrows,'ncols':sheet.ncols,'headers':rows},ensure_ascii=False))
+          PY
+      - name: Import verified official workbook schemas privately
+        run: |
+          python -m atlas_datahub.bond_catalog "$RUNNER_TEMP/bonds.db"
+      - name: Test integer optimizer and delayed file importer
+        run: |
+          python -m pip install scipy==1.15.3 numpy==2.2.6
+          python -m unittest atlas_datahub.tests.test_bond_optimizer atlas_datahub.tests.test_bond_feed atlas_datahub.tests.test_bond_catalog -v
+      - name: Check official Euronext download page availability
+        run: python -m atlas_datahub.bond_feed --db "$RUNNER_TEMP/bonds.db"
+      - name: Verify annual coupon cross-check and planned auction dates
+        run: |
+          python -m unittest atlas_datahub.tests.test_bond_terms -v
+          python -m atlas_datahub.bond_calendar --db "$RUNNER_TEMP/bonds.db" --asof 2026-12-06
+      - name: Import observed Milan trade schema in shadow
+        run: |
+          python -m unittest atlas_datahub.tests.test_bond_euronext -v
+          python -m atlas_datahub.bond_euronext "$RUNNER_TEMP/bonds.db" 2026-12-04
+      - name: Compare indicative public yield benchmarks
+        run: python -m atlas_datahub.bond_validation
+      - name: Connect real observed prices to private ladder scenarios
+        run: |
+          python -m unittest atlas_datahub.tests.test_bond_pipeline -v
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          from atlas_datahub.bonds import BondStore
+          from atlas_datahub.bond_pipeline import run
+          s=BondStore(Path(os.environ["RUNNER_TEMP"])/"bonds.db")
+          with s.store.transaction() as con:
+              keys={k:con.execute("SELECT digest FROM bond_snapshots WHERE kind=? ORDER BY observed_at DESC LIMIT 1",(k,)).fetchone()[0] for k in ("OFFICIAL_CIRCULATION","EURONEXT_MOT_DIAGNOSTIC")}
+          base={"capital":80000,"settlement":"2026-12-08","quote_session":"2026-12-04","horizon":"2036-12-08","fee_per_order":5,"max_titles":8,"cash_pct":2,"reinvest_pct":2}
+          modes={"maximum_terminal":{},"ladder":{"max_cost_fraction":0.25,"buckets":[{"through":f"{y}-12-08","min_nominal":5000} for y in (2028,2030,2032,2034,2036)]}}
+          modes.update({"long_term_only":{"long_term_after":"2033-12-08","max_long_term_fraction":0.4},
+                        "isin_only":{"max_cost_fraction":0.2},
+                        "combined_caps":{"max_cost_fraction":0.2,"long_term_after":"2033-12-08","max_long_term_fraction":0.4}})
+          for mode,extra in modes.items():
+              result,_=run(s,dict(base,**extra),keys["OFFICIAL_CIRCULATION"],keys["EURONEXT_MOT_DIAGNOSTIC"])
+              print(json.dumps({"scenario":mode,**result},sort_keys=True))
+          PY
+      - name: V1.1 fiscal scenarios, risk repricing and persistent refresh tests
+        run: |
+          python -m unittest atlas_datahub.tests.test_bond_v11 -v
+      - name: Verify local calendar-aware refresh on actual feed
+        run: |
+          python -m atlas_datahub.bond_refresh --db "$RUNNER_TEMP/refresh-bonds.db"
+          python -m atlas_datahub.bond_refresh --db "$RUNNER_TEMP/refresh-bonds.db"
