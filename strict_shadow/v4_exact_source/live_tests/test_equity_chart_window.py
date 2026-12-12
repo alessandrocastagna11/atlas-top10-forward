@@ -111,3 +111,18 @@ class RecentHistoryRecoveryTests(unittest.TestCase):
         self.recent=self.recent.iloc[::-1]
         with self.assertRaisesRegex(ValueError,'RECOVERY_UNSORTED_HISTORY'):
             self.merge()
+
+
+    def test_monitor_window_requires_five_matching_prior_sessions(self):
+        from live_model import _merge_verified_recent_history
+        short=self.series.iloc[-6:].copy()
+        self.pd.testing.assert_frame_equal(
+            _merge_verified_recent_history(self.full,short,self.expected,min_overlap=5),
+            self.series)
+        with self.assertRaisesRegex(ValueError,'RECOVERY_OVERLAP_INCOMPLETE'):
+            _merge_verified_recent_history(self.full,short.iloc[-5:],self.expected,min_overlap=5)
+        with self.assertRaisesRegex(ValueError,'RECOVERY_OVERLAP_INCOMPLETE'):
+            _merge_verified_recent_history(self.full,short,self.expected)
+        short.loc[short.index[0],'adj_close']=99.0
+        with self.assertRaisesRegex(ValueError,'RECOVERY_HISTORY_MISMATCH'):
+            _merge_verified_recent_history(self.full,short,self.expected,min_overlap=5)
