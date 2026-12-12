@@ -57,24 +57,24 @@
       "verification": "LEDGER_AND_REPORT_MATCH"
     },
     "etf_pac": {
-      "blocker": "STALE_PROVIDER_SESSION expected=2026-12-11 observed=2026-12-10 ledger=2026-12-10",
+      "blocker": null,
       "branch": "atlas-etf-pac-exact-forward-paper",
       "cash_eur": 625.0,
-      "commit": "ee3e85e0b9682c13e06f05120cf834ebf1e038a2",
+      "commit": "c4798398105e31098e0431c78644d27b9e7fdc33",
       "contributed_eur": 1250.0,
-      "engine_status": "BLOCKED",
-      "freshness": "LAGGING",
+      "engine_status": "EXACT_ACCOUNTING_PAPER_SHADOW_READY",
+      "freshness": "CURRENT",
       "ledger_path": "atlas_etf_pac/exact_forward/ledger.json",
-      "ledger_sha256": "e6cd4d694b961226cc61a0ef52e359706e7919f8ce5ade80222df702838eb139",
-      "nav_net_eur": 1246.3762623983637,
-      "next_plan_status": null,
+      "ledger_sha256": "a697ec03c24842ac2e72a8d70cf00382aee9681ae27d2808ef2364667165e534",
+      "nav_net_eur": 1244.8488181454015,
+      "next_plan_status": "SEALED_AWAITING_GIT_PUBLICATION",
       "orders": 2,
       "positions": 1,
       "report_path": "atlas_etf_pac/exact_forward/latest.json",
-      "session": "2026-12-10",
-      "twr_pct": -0.05594198544873752,
-      "valuation_session": "2026-12-10",
-      "verification": "LEDGER_HASH_ONLY_BLOCKED_DIAGNOSTIC"
+      "session": "2026-12-11",
+      "twr_pct": -0.1784242419210158,
+      "valuation_session": "2026-12-11",
+      "verification": "LEDGER_AND_REPORT_MATCH"
     },
     "hybrid_v66": {
       "blocker": null,
@@ -130,7 +130,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-12T09:13:08.581481+00:00",
+  "generated_at_utc": "2026-12-12T10:08:39.439339+00:00",
   "infrastructure": {
     "cohort": {
       "checked_at_utc": "2026-12-12T00:26:52.862074+00:00",
@@ -189,10 +189,24 @@
         "sha256": "2d974939894da50dd9a245f2d1111d16c8d85572f3dcbbabffc03bd8c40b8555"
       },
       "requested_session": "2026-12-11",
-      "sector_metadata_carry_audit": null,
+      "sector_metadata_carry_audit": [
+        {
+          "country": "canada",
+          "currency": "CAD",
+          "effective_date": "2026-12-10",
+          "effective_sector": "Financials",
+          "issuer_name": "BROOKFIELD CORP LTD",
+          "policy": "CARRY_KNOWN_SECTOR_ONLY_FOR_IDENTICAL_LISTING_METADATA",
+          "prior_effective_date": "2026-12-09",
+          "prior_roster_sha256": "d8f88310591d6a9d8d1e9225a88872c52b45987a36532c38dd03f7ecdb6b0041",
+          "raw_roster_sha256": "27759dadf5e103473a213340767bd7a516fc7ded6ed1f5bab22ae6dc8e14662e",
+          "raw_sector": "Other",
+          "symbol": "BN.TO"
+        }
+      ],
       "shared_input": null,
       "shared_input_status": "WAITING_FOR_VERIFIED_INPUT",
-      "signal_engine_error": "Required market/FX data unavailable; no fake substitute: [('AAL.L', 'Yahoo adjusted chart unavailable: AAL.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('ALV.DE', 'Yahoo adjusted chart unavailable: ALV.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('ASM.AS', 'Yahoo adjusted chart unavailable: ASM.AS: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('ASML.AS', 'Yahoo adjusted chart unavailable: ASML.AS: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('AZN.L', 'Yahoo adjusted chart unavailable: AZN.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('BA.L', 'Yahoo adjusted chart unavailable: BA.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('BARC.L', 'Yahoo adjusted chart unavailable: BARC.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('BAS.DE', 'Yahoo adjusted chart unavailable: BAS.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('BATS.L', 'Yahoo adjusted chart unavailable: BATS.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError'), ('BAYN.DE', 'Yahoo adjusted chart unavailable: BAYN.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError')]",
+      "signal_engine_error": "Issuer symbol mapping changed; manual corporate-action review: BN.TO",
       "signal_engine_status": "FAILED"
     },
     "release": {
@@ -348,9 +362,9 @@
     "atlas-datahub-shadow-live": "ee676e5d869e37605a80bedf72e1a743d6fae0bc",
     "atlas-equity-dec08-paper": "f6809bb6a84615aa4d603730b22bf4e946970ef6",
     "atlas-equity-dec08-shadow": "7b5dc095d0b7ad381df3c1806f760177ec99db69",
-    "atlas-etf-pac-exact-forward-paper": "ee3e85e0b9682c13e06f05120cf834ebf1e038a2",
+    "atlas-etf-pac-exact-forward-paper": "c4798398105e31098e0431c78644d27b9e7fdc33",
     "atlas-market-data-live": "940f0acae63c370fba1ca7bb69a6d0baa4191f51",
-    "atlas-v4-confidence70-live-paper": "4513f27ff421d99cc9bb2052870f2dd077070b55"
+    "atlas-v4-confidence70-live-paper": "9cffcd3b950c2bb211899563fcec5634370ceb38"
   },
   "target_session": "2026-12-11"
 }
