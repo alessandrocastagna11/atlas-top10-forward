@@ -1,0 +1,403 @@
+{
+  "schema": 1,
+  "kind": "HISTORICAL_PAPER_REPLAY",
+  "initial_eur": 10000.0,
+  "start": "2026-12-01",
+  "generated_at": "2026-12-12T07:23:21.417284+00:00",
+  "engines": {
+    "alpha": {
+      "method": "ARCHIVED_ALPHA_SIGNALS",
+      "points": [
+        {
+          "day": "2026-12-01",
+          "nav": 10000.0,
+          "cash": 10000.0,
+          "invested": 0,
+          "positions": []
+        },
+        {
+          "day": "2026-12-02",
+          "nav": 9972.028,
+          "cash": 3000.0,
+          "invested": 6986.014,
+          "positions": [
+            {
+              "symbol": "CNQ.TO",
+              "value": 998.002
+            },
+            {
+              "symbol": "COP",
+              "value": 998.002
+            },
+            {
+              "symbol": "CVE.TO",
+              "value": 998.002
+            },
+            {
+              "symbol": "CVX",
+              "value": 998.002
+            },
+            {
+              "symbol": "SU.TO",
+              "value": 998.002
+            },
+            {
+              "symbol": "TD.TO",
+              "value": 998.002
+            },
+            {
+              "symbol": "XOM",
+              "value": 998.002
+            }
+          ]
+        }
+      ],
+      "orders": [
+        {
+          "day": "2026-12-02",
+          "decision": "2026-12-01",
+          "symbol": "CNQ.TO",
+          "side": "BUY",
+          "amount": 999.0
+        },
+        {
+          "day": "2026-12-02",
+          "decision": "2026-12-01",
+          "symbol": "COP",
+          "side": "BUY",
+          "amount": 999.0
+        },
+        {
+          "day": "2026-12-02",
+          "decision": "2026-12-01",
+          "symbol": "CVE.TO",
+          "side": "BUY",
+          "amount": 999.0
+        },
+        {
+          "day": "2026-12-02",
+          "decision": "2026-12-01",
+          "symbol": "CVX",
+          "side": "BUY",
+          "amount": 999.0
+        },
+        {
+          "day": "2026-12-02",
+          "decision": "2026-12-01",
+          "symbol": "SU.TO",
+          "side": "BUY",
+          "amount": 999.0
+        },
+        {
+          "day": "2026-12-02",
+          "decision": "2026-12-01",
+          "symbol": "TD.TO",
+          "side": "BUY",
+          "amount": 999.0
+        },
+        {
+          "day": "2026-12-02",
+          "decision": "2026-12-01",
+          "symbol": "XOM",
+          "side": "BUY",
+          "amount": 999.0
+        },
+        {
+          "day": "2026-12-03",
+          "decision": "2026-12-01",
+          "symbol": "6098.T",
+          "side": "BUY",
+          "amount": 999.0
+        },
+        {
+          "day": "2026-12-03",
+          "decision": "2026-12-01",
+          "symbol": "O39.SI",
+          "side": "BUY",
+          "amount": 999.0
+        },
+        {
+          "day": "2026-12-03",
+          "decision": "2026-12-01",
+          "symbol": "EQNR.OL",
+          "side": "BUY",
+          "amount": 999.0
+        }
+      ],
+      "source_commit": "64aac2f6ec2cc8353829423aa87602eb5e28df11",
+      "note": "Segnali dalla prima pubblicazione archiviata. I prezzi di esecuzione sono chiusure locali verificate nella ricostruzione."
+    },
+    "top5": {
+      "method": "ARCHIVED_TOP5_TARGETS",
+      "points": [
+        {
+          "day": "2026-12-01",
+          "nav": 9981.1149,
+          "cash": 99.8801,
+          "invested": 9909.8313,
+          "positions": [
+            {
+              "symbol": "CB",
+              "value": 1988.4575
+            },
+            {
+              "symbol": "KO",
+              "value": 1981.7273
+            },
+            {
+              "symbol": "MRK",
+              "value": 1878.9449
+            },
+            {
+              "symbol": "PANW",
+              "value": 2023.0677
+            },
+            {
+              "symbol": "TXN",
+              "value": 2037.6339
+            }
+          ]
+        },
+        {
+          "day": "2026-12-02",
+          "nav": 10018.2556,
+          "cash": 99.8299,
+          "invested": 9948.7959,
+          "positions": [
+            {
+              "symbol": "CB",
+              "value": 2009.7905
+            },
+            {
+              "symbol": "KO",
+              "value": 1998.8721
+            },
+            {
+              "symbol": "MRK",
+              "value": 1904.7989
+            },
+            {
+              "symbol": "PANW",
+              "value": 2063.3764
+            },
+            {
+              "symbol": "TXN",
+              "value": 1971.9579
+            }
+          ]
+        },
+        {
+          "day": "2026-12-03",
+          "nav": 10293.9892,
+          "cash": 99.7794,
+          "invested": 10312.8514,
+          "positions": [
+            {
+              "symbol": "CB",
+              "value": 1996.6455
+            },
+            {
+              "symbol": "KO",
+              "value": 2007.2341
+            },
+            {
+              "symbol": "MRK",
+              "value": 1907.7234
+            },
+            {
+              "symbol": "PANW",
+              "value": 2358.8833
+            },
+            {
+              "symbol": "TXN",
+              "value": 2042.3652
+            }
+          ]
+        }
+      ],
+      "orders": [
+        {
+          "day": "2026-12-01",
+          "decision": "2026-11-30",
+          "symbol": "PANW",
+          "side": "BUY",
+          "amount": 2000.0
+        },
+        {
+          "day": "2026-12-01",
+          "decision": "2026-11-30",
+          "symbol": "TXN",
+          "side": "BUY",
+          "amount": 2000.0
+        },
+        {
+          "day": "2026-12-01",
+          "decision": "2026-11-30",
+          "symbol": "CB",
+          "side": "BUY",
+          "amount": 2000.0
+        },
+        {
+          "day": "2026-12-01",
+          "decision": "2026-11-30",
+          "symbol": "KO",
+          "side": "BUY",
+          "amount": 2000.0
+        },
+        {
+          "day": "2026-12-01",
+          "decision": "2026-11-30",
+          "symbol": "MRK",
+          "side": "BUY",
+          "amount": 1895.1199
+        }
+      ],
+      "source_commit": "b73e8bc45919dad3a86460027fed4481f3cbd56a",
+      "note": "Ingresso il 1° dicembre sui pesi già pubblicati. In seguito il simulatore usa i target archiviati alle revisioni ammissibili."
+    },
+    "confidence": {
+      "method": "VERIFIED_FORWARD_WITH_CASH_START",
+      "note": "Regole originali. Dal 2 dicembre la serie usa i registri PAPER del ciclo verificato con lo stesso capitale.",
+      "source_commit": "9fbbe8e74e999f834c972b8f98b331f3a984b708",
+      "points": [
+        {
+          "day": "2026-12-01",
+          "nav": 10000.0,
+          "cash": 10000.0,
+          "invested": 0,
+          "positions": []
+        },
+        {
+          "day": "2026-12-02",
+          "nav": 10000.0,
+          "cash": 10000.0,
+          "invested": 0,
+          "positions": []
+        },
+        {
+          "day": "2026-12-03",
+          "nav": 10000.0,
+          "cash": 10000.0,
+          "invested": 0,
+          "positions": []
+        },
+        {
+          "day": "2026-12-04",
+          "nav": 10000.0,
+          "cash": 10000.0,
+          "invested": 0,
+          "positions": []
+        }
+      ],
+      "orders": []
+    },
+    "hybrid": {
+      "method": "VERIFIED_FORWARD_WITH_CASH_START",
+      "note": "Regole originali. Dal 2 dicembre la serie usa i registri PAPER del ciclo verificato con lo stesso capitale.",
+      "source_commit": "5672b66040b4166e410ccd6bd2a3b23547de1cb6",
+      "points": [
+        {
+          "day": "2026-12-01",
+          "nav": 10000.0,
+          "cash": 10000.0,
+          "invested": 0,
+          "positions": []
+        },
+        {
+          "day": "2026-12-02",
+          "nav": 10000.0,
+          "cash": 10000.0,
+          "invested": 0,
+          "positions": []
+        },
+        {
+          "day": "2026-12-03",
+          "nav": 10000.0,
+          "cash": 10000.0,
+          "invested": 0,
+          "positions": []
+        },
+        {
+          "day": "2026-12-04",
+          "nav": 10000.0,
+          "cash": 10000.0,
+          "invested": 0,
+          "positions": []
+        }
+      ],
+      "orders": []
+    },
+    "ensemble": {
+      "method": "VERIFIED_FORWARD_WITH_CASH_START",
+      "note": "Regole originali. Dal 2 dicembre la serie usa i registri PAPER del ciclo verificato con lo stesso capitale.",
+      "source_commit": "628ca15fe9aaf3b7c3ec80564ae73b36209aca12",
+      "points": [
+        {
+          "day": "2026-12-01",
+          "nav": 10000.0,
+          "cash": 10000.0,
+          "invested": 0,
+          "positions": []
+        },
+        {
+          "day": "2026-12-02",
+          "nav": 10000.0,
+          "cash": 10000.0,
+          "invested": 0,
+          "positions": []
+        },
+        {
+          "day": "2026-12-03",
+          "nav": 10000.0,
+          "cash": 10000.0,
+          "invested": 0,
+          "positions": []
+        },
+        {
+          "day": "2026-12-04",
+          "nav": 10000.0,
+          "cash": 10000.0,
+          "invested": 0,
+          "positions": []
+        }
+      ],
+      "orders": []
+    },
+    "robust": {
+      "method": "VERIFIED_FORWARD_WITH_CASH_START",
+      "note": "Regole originali. Dal 2 dicembre la serie usa i registri PAPER del ciclo verificato con lo stesso capitale.",
+      "source_commit": "628ca15fe9aaf3b7c3ec80564ae73b36209aca12",
+      "points": [
+        {
+          "day": "2026-12-01",
+          "nav": 10000.0,
+          "cash": 10000.0,
+          "invested": 0,
+          "positions": []
+        },
+        {
+          "day": "2026-12-02",
+          "nav": 10000.0,
+          "cash": 10000.0,
+          "invested": 0,
+          "positions": []
+        },
+        {
+          "day": "2026-12-03",
+          "nav": 10000.0,
+          "cash": 10000.0,
+          "invested": 0,
+          "positions": []
+        },
+        {
+          "day": "2026-12-04",
+          "nav": 10000.0,
+          "cash": 10000.0,
+          "invested": 0,
+          "positions": []
+        }
+      ],
+      "orders": []
+    }
+  }
+}
