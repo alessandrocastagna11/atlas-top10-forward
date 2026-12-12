@@ -190,6 +190,39 @@ class ExactUSPriceFreshnessTests(unittest.TestCase):
                 self.assertEqual(len(set(windows[:4])),1)
                 self.assertGreater(windows[4],windows[0])
 
+    def test_monitor_window_filters_future_bars_and_preserves_history(self):
+        day=dt.date(2026,12,11)
+        previous=dt.date(2026,12,10)
+        full_dates=pd.date_range(end=previous,periods=350,freq='B',tz='UTC')
+        short_dates=pd.date_range(end=day,periods=7,freq='B',tz='UTC').append(
+            pd.DatetimeIndex(['2026-12-14'],tz='UTC'))
+        def chart(dates):
+            prices=[100.]*len(dates)
+            data={'timestamp':[int(t.timestamp()) for t in dates],
+                  'meta':{'symbol':'AZN.L','currency':'GBP','exchangeName':'LSE','exchangeTimezoneName':'Europe/London'},
+                  'indicators':{'quote':[{'open':prices,'close':prices,'volume':prices}],
+                                'adjclose':[{'adjclose':prices}]}}
+            return io.BytesIO(json.dumps({'chart':{'result':[data]}}).encode())
+        with tempfile.TemporaryDirectory() as folder:
+            requests=[]
+            def respond(request,**kwargs):
+                requests.append(urlsplit(request.full_url))
+                return chart(full_dates if len(requests)<=5 else short_dates)
+            now=dt.datetime(2026,12,12,9,tzinfo=dt.timezone.utc)
+            with mock.patch.object(live_model,'CACHE',Path(folder)),mock.patch.object(
+                live_model.urllib.request,'urlopen',side_effect=respond
+            ),mock.patch.object(live_model,'expected_local_close',side_effect=lambda symbol,d,*args:d),mock.patch.object(
+                live_model,'is_final_bar',return_value=True
+            ),mock.patch.object(live_model.time,'sleep'),mock.patch.object(live_model.time,'time',return_value=now.timestamp()):
+                result=live_model._chart('AZN.L',day,require_current_us=True)
+            self.assertEqual(len(result),351)
+            self.assertEqual(result.index[-1].date(),day)
+            self.assertEqual(len(requests),6)
+            self.assertEqual(result.iloc[-1]['recovery_policy'],'MONITOR_WINDOW_VERIFIED_OVERLAP_5')
+            query=parse_qs(requests[-1].query)
+            self.assertEqual(int(query['period1'][0]),int((now-dt.timedelta(days=12)).timestamp()))
+            self.assertEqual(int(query['period2'][0]),int((now+dt.timedelta(days=2)).timestamp()))
+
     def test_batch_retries_only_required_late_closes_and_keeps_unrecovered_errors(self):
         day=dt.date(2026,11,19)
         accepted=frame('2026-11-19')
