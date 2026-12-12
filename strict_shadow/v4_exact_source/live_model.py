@@ -340,7 +340,7 @@ def _equity_chart_upper_bound(end_day, now, attempt=0, stale_close_seen=False):
     return int(min(now.astimezone(dt.timezone.utc),cap).timestamp())
 
 
-def _merge_verified_recent_history(full, recent, expected):
+def _merge_verified_recent_history(full, recent, expected, *, min_overlap=10):
     """Same-provider recovery; no synthetic adjustments or incomplete history."""
     if full is None or full.empty or recent.empty:
         raise ValueError('RECOVERY_NO_HISTORY')
@@ -352,7 +352,7 @@ def _merge_verified_recent_history(full, recent, expected):
         raise ValueError('RECOVERY_NOT_CURRENT')
     overlap=recent.loc[:full.index[-1]]
     reference=full.loc[overlap.index[0]:full.index[-1]] if len(overlap) else full.iloc[:0]
-    if len(overlap)<10 or not overlap.index.equals(reference.index):
+    if min_overlap not in (5,10) or len(overlap)<min_overlap or not overlap.index.equals(reference.index):
         raise ValueError('RECOVERY_OVERLAP_INCOMPLETE')
     for field in ('quote_currency','listing_exchange_vendor','quote_unit_scale','adjustment_source'):
         if not reference[field].eq(overlap[field]).all():
@@ -418,8 +418,17 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
         if attempt>=4 and not short_recovery:
             break
         if not fx_pair:
-            params['period1']=(int((dt.datetime.combine(end_day,dt.time(0),dt.timezone.utc)-dt.timedelta(days=45+attempt)).timestamp())
-                               if short_recovery else beg)
+            params['period1']=beg
+            if short_recovery:
+                # The read-only monitor has repeatedly observed current EOD
+                # while the bounded long-history endpoint returned yesterday.
+                # Match its explicit short request window as the final fallback.
+                # The vendor query may include future boundaries, but all rows
+                # are clipped to end_day and independently checked for finality.
+                query_now=dt.datetime.fromtimestamp(time.time(),dt.timezone.utc)
+                params['period1']=int((query_now-dt.timedelta(days=30 if attempt==4 else 12)).timestamp())
+                params['period2']=int((query_now+dt.timedelta(days=2)).timestamp())
+                if attempt==5:host='query1.finance.yahoo.com'
         query=urllib.parse.urlencode(params)
         url=f'https://{host}/v8/finance/chart/{urllib.parse.quote(symbol,safe="")}?{query}'
         try:
@@ -438,7 +447,8 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
                 adjustment_source='FX_RAW_CLOSE_NO_CORPORATE_ACTIONS'
             if not aj or len(aj)!=len(timestamps):
                 raise RuntimeError('ADJUSTED_SERIES_MISSING_OR_MALFORMED')
-            if len(timestamps)<(10 if short_recovery else 300):raise RuntimeError('insufficient history')
+            minimum_rows=(6 if attempt==5 and short_recovery else 11 if short_recovery else 300)
+            if len(timestamps)<minimum_rows:raise RuntimeError('insufficient history')
             zone=raw.get('meta',{}).get('exchangeTimezoneName','UTC')
             try:timezone=ZoneInfo(zone)
             except Exception:raise RuntimeError('unknown exchange timezone '+str(zone))
@@ -482,7 +492,7 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
             frame=frame.loc[pd.Timestamp('2023-01-01'):pd.Timestamp(end_day)].dropna(subset=['adj_open','adj_close'])
             frame=frame[(frame.adj_open>0)&(frame.adj_close>0)&(frame.raw_close>0)&np.isfinite(frame.adj_open)&np.isfinite(frame.adj_close)&np.isfinite(frame.raw_close)]
             if fx_pair:frame=frame[frame.index.dayofweek<5]
-            if len(frame)<(10 if short_recovery else 300):raise RuntimeError('few clean adjusted closes')
+            if len(frame)<minimum_rows:raise RuntimeError('few clean adjusted closes')
             if short_recovery:
                 if str(raw.get('meta',{}).get('symbol','')).upper()!=symbol.upper():
                     raise ValueError('RECOVERY_WRONG_SYMBOL')
@@ -496,7 +506,8 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
                         day=pd.Timestamp(int(event['date']),unit='s',tz='UTC').tz_convert(timezone).date()
                         if day>stale_full.index[-1].date():
                             raise ValueError('RECOVERY_NEW_CORPORATE_ACTION '+label)
-                frame=_merge_verified_recent_history(stale_full,frame,expected)
+                frame=_merge_verified_recent_history(stale_full,frame,expected,min_overlap=5 if attempt==5 else 10)
+                frame.loc[frame.index[-1],'recovery_policy']='MONITOR_WINDOW_VERIFIED_OVERLAP_'+str(5 if attempt==5 else 10)
             if expected is not None:
                 latest=frame.index[-1].date() if len(frame) else None
                 if latest!=expected:
@@ -537,7 +548,7 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
                      or (fx_pair and fx_missed_weekdays(old.index[-1].date(),expected)==1))):
             return old
     if stale_full is not None:
-        raise RuntimeError(f'Yahoo adjusted chart unavailable: {symbol}: STALE_REQUIRED_LOCAL_EOD; recovery rejected: {type(last).__name__}')
+        raise RuntimeError(f'Yahoo adjusted chart unavailable: {symbol}: STALE_REQUIRED_LOCAL_EOD; recovery rejected: {type(last).__name__}: {str(last)[:180]}')
     raise RuntimeError(f'Yahoo adjusted chart unavailable: {symbol}: {last}')
 
 
