@@ -3,7 +3,7 @@
   "kind": "HISTORICAL_PAPER_REPLAY",
   "initial_eur": 10000.0,
   "start": "2026-12-01",
-  "generated_at": "2026-12-04T09:57:13.673569+00:00",
+  "generated_at": "2026-12-12T07:23:21.417284+00:00",
   "engines": {
     "alpha": {
       "method": "ARCHIVED_ALPHA_SIGNALS",
@@ -258,7 +258,7 @@
     "confidence": {
       "method": "VERIFIED_FORWARD_WITH_CASH_START",
       "note": "Regole originali. Dal 2 dicembre la serie usa i registri PAPER del ciclo verificato con lo stesso capitale.",
-      "source_commit": "33415334090e052077c6539b27787a6846236f8b",
+      "source_commit": "9fbbe8e74e999f834c972b8f98b331f3a984b708",
       "points": [
         {
           "day": "2026-12-01",
@@ -276,6 +276,13 @@
         },
         {
           "day": "2026-12-03",
+          "nav": 10000.0,
+          "cash": 10000.0,
+          "invested": 0,
+          "positions": []
+        },
+        {
+          "day": "2026-12-04",
           "nav": 10000.0,
           "cash": 10000.0,
           "invested": 0,
@@ -287,7 +294,7 @@
     "hybrid": {
       "method": "VERIFIED_FORWARD_WITH_CASH_START",
       "note": "Regole originali. Dal 2 dicembre la serie usa i registri PAPER del ciclo verificato con lo stesso capitale.",
-      "source_commit": "268c76eef5baee0b5b7dbb68ca1acd48c174c09c",
+      "source_commit": "5672b66040b4166e410ccd6bd2a3b23547de1cb6",
       "points": [
         {
           "day": "2026-12-01",
@@ -305,6 +312,13 @@
         },
         {
           "day": "2026-12-03",
+          "nav": 10000.0,
+          "cash": 10000.0,
+          "invested": 0,
+          "positions": []
+        },
+        {
+          "day": "2026-12-04",
           "nav": 10000.0,
           "cash": 10000.0,
           "invested": 0,
@@ -316,7 +330,7 @@
     "ensemble": {
       "method": "VERIFIED_FORWARD_WITH_CASH_START",
       "note": "Regole originali. Dal 2 dicembre la serie usa i registri PAPER del ciclo verificato con lo stesso capitale.",
-      "source_commit": "f54539037f569a4f65d2be8d04b374db47b8eb61",
+      "source_commit": "628ca15fe9aaf3b7c3ec80564ae73b36209aca12",
       "points": [
         {
           "day": "2026-12-01",
@@ -334,6 +348,13 @@
         },
         {
           "day": "2026-12-03",
+          "nav": 10000.0,
+          "cash": 10000.0,
+          "invested": 0,
+          "positions": []
+        },
+        {
+          "day": "2026-12-04",
           "nav": 10000.0,
           "cash": 10000.0,
           "invested": 0,
@@ -345,7 +366,7 @@
     "robust": {
       "method": "VERIFIED_FORWARD_WITH_CASH_START",
       "note": "Regole originali. Dal 2 dicembre la serie usa i registri PAPER del ciclo verificato con lo stesso capitale.",
-      "source_commit": "f54539037f569a4f65d2be8d04b374db47b8eb61",
+      "source_commit": "628ca15fe9aaf3b7c3ec80564ae73b36209aca12",
       "points": [
         {
           "day": "2026-12-01",
@@ -363,6 +384,13 @@
         },
         {
           "day": "2026-12-03",
+          "nav": 10000.0,
+          "cash": 10000.0,
+          "invested": 0,
+          "positions": []
+        },
+        {
+          "day": "2026-12-04",
           "nav": 10000.0,
           "cash": 10000.0,
           "invested": 0,
