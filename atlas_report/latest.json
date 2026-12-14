@@ -9,7 +9,7 @@
       "decision_session": "2026-12-10",
       "engine_status": "FRESH_ALPHA_FLEX_PAPER_ESTIMATE",
       "executed_at_utc": "2026-12-11T10:06:58.945965+00:00",
-      "freshness": "CURRENT",
+      "freshness": "LAGGING",
       "ledger_path": "alpha_v2_dec08/ledger.json",
       "ledger_sha256": "426a074a835b01cd721c4319df3a08b0c32d8c347fcb89dfc3f4b038aa045ca2",
       "nav_net_eur": 9915.454881325002,
@@ -63,7 +63,7 @@
       "commit": "424ccf881fed609c20e6a1acacebc1b76bf88025",
       "contributed_eur": 1250.0,
       "engine_status": "WAITING_NEXT_COMPLETED_SESSION",
-      "freshness": "CURRENT",
+      "freshness": "LAGGING",
       "ledger_path": "atlas_etf_pac/exact_forward/ledger.json",
       "ledger_sha256": "a697ec03c24842ac2e72a8d70cf00382aee9681ae27d2808ef2364667165e534",
       "nav_net_eur": 1244.8488181454015,
@@ -130,7 +130,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-14T21:39:55.076209+00:00",
+  "generated_at_utc": "2026-12-14T22:35:08.219973+00:00",
   "infrastructure": {
     "cohort": {
       "checked_at_utc": "2026-12-12T23:03:45.128230+00:00",
@@ -189,25 +189,11 @@
         "schema": 1,
         "sha256": "2d974939894da50dd9a245f2d1111d16c8d85572f3dcbbabffc03bd8c40b8555"
       },
-      "requested_session": "2026-12-11",
-      "sector_metadata_carry_audit": [
-        {
-          "country": "canada",
-          "currency": "CAD",
-          "effective_date": "2026-12-10",
-          "effective_sector": "Financials",
-          "issuer_name": "BROOKFIELD CORP LTD",
-          "policy": "CARRY_KNOWN_SECTOR_ONLY_FOR_IDENTICAL_LISTING_METADATA",
-          "prior_effective_date": "2026-12-09",
-          "prior_roster_sha256": "d8f88310591d6a9d8d1e9225a88872c52b45987a36532c38dd03f7ecdb6b0041",
-          "raw_roster_sha256": "27759dadf5e103473a213340767bd7a516fc7ded6ed1f5bab22ae6dc8e14662e",
-          "raw_sector": "Other",
-          "symbol": "BN.TO"
-        }
-      ],
+      "requested_session": "2026-12-14",
+      "sector_metadata_carry_audit": null,
       "shared_input": null,
       "shared_input_status": "WAITING_FOR_VERIFIED_INPUT",
-      "signal_engine_error": "Issuer symbol mapping changed; manual corporate-action review: BN.TO",
+      "signal_engine_error": "Required market/FX data unavailable; no fake substitute: [('1120.SR', 'Yahoo adjusted chart unavailable: 1120.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('1180.SR', 'Yahoo adjusted chart unavailable: 1180.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('KNEBV.HE', 'Yahoo adjusted chart unavailable: KNEBV.HE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('NDA-FI.HE', 'Yahoo adjusted chart unavailable: NDA-FI.HE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('NOKIA.HE', 'Yahoo adjusted chart unavailable: NOKIA.HE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT')]",
       "signal_engine_status": "FAILED"
     },
     "release": {
@@ -365,7 +351,7 @@
     "atlas-equity-dec08-shadow": "7b5dc095d0b7ad381df3c1806f760177ec99db69",
     "atlas-etf-pac-exact-forward-paper": "424ccf881fed609c20e6a1acacebc1b76bf88025",
     "atlas-market-data-live": "4ecaf643882c04eaade1d309467d68f1923ee790",
-    "atlas-v4-confidence70-live-paper": "aaef1f0221958e767eccbbab6c44cfe340e8e9fb"
+    "atlas-v4-confidence70-live-paper": "ab10a37c521af8aaf30982ef4bf4c24b5d391782"
   },
-  "target_session": "2026-12-11"
+  "target_session": "2026-12-14"
 }
