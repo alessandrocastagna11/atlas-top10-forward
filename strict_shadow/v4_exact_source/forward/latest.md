@@ -2,16 +2,16 @@
 
 **Stato:** `PENDING_EXACT_DATA_OR_PARITY` — **Validità della valutazione:** `LAST_VERIFIED_PORTFOLIO_NOT_NEW_VALUATION`
 
-**Motore segnali:** FAILED; errore: US EOD benchmark unavailable: {'SPY': 'Yahoo adjusted chart unavailable: SPY: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'}
-**Capitalizzazione osservata:** 2026-12-15; copertura USA/RoW: 320/262; NON PIT storico
-**Titoli sostituiti per storico insufficiente:** nessuno
+**Motore segnali:** FAILED; errore: Issuer symbol mapping changed; manual corporate-action review: BN.TO
+**Capitalizzazione osservata:** 2026-12-15; copertura USA/RoW: 317/265; NON PIT storico
+**Titoli sostituiti per storico insufficiente:** ANT, SPCX
 
 **Ultima sessione decisionale:** non disponibile
-**Seduta verificata sul benchmark:** non disponibile
+**Seduta verificata sul benchmark:** 2026-12-14
 **Ultimo pacchetto condiviso verificato:** 2026-12-10; stato acquisizione: WAITING_FOR_VERIFIED_INPUT
 **Ultima sessione valorizzata:** 2026-12-04
 **Dati mercato / universo:** in attesa; fotografia utilizzata al n/d
-**Universo dinamico:** 0 fotografie cronologiche, ultima disponibile n/d; nuove società eleggibili SOLO dalla data registrata
+**Universo dinamico:** 37 fotografie cronologiche, ultima disponibile 2026-12-14; nuove società eleggibili SOLO dalla data registrata
 **Primo segnale / apertura successiva:** n/d / n/d
 **Candidati segnalati (NON ORDINI):** nessuno; verifica: n/d
 **Segnale originale pubblicato:** in attesa; esito: n/d
@@ -74,4 +74,4 @@
 
 Il workflow aggiorna i dati e verifica il modello, ma non garantisce che ogni giorno vi sia un acquisto o una vendita.
 
-**Eventuale blocco:** US EOD benchmark unavailable: {'SPY': 'Yahoo adjusted chart unavailable: SPY: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'}
+**Eventuale blocco:** Issuer symbol mapping changed; manual corporate-action review: BN.TO
