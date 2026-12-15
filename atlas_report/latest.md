@@ -1,6 +1,6 @@
 # Atlas PAPER — ultimo stato verificato
 
-Acquisizione UTC: 2026-12-15T16:17:59.815905+00:00
+Acquisizione UTC: 2026-12-15T16:18:21.825435+00:00
 Seduta target: 2026-12-14
 Lettura completa: True
 
@@ -20,8 +20,8 @@ Lettura completa: True
 - **release**: {"meaning": "CASH_EPOCH_RELEASE_NOT_TRADE_AUTHORIZATION", "released_at_utc": "2026-12-07T11:11:54.093624+00:00", "start_session": "2026-12-08"}
 - **shadow_comparison**: {"expected_flex_divergence": false, "formal_parity_certified": false}
 - **pac_shadow**: {"authoritative": false, "real_broker_orders": 0, "reason": "step() missing 1 required positional argument: 'now'", "status": "BLOCKED"}
-- **monitor**: {"finished_at_utc": "2026-12-15T15:46:02.533480+00:00", "quote_counts": {"INDICATIVE_INTRADAY": 607, "INDICATIVE_POST_CLOSE_PENDING_EOD": 82, "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 79, "PENDING_PROVIDER_ERROR": 2}, "schedule_target_seconds": 900, "seconds_since_previous_snapshot": 61850.872604, "symbols_requested": 770}
 - **datahub**: {"comparison_counts": {"DATA_QUARANTINED": 11, "LEGACY_NOT_SAME_SESSION": 418}, "finished_at_utc": "2026-12-12T22:12:11.273715+00:00", "fx_expected": 14, "fx_received": 14, "native_coverage": {"received": 406, "requested": 417}, "reference_session": "2026-12-10", "session": "2026-12-11", "state": "EXECUTION_BLOCKED"}
+- **monitor**: {"finished_at_utc": "2026-12-15T16:18:04.371786+00:00", "quote_counts": {"INDICATIVE_INTRADAY": 598, "INDICATIVE_POST_CLOSE_PENDING_EOD": 126, "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 42, "PENDING_PROVIDER_ERROR": 2, "STALE_DURING_REPORTED_SESSION": 2}, "schedule_target_seconds": 900, "seconds_since_previous_snapshot": 1921.838306, "symbols_requested": 770}
 - **producer**: {"decision_session": null, "last_verified_shared_input": {"bytes": 13869455, "decision_session": "2026-12-10", "frame_count": 429, "lossless_roundtrip_verified": true, "path": "shared_inputs/latest.zip", "recorded_at_utc": "2026-12-11T21:58:20.520525+00:00", "roster_recorded_date": "2026-12-10", "roster_sha256": "27759dadf5e103473a213340767bd7a516fc7ded6ed1f5bab22ae6dc8e14662e", "schema": 1, "sha256": "2d974939894da50dd9a245f2d1111d16c8d85572f3dcbbabffc03bd8c40b8555"}, "requested_session": "2026-12-14", "sector_metadata_carry_audit": [{"country": "canada", "currency": "CAD", "effective_date": "2026-12-10", "effective_sector": "Financials", "issuer_name": "BROOKFIELD CORP LTD", "policy": "CARRY_KNOWN_SECTOR_ONLY_FOR_IDENTICAL_LISTING_METADATA", "prior_effective_date": "2026-12-09", "prior_roster_sha256": "d8f88310591d6a9d8d1e9225a88872c52b45987a36532c38dd03f7ecdb6b0041", "raw_roster_sha256": "27759dadf5e103473a213340767bd7a516fc7ded6ed1f5bab22ae6dc8e14662e", "raw_sector": "Other", "symbol": "BN.TO"}], "shared_input": null, "shared_input_status": "WAITING_FOR_VERIFIED_INPUT", "signal_engine_error": "Issuer symbol mapping changed; manual corporate-action review: BN.TO", "signal_engine_status": "FAILED"}
 
 ## Note
