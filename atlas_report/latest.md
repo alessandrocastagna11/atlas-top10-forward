@@ -1,6 +1,6 @@
 # Atlas PAPER — ultimo stato verificato
 
-Acquisizione UTC: 2026-12-16T14:32:36.611217+00:00
+Acquisizione UTC: 2026-12-16T14:33:01.583259+00:00
 Seduta target: 2026-12-15
 Lettura completa: True
 
@@ -18,11 +18,11 @@ Lettura completa: True
 
 - **cohort**: {"checked_at_utc": "2026-12-16T14:31:28.810569+00:00", "real_money_orders": 0, "reason": "ValueError: WAITING_CURRENT_SHARED_INPUT", "released": true, "start_session": "2026-12-08", "status": "BLOCKED_OR_WAITING_CURRENT_DATA"}
 - **release**: {"meaning": "CASH_EPOCH_RELEASE_NOT_TRADE_AUTHORIZATION", "released_at_utc": "2026-12-07T11:11:54.093624+00:00", "start_session": "2026-12-08"}
-- **datahub**: {"comparison_counts": {"LEGACY_NOT_SAME_SESSION": 251, "WAITING_FOR_PROVIDER_PUBLICATION": 178}, "finished_at_utc": "2026-12-16T10:00:07.766874+00:00", "fx_expected": 14, "fx_received": 14, "native_coverage": {"received": 239, "requested": 417}, "reference_session": "2026-12-10", "session": "2026-12-15", "state": "EXECUTION_BLOCKED"}
-- **pac_shadow**: {"authoritative": false, "real_broker_orders": 0, "reason": "step() missing 1 required positional argument: 'now'", "status": "BLOCKED"}
 - **producer**: {"decision_session": null, "last_verified_shared_input": {"bytes": 13869455, "decision_session": "2026-12-10", "frame_count": 429, "lossless_roundtrip_verified": true, "path": "shared_inputs/latest.zip", "recorded_at_utc": "2026-12-11T21:58:20.520525+00:00", "roster_recorded_date": "2026-12-10", "roster_sha256": "27759dadf5e103473a213340767bd7a516fc7ded6ed1f5bab22ae6dc8e14662e", "schema": 1, "sha256": "2d974939894da50dd9a245f2d1111d16c8d85572f3dcbbabffc03bd8c40b8555"}, "requested_session": null, "sector_metadata_carry_audit": null, "shared_input": null, "shared_input_status": "WAITING_FOR_VERIFIED_INPUT", "signal_engine_error": "US EOD benchmark unavailable: {'SPY': 'Yahoo adjusted chart unavailable: SPY: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'}", "signal_engine_status": "FAILED"}
-- **shadow_comparison**: {"expected_flex_divergence": false, "formal_parity_certified": false}
+- **datahub**: {"comparison_counts": {"LEGACY_NOT_SAME_SESSION": 251, "WAITING_FOR_PROVIDER_PUBLICATION": 178}, "finished_at_utc": "2026-12-16T10:00:07.766874+00:00", "fx_expected": 14, "fx_received": 14, "native_coverage": {"received": 239, "requested": 417}, "reference_session": "2026-12-10", "session": "2026-12-15", "state": "EXECUTION_BLOCKED"}
 - **monitor**: {"finished_at_utc": "2026-12-16T10:22:16.692654+00:00", "quote_counts": {"INDICATIVE_INTRADAY": 163, "INDICATIVE_POST_CLOSE_PENDING_EOD": 448, "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 156, "PENDING_PROVIDER_ERROR": 2, "STALE_DURING_REPORTED_SESSION": 1}, "schedule_target_seconds": 900, "seconds_since_previous_snapshot": 1031.061512, "symbols_requested": 770}
+- **pac_shadow**: {"authoritative": false, "real_broker_orders": 0, "reason": "step() missing 1 required positional argument: 'now'", "status": "BLOCKED"}
+- **shadow_comparison**: {"expected_flex_divergence": false, "formal_parity_certified": false}
 
 ## Note
 - Le sessioni non allineate non sono confrontabili. Nessun NAV storico è dichiarato corrente.
