@@ -57,24 +57,24 @@
       "verification": "LEDGER_AND_REPORT_MATCH"
     },
     "etf_pac": {
-      "blocker": "STALE_PROVIDER_SESSION expected=2026-12-15 observed=2026-12-14 ledger=2026-12-14",
+      "blocker": null,
       "branch": "atlas-etf-pac-exact-forward-paper",
       "cash_eur": 625.0,
-      "commit": "03772717ac9ebf46b66a77a3cc494b3e530456f1",
+      "commit": "bbd5f84114fcb239e81dd9e8e9e59821137823ec",
       "contributed_eur": 1250.0,
-      "engine_status": "BLOCKED",
-      "freshness": "LAGGING",
+      "engine_status": "EXACT_ACCOUNTING_PAPER_SHADOW_READY",
+      "freshness": "CURRENT",
       "ledger_path": "atlas_etf_pac/exact_forward/ledger.json",
-      "ledger_sha256": "ccded33010a253c4d7f584dd36088c32a65907f06c537193bf4f9bddeb71a84a",
-      "nav_net_eur": 1243.0766026352992,
-      "next_plan_status": null,
+      "ledger_sha256": "3d37232417952c0481c8d6ae6d75de7dfba34f43ffe356bd89a8de78562dc7fc",
+      "nav_net_eur": 1233.5452461168404,
+      "next_plan_status": "SEALED_AWAITING_GIT_PUBLICATION",
       "orders": 2,
       "positions": 1,
       "report_path": "atlas_etf_pac/exact_forward/latest.json",
-      "session": "2026-12-14",
-      "twr_pct": -0.3205341449250443,
-      "valuation_session": "2026-12-14",
-      "verification": "LEDGER_HASH_ONLY_BLOCKED_DIAGNOSTIC"
+      "session": "2026-12-15",
+      "twr_pct": -1.0848317953032316,
+      "valuation_session": "2026-12-15",
+      "verification": "LEDGER_AND_REPORT_MATCH"
     },
     "hybrid_v66": {
       "blocker": null,
@@ -130,7 +130,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-16T08:56:46.255997+00:00",
+  "generated_at_utc": "2026-12-16T09:58:47.607497+00:00",
   "infrastructure": {
     "cohort": {
       "checked_at_utc": "2026-12-16T02:57:25.516269+00:00",
@@ -348,9 +348,9 @@
     "atlas-datahub-shadow-live": "8fd3167c0fe0005733e62de3e969a78b254aa6e6",
     "atlas-equity-dec08-paper": "2e47d97ea4654b3042b68233855f44f612bfc0ca",
     "atlas-equity-dec08-shadow": "7b5dc095d0b7ad381df3c1806f760177ec99db69",
-    "atlas-etf-pac-exact-forward-paper": "03772717ac9ebf46b66a77a3cc494b3e530456f1",
+    "atlas-etf-pac-exact-forward-paper": "bbd5f84114fcb239e81dd9e8e9e59821137823ec",
     "atlas-market-data-live": "5fbf9ab1197ebfe8b6dfb89a35cbddd18c2a7d90",
-    "atlas-v4-confidence70-live-paper": "a29e10588b3e9e3a7c650e422124713f1b85293a"
+    "atlas-v4-confidence70-live-paper": "54f077e5892a5962c07b7d678123458b01a068b7"
   },
   "target_session": "2026-12-15"
 }
