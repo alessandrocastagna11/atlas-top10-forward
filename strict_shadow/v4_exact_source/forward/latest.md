@@ -3,7 +3,7 @@
 **Stato:** `PENDING_EXACT_DATA_OR_PARITY` — **Validità della valutazione:** `LAST_VERIFIED_PORTFOLIO_NOT_NEW_VALUATION`
 
 **Motore segnali:** FAILED; errore: US EOD benchmark unavailable: {'SPY': 'Yahoo adjusted chart unavailable: SPY: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'}
-**Capitalizzazione osservata:** 2026-12-16; copertura USA/RoW: 324/265; NON PIT storico
+**Capitalizzazione osservata:** 2026-12-16; copertura USA/RoW: 320/265; NON PIT storico
 **Titoli sostituiti per storico insufficiente:** nessuno
 
 **Ultima sessione decisionale:** non disponibile
