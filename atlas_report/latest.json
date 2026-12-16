@@ -5,7 +5,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 8.751913412506715,
-      "commit": "3efa7672f765e24fabdd0344043a9f47e22a3fa7",
+      "commit": "87b642e03f3236beb257d9b40f1a2f5b4e3cd7a8",
       "decision_session": "2026-12-10",
       "engine_status": "FRESH_ALPHA_FLEX_PAPER_ESTIMATE",
       "executed_at_utc": "2026-12-11T10:06:58.945965+00:00",
@@ -26,7 +26,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10001.215688291504,
-      "commit": "3efa7672f765e24fabdd0344043a9f47e22a3fa7",
+      "commit": "87b642e03f3236beb257d9b40f1a2f5b4e3cd7a8",
       "engine_status": "COHORT_ACTIVE",
       "freshness": "LAGGING",
       "ledger_path": "equity_cohort/confidence70/ledger.json",
@@ -43,7 +43,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10001.215688291504,
-      "commit": "3efa7672f765e24fabdd0344043a9f47e22a3fa7",
+      "commit": "87b642e03f3236beb257d9b40f1a2f5b4e3cd7a8",
       "engine_status": "COHORT_ACTIVE",
       "freshness": "LAGGING",
       "ledger_path": "equity_cohort/ensemble40/ledger.json",
@@ -80,7 +80,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10001.215688291504,
-      "commit": "3efa7672f765e24fabdd0344043a9f47e22a3fa7",
+      "commit": "87b642e03f3236beb257d9b40f1a2f5b4e3cd7a8",
       "engine_status": "COHORT_ACTIVE",
       "freshness": "LAGGING",
       "ledger_path": "equity_cohort/hybrid/ledger.json",
@@ -97,7 +97,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10001.215688291504,
-      "commit": "3efa7672f765e24fabdd0344043a9f47e22a3fa7",
+      "commit": "87b642e03f3236beb257d9b40f1a2f5b4e3cd7a8",
       "engine_status": "COHORT_ACTIVE",
       "freshness": "LAGGING",
       "ledger_path": "equity_cohort/robust/ledger.json",
@@ -114,7 +114,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10001.215688291504,
-      "commit": "3efa7672f765e24fabdd0344043a9f47e22a3fa7",
+      "commit": "87b642e03f3236beb257d9b40f1a2f5b4e3cd7a8",
       "engine_status": "COHORT_ACTIVE",
       "freshness": "LAGGING",
       "ledger_path": "equity_cohort/top5_mom10/ledger.json",
@@ -130,10 +130,10 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-16T14:33:01.583259+00:00",
+  "generated_at_utc": "2026-12-16T16:00:46.790038+00:00",
   "infrastructure": {
     "cohort": {
-      "checked_at_utc": "2026-12-16T14:31:28.810569+00:00",
+      "checked_at_utc": "2026-12-16T16:00:18.775821+00:00",
       "real_money_orders": 0,
       "reason": "ValueError: WAITING_CURRENT_SHARED_INPUT",
       "released": true,
@@ -189,11 +189,25 @@
         "schema": 1,
         "sha256": "2d974939894da50dd9a245f2d1111d16c8d85572f3dcbbabffc03bd8c40b8555"
       },
-      "requested_session": null,
-      "sector_metadata_carry_audit": null,
+      "requested_session": "2026-12-15",
+      "sector_metadata_carry_audit": [
+        {
+          "country": "canada",
+          "currency": "CAD",
+          "effective_date": "2026-12-10",
+          "effective_sector": "Financials",
+          "issuer_name": "BROOKFIELD CORP LTD",
+          "policy": "CARRY_KNOWN_SECTOR_ONLY_FOR_IDENTICAL_LISTING_METADATA",
+          "prior_effective_date": "2026-12-09",
+          "prior_roster_sha256": "d8f88310591d6a9d8d1e9225a88872c52b45987a36532c38dd03f7ecdb6b0041",
+          "raw_roster_sha256": "27759dadf5e103473a213340767bd7a516fc7ded6ed1f5bab22ae6dc8e14662e",
+          "raw_sector": "Other",
+          "symbol": "BN.TO"
+        }
+      ],
       "shared_input": null,
       "shared_input_status": "WAITING_FOR_VERIFIED_INPUT",
-      "signal_engine_error": "US EOD benchmark unavailable: {'SPY': 'Yahoo adjusted chart unavailable: SPY: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'}",
+      "signal_engine_error": "Issuer symbol mapping changed; manual corporate-action review: BN.TO",
       "signal_engine_status": "FAILED"
     },
     "release": {
@@ -347,11 +361,11 @@
   "schema": 1,
   "source_commits": {
     "atlas-datahub-shadow-live": "810a19b336fa8753bbc2e0e0f125102109f31af4",
-    "atlas-equity-dec08-paper": "3efa7672f765e24fabdd0344043a9f47e22a3fa7",
+    "atlas-equity-dec08-paper": "87b642e03f3236beb257d9b40f1a2f5b4e3cd7a8",
     "atlas-equity-dec08-shadow": "7b5dc095d0b7ad381df3c1806f760177ec99db69",
     "atlas-etf-pac-exact-forward-paper": "bbd5f84114fcb239e81dd9e8e9e59821137823ec",
     "atlas-market-data-live": "3d65f499fdfc60962256b4da2646cdc8dd54e438",
-    "atlas-v4-confidence70-live-paper": "6e2a891e3cf696b838dfce4968e9fd2f428afc66"
+    "atlas-v4-confidence70-live-paper": "fa6ad674bb7bea1e7ac6b5492e622ab4c1a9c9c1"
   },
   "target_session": "2026-12-15"
 }
