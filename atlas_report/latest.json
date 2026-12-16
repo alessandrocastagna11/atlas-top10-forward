@@ -130,7 +130,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-16T02:29:25.460559+00:00",
+  "generated_at_utc": "2026-12-16T02:57:21.730752+00:00",
   "infrastructure": {
     "cohort": {
       "checked_at_utc": "2026-12-16T01:14:33.167906+00:00",
@@ -172,7 +172,7 @@
     "pac_shadow": {
       "authoritative": false,
       "real_broker_orders": 0,
-      "reason": "step() missing 1 required positional argument: 'now'",
+      "reason": "NO_VERIFIED_HISTORY_EUNL.DE",
       "status": "BLOCKED"
     },
     "producer": {
@@ -346,12 +346,12 @@
   "registry_commit": "d44771c1801813e9a55c9fd6128036c23702df4b",
   "schema": 1,
   "source_commits": {
-    "atlas-datahub-shadow-live": "3d585531a801c324263feeb6bb460981061e302c",
+    "atlas-datahub-shadow-live": "8fd3167c0fe0005733e62de3e969a78b254aa6e6",
     "atlas-equity-dec08-paper": "4ef73e6447c226bd9b82e3669e793496191ac8d8",
     "atlas-equity-dec08-shadow": "7b5dc095d0b7ad381df3c1806f760177ec99db69",
     "atlas-etf-pac-exact-forward-paper": "03772717ac9ebf46b66a77a3cc494b3e530456f1",
     "atlas-market-data-live": "6f315771ea698ae48d5bf82e13940e5a02210ee5",
-    "atlas-v4-confidence70-live-paper": "b7af205b70edcb6b0643a6b7a4e73d97eb96a108"
+    "atlas-v4-confidence70-live-paper": "8c97a05399effc64ea7da9a53912664fa19e0535"
   },
   "target_session": "2026-12-15"
 }
