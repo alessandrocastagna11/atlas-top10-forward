@@ -28,7 +28,7 @@
   "authoritative_financial_branch": "research/atlas-live-backtest-equivalence",
   "authoritative_financial_status_path": "equivalence_audit/confidence_forward/latest.json",
   "capital_initial_eur": 10000.0,
-  "checked_at_utc": "2026-12-17T01:01:42.331471+00:00",
+  "checked_at_utc": "2026-12-17T01:59:58.463376+00:00",
   "close_feed_retries": [
     {
       "delay_seconds": 45,
@@ -61,7 +61,7 @@
   "holding_policy": "FLEX35_ROTATION_ONLY",
   "holding_policy_effective_decision_date": "2026-11-30",
   "holding_policy_reference_session": "2026-12-04",
-  "last_report_recorded_at_utc": "2026-12-17T01:05:27.447579+00:00",
+  "last_report_recorded_at_utc": "2026-12-17T02:03:45.828181+00:00",
   "last_verified_shared_input": {
     "bytes": 13869455,
     "decision_session": "2026-12-10",
@@ -96,16 +96,16 @@
   "strict_exact_inbox_unchanged": true,
   "tax_simulator": "FROZEN_T9_WITH_TERMINAL_LIQUIDATION_DISABLED",
   "universe_market_cap_pit_certified": false,
-  "universe_observed_capture_at_utc": "2026-12-17T01:01:20.125999+00:00",
+  "universe_observed_capture_at_utc": "2026-12-17T01:59:34.213392+00:00",
   "universe_observed_capture_day": "2026-12-17",
   "universe_observed_is_historical_pit": false,
-  "universe_observed_marketcap_nonusa_count": 265,
+  "universe_observed_marketcap_nonusa_count": 266,
   "universe_observed_marketcap_ready": true,
-  "universe_observed_marketcap_usa_count": 322,
+  "universe_observed_marketcap_usa_count": 323,
   "universe_observed_match_methods": {
-    "UNIQUE_NORMALIZED_ISSUER_NAME_AND_COUNTRY": 587
+    "UNIQUE_NORMALIZED_ISSUER_NAME_AND_COUNTRY": 589
   },
   "universe_observed_nonusa_fragile": false,
   "universe_observed_nonusa_quality": "QUALIFIED_WITH_NONUSA_REPLACEMENT_BUFFER",
-  "universe_observed_nonusa_spare_count": 65
+  "universe_observed_nonusa_spare_count": 66
 }
