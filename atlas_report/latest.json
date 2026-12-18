@@ -60,14 +60,14 @@
       "blocker": null,
       "branch": "atlas-etf-pac-exact-forward-paper",
       "cash_eur": 625.0,
-      "commit": "b725f5c24136b6c8da84ce2c2847b42316359184",
+      "commit": "db7dc32968cc512417174097ab2e3afbbfe5183d",
       "contributed_eur": 1250.0,
-      "engine_status": "EXACT_ACCOUNTING_PAPER_SHADOW_READY",
+      "engine_status": "WAITING_NEXT_COMPLETED_SESSION",
       "freshness": "CURRENT",
       "ledger_path": "atlas_etf_pac/exact_forward/ledger.json",
       "ledger_sha256": "d2f5eba3f913c47bc5f76596ddce76121b3c463414276c406e7e6cffb3e25972",
       "nav_net_eur": 1250.0475469000307,
-      "next_plan_status": "SEALED_AWAITING_GIT_PUBLICATION",
+      "next_plan_status": "SEALED_PUBLISHED_AWAITING_CLOSE",
       "orders": 2,
       "positions": 1,
       "report_path": "atlas_etf_pac/exact_forward/latest.json",
@@ -130,7 +130,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-17T23:00:12.469560+00:00",
+  "generated_at_utc": "2026-12-18T01:47:58.920442+00:00",
   "infrastructure": {
     "cohort": {
       "checked_at_utc": "2026-12-17T14:15:59.880387+00:00",
@@ -171,7 +171,7 @@
     "pac_shadow": {
       "authoritative": false,
       "real_broker_orders": 0,
-      "reason": "step() missing 1 required positional argument: 'now'",
+      "reason": "NO_VERIFIED_HISTORY_EUNL.DE",
       "status": "BLOCKED"
     },
     "producer": {
@@ -188,11 +188,11 @@
         "schema": 1,
         "sha256": "2d974939894da50dd9a245f2d1111d16c8d85572f3dcbbabffc03bd8c40b8555"
       },
-      "requested_session": "2026-12-17",
+      "requested_session": null,
       "sector_metadata_carry_audit": null,
       "shared_input": null,
       "shared_input_status": "WAITING_FOR_VERIFIED_INPUT",
-      "signal_engine_error": "Required market/FX data unavailable; no fake substitute: [('1120.SR', 'Yahoo adjusted chart unavailable: 1120.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('1180.SR', 'Yahoo adjusted chart unavailable: 1180.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('7010.SR', 'Yahoo adjusted chart unavailable: 7010.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('KNEBV.HE', 'Yahoo adjusted chart unavailable: KNEBV.HE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('NDA-FI.HE', 'Yahoo adjusted chart unavailable: NDA-FI.HE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('NOKIA.HE', 'Yahoo adjusted chart unavailable: NOKIA.HE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT')]",
+      "signal_engine_error": "US EOD benchmark unavailable: {'SPY': 'Yahoo adjusted chart unavailable: SPY: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'}",
       "signal_engine_status": "FAILED"
     },
     "release": {
@@ -345,12 +345,12 @@
   "registry_commit": "d44771c1801813e9a55c9fd6128036c23702df4b",
   "schema": 1,
   "source_commits": {
-    "atlas-datahub-shadow-live": "69a1971963787116854c45a5631ff47bce0613ae",
+    "atlas-datahub-shadow-live": "edef954388a4b4a6fadda9201004812bb9d9bc86",
     "atlas-equity-dec08-paper": "b17ee51e69b1057bdc5c8ce607477fb0cae9d235",
     "atlas-equity-dec08-shadow": "7b5dc095d0b7ad381df3c1806f760177ec99db69",
-    "atlas-etf-pac-exact-forward-paper": "b725f5c24136b6c8da84ce2c2847b42316359184",
+    "atlas-etf-pac-exact-forward-paper": "db7dc32968cc512417174097ab2e3afbbfe5183d",
     "atlas-market-data-live": "c60978deedcfe816965a1665dbea992bf7d5c75d",
-    "atlas-v4-confidence70-live-paper": "5c735d01a1dc2ccffc2568110372228d1a7c8dca"
+    "atlas-v4-confidence70-live-paper": "6bde60591c0ee508841e636019952ddd6924261d"
   },
   "target_session": "2026-12-17"
 }
