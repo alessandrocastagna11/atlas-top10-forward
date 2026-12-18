@@ -1,6 +1,6 @@
 # Atlas PAPER — ultimo stato verificato
 
-Acquisizione UTC: 2026-12-18T02:49:05.990295+00:00
+Acquisizione UTC: 2026-12-18T02:49:25.828381+00:00
 Seduta target: 2026-12-17
 Lettura completa: True
 
