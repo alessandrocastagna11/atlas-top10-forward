@@ -3,7 +3,7 @@
 **Stato:** `PENDING_EXACT_DATA_OR_PARITY` — **Validità della valutazione:** `LAST_VERIFIED_PORTFOLIO_NOT_NEW_VALUATION`
 
 **Motore segnali:** FAILED; errore: Issuer symbol mapping changed; manual corporate-action review: BN.TO
-**Capitalizzazione osservata:** 2026-12-18; copertura USA/RoW: 322/263; NON PIT storico
+**Capitalizzazione osservata:** 2026-12-18; copertura USA/RoW: 322/264; NON PIT storico
 **Titoli sostituiti per storico insufficiente:** ANT, SPCX
 
 **Ultima sessione decisionale:** non disponibile
