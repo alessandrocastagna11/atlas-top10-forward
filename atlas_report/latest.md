@@ -1,6 +1,6 @@
 # Atlas PAPER — ultimo stato verificato
 
-Acquisizione UTC: 2026-12-18T11:28:44.612785+00:00
+Acquisizione UTC: 2026-12-18T13:01:21.231329+00:00
 Seduta target: 2026-12-17
 Lettura completa: True
 
@@ -22,7 +22,7 @@ Lettura completa: True
 - **shadow_comparison**: {"expected_flex_divergence": false, "formal_parity_certified": false}
 - **pac_shadow**: {"authoritative": false, "real_broker_orders": 0, "reason": "NO_VERIFIED_HISTORY_EUNL.DE", "status": "BLOCKED"}
 - **monitor**: {"finished_at_utc": "2026-12-18T11:18:53.401520+00:00", "quote_counts": {"INDICATIVE_INTRADAY": 157, "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 610, "PENDING_PROVIDER_ERROR": 2, "STALE_DURING_REPORTED_SESSION": 1}, "schedule_target_seconds": 900, "seconds_since_previous_snapshot": 13185.464102, "symbols_requested": 770}
-- **datahub**: {"comparison_counts": {"LEGACY_NOT_SAME_SESSION": 151, "WAITING_FOR_PROVIDER_PUBLICATION": 278}, "finished_at_utc": "2026-12-18T01:49:47.556507+00:00", "fx_expected": 14, "fx_received": 14, "native_coverage": {"received": 137, "requested": 417}, "reference_session": "2026-12-10", "session": "2026-12-17", "state": "EXECUTION_BLOCKED"}
+- **datahub**: {"comparison_counts": {"LEGACY_NOT_SAME_SESSION": 429}, "finished_at_utc": "2026-12-18T12:46:09.512087+00:00", "fx_expected": 14, "fx_received": 14, "native_coverage": {"received": 417, "requested": 417}, "reference_session": "2026-12-10", "session": "2026-12-17", "state": "EXECUTION_BLOCKED"}
 
 ## Note
 - Le sessioni non allineate non sono confrontabili. Nessun NAV storico è dichiarato corrente.
