@@ -2,16 +2,16 @@
 
 **Stato:** `PENDING_EXACT_DATA_OR_PARITY` — **Validità della valutazione:** `LAST_VERIFIED_PORTFOLIO_NOT_NEW_VALUATION`
 
-**Motore segnali:** FAILED; errore: Issuer symbol mapping changed; manual corporate-action review: BN.TO
-**Capitalizzazione osservata:** 2026-12-18; copertura USA/RoW: 321/262; NON PIT storico
-**Titoli sostituiti per storico insufficiente:** ANT, SPCX
+**Motore segnali:** FAILED; errore: Required market/FX data unavailable; no fake substitute: [('KNEBV.HE', 'Yahoo adjusted chart unavailable: KNEBV.HE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('NOKIA.HE', 'Yahoo adjusted chart unavailable: NOKIA.HE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT')]
+**Capitalizzazione osservata:** 2026-12-18; copertura USA/RoW: 319/263; NON PIT storico
+**Titoli sostituiti per storico insufficiente:** nessuno
 
 **Ultima sessione decisionale:** non disponibile
-**Seduta verificata sul benchmark:** 2026-12-17
+**Seduta verificata sul benchmark:** 2026-12-18
 **Ultimo pacchetto condiviso verificato:** 2026-12-10; stato acquisizione: WAITING_FOR_VERIFIED_INPUT
 **Ultima sessione valorizzata:** 2026-12-04
 **Dati mercato / universo:** in attesa; fotografia utilizzata al n/d
-**Universo dinamico:** 40 fotografie cronologiche, ultima disponibile 2026-12-17; nuove società eleggibili SOLO dalla data registrata
+**Universo dinamico:** 0 fotografie cronologiche, ultima disponibile n/d; nuove società eleggibili SOLO dalla data registrata
 **Primo segnale / apertura successiva:** n/d / n/d
 **Candidati segnalati (NON ORDINI):** nessuno; verifica: n/d
 **Segnale originale pubblicato:** in attesa; esito: n/d
@@ -74,4 +74,4 @@
 
 Il workflow aggiorna i dati e verifica il modello, ma non garantisce che ogni giorno vi sia un acquisto o una vendita.
 
-**Eventuale blocco:** Issuer symbol mapping changed; manual corporate-action review: BN.TO
+**Eventuale blocco:** Required market/FX data unavailable; no fake substitute: [('KNEBV.HE', 'Yahoo adjusted chart unavailable: KNEBV.HE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('NOKIA.HE', 'Yahoo adjusted chart unavailable: NOKIA.HE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT')]
