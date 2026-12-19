@@ -130,7 +130,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-19T09:22:35.196252+00:00",
+  "generated_at_utc": "2026-12-19T10:47:09.344957+00:00",
   "infrastructure": {
     "cohort": {
       "checked_at_utc": "2026-12-19T09:21:18.574552+00:00",
@@ -189,10 +189,24 @@
         "sha256": "2d974939894da50dd9a245f2d1111d16c8d85572f3dcbbabffc03bd8c40b8555"
       },
       "requested_session": "2026-12-18",
-      "sector_metadata_carry_audit": null,
+      "sector_metadata_carry_audit": [
+        {
+          "country": "canada",
+          "currency": "CAD",
+          "effective_date": "2026-12-10",
+          "effective_sector": "Financials",
+          "issuer_name": "BROOKFIELD CORP LTD",
+          "policy": "CARRY_KNOWN_SECTOR_ONLY_FOR_IDENTICAL_LISTING_METADATA",
+          "prior_effective_date": "2026-12-09",
+          "prior_roster_sha256": "d8f88310591d6a9d8d1e9225a88872c52b45987a36532c38dd03f7ecdb6b0041",
+          "raw_roster_sha256": "27759dadf5e103473a213340767bd7a516fc7ded6ed1f5bab22ae6dc8e14662e",
+          "raw_sector": "Other",
+          "symbol": "BN.TO"
+        }
+      ],
       "shared_input": null,
       "shared_input_status": "WAITING_FOR_VERIFIED_INPUT",
-      "signal_engine_error": "Required market/FX data unavailable; no fake substitute: [('AAL.L', 'Yahoo adjusted chart unavailable: AAL.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ABBN.SW', 'Yahoo adjusted chart unavailable: ABBN.SW: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ALV.DE', 'Yahoo adjusted chart unavailable: ALV.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ASM.AS', 'Yahoo adjusted chart unavailable: ASM.AS: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ASML.AS', 'Yahoo adjusted chart unavailable: ASML.AS: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('AZN.L', 'Yahoo adjusted chart unavailable: AZN.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BA.L', 'Yahoo adjusted chart unavailable: BA.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BARC.L', 'Yahoo adjusted chart unavailable: BARC.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BAS.DE', 'Yahoo adjusted chart unavailable: BAS.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BATS.L', 'Yahoo adjusted chart unavailable: BATS.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT')]",
+      "signal_engine_error": "Issuer symbol mapping changed; manual corporate-action review: BN.TO",
       "signal_engine_status": "FAILED"
     },
     "release": {
@@ -350,7 +364,7 @@
     "atlas-equity-dec08-shadow": "7b5dc095d0b7ad381df3c1806f760177ec99db69",
     "atlas-etf-pac-exact-forward-paper": "a6b189e29a2f7b0b3a5c398de503de17d8a395e6",
     "atlas-market-data-live": "a9c73dc4de163a6dc2a7a024a077187822601d4d",
-    "atlas-v4-confidence70-live-paper": "4c25b83520e177e70f5ea4692271b260f1bcafa2"
+    "atlas-v4-confidence70-live-paper": "cd3fb70cdfcc05d7e056c681078afe76a8325af4"
   },
   "target_session": "2026-12-18"
 }
