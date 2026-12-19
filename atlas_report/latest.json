@@ -130,7 +130,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-19T10:53:39.957772+00:00",
+  "generated_at_utc": "2026-12-19T12:11:28.713579+00:00",
   "infrastructure": {
     "cohort": {
       "checked_at_utc": "2026-12-19T10:48:36.754769+00:00",
@@ -142,15 +142,13 @@
     },
     "datahub": {
       "comparison_counts": {
-        "DATA_QUARANTINED": 11,
-        "LEGACY_NOT_SAME_SESSION": 144,
-        "WAITING_FOR_PROVIDER_PUBLICATION": 274
+        "LEGACY_NOT_SAME_SESSION": 429
       },
-      "finished_at_utc": "2026-12-19T01:44:44.202801+00:00",
+      "finished_at_utc": "2026-12-19T12:07:42.810653+00:00",
       "fx_expected": 14,
       "fx_received": 14,
       "native_coverage": {
-        "received": 130,
+        "received": 415,
         "requested": 417
       },
       "reference_session": "2026-12-10",
@@ -158,14 +156,14 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "finished_at_utc": "2026-12-19T10:47:36.651576+00:00",
+      "finished_at_utc": "2026-12-19T12:11:08.377657+00:00",
       "quote_counts": {
         "INDICATIVE_POST_CLOSE_PENDING_EOD": 1,
         "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 767,
         "PENDING_PROVIDER_ERROR": 2
       },
       "schedule_target_seconds": 900,
-      "seconds_since_previous_snapshot": 19966.167132,
+      "seconds_since_previous_snapshot": 5011.726081,
       "symbols_requested": 770
     },
     "pac_shadow": {
@@ -359,12 +357,12 @@
   "registry_commit": "d44771c1801813e9a55c9fd6128036c23702df4b",
   "schema": 1,
   "source_commits": {
-    "atlas-datahub-shadow-live": "ee9334e905ac4deba2a01eda7abb0244c0f8d70e",
+    "atlas-datahub-shadow-live": "827c95756a33d2a8685c3dfa6db44e8f591bd94c",
     "atlas-equity-dec08-paper": "4b5fba0b0f5d804d875c12b120836a1fa83bce54",
     "atlas-equity-dec08-shadow": "7b5dc095d0b7ad381df3c1806f760177ec99db69",
     "atlas-etf-pac-exact-forward-paper": "a6b189e29a2f7b0b3a5c398de503de17d8a395e6",
-    "atlas-market-data-live": "264018d60529265093f21e28a74ed44fcd7a20a9",
-    "atlas-v4-confidence70-live-paper": "36a98ecd04e8882b80edace5d2ff509679eee6ae"
+    "atlas-market-data-live": "bbd8a18580120543816d048fca6da9a3a14d43b3",
+    "atlas-v4-confidence70-live-paper": "255123d0736038e20083f1756791fc1261cd9de4"
   },
   "target_session": "2026-12-18"
 }
