@@ -1,6 +1,6 @@
 # Atlas V4 daily research dataset
 
-Checked: 2026-12-19T02:10:20.765707+00:00
+Checked: 2026-12-19T05:18:47.473170+00:00
 Original symbols cached: 287/288
 Originals accounted incl. delistings: 288/288
 Inactive verified delistings: WBD
