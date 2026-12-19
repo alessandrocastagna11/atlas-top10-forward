@@ -1,6 +1,6 @@
 # Atlas PAPER — ultimo stato verificato
 
-Acquisizione UTC: 2026-12-19T01:42:21.381406+00:00
+Acquisizione UTC: 2026-12-19T01:45:07.176432+00:00
 Seduta target: 2026-12-18
 Lettura completa: True
 
@@ -21,7 +21,7 @@ Lettura completa: True
 - **producer**: {"decision_session": null, "last_verified_shared_input": {"bytes": 13869455, "decision_session": "2026-12-10", "frame_count": 429, "lossless_roundtrip_verified": true, "path": "shared_inputs/latest.zip", "recorded_at_utc": "2026-12-11T21:58:20.520525+00:00", "roster_recorded_date": "2026-12-10", "roster_sha256": "27759dadf5e103473a213340767bd7a516fc7ded6ed1f5bab22ae6dc8e14662e", "schema": 1, "sha256": "2d974939894da50dd9a245f2d1111d16c8d85572f3dcbbabffc03bd8c40b8555"}, "requested_session": null, "sector_metadata_carry_audit": null, "shared_input": null, "shared_input_status": "WAITING_FOR_VERIFIED_INPUT", "signal_engine_error": "US EOD benchmark unavailable: {'SPY': 'Yahoo adjusted chart unavailable: SPY: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'}", "signal_engine_status": "FAILED"}
 - **pac_shadow**: {"authoritative": false, "real_broker_orders": 0, "reason": "NO_VERIFIED_HISTORY_EUNL.DE", "status": "BLOCKED"}
 - **shadow_comparison**: {"expected_flex_divergence": false, "formal_parity_certified": false}
-- **datahub**: {"comparison_counts": {"LEGACY_NOT_SAME_SESSION": 429}, "finished_at_utc": "2026-12-18T12:46:09.512087+00:00", "fx_expected": 14, "fx_received": 14, "native_coverage": {"received": 417, "requested": 417}, "reference_session": "2026-12-10", "session": "2026-12-17", "state": "EXECUTION_BLOCKED"}
+- **datahub**: {"comparison_counts": {"DATA_QUARANTINED": 11, "LEGACY_NOT_SAME_SESSION": 144, "WAITING_FOR_PROVIDER_PUBLICATION": 274}, "finished_at_utc": "2026-12-19T01:44:44.202801+00:00", "fx_expected": 14, "fx_received": 14, "native_coverage": {"received": 130, "requested": 417}, "reference_session": "2026-12-10", "session": "2026-12-18", "state": "EXECUTION_BLOCKED"}
 - **monitor**: {"finished_at_utc": "2026-12-18T22:57:53.367110+00:00", "quote_counts": {"INDICATIVE_INTRADAY": 12, "INDICATIVE_POST_CLOSE_PENDING_EOD": 18, "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 733, "PENDING_PROVIDER_ERROR": 2, "STALE_DURING_REPORTED_SESSION": 5}, "schedule_target_seconds": 900, "seconds_since_previous_snapshot": 13536.951718, "symbols_requested": 770}
 
 ## Note
