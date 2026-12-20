@@ -1,0 +1,220 @@
+{
+  "candidate_pool_error": null,
+  "candidate_pool_size": 750,
+  "candidate_pool_status": "EXPANDED_UP_TO_750_VERIFIED_CANDIDATES",
+  "capture_day": "2026-12-20",
+  "crosswalk_exact_ticker": 582,
+  "crosswalk_match_methods": {
+    "UNIQUE_NORMALIZED_ISSUER_NAME_AND_COUNTRY": 582
+  },
+  "crosswalk_non_usa": 262,
+  "crosswalk_total_verified": 582,
+  "crosswalk_usa": 320,
+  "daily_new_source_can_change_yesterdays_original_signal": false,
+  "historical_pit_market_cap_verified": false,
+  "nonusa_ranked_replacement_buffer": 62,
+  "nonusa_roster_fragile": false,
+  "nonusa_roster_quality": "QUALIFIED_WITH_NONUSA_REPLACEMENT_BUFFER",
+  "observed_at_utc": "2026-12-20T10:42:45.180703+00:00",
+  "purpose": "SHADOW_CAPITALIZATION_RANKING_NOT_LIVE_UNIVERSE_UNTIL_COVERAGE_VALIDATED",
+  "sufficient_for_100_usa_200_nonusa": true,
+  "type": "MARKET_CAP_USD_OBSERVED_ONLY_NOT_HISTORICAL_PIT_CERTIFIED",
+  "unmatched_acwi_by_country": {
+    "Australia": 7,
+    "Canada": 8,
+    "China": 6,
+    "France": 7,
+    "Germany": 6,
+    "India": 2,
+    "Italy": 4,
+    "Japan": 9,
+    "Korea (South)": 2,
+    "Netherlands": 4,
+    "Saudi Arabia": 2,
+    "Singapore": 3,
+    "Taiwan": 8,
+    "United Kingdom": 5,
+    "United States": 91
+  },
+  "vendor": "https://companiesmarketcap.com/",
+  "vendor_extended_depth_error": null,
+  "vendor_page_sha256": [
+    {
+      "page": 1,
+      "sha256": "ce66db9f92ee087ba080fbb76a0fa87115571fdd966d54777d02db2bb91e7c5e",
+      "url": "https://companiesmarketcap.com/"
+    },
+    {
+      "page": 2,
+      "sha256": "f69ee0229bc807e3abe9ceb41ed6b78bacb71074b4d6a16276a17a27546641d6",
+      "url": "https://companiesmarketcap.com/page/2/"
+    },
+    {
+      "page": 3,
+      "sha256": "1bac9493027038d590143fe0a349571cebc19777c5430a8a185d8e8a0a80e173",
+      "url": "https://companiesmarketcap.com/page/3/"
+    },
+    {
+      "page": 4,
+      "sha256": "4890d325c8b0fffd041f49af7ca7e7ce4dd5310fd08ead0a95238f2b2cb828e2",
+      "url": "https://companiesmarketcap.com/page/4/"
+    },
+    {
+      "page": 5,
+      "sha256": "a1d5114616c8954c4ecaf94c6fae3f69d87fdfebdc4b944cf2dc594b838802d0",
+      "url": "https://companiesmarketcap.com/page/5/"
+    },
+    {
+      "page": 6,
+      "sha256": "1a4bbb3264adf10265cd5829cb797d266ed17c810398af6c5b8b7052b1aa5068",
+      "url": "https://companiesmarketcap.com/page/6/"
+    },
+    {
+      "page": 7,
+      "sha256": "22f0a62087dc89a2ee7a662dc0b1b3becb90ca15e15bf83944bbf0455cb739f0",
+      "url": "https://companiesmarketcap.com/page/7/"
+    },
+    {
+      "page": 8,
+      "sha256": "e1fee134374f115a77c718a3abcf7ec9ab1ce56bd5fdf1c88ad30a0a8d326bd4",
+      "url": "https://companiesmarketcap.com/page/8/"
+    },
+    {
+      "page": 9,
+      "sha256": "454567df7dee25dba04c098d8dc13c97346db674249f62bc9e6a5590fa95530e",
+      "url": "https://companiesmarketcap.com/page/9/"
+    },
+    {
+      "page": 10,
+      "sha256": "12cc922e5404daabfe439f290800f64531e0537c4dd40ea3f2b6750b59dd75ab",
+      "url": "https://companiesmarketcap.com/page/10/"
+    },
+    {
+      "page": 11,
+      "sha256": "0d8eae867553f5c09c433ca777f120b9bf588db88cbe968e6f9a809776372c29",
+      "url": "https://companiesmarketcap.com/page/11/"
+    },
+    {
+      "page": 12,
+      "sha256": "6d72ffb82b45e2b75e5985e8236299c8ca09850a832e4e6f267ea08d84fe3afd",
+      "url": "https://companiesmarketcap.com/page/12/"
+    },
+    {
+      "page": 13,
+      "sha256": "8c6ce23d6f60249535576080dece802dffeab77ed136c46d4985e48d01dbd6d2",
+      "url": "https://companiesmarketcap.com/page/13/"
+    },
+    {
+      "page": 14,
+      "sha256": "8b9a61600fbd8d265709e6ac91e17b91a1ea8fccec85c43206ad2f0bbae368d9",
+      "url": "https://companiesmarketcap.com/page/14/"
+    },
+    {
+      "page": 15,
+      "sha256": "22269d186d8b79744ce43fdcf2cb04612b55fe776096553ccc14b11fa27d16f8",
+      "url": "https://companiesmarketcap.com/page/15/"
+    },
+    {
+      "page": 16,
+      "sha256": "4d96ffdd947c2b9e76625bccc35e74736265bf0e03813587169e688ddde5d019",
+      "url": "https://companiesmarketcap.com/page/16/"
+    },
+    {
+      "page": 17,
+      "sha256": "ddf69a48ea836bffed4542bc45c7498f6a335c325f9aecd2881a5be124c9a2a4",
+      "url": "https://companiesmarketcap.com/page/17/"
+    },
+    {
+      "page": 18,
+      "sha256": "d1248eb5a1342606f80ea64232725976905c2007ab0478da2b7bb14d54093821",
+      "url": "https://companiesmarketcap.com/page/18/"
+    },
+    {
+      "page": 19,
+      "sha256": "53dc986d80b3f1362340a4db028cefcfd8ff940c72eeb52566790dfc45a5277b",
+      "url": "https://companiesmarketcap.com/page/19/"
+    },
+    {
+      "page": 20,
+      "sha256": "35e3d172f19ff2509eec321969ed9fe277013f46b62455ca885aaf6a5459b570",
+      "url": "https://companiesmarketcap.com/page/20/"
+    },
+    {
+      "page": 21,
+      "sha256": "5240d47fe01e0893a16c37a52350218909630b95af005d860d4337a1325322ea",
+      "url": "https://companiesmarketcap.com/page/21/"
+    },
+    {
+      "page": 22,
+      "sha256": "ad757a89d3079a8738e1f4f0f9e8cf296152d16fff8da438a582c09a1715bdaa",
+      "url": "https://companiesmarketcap.com/page/22/"
+    },
+    {
+      "page": 23,
+      "sha256": "4725c2283bae9fddf0900698236eeb7b0d554dea296489fe46ba5726b0b146b3",
+      "url": "https://companiesmarketcap.com/page/23/"
+    },
+    {
+      "page": 24,
+      "sha256": "421758e1b7329bfa324a1c997a21f6cd881ce42ce2595006cd6b4c057aa027b4",
+      "url": "https://companiesmarketcap.com/page/24/"
+    },
+    {
+      "page": 25,
+      "sha256": "017a02b49f11535625cf6306e84d1e11360d29e8f1830e73f8b9975a7c5c9135",
+      "url": "https://companiesmarketcap.com/page/25/"
+    },
+    {
+      "page": 26,
+      "sha256": "4e11387861bdec3300aa80a78539e3ae8e23896662e357406758a43719a1b799",
+      "url": "https://companiesmarketcap.com/page/26/"
+    },
+    {
+      "page": 27,
+      "sha256": "074def671df049fb4d508a4c9fe94730ddc9373980e5b76afa5dc0660686a7c8",
+      "url": "https://companiesmarketcap.com/page/27/"
+    },
+    {
+      "page": 28,
+      "sha256": "b2977cf5237c2c42c4c210f118a50f55c3506828b85c1b70baa265df31dd42e5",
+      "url": "https://companiesmarketcap.com/page/28/"
+    },
+    {
+      "page": 29,
+      "sha256": "795c34c114e893ef1a145a4e5eecaaa9878c3e08a54334c4fa6a2f9ceac0999c",
+      "url": "https://companiesmarketcap.com/page/29/"
+    },
+    {
+      "page": 30,
+      "sha256": "cda1feded2d05c0610f3a2dd6df50440475990ef8a7925a016e932ac1de9f8a9",
+      "url": "https://companiesmarketcap.com/page/30/"
+    },
+    {
+      "page": 31,
+      "sha256": "e5eeccebaa412d770c30f57748131c4e1f9809c8a34f642c5be3d86a72089fd6",
+      "url": "https://companiesmarketcap.com/page/31/"
+    },
+    {
+      "page": 32,
+      "sha256": "f41b8e48604f45b01da62bc97d21c07ec2d0534976f439869f6afa17e2c54b31",
+      "url": "https://companiesmarketcap.com/page/32/"
+    },
+    {
+      "page": 33,
+      "sha256": "6b99595eaf0f26775ce9f568988a416632ea7f922e74b7695206757577e9cb19",
+      "url": "https://companiesmarketcap.com/page/33/"
+    },
+    {
+      "page": 34,
+      "sha256": "095c1ccc9b34ee45c1a536f03d9e8be0494beccef3fc7d2a8b72373699b5469c",
+      "url": "https://companiesmarketcap.com/page/34/"
+    },
+    {
+      "page": 35,
+      "sha256": "bbac56423418ffab7ed3a2431b4b190fb5ff61e02a78acd4e57ab9ecf3ca3766",
+      "url": "https://companiesmarketcap.com/page/35/"
+    }
+  ],
+  "vendor_rankings_fetched": 3481,
+  "vendor_requested_pages": 35
+}
