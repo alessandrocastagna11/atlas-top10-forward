@@ -57,24 +57,24 @@
       "verification": "LEDGER_AND_REPORT_MATCH"
     },
     "etf_pac": {
-      "blocker": null,
+      "blocker": "PLAN_RATE_OR_PAST_INPUT_REVISED",
       "branch": "atlas-etf-pac-exact-forward-paper",
       "cash_eur": 625.0,
-      "commit": "a6b189e29a2f7b0b3a5c398de503de17d8a395e6",
+      "commit": "e4cabaede561c762617a0659bbd000c9e2047b29",
       "contributed_eur": 1250.0,
-      "engine_status": "WAITING_NEXT_COMPLETED_SESSION",
+      "engine_status": "BLOCKED",
       "freshness": "CURRENT",
       "ledger_path": "atlas_etf_pac/exact_forward/ledger.json",
       "ledger_sha256": "a3cd4af885948a3e29c96580027935b4e1736a052a264b717cb153b4c78ecc16",
       "nav_net_eur": 1262.0312645197166,
-      "next_plan_status": "SEALED_PUBLISHED_AWAITING_CLOSE",
+      "next_plan_status": null,
       "orders": 2,
       "positions": 1,
       "report_path": "atlas_etf_pac/exact_forward/latest.json",
       "session": "2026-12-18",
       "twr_pct": 1.199396781372486,
       "valuation_session": "2026-12-18",
-      "verification": "LEDGER_AND_REPORT_MATCH"
+      "verification": "LEDGER_HASH_ONLY_BLOCKED_DIAGNOSTIC"
     },
     "hybrid_v66": {
       "blocker": null,
@@ -130,7 +130,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-21T18:32:54.986632+00:00",
+  "generated_at_utc": "2026-12-21T21:02:54.078157+00:00",
   "infrastructure": {
     "cohort": {
       "checked_at_utc": "2026-12-19T13:09:36.923602+00:00",
@@ -361,9 +361,9 @@
     "atlas-datahub-shadow-live": "ea27e7ae78a7a7ab7a3ec0d84d211e9fe2d1421e",
     "atlas-equity-dec08-paper": "8e1992f831edfbadb175cca569f018f70fdfe86c",
     "atlas-equity-dec08-shadow": "7b5dc095d0b7ad381df3c1806f760177ec99db69",
-    "atlas-etf-pac-exact-forward-paper": "a6b189e29a2f7b0b3a5c398de503de17d8a395e6",
+    "atlas-etf-pac-exact-forward-paper": "e4cabaede561c762617a0659bbd000c9e2047b29",
     "atlas-market-data-live": "10e8d0d69de445568cceb4704ec1699ef8a8f31d",
-    "atlas-v4-confidence70-live-paper": "62cd9e8b27ace5b7ee6d643d831901e39163eb5f"
+    "atlas-v4-confidence70-live-paper": "f413e7054f58c4f3e5343daa0795eacb071dc594"
   },
   "target_session": "2026-12-18"
 }
