@@ -1,6 +1,6 @@
 {
   "caveat": "Retroactive ECB history is not evidence of a historical timestamped PIT archive",
-  "checked_at_utc": "2026-12-20T23:05:04.650550+00:00",
+  "checked_at_utc": "2026-12-21T01:34:28.932205+00:00",
   "currencies_with_history": 16,
   "currency_coverage": {
     "AUD": {
@@ -120,10 +120,10 @@
   "historical_revisions_time_versioned": false,
   "no_annual_interpolation": true,
   "original_confidence70_pit_certified": false,
-  "raw_sha256": "1b328da7c4cad0b10294f3fc073f667b1008db5214cc3874947570f5b493b201",
+  "raw_sha256": "73d5d2f0432e77a9f93db193ea0c7be1c6b5e9a4b9db70d74b01faafe22ab694",
   "reference_only": true,
-  "request_end": "2026-12-20",
-  "request_start": "2026-11-05",
+  "request_end": "2026-12-21",
+  "request_start": "2026-11-06",
   "source": "ECB EXR daily reference, fetched retrospectively",
   "status": "ECB_REFERENCE_UPDATED"
 }
