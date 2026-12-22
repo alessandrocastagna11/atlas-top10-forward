@@ -3,6 +3,6 @@
   "automatic_fallback": false,
   "financial_route": "V23_EXACT_ACCOUNTING_ZERO_CASH_INTEREST",
   "real_broker_orders": 0,
-  "reason": "PLAN_SESSION_MISMATCH",
+  "reason": "STALE_PROVIDER_SESSION expected=2026-12-22 observed=2026-12-17 ledger=2026-12-18",
   "status": "BLOCKED"
 }
