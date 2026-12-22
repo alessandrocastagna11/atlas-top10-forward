@@ -57,10 +57,10 @@
       "verification": "LEDGER_AND_REPORT_MATCH"
     },
     "etf_pac": {
-      "blocker": "PLAN_RATE_OR_PAST_INPUT_REVISED",
+      "blocker": "STALE_PROVIDER_SESSION expected=2026-12-21 observed=2026-12-17 ledger=2026-12-18",
       "branch": "atlas-etf-pac-exact-forward-paper",
       "cash_eur": 625.0,
-      "commit": "e4cabaede561c762617a0659bbd000c9e2047b29",
+      "commit": "d814548c4566ab63bf065e124b1c93e154b49478",
       "contributed_eur": 1250.0,
       "engine_status": "BLOCKED",
       "freshness": "LAGGING",
@@ -130,7 +130,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-22T01:01:08.043279+00:00",
+  "generated_at_utc": "2026-12-22T01:25:28.918502+00:00",
   "infrastructure": {
     "cohort": {
       "checked_at_utc": "2026-12-19T13:09:36.923602+00:00",
@@ -188,25 +188,11 @@
         "schema": 1,
         "sha256": "2d974939894da50dd9a245f2d1111d16c8d85572f3dcbbabffc03bd8c40b8555"
       },
-      "requested_session": "2026-12-18",
-      "sector_metadata_carry_audit": [
-        {
-          "country": "canada",
-          "currency": "CAD",
-          "effective_date": "2026-12-10",
-          "effective_sector": "Financials",
-          "issuer_name": "BROOKFIELD CORP LTD",
-          "policy": "CARRY_KNOWN_SECTOR_ONLY_FOR_IDENTICAL_LISTING_METADATA",
-          "prior_effective_date": "2026-12-09",
-          "prior_roster_sha256": "d8f88310591d6a9d8d1e9225a88872c52b45987a36532c38dd03f7ecdb6b0041",
-          "raw_roster_sha256": "27759dadf5e103473a213340767bd7a516fc7ded6ed1f5bab22ae6dc8e14662e",
-          "raw_sector": "Other",
-          "symbol": "BN.TO"
-        }
-      ],
+      "requested_session": null,
+      "sector_metadata_carry_audit": null,
       "shared_input": null,
       "shared_input_status": "WAITING_FOR_VERIFIED_INPUT",
-      "signal_engine_error": "Issuer symbol mapping changed; manual corporate-action review: BN.TO",
+      "signal_engine_error": "US EOD benchmark unavailable: {'SPY': 'Yahoo adjusted chart unavailable: SPY: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'}",
       "signal_engine_status": "FAILED"
     },
     "release": {
@@ -362,9 +348,9 @@
     "atlas-datahub-shadow-live": "ea27e7ae78a7a7ab7a3ec0d84d211e9fe2d1421e",
     "atlas-equity-dec08-paper": "8e1992f831edfbadb175cca569f018f70fdfe86c",
     "atlas-equity-dec08-shadow": "7b5dc095d0b7ad381df3c1806f760177ec99db69",
-    "atlas-etf-pac-exact-forward-paper": "e4cabaede561c762617a0659bbd000c9e2047b29",
+    "atlas-etf-pac-exact-forward-paper": "d814548c4566ab63bf065e124b1c93e154b49478",
     "atlas-market-data-live": "b098955be2075b83305791c9a168725d2aff8764",
-    "atlas-v4-confidence70-live-paper": "63bd700ff980114b1b9e394776cd531e84c0d9ac"
+    "atlas-v4-confidence70-live-paper": "caf4943b6d341f9c31dd706327f1a8544c4ec8ac"
   },
   "target_session": "2026-12-21"
 }
