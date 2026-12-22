@@ -130,7 +130,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-22T06:48:56.350254+00:00",
+  "generated_at_utc": "2026-12-22T07:31:39.273340+00:00",
   "infrastructure": {
     "cohort": {
       "checked_at_utc": "2026-12-22T06:47:50.690010+00:00",
@@ -157,15 +157,16 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "finished_at_utc": "2026-12-22T04:16:43.857764+00:00",
+      "finished_at_utc": "2026-12-22T07:31:12.181819+00:00",
       "quote_counts": {
-        "INDICATIVE_INTRADAY": 174,
-        "INDICATIVE_POST_CLOSE_PENDING_EOD": 136,
-        "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 458,
-        "PENDING_PROVIDER_ERROR": 2
+        "INDICATIVE_INTRADAY": 61,
+        "INDICATIVE_POST_CLOSE_PENDING_EOD": 132,
+        "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 574,
+        "PENDING_PROVIDER_ERROR": 2,
+        "STALE_DURING_REPORTED_SESSION": 1
       },
       "schedule_target_seconds": 900,
-      "seconds_since_previous_snapshot": 1430.308528,
+      "seconds_since_previous_snapshot": 11668.324055,
       "symbols_requested": 770
     },
     "pac_shadow": {
@@ -345,12 +346,12 @@
   "registry_commit": "d44771c1801813e9a55c9fd6128036c23702df4b",
   "schema": 1,
   "source_commits": {
-    "atlas-datahub-shadow-live": "5b7aae017e0a9d30e2077ce5ff1173dff5f867f8",
+    "atlas-datahub-shadow-live": "63b4ce1818b1b7beca2f3fd34a260775c4a3d897",
     "atlas-equity-dec08-paper": "b4200eaa16b0846b75f9bfb3aab1f0e9d6df92a3",
     "atlas-equity-dec08-shadow": "7b5dc095d0b7ad381df3c1806f760177ec99db69",
     "atlas-etf-pac-exact-forward-paper": "d814548c4566ab63bf065e124b1c93e154b49478",
-    "atlas-market-data-live": "3b2e413bdf951b0740ed566b2393f67f8c641dd9",
-    "atlas-v4-confidence70-live-paper": "0f55bbc9fb67f734227d19a80b4536553a31c170"
+    "atlas-market-data-live": "66685a41b749f75d42762cea32d788a9f1593c58",
+    "atlas-v4-confidence70-live-paper": "cbad561a352146b54274ab8a7309fa7806a4213a"
   },
   "target_session": "2026-12-21"
 }
