@@ -1,7 +1,7 @@
 # Atlas PAPER — ultimo stato verificato
 
-Acquisizione UTC: 2026-12-21T21:02:54.078157+00:00
-Seduta target: 2026-12-18
+Acquisizione UTC: 2026-12-22T01:01:08.043279+00:00
+Seduta target: 2026-12-21
 Lettura completa: True
 
 | Motore | Sessione ledger | NAV netto EUR | Liquidità EUR | Ordini cumulativi | Posizioni |
@@ -21,8 +21,8 @@ Lettura completa: True
 - **shadow_comparison**: {"expected_flex_divergence": false, "formal_parity_certified": false}
 - **producer**: {"decision_session": null, "last_verified_shared_input": {"bytes": 13869455, "decision_session": "2026-12-10", "frame_count": 429, "lossless_roundtrip_verified": true, "path": "shared_inputs/latest.zip", "recorded_at_utc": "2026-12-11T21:58:20.520525+00:00", "roster_recorded_date": "2026-12-10", "roster_sha256": "27759dadf5e103473a213340767bd7a516fc7ded6ed1f5bab22ae6dc8e14662e", "schema": 1, "sha256": "2d974939894da50dd9a245f2d1111d16c8d85572f3dcbbabffc03bd8c40b8555"}, "requested_session": "2026-12-18", "sector_metadata_carry_audit": [{"country": "canada", "currency": "CAD", "effective_date": "2026-12-10", "effective_sector": "Financials", "issuer_name": "BROOKFIELD CORP LTD", "policy": "CARRY_KNOWN_SECTOR_ONLY_FOR_IDENTICAL_LISTING_METADATA", "prior_effective_date": "2026-12-09", "prior_roster_sha256": "d8f88310591d6a9d8d1e9225a88872c52b45987a36532c38dd03f7ecdb6b0041", "raw_roster_sha256": "27759dadf5e103473a213340767bd7a516fc7ded6ed1f5bab22ae6dc8e14662e", "raw_sector": "Other", "symbol": "BN.TO"}], "shared_input": null, "shared_input_status": "WAITING_FOR_VERIFIED_INPUT", "signal_engine_error": "Issuer symbol mapping changed; manual corporate-action review: BN.TO", "signal_engine_status": "FAILED"}
 - **datahub**: {"comparison_counts": {"LEGACY_NOT_SAME_SESSION": 429}, "finished_at_utc": "2026-12-19T12:07:42.810653+00:00", "fx_expected": 14, "fx_received": 14, "native_coverage": {"received": 415, "requested": 417}, "reference_session": "2026-12-10", "session": "2026-12-18", "state": "EXECUTION_BLOCKED"}
+- **monitor**: {"finished_at_utc": "2026-12-22T01:00:40.505550+00:00", "quote_counts": {"INDICATIVE_INTRADAY": 113, "INDICATIVE_POST_CLOSE_PENDING_EOD": 572, "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 59, "PENDING_PROVIDER_ERROR": 2, "STALE_DURING_REPORTED_SESSION": 24}, "schedule_target_seconds": 900, "seconds_since_previous_snapshot": 23295.093985, "symbols_requested": 770}
 - **pac_shadow**: {"authoritative": false, "real_broker_orders": 0, "reason": "NO_VERIFIED_HISTORY_EUNL.DE", "status": "BLOCKED"}
-- **monitor**: {"finished_at_utc": "2026-12-21T18:32:25.411565+00:00", "quote_counts": {"INDICATIVE_INTRADAY": 466, "INDICATIVE_POST_CLOSE_PENDING_EOD": 141, "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 161, "PENDING_PROVIDER_ERROR": 2}, "schedule_target_seconds": 900, "seconds_since_previous_snapshot": 19984.334321, "symbols_requested": 770}
 
 ## Note
 - Le sessioni non allineate non sono confrontabili. Nessun NAV storico è dichiarato corrente.
