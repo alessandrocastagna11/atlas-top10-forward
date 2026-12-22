@@ -130,7 +130,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-22T19:16:21.397177+00:00",
+  "generated_at_utc": "2026-12-22T20:57:38.618809+00:00",
   "infrastructure": {
     "cohort": {
       "checked_at_utc": "2026-12-22T14:57:39.319994+00:00",
@@ -156,16 +156,16 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "finished_at_utc": "2026-12-22T15:18:17.089219+00:00",
+      "finished_at_utc": "2026-12-22T20:57:09.585101+00:00",
       "quote_counts": {
-        "INDICATIVE_INTRADAY": 605,
-        "INDICATIVE_POST_CLOSE_PENDING_EOD": 85,
-        "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 77,
+        "INDICATIVE_INTRADAY": 463,
+        "INDICATIVE_POST_CLOSE_PENDING_EOD": 143,
+        "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 160,
         "PENDING_PROVIDER_ERROR": 2,
-        "STALE_DURING_REPORTED_SESSION": 1
+        "STALE_DURING_REPORTED_SESSION": 2
       },
       "schedule_target_seconds": 900,
-      "seconds_since_previous_snapshot": 9390.268268,
+      "seconds_since_previous_snapshot": 20332.495882,
       "symbols_requested": 770
     },
     "pac_shadow": {
@@ -363,8 +363,8 @@
     "atlas-equity-dec08-paper": "b190850806168a3b8e2f131506b69ff5e3d991a5",
     "atlas-equity-dec08-shadow": "7b5dc095d0b7ad381df3c1806f760177ec99db69",
     "atlas-etf-pac-exact-forward-paper": "917942be6f2b6aeea1d46c727e8939b79a7d3fa9",
-    "atlas-market-data-live": "3d6fd2f8126a9e587b30703e24364b9a9ba023f0",
-    "atlas-v4-confidence70-live-paper": "ecb73e3907bda6b3321f077c9a8c3d52e77c23fc"
+    "atlas-market-data-live": "46a500a65d3c5192451f4bfe8158f4623a5a7f0b",
+    "atlas-v4-confidence70-live-paper": "6094abfd0a15a3fce5a1d90231682042f7543a0d"
   },
   "target_session": "2026-12-21"
 }
