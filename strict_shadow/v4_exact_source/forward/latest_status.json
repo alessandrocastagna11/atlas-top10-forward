@@ -28,7 +28,7 @@
   "authoritative_financial_branch": "research/atlas-live-backtest-equivalence",
   "authoritative_financial_status_path": "equivalence_audit/confidence_forward/latest.json",
   "capital_initial_eur": 10000.0,
-  "checked_at_utc": "2026-12-24T02:57:25.226220+00:00",
+  "checked_at_utc": "2026-12-24T03:23:10.645734+00:00",
   "close_feed_retries": [
     {
       "delay_seconds": 45,
@@ -518,7 +518,7 @@
   "holding_policy": "FLEX35_ROTATION_ONLY",
   "holding_policy_effective_decision_date": "2026-11-30",
   "holding_policy_reference_session": "2026-12-04",
-  "last_report_recorded_at_utc": "2026-12-24T03:19:20.664919+00:00",
+  "last_report_recorded_at_utc": "2026-12-24T03:45:08.495426+00:00",
   "last_verified_shared_input": {
     "bytes": 13869455,
     "decision_session": "2026-12-10",
@@ -1829,7 +1829,7 @@
         "status": "NOT_ENABLED"
       }
     },
-    "recorded_at_utc": "2026-12-24T03:19:19.280828+00:00",
+    "recorded_at_utc": "2026-12-24T03:45:06.571374+00:00",
     "schema": 1,
     "status": "AUDITED"
   },
@@ -1854,18 +1854,18 @@
   "strict_exact_inbox_unchanged": true,
   "tax_simulator": "FROZEN_T9_WITH_TERMINAL_LIQUIDATION_DISABLED",
   "universe_market_cap_pit_certified": false,
-  "universe_observed_capture_at_utc": "2026-12-24T02:57:01.483524+00:00",
+  "universe_observed_capture_at_utc": "2026-12-24T03:22:38.738606+00:00",
   "universe_observed_capture_day": "2026-12-24",
   "universe_observed_is_historical_pit": false,
-  "universe_observed_marketcap_nonusa_count": 267,
+  "universe_observed_marketcap_nonusa_count": 265,
   "universe_observed_marketcap_ready": true,
-  "universe_observed_marketcap_usa_count": 316,
+  "universe_observed_marketcap_usa_count": 318,
   "universe_observed_match_methods": {
     "UNIQUE_NORMALIZED_ISSUER_NAME_AND_COUNTRY": 583
   },
   "universe_observed_nonusa_fragile": false,
   "universe_observed_nonusa_quality": "QUALIFIED_WITH_NONUSA_REPLACEMENT_BUFFER",
-  "universe_observed_nonusa_spare_count": 67,
+  "universe_observed_nonusa_spare_count": 65,
   "us_eod_quote_audit": {
     "expected_session": "2026-12-23",
     "missing_or_stale": {
