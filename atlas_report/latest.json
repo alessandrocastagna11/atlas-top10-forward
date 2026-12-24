@@ -130,7 +130,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-23T23:49:55.832763+00:00",
+  "generated_at_utc": "2026-12-24T01:05:09.075241+00:00",
   "infrastructure": {
     "cohort": {
       "checked_at_utc": "2026-12-23T14:51:17.174241+00:00",
@@ -157,22 +157,22 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "finished_at_utc": "2026-12-23T20:50:58.054638+00:00",
+      "finished_at_utc": "2026-12-24T01:04:37.313319+00:00",
       "quote_counts": {
-        "INDICATIVE_INTRADAY": 462,
-        "INDICATIVE_POST_CLOSE_PENDING_EOD": 143,
-        "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 162,
+        "INDICATIVE_INTRADAY": 114,
+        "INDICATIVE_POST_CLOSE_PENDING_EOD": 571,
+        "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 59,
         "PENDING_PROVIDER_ERROR": 2,
-        "STALE_DURING_REPORTED_SESSION": 1
+        "STALE_DURING_REPORTED_SESSION": 24
       },
       "schedule_target_seconds": 900,
-      "seconds_since_previous_snapshot": 20279.573344,
+      "seconds_since_previous_snapshot": 15219.258681,
       "symbols_requested": 770
     },
     "pac_shadow": {
       "authoritative": false,
       "real_broker_orders": 0,
-      "reason": "step() missing 1 required positional argument: 'now'",
+      "reason": "NO_VERIFIED_HISTORY_EUNL.DE",
       "status": "BLOCKED"
     },
     "producer": {
@@ -189,11 +189,11 @@
         "schema": 1,
         "sha256": "2d974939894da50dd9a245f2d1111d16c8d85572f3dcbbabffc03bd8c40b8555"
       },
-      "requested_session": null,
+      "requested_session": "2026-12-23",
       "sector_metadata_carry_audit": null,
       "shared_input": null,
       "shared_input_status": "WAITING_FOR_VERIFIED_INPUT",
-      "signal_engine_error": "US EOD benchmark unavailable: {'SPY': 'Yahoo adjusted chart unavailable: SPY: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'}",
+      "signal_engine_error": "Required market/FX data unavailable; no fake substitute: [('1120.SR', 'Yahoo adjusted chart unavailable: 1120.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('1180.SR', 'Yahoo adjusted chart unavailable: 1180.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ABBN.SW', 'Yahoo adjusted chart unavailable: ABBN.SW: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ALV.DE', 'Yahoo adjusted chart unavailable: ALV.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ASML.AS', 'Yahoo adjusted chart unavailable: ASML.AS: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BAS.DE', 'Yahoo adjusted chart unavailable: BAS.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BAYN.DE', 'Yahoo adjusted chart unavailable: BAYN.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BBVA.MC', 'Yahoo adjusted chart unavailable: BBVA.MC: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BN.PA', 'Yahoo adjusted chart unavailable: BN.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BNP.PA', 'Yahoo adjusted chart unavailable: BNP.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT')]",
       "signal_engine_status": "FAILED"
     },
     "release": {
@@ -346,12 +346,12 @@
   "registry_commit": "d44771c1801813e9a55c9fd6128036c23702df4b",
   "schema": 1,
   "source_commits": {
-    "atlas-datahub-shadow-live": "c0f47d7f89491e4bc6c0b443f2e6d93e7b80dd63",
+    "atlas-datahub-shadow-live": "856b2eed4d46b057432dfa123885de4e5a45e8f1",
     "atlas-equity-dec08-paper": "bf36d00883506f55cc87ae36642abd813dcc0b2f",
     "atlas-equity-dec08-shadow": "7b5dc095d0b7ad381df3c1806f760177ec99db69",
     "atlas-etf-pac-exact-forward-paper": "d2a748472a137df365acb1dc8f8bb1b557d6f317",
-    "atlas-market-data-live": "22a2546be98f61ec702242c6ca246681884b3359",
-    "atlas-v4-confidence70-live-paper": "f7e6cb30f0ebb5340fe55835eadb279687f050ca"
+    "atlas-market-data-live": "e0e013afa18fe545ffacc473bb1cb29e469837ae",
+    "atlas-v4-confidence70-live-paper": "128a739266371133e512bdd5a19df4f8fadcb68f"
   },
   "target_session": "2026-12-23"
 }
