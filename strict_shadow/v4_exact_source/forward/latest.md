@@ -2,16 +2,16 @@
 
 **Stato:** `PENDING_EXACT_DATA_OR_PARITY` — **Validità della valutazione:** `LAST_VERIFIED_PORTFOLIO_NOT_NEW_VALUATION`
 
-**Motore segnali:** FAILED; errore: Issuer symbol mapping changed; manual corporate-action review: BN.TO
-**Capitalizzazione osservata:** 2026-12-24; copertura USA/RoW: 322/266; NON PIT storico
-**Titoli sostituiti per storico insufficiente:** ANT, SPCX
+**Motore segnali:** FAILED; errore: Required market/FX data unavailable; no fake substitute: [('1120.SR', 'Yahoo adjusted chart unavailable: 1120.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('1180.SR', 'Yahoo adjusted chart unavailable: 1180.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ASML.AS', 'Yahoo adjusted chart unavailable: ASML.AS: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BBVA.MC', 'Yahoo adjusted chart unavailable: BBVA.MC: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BN.PA', 'Yahoo adjusted chart unavailable: BN.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BNP.PA', 'Yahoo adjusted chart unavailable: BNP.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('CABK.MC', 'Yahoo adjusted chart unavailable: CABK.MC: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('CS.PA', 'Yahoo adjusted chart unavailable: CS.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('DG.PA', 'Yahoo adjusted chart unavailable: DG.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('EL.PA', 'Yahoo adjusted chart unavailable: EL.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT')]
+**Capitalizzazione osservata:** 2026-12-24; copertura USA/RoW: 317/258; NON PIT storico
+**Titoli sostituiti per storico insufficiente:** nessuno
 
 **Ultima sessione decisionale:** non disponibile
-**Seduta verificata sul benchmark:** 2026-12-23
+**Seduta verificata sul benchmark:** 2026-12-24
 **Ultimo pacchetto condiviso verificato:** 2026-12-10; stato acquisizione: WAITING_FOR_VERIFIED_INPUT
 **Ultima sessione valorizzata:** 2026-12-04
 **Dati mercato / universo:** in attesa; fotografia utilizzata al n/d
-**Universo dinamico:** 46 fotografie cronologiche, ultima disponibile 2026-12-23; nuove società eleggibili SOLO dalla data registrata
+**Universo dinamico:** 0 fotografie cronologiche, ultima disponibile n/d; nuove società eleggibili SOLO dalla data registrata
 **Primo segnale / apertura successiva:** n/d / n/d
 **Candidati segnalati (NON ORDINI):** nessuno; verifica: n/d
 **Segnale originale pubblicato:** in attesa; esito: n/d
@@ -74,4 +74,4 @@
 
 Il workflow aggiorna i dati e verifica il modello, ma non garantisce che ogni giorno vi sia un acquisto o una vendita.
 
-**Eventuale blocco:** Issuer symbol mapping changed; manual corporate-action review: BN.TO
+**Eventuale blocco:** Required market/FX data unavailable; no fake substitute: [('1120.SR', 'Yahoo adjusted chart unavailable: 1120.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('1180.SR', 'Yahoo adjusted chart unavailable: 1180.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ASML.AS', 'Yahoo adjusted chart unavailable: ASML.AS: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BBVA.MC', 'Yahoo adjusted chart unavailable: BBVA.MC: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BN.PA', 'Yahoo adjusted chart unavailable: BN.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BNP.PA', 'Yahoo adjusted chart unavailable: BNP.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('CABK.MC', 'Yahoo adjusted chart unavailable: CABK.MC: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('CS.PA', 'Yahoo adjusted chart unavailable: CS.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('DG.PA', 'Yahoo adjusted chart unavailable: DG.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('EL.PA', 'Yahoo adjusted chart unavailable: EL.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT')]
