@@ -1,6 +1,6 @@
 # Atlas PAPER — ultimo stato verificato
 
-Acquisizione UTC: 2026-12-24T03:20:07.457009+00:00
+Acquisizione UTC: 2026-12-24T03:21:09.714379+00:00
 Seduta target: 2026-12-23
 Lettura completa: True
 
@@ -18,11 +18,11 @@ Lettura completa: True
 
 - **cohort**: {"checked_at_utc": "2026-12-24T03:16:22.028944+00:00", "real_money_orders": 0, "reason": "ValueError: WAITING_CURRENT_SHARED_INPUT", "released": true, "start_session": "2026-12-08", "status": "BLOCKED_OR_WAITING_CURRENT_DATA"}
 - **release**: {"meaning": "CASH_EPOCH_RELEASE_NOT_TRADE_AUTHORIZATION", "released_at_utc": "2026-12-07T11:11:54.093624+00:00", "start_session": "2026-12-08"}
-- **pac_shadow**: {"authoritative": false, "real_broker_orders": 0, "reason": "NO_VERIFIED_HISTORY_EUNL.DE", "status": "BLOCKED"}
 - **datahub**: {"comparison_counts": {"LEGACY_NOT_SAME_SESSION": 303, "WAITING_FOR_PROVIDER_PUBLICATION": 126}, "finished_at_utc": "2026-12-24T02:57:46.069146+00:00", "fx_expected": 14, "fx_received": 14, "native_coverage": {"received": 289, "requested": 417}, "reference_session": "2026-12-10", "session": "2026-12-23", "state": "EXECUTION_BLOCKED"}
-- **monitor**: {"finished_at_utc": "2026-12-24T01:04:37.313319+00:00", "quote_counts": {"INDICATIVE_INTRADAY": 114, "INDICATIVE_POST_CLOSE_PENDING_EOD": 571, "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 59, "PENDING_PROVIDER_ERROR": 2, "STALE_DURING_REPORTED_SESSION": 24}, "schedule_target_seconds": 900, "seconds_since_previous_snapshot": 15219.258681, "symbols_requested": 770}
 - **producer**: {"decision_session": null, "last_verified_shared_input": {"bytes": 13869455, "decision_session": "2026-12-10", "frame_count": 429, "lossless_roundtrip_verified": true, "path": "shared_inputs/latest.zip", "recorded_at_utc": "2026-12-11T21:58:20.520525+00:00", "roster_recorded_date": "2026-12-10", "roster_sha256": "27759dadf5e103473a213340767bd7a516fc7ded6ed1f5bab22ae6dc8e14662e", "schema": 1, "sha256": "2d974939894da50dd9a245f2d1111d16c8d85572f3dcbbabffc03bd8c40b8555"}, "requested_session": "2026-12-23", "sector_metadata_carry_audit": null, "shared_input": null, "shared_input_status": "WAITING_FOR_VERIFIED_INPUT", "signal_engine_error": "Required market/FX data unavailable; no fake substitute: [('1120.SR', 'Yahoo adjusted chart unavailable: 1120.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('1180.SR', 'Yahoo adjusted chart unavailable: 1180.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('AAL.L', 'Yahoo adjusted chart unavailable: AAL.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ABBN.SW', 'Yahoo adjusted chart unavailable: ABBN.SW: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ABBV', 'Yahoo adjusted chart unavailable: ABBV: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ABNB', 'Yahoo adjusted chart unavailable: ABNB: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ALV.DE', 'Yahoo adjusted chart unavailable: ALV.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ANET', 'Yahoo adjusted chart unavailable: ANET: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('APP', 'Yahoo adjusted chart unavailable: APP: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ASML.AS', 'Yahoo adjusted chart unavailable: ASML.AS: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT')]", "signal_engine_status": "FAILED"}
 - **shadow_comparison**: {"expected_flex_divergence": false, "formal_parity_certified": false}
+- **monitor**: {"finished_at_utc": "2026-12-24T03:20:23.818732+00:00", "quote_counts": {"INDICATIVE_INTRADAY": 89, "INDICATIVE_POST_CLOSE_PENDING_EOD": 208, "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 399, "PENDING_PROVIDER_ERROR": 2, "STALE_DURING_REPORTED_SESSION": 72}, "schedule_target_seconds": 900, "seconds_since_previous_snapshot": 8146.505413, "symbols_requested": 770}
+- **pac_shadow**: {"authoritative": false, "real_broker_orders": 0, "reason": "NO_VERIFIED_HISTORY_EUNL.DE", "status": "BLOCKED"}
 
 ## Note
 - Le sessioni non allineate non sono confrontabili. Nessun NAV storico è dichiarato corrente.
