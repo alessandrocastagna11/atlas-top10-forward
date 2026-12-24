@@ -28,11 +28,22 @@
   "authoritative_financial_branch": "research/atlas-live-backtest-equivalence",
   "authoritative_financial_status_path": "equivalence_audit/confidence_forward/latest.json",
   "capital_initial_eur": 10000.0,
-  "checked_at_utc": "2026-12-24T03:49:58.261639+00:00",
+  "checked_at_utc": "2026-12-24T06:23:21.648362+00:00",
   "close_feed_retries": [
     {
       "delay_seconds": 45,
-      "recovered": [],
+      "recovered": [
+        "GEV",
+        "MRNA",
+        "NET",
+        "PANW",
+        "PSX",
+        "SHOP.TO",
+        "SNDK",
+        "SNOW",
+        "XLC",
+        "XLRE"
+      ],
       "retried": [
         "1120.SR",
         "1180.SR",
@@ -119,6 +130,7 @@
         "SAP.DE",
         "SGO.PA",
         "SHEL.L",
+        "SHOP.TO",
         "SIE.DE",
         "SNDK",
         "SNOW",
@@ -178,7 +190,6 @@
         "EQNR.OL",
         "FER.MC",
         "GALD.SW",
-        "GEV",
         "GLE.PA",
         "HEIA.AS",
         "HLN.L",
@@ -195,19 +206,15 @@
         "LSEG.L",
         "MBG.DE",
         "MC.PA",
-        "MRNA",
         "NDA-FI.HE",
-        "NET",
         "NG.L",
         "NOKIA.HE",
         "NOVN.SW",
         "NOVO-B.CO",
         "NWG.L",
         "ORA.PA",
-        "PANW",
         "PRX.AS",
         "PRY.MI",
-        "PSX",
         "RACE.MI",
         "REL.L",
         "RHM.DE",
@@ -222,8 +229,6 @@
         "SGO.PA",
         "SHEL.L",
         "SIE.DE",
-        "SNDK",
-        "SNOW",
         "SSE.L",
         "STAN.L",
         "SU.PA",
@@ -232,14 +237,20 @@
         "UCG.MI",
         "ULVR.L",
         "VOD.L",
-        "XLC",
-        "XLRE",
         "ZURN.SW"
       ]
     },
     {
       "delay_seconds": 90,
-      "recovered": [],
+      "recovered": [
+        "ABBV",
+        "ABNB",
+        "ANET",
+        "APP",
+        "CEG",
+        "CRWD",
+        "CVNA"
+      ],
       "retried": [
         "1120.SR",
         "1180.SR",
@@ -283,7 +294,6 @@
         "EQNR.OL",
         "FER.MC",
         "GALD.SW",
-        "GEV",
         "GLE.PA",
         "HEIA.AS",
         "HLN.L",
@@ -300,19 +310,15 @@
         "LSEG.L",
         "MBG.DE",
         "MC.PA",
-        "MRNA",
         "NDA-FI.HE",
-        "NET",
         "NG.L",
         "NOKIA.HE",
         "NOVN.SW",
         "NOVO-B.CO",
         "NWG.L",
         "ORA.PA",
-        "PANW",
         "PRX.AS",
         "PRY.MI",
-        "PSX",
         "RACE.MI",
         "REL.L",
         "RHM.DE",
@@ -327,8 +333,6 @@
         "SGO.PA",
         "SHEL.L",
         "SIE.DE",
-        "SNDK",
-        "SNOW",
         "SSE.L",
         "STAN.L",
         "SU.PA",
@@ -337,8 +341,6 @@
         "UCG.MI",
         "ULVR.L",
         "VOD.L",
-        "XLC",
-        "XLRE",
         "ZURN.SW"
       ],
       "session": "2026-12-23",
@@ -347,11 +349,7 @@
         "1180.SR",
         "AAL.L",
         "ABBN.SW",
-        "ABBV",
-        "ABNB",
         "ALV.DE",
-        "ANET",
-        "APP",
         "ASML.AS",
         "AZN.L",
         "BA.L",
@@ -364,11 +362,8 @@
         "BNP.PA",
         "BP.L",
         "CABK.MC",
-        "CEG",
         "CPG.L",
-        "CRWD",
         "CS.PA",
-        "CVNA",
         "DANSKE.CO",
         "DBK.DE",
         "DG.PA",
@@ -385,7 +380,6 @@
         "EQNR.OL",
         "FER.MC",
         "GALD.SW",
-        "GEV",
         "GLE.PA",
         "HEIA.AS",
         "HLN.L",
@@ -402,19 +396,15 @@
         "LSEG.L",
         "MBG.DE",
         "MC.PA",
-        "MRNA",
         "NDA-FI.HE",
-        "NET",
         "NG.L",
         "NOKIA.HE",
         "NOVN.SW",
         "NOVO-B.CO",
         "NWG.L",
         "ORA.PA",
-        "PANW",
         "PRX.AS",
         "PRY.MI",
-        "PSX",
         "RACE.MI",
         "REL.L",
         "RHM.DE",
@@ -429,8 +419,6 @@
         "SGO.PA",
         "SHEL.L",
         "SIE.DE",
-        "SNDK",
-        "SNOW",
         "SSE.L",
         "STAN.L",
         "SU.PA",
@@ -439,8 +427,6 @@
         "UCG.MI",
         "ULVR.L",
         "VOD.L",
-        "XLC",
-        "XLRE",
         "ZURN.SW"
       ]
     }
@@ -518,7 +504,7 @@
   "holding_policy": "FLEX35_ROTATION_ONLY",
   "holding_policy_effective_decision_date": "2026-11-30",
   "holding_policy_reference_session": "2026-12-04",
-  "last_report_recorded_at_utc": "2026-12-24T04:12:01.607417+00:00",
+  "last_report_recorded_at_utc": "2026-12-24T06:44:33.647463+00:00",
   "last_verified_shared_input": {
     "bytes": 13869455,
     "decision_session": "2026-12-10",
@@ -923,17 +909,17 @@
       "AAL.L": null,
       "AAPL": "2026-12-23",
       "ABBN.SW": null,
-      "ABBV": null,
-      "ABNB": null,
+      "ABBV": "2026-12-23",
+      "ABNB": "2026-12-23",
       "ABT": "2026-12-23",
       "ADI": "2026-12-23",
       "ADP": "2026-12-23",
       "AEM.TO": "2026-12-23",
       "ALV.DE": null,
       "AMGN": "2026-12-23",
-      "ANET": null,
+      "ANET": "2026-12-23",
       "APH": "2026-12-23",
-      "APP": null,
+      "APP": "2026-12-23",
       "ASML.AS": null,
       "ATD.TO": "2026-12-23",
       "AVGO": "2026-12-23",
@@ -964,7 +950,7 @@
       "C": "2026-12-23",
       "CABK.MC": null,
       "CAT": "2026-12-23",
-      "CEG": null,
+      "CEG": "2026-12-23",
       "CFR.SW": "2026-12-23",
       "CMCSA": "2026-12-23",
       "CME": "2026-12-23",
@@ -973,12 +959,12 @@
       "COP": "2026-12-23",
       "CPG.L": null,
       "CRM": "2026-12-23",
-      "CRWD": null,
+      "CRWD": "2026-12-23",
       "CS.PA": null,
       "CSL.AX": "2026-12-23",
       "CSU.TO": "2026-12-23",
       "CVE.TO": "2026-12-23",
-      "CVNA": null,
+      "CVNA": "2026-12-23",
       "CVS": "2026-12-23",
       "CVX": "2026-12-23",
       "D05.SI": "2026-12-23",
@@ -1008,7 +994,7 @@
       "FTNT": "2026-12-23",
       "GALD.SW": null,
       "GD": "2026-12-23",
-      "GEV": null,
+      "GEV": "2026-12-23",
       "GILD": "2026-12-23",
       "GIVN.SW": "2026-12-23",
       "GLE.PA": null,
@@ -1055,7 +1041,7 @@
       "MMM": "2026-12-23",
       "MO": "2026-12-23",
       "MRK": "2026-12-23",
-      "MRNA": null,
+      "MRNA": "2026-12-23",
       "MRVL": "2026-12-23",
       "MS": "2026-12-23",
       "MSFT": "2026-12-23",
@@ -1067,7 +1053,7 @@
       "NEE": "2026-12-23",
       "NEM": "2026-12-23",
       "NESN.SW": "2026-12-23",
-      "NET": null,
+      "NET": "2026-12-23",
       "NFLX": "2026-12-23",
       "NG.L": null,
       "NOKIA.HE": null,
@@ -1076,7 +1062,7 @@
       "NVDA": "2026-12-23",
       "NWG.L": null,
       "ORA.PA": null,
-      "PANW": null,
+      "PANW": "2026-12-23",
       "PEP": "2026-12-23",
       "PG": "2026-12-23",
       "PGR": "2026-12-23",
@@ -1084,7 +1070,7 @@
       "POW.TO": "2026-12-23",
       "PRX.AS": null,
       "PRY.MI": null,
-      "PSX": null,
+      "PSX": "2026-12-23",
       "PWR": "2026-12-23",
       "QCOM": "2026-12-23",
       "RACE.MI": null,
@@ -1113,8 +1099,8 @@
       "SHOP.TO": "2026-12-23",
       "SIE.DE": null,
       "SIKA.SW": "2026-12-23",
-      "SNDK": null,
-      "SNOW": null,
+      "SNDK": "2026-12-23",
+      "SNOW": "2026-12-23",
       "SO": "2026-12-23",
       "SPGI": "2026-12-23",
       "SPY": "2026-12-23",
@@ -1150,13 +1136,13 @@
       "WMT": "2026-12-23",
       "WPM.TO": "2026-12-23",
       "XLB": "2026-12-23",
-      "XLC": null,
+      "XLC": "2026-12-23",
       "XLE": "2026-12-23",
       "XLF": "2026-12-23",
       "XLI": "2026-12-23",
       "XLK": "2026-12-23",
       "XLP": "2026-12-23",
-      "XLRE": null,
+      "XLRE": "2026-12-23",
       "XLU": "2026-12-23",
       "XLV": "2026-12-23",
       "XLY": "2026-12-23",
@@ -1167,11 +1153,7 @@
       "1180.SR": "Yahoo adjusted chart unavailable: 1180.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "AAL.L": "Yahoo adjusted chart unavailable: AAL.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "ABBN.SW": "Yahoo adjusted chart unavailable: ABBN.SW: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "ABBV": "Yahoo adjusted chart unavailable: ABBV: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "ABNB": "Yahoo adjusted chart unavailable: ABNB: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "ALV.DE": "Yahoo adjusted chart unavailable: ALV.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "ANET": "Yahoo adjusted chart unavailable: ANET: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "APP": "Yahoo adjusted chart unavailable: APP: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "ASML.AS": "Yahoo adjusted chart unavailable: ASML.AS: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "AZN.L": "Yahoo adjusted chart unavailable: AZN.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "BA.L": "Yahoo adjusted chart unavailable: BA.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
@@ -1184,11 +1166,8 @@
       "BNP.PA": "Yahoo adjusted chart unavailable: BNP.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "BP.L": "Yahoo adjusted chart unavailable: BP.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "CABK.MC": "Yahoo adjusted chart unavailable: CABK.MC: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "CEG": "Yahoo adjusted chart unavailable: CEG: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "CPG.L": "Yahoo adjusted chart unavailable: CPG.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "CRWD": "Yahoo adjusted chart unavailable: CRWD: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "CS.PA": "Yahoo adjusted chart unavailable: CS.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "CVNA": "Yahoo adjusted chart unavailable: CVNA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "DANSKE.CO": "Yahoo adjusted chart unavailable: DANSKE.CO: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "DBK.DE": "Yahoo adjusted chart unavailable: DBK.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "DG.PA": "Yahoo adjusted chart unavailable: DG.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
@@ -1205,7 +1184,6 @@
       "EQNR.OL": "Yahoo adjusted chart unavailable: EQNR.OL: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "FER.MC": "Yahoo adjusted chart unavailable: FER.MC: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "GALD.SW": "Yahoo adjusted chart unavailable: GALD.SW: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "GEV": "Yahoo adjusted chart unavailable: GEV: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "GLE.PA": "Yahoo adjusted chart unavailable: GLE.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "HEIA.AS": "Yahoo adjusted chart unavailable: HEIA.AS: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "HLN.L": "Yahoo adjusted chart unavailable: HLN.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
@@ -1222,19 +1200,15 @@
       "LSEG.L": "Yahoo adjusted chart unavailable: LSEG.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "MBG.DE": "Yahoo adjusted chart unavailable: MBG.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "MC.PA": "Yahoo adjusted chart unavailable: MC.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "MRNA": "Yahoo adjusted chart unavailable: MRNA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "NDA-FI.HE": "Yahoo adjusted chart unavailable: NDA-FI.HE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "NET": "Yahoo adjusted chart unavailable: NET: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "NG.L": "Yahoo adjusted chart unavailable: NG.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "NOKIA.HE": "Yahoo adjusted chart unavailable: NOKIA.HE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "NOVN.SW": "Yahoo adjusted chart unavailable: NOVN.SW: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "NOVO-B.CO": "Yahoo adjusted chart unavailable: NOVO-B.CO: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "NWG.L": "Yahoo adjusted chart unavailable: NWG.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NEW_CORPORATE_ACTION dividends",
+      "NWG.L": "Yahoo adjusted chart unavailable: NWG.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "ORA.PA": "Yahoo adjusted chart unavailable: ORA.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "PANW": "Yahoo adjusted chart unavailable: PANW: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "PRX.AS": "Yahoo adjusted chart unavailable: PRX.AS: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "PRY.MI": "Yahoo adjusted chart unavailable: PRY.MI: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "PSX": "Yahoo adjusted chart unavailable: PSX: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "RACE.MI": "Yahoo adjusted chart unavailable: RACE.MI: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "REL.L": "Yahoo adjusted chart unavailable: REL.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "RHM.DE": "Yahoo adjusted chart unavailable: RHM.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
@@ -1249,8 +1223,6 @@
       "SGO.PA": "Yahoo adjusted chart unavailable: SGO.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "SHEL.L": "Yahoo adjusted chart unavailable: SHEL.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "SIE.DE": "Yahoo adjusted chart unavailable: SIE.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "SNDK": "Yahoo adjusted chart unavailable: SNDK: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "SNOW": "Yahoo adjusted chart unavailable: SNOW: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "SSE.L": "Yahoo adjusted chart unavailable: SSE.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "STAN.L": "Yahoo adjusted chart unavailable: STAN.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "SU.PA": "Yahoo adjusted chart unavailable: SU.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
@@ -1259,8 +1231,6 @@
       "UCG.MI": "Yahoo adjusted chart unavailable: UCG.MI: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "ULVR.L": "Yahoo adjusted chart unavailable: ULVR.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "VOD.L": "Yahoo adjusted chart unavailable: VOD.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "XLC": "Yahoo adjusted chart unavailable: XLC: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "XLRE": "Yahoo adjusted chart unavailable: XLRE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
       "ZURN.SW": "Yahoo adjusted chart unavailable: ZURN.SW: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT"
     },
     "stale_or_missing": {
@@ -1280,23 +1250,7 @@
         "expected": "2026-12-23",
         "observed": "None"
       },
-      "ABBV": {
-        "expected": "2026-12-23",
-        "observed": "None"
-      },
-      "ABNB": {
-        "expected": "2026-12-23",
-        "observed": "None"
-      },
       "ALV.DE": {
-        "expected": "2026-12-23",
-        "observed": "None"
-      },
-      "ANET": {
-        "expected": "2026-12-23",
-        "observed": "None"
-      },
-      "APP": {
         "expected": "2026-12-23",
         "observed": "None"
       },
@@ -1348,23 +1302,11 @@
         "expected": "2026-12-23",
         "observed": "None"
       },
-      "CEG": {
-        "expected": "2026-12-23",
-        "observed": "None"
-      },
       "CPG.L": {
         "expected": "2026-12-23",
         "observed": "None"
       },
-      "CRWD": {
-        "expected": "2026-12-23",
-        "observed": "None"
-      },
       "CS.PA": {
-        "expected": "2026-12-23",
-        "observed": "None"
-      },
-      "CVNA": {
         "expected": "2026-12-23",
         "observed": "None"
       },
@@ -1432,10 +1374,6 @@
         "expected": "2026-12-23",
         "observed": "None"
       },
-      "GEV": {
-        "expected": "2026-12-23",
-        "observed": "None"
-      },
       "GLE.PA": {
         "expected": "2026-12-23",
         "observed": "None"
@@ -1500,15 +1438,7 @@
         "expected": "2026-12-23",
         "observed": "None"
       },
-      "MRNA": {
-        "expected": "2026-12-23",
-        "observed": "None"
-      },
       "NDA-FI.HE": {
-        "expected": "2026-12-23",
-        "observed": "None"
-      },
-      "NET": {
         "expected": "2026-12-23",
         "observed": "None"
       },
@@ -1536,19 +1466,11 @@
         "expected": "2026-12-23",
         "observed": "None"
       },
-      "PANW": {
-        "expected": "2026-12-23",
-        "observed": "None"
-      },
       "PRX.AS": {
         "expected": "2026-12-23",
         "observed": "None"
       },
       "PRY.MI": {
-        "expected": "2026-12-23",
-        "observed": "None"
-      },
-      "PSX": {
         "expected": "2026-12-23",
         "observed": "None"
       },
@@ -1608,14 +1530,6 @@
         "expected": "2026-12-23",
         "observed": "None"
       },
-      "SNDK": {
-        "expected": "2026-12-23",
-        "observed": "None"
-      },
-      "SNOW": {
-        "expected": "2026-12-23",
-        "observed": "None"
-      },
       "SSE.L": {
         "expected": "2026-12-23",
         "observed": "None"
@@ -1648,14 +1562,6 @@
         "expected": "2026-12-23",
         "observed": "None"
       },
-      "XLC": {
-        "expected": "2026-12-23",
-        "observed": "None"
-      },
-      "XLRE": {
-        "expected": "2026-12-23",
-        "observed": "None"
-      },
       "ZURN.SW": {
         "expected": "2026-12-23",
         "observed": "None"
@@ -1676,11 +1582,7 @@
       "1180.SR",
       "AAL.L",
       "ABBN.SW",
-      "ABBV",
-      "ABNB",
       "ALV.DE",
-      "ANET",
-      "APP",
       "ASML.AS",
       "AZN.L",
       "BA.L",
@@ -1693,11 +1595,8 @@
       "BNP.PA",
       "BP.L",
       "CABK.MC",
-      "CEG",
       "CPG.L",
-      "CRWD",
       "CS.PA",
-      "CVNA",
       "DANSKE.CO",
       "DBK.DE",
       "DG.PA",
@@ -1714,7 +1613,6 @@
       "EQNR.OL",
       "FER.MC",
       "GALD.SW",
-      "GEV",
       "GLE.PA",
       "HEIA.AS",
       "HLN.L",
@@ -1731,19 +1629,15 @@
       "LSEG.L",
       "MBG.DE",
       "MC.PA",
-      "MRNA",
       "NDA-FI.HE",
-      "NET",
       "NG.L",
       "NOKIA.HE",
       "NOVN.SW",
       "NOVO-B.CO",
       "NWG.L",
       "ORA.PA",
-      "PANW",
       "PRX.AS",
       "PRY.MI",
-      "PSX",
       "RACE.MI",
       "REL.L",
       "RHM.DE",
@@ -1758,8 +1652,6 @@
       "SGO.PA",
       "SHEL.L",
       "SIE.DE",
-      "SNDK",
-      "SNOW",
       "SSE.L",
       "STAN.L",
       "SU.PA",
@@ -1768,8 +1660,6 @@
       "UCG.MI",
       "ULVR.L",
       "VOD.L",
-      "XLC",
-      "XLRE",
       "ZURN.SW"
     ],
     "provider_opt_in": false,
@@ -1829,7 +1719,7 @@
         "status": "NOT_ENABLED"
       }
     },
-    "recorded_at_utc": "2026-12-24T04:11:59.636006+00:00",
+    "recorded_at_utc": "2026-12-24T06:44:32.010846+00:00",
     "schema": 1,
     "status": "AUDITED"
   },
@@ -1845,48 +1735,31 @@
   "producer_only": true,
   "proxy_ledger_unchanged": true,
   "real_money_orders": 0,
-  "reason": "Required market/FX data unavailable; no fake substitute: [('1120.SR', 'Yahoo adjusted chart unavailable: 1120.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('1180.SR', 'Yahoo adjusted chart unavailable: 1180.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('AAL.L', 'Yahoo adjusted chart unavailable: AAL.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ABBN.SW', 'Yahoo adjusted chart unavailable: ABBN.SW: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ABBV', 'Yahoo adjusted chart unavailable: ABBV: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ABNB', 'Yahoo adjusted chart unavailable: ABNB: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ALV.DE', 'Yahoo adjusted chart unavailable: ALV.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ANET', 'Yahoo adjusted chart unavailable: ANET: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('APP', 'Yahoo adjusted chart unavailable: APP: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ASML.AS', 'Yahoo adjusted chart unavailable: ASML.AS: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT')]",
+  "reason": "Required market/FX data unavailable; no fake substitute: [('1120.SR', 'Yahoo adjusted chart unavailable: 1120.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('1180.SR', 'Yahoo adjusted chart unavailable: 1180.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('AAL.L', 'Yahoo adjusted chart unavailable: AAL.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ABBN.SW', 'Yahoo adjusted chart unavailable: ABBN.SW: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ALV.DE', 'Yahoo adjusted chart unavailable: ALV.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ASML.AS', 'Yahoo adjusted chart unavailable: ASML.AS: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('AZN.L', 'Yahoo adjusted chart unavailable: AZN.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BA.L', 'Yahoo adjusted chart unavailable: BA.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BARC.L', 'Yahoo adjusted chart unavailable: BARC.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BAS.DE', 'Yahoo adjusted chart unavailable: BAS.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT')]",
   "requested_session": "2026-12-23",
   "shared_input_status": "WAITING_FOR_VERIFIED_INPUT",
-  "signal_engine_error": "Required market/FX data unavailable; no fake substitute: [('1120.SR', 'Yahoo adjusted chart unavailable: 1120.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('1180.SR', 'Yahoo adjusted chart unavailable: 1180.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('AAL.L', 'Yahoo adjusted chart unavailable: AAL.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ABBN.SW', 'Yahoo adjusted chart unavailable: ABBN.SW: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ABBV', 'Yahoo adjusted chart unavailable: ABBV: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ABNB', 'Yahoo adjusted chart unavailable: ABNB: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ALV.DE', 'Yahoo adjusted chart unavailable: ALV.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ANET', 'Yahoo adjusted chart unavailable: ANET: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('APP', 'Yahoo adjusted chart unavailable: APP: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ASML.AS', 'Yahoo adjusted chart unavailable: ASML.AS: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT')]",
+  "signal_engine_error": "Required market/FX data unavailable; no fake substitute: [('1120.SR', 'Yahoo adjusted chart unavailable: 1120.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('1180.SR', 'Yahoo adjusted chart unavailable: 1180.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('AAL.L', 'Yahoo adjusted chart unavailable: AAL.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ABBN.SW', 'Yahoo adjusted chart unavailable: ABBN.SW: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ALV.DE', 'Yahoo adjusted chart unavailable: ALV.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ASML.AS', 'Yahoo adjusted chart unavailable: ASML.AS: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('AZN.L', 'Yahoo adjusted chart unavailable: AZN.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BA.L', 'Yahoo adjusted chart unavailable: BA.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BARC.L', 'Yahoo adjusted chart unavailable: BARC.L: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BAS.DE', 'Yahoo adjusted chart unavailable: BAS.DE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT')]",
   "signal_engine_status": "FAILED",
   "status": "PENDING_EXACT_DATA_OR_PARITY",
   "strict_exact_inbox_unchanged": true,
   "tax_simulator": "FROZEN_T9_WITH_TERMINAL_LIQUIDATION_DISABLED",
   "universe_market_cap_pit_certified": false,
-  "universe_observed_capture_at_utc": "2026-12-24T03:49:35.820030+00:00",
+  "universe_observed_capture_at_utc": "2026-12-24T06:22:56.399454+00:00",
   "universe_observed_capture_day": "2026-12-24",
   "universe_observed_is_historical_pit": false,
-  "universe_observed_marketcap_nonusa_count": 266,
+  "universe_observed_marketcap_nonusa_count": 265,
   "universe_observed_marketcap_ready": true,
-  "universe_observed_marketcap_usa_count": 315,
+  "universe_observed_marketcap_usa_count": 319,
   "universe_observed_match_methods": {
-    "UNIQUE_NORMALIZED_ISSUER_NAME_AND_COUNTRY": 581
+    "UNIQUE_NORMALIZED_ISSUER_NAME_AND_COUNTRY": 584
   },
   "universe_observed_nonusa_fragile": false,
   "universe_observed_nonusa_quality": "QUALIFIED_WITH_NONUSA_REPLACEMENT_BUFFER",
-  "universe_observed_nonusa_spare_count": 66,
+  "universe_observed_nonusa_spare_count": 65,
   "us_eod_quote_audit": {
     "expected_session": "2026-12-23",
-    "missing_or_stale": {
-      "ABBV": "Yahoo adjusted chart unavailable: ABBV: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "ABNB": "Yahoo adjusted chart unavailable: ABNB: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "ANET": "Yahoo adjusted chart unavailable: ANET: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "APP": "Yahoo adjusted chart unavailable: APP: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "CEG": "Yahoo adjusted chart unavailable: CEG: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "CRWD": "Yahoo adjusted chart unavailable: CRWD: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "CVNA": "Yahoo adjusted chart unavailable: CVNA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "GEV": "Yahoo adjusted chart unavailable: GEV: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "MRNA": "Yahoo adjusted chart unavailable: MRNA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "NET": "Yahoo adjusted chart unavailable: NET: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "PANW": "Yahoo adjusted chart unavailable: PANW: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "PSX": "Yahoo adjusted chart unavailable: PSX: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "SNDK": "Yahoo adjusted chart unavailable: SNDK: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "SNOW": "Yahoo adjusted chart unavailable: SNOW: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "XLC": "Yahoo adjusted chart unavailable: XLC: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT",
-      "XLRE": "Yahoo adjusted chart unavailable: XLRE: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT"
-    },
+    "missing_or_stale": {},
     "required_us_count": 111,
-    "status": "BLOCKED"
+    "status": "CHECKING"
   }
 }
