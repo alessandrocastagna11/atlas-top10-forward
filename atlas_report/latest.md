@@ -1,6 +1,6 @@
 # Atlas PAPER — ultimo stato verificato
 
-Acquisizione UTC: 2026-12-26T07:48:52.189425+00:00
+Acquisizione UTC: 2026-12-26T07:50:28.871170+00:00
 Seduta target: 2026-12-24
 Lettura completa: True
 
@@ -16,7 +16,7 @@ Lettura completa: True
 
 ## Infrastruttura
 
-- **cohort**: {"checked_at_utc": "2026-12-26T05:59:03.991166+00:00", "real_money_orders": 0, "reason": "ValueError: WAITING_CURRENT_SHARED_INPUT", "released": true, "start_session": "2026-12-08", "status": "BLOCKED_OR_WAITING_CURRENT_DATA"}
+- **cohort**: {"checked_at_utc": "2026-12-26T07:50:02.117116+00:00", "real_money_orders": 0, "reason": "ValueError: WAITING_CURRENT_SHARED_INPUT", "released": true, "start_session": "2026-12-08", "status": "BLOCKED_OR_WAITING_CURRENT_DATA"}
 - **release**: {"meaning": "CASH_EPOCH_RELEASE_NOT_TRADE_AUTHORIZATION", "released_at_utc": "2026-12-07T11:11:54.093624+00:00", "start_session": "2026-12-08"}
 - **shadow_comparison**: {"expected_flex_divergence": false, "formal_parity_certified": false}
 - **pac_shadow**: {"authoritative": false, "real_broker_orders": 0, "reason": "step() missing 1 required positional argument: 'now'", "status": "BLOCKED"}
