@@ -64,9 +64,28 @@ def reconcile(now, status, read_runs, dispatch):
     return "RECOVERY_REQUESTED", session
 
 
-def reconcile_cohort(session, status, read_runs, dispatch):
+def flex_window_retry(session, status, now):
+    """Retry only a time-gated FLEX observation on its actual execution day."""
+    if now is None or status.get('session')!=session or status.get('status')!='COHORT_PARTIAL_ACTIVE':
+        return False
+    alpha=status.get('engine_outcomes',{}).get('alpha_v2',{})
+    if (alpha.get('status')!='DEFERRED_ENGINE_ONLY' or
+        not alpha.get('last_verified_ledger_unchanged') or not status.get('paper_flex_enabled')):
+        return False
+    if alpha.get('reason') not in {
+        'ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION',
+        'ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_STRICT_WINDOW_STILL_OPEN'}:
+        return False
+    cal=calendars.get_calendar('XNYS')
+    execution=cal.next_session(session)
+    return (execution.date()==now.astimezone(NEW_YORK).date()
+            and now.astimezone(dt.timezone.utc).hour>=6
+            and now<cal.session_close(execution).to_pydatetime())
+
+
+def reconcile_cohort(session, status, read_runs, dispatch, now=None):
     """Repair a missed handoff, not an already recorded strategy decision."""
-    if status.get("session")==session and status.get("status") in {
+    if not flex_window_retry(session,status,now) and status.get("session")==session and status.get("status") in {
         "COMMON_RELEASE_SEALED", "COHORT_PARTIAL_ACTIVE", "WAITING_PUBLISHED_BASELINE_PROOF"
     }:
         return "COHORT_RECORDED"
@@ -118,12 +137,12 @@ def main():
         failures.append("Producer retry budget exhausted for "+session)
     if outcome == "VERIFIED":
         # A published data snapshot does not imply the consumer was scheduled.
-        # Retry only a missing handoff; do not loop on a recorded partial cycle.
+        # Partial cycles can retry only when a FLEX time gate has matured.
         cohort_api=f"https://api.github.com/repos/{repo}/actions/workflows/atlas-equity-synchronized-cycle.yml"
         cohort=read_json("atlas-equity-dec08-paper","equity_cohort/status.json")
         result=reconcile_cohort(session,cohort,
             lambda:request(cohort_api+"/runs?branch=main&per_page=100",github_api=True)["workflow_runs"],
-            lambda:request(cohort_api+"/dispatches",data=b'{"ref":"main"}',github_api=True))
+            lambda:request(cohort_api+"/dispatches",data=b'{"ref":"main"}',github_api=True), now=dt.datetime.now(dt.timezone.utc))
         print(result, session, flush=True)
         if result == "COHORT_RETRY_LIMIT":
             failures.append("Consumer retry budget exhausted for "+session)

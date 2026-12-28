@@ -74,3 +74,22 @@ class BoundedRecovery(unittest.TestCase):
         read.return_value=[dict(status='completed',event='workflow_dispatch',created_at='2026-12-28T14:00:00Z')]
         self.assertEqual(retry_unaligned(day,False,read,send),'RETRY_LIMIT')
         send.assert_called_once()
+
+class FlexRecovery(unittest.TestCase):
+    def test_only_mature_time_gate_can_retry_partial_cycle(self):
+        day='2026-12-28'
+        alpha=dict(status='DEFERRED_ENGINE_ONLY',last_verified_ledger_unchanged=True,
+                   reason='ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION')
+        state=dict(status='COHORT_PARTIAL_ACTIVE',session=day,paper_flex_enabled=True,engine_outcomes={'alpha_v2':alpha})
+        send=Mock()
+        def run(utc,rows=()):
+            return reconcile_cohort(day,state,lambda:rows,send,now=dt.datetime.fromisoformat(utc+'+00:00'))
+        for utc in ['2026-12-28T23:55','2026-12-29T04:55','2026-12-29T21:01','2026-12-30T09:00']:
+            self.assertEqual(run(utc),'COHORT_RECORDED')
+        utc='2026-12-29T08:47'
+        self.assertEqual(run(utc,[dict(status='in_progress')]),'COHORT_ALREADY_RUNNING')
+        self.assertEqual(run(utc,[dict(status='completed',event='workflow_dispatch',created_at='2026-12-29T07:01:00Z')]*2),'COHORT_RETRY_LIMIT')
+        self.assertEqual(run(utc),'COHORT_RECOVERY_REQUESTED')
+        alpha['reason']='ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_PRICE_COVERAGE_BELOW_95_PERCENT'
+        self.assertEqual(run(utc),'COHORT_RECORDED')
+        send.assert_called_once()
