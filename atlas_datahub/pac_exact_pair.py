@@ -33,18 +33,22 @@ def run(pacroot,output,primary,now):
     macro,refresh=p.refresh_macro_independently(now)
     if not macro:raise ValueError('NO_OBSERVED_MACRO')
     feeds={'session':target,'equity':equity,'bond':bond,'bond_usable':bool(bond),'macro':macro}
+    feeds=a.recovery.reconcile(a,c,feeds)
     plan=output/'plans'/(day+'.json')
     if target!=day:
         if not plan.exists():raise ValueError('SHADOW_MISSING_PRECOMMITTED_PLAN')
-        st,point=a.step(c,st,read(plan),a.publication(plan),now)
-        env['state']=st;env['state_sha256']=a.digest(st);env['nav'].append(point)
+        if target>a.next_session(c,day):
+            env=a.recovery.recover(a,c,env,feeds,output,now)
+        else:
+            st,point=a.step(c,st,read(plan),feeds,a.publication(plan),now)
+            env['state']=st;env['state_sha256']=a.digest(st);env['nav'].append(point)
     result=a.finalize_verified_session(c,env,feeds,output,now)
     pr=read(primary/'latest.json')
     result.update(mode='INDEPENDENT_EXACT_PAC_SHADOW',authoritative=False,raw_storage='EPHEMERAL',
         source_history={'equity':eqmeta,'bond':bmeta},macro_sources=refresh,
-        primary_session=pr['session'],primary_nav_eur=pr['nav_eur'] if pr['session']==result['session'] else None,
-        nav_delta_eur=result['nav_eur']-pr['nav_eur'] if pr['session']==result['session'] else None,
-        independent_source=True,full_independent_parity=False,pac_reset=False)
+        primary_session=pr.get('session'),primary_nav_eur=pr['nav_eur'] if pr.get('session')==result['session'] else None,
+        nav_delta_eur=result['nav_eur']-pr['nav_eur'] if pr.get('session')==result['session'] else None,
+        independent_source=not bool(feeds.get("verified_restoration")),shared_vendor=True,full_independent_parity=False,pac_reset=False)
     save(latest,result)
     print(json.dumps({k:v for k,v in result.items() if k not in ('macro_sources','source_history')}))
 def verify(output,pacroot):
