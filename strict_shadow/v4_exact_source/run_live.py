@@ -378,7 +378,7 @@ def fetch_closes(symbols,asof,delays,audit,**options):
     return frames,errors
 
 def carry_missing_sector_metadata(vintages):
-    """Carry a previously observed sector only for a matching listing.
+    """Carry a previously observed sector only for a matching or individually reviewed listing.
 
     'Other'/unknown is missing classification, not evidence of a change
     of issuer. Preserve the raw vintage SHA and membership. Publish the
@@ -402,14 +402,27 @@ def carry_missing_sector_metadata(vintages):
                 old=seen.get(symbol)
                 if sector.casefold() in {'other','unknown','unclassified',''} and old:
                     prior,prior_sector,prior_day,prior_sha=old
-                    if all(ident) and ident==prior and SECTOR.get(prior_sector):
+                    # Only the two as-recorded TSX rosters from the reviewed
+                    # BN reorganization. Never map BNT, BNCC or a later reuse.
+                    # https://www.sec.gov/Archives/edgar/data/2161815/000110465926134084/tm2630629d2_ex99-1.htm
+                    # https://www.m-x.ca/f_circulaires_en/164-26_en.pdf
+                    reviewed_bn = (
+                        symbol == 'BN.TO' and sector == 'Other'
+                        and ident == ('CAD','canada','BROOKFIELD CLASS A')
+                        and prior == ('CAD','canada','BROOKFIELD CORP LTD')
+                        and prior_sector == 'Financials' and prior_day == '2026-12-09'
+                        and prior_sha == 'd8f88310591d6a9d8d1e9225a88872c52b45987a36532c38dd03f7ecdb6b0041'
+                        and str(v[0]) == str(v[1]) == '2026-12-11'
+                        and v[2] == '285e71d7d36e414f21627d5c56671bd5056f9932736af4637088a8f41d4c5843')
+                    if all(ident) and (ident==prior or reviewed_bn) and SECTOR.get(prior_sector):
                         r['sector']=prior_sector
                         audit.append({'symbol':symbol,'effective_date':str(v[0]),
                             'raw_roster_sha256':v[2],'raw_sector':sector,
                             'effective_sector':prior_sector,'prior_effective_date':prior_day,
                             'prior_roster_sha256':prior_sha,'issuer_name':ident[2],
                             'currency':ident[0],'country':ident[1],
-                            'policy':'CARRY_KNOWN_SECTOR_ONLY_FOR_IDENTICAL_LISTING_METADATA'})
+                            'policy':('REVIEWED_TSX_BN_G16237102_20261211' if reviewed_bn else
+                                      'CARRY_KNOWN_SECTOR_ONLY_FOR_IDENTICAL_LISTING_METADATA')})
                 if SECTOR.get(sector):
                     seen[symbol]=(ident,sector,str(v[0]),v[2])
                 group.append(r)
