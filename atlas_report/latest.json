@@ -272,7 +272,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-28T19:04:19.015720+00:00",
+  "generated_at_utc": "2026-12-28T19:04:52.245321+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -689,7 +689,7 @@
   "mode": "PAPER_ONLY",
   "read_complete": true,
   "real_money_orders": 0,
-  "registry_commit": "c3dc642660ea118da5a2b6ae6722381b5c56d17e",
+  "registry_commit": "01701114334578695827638253818478ef623e19",
   "schema": 1,
   "source_commits": {
     "atlas-datahub-shadow-live": "2386eb76a437ecca8b6b743e5216743d58a624e0",
@@ -780,19 +780,18 @@
       },
       "operational-report": {
         "active": [
-          52364470882,
-          52364461457
+          52364470882
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [
           52361900077
         ],
-        "last_run": 52363927050,
+        "last_run": 52364461457,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-28T19:01:27Z"
+        "updated_at": "2026-12-28T19:04:30Z"
       },
       "pac-exact-forward": {
         "active": [],
