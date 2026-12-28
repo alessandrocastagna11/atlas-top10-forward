@@ -377,7 +377,7 @@ def _merge_verified_recent_history(full, recent, expected, *, min_overlap=10):
     return pd.concat([full,tail]).sort_index()
 
 
-def _chart(symbol,end_day,refresh=True,require_current_us=False):
+def _chart(symbol,end_day,refresh=True,require_current_us=False,alternate_ranges=False):
     import gzip
     CACHE.mkdir(parents=True,exist_ok=True)
     path=CACHE/_cache_filename(symbol)
@@ -429,7 +429,17 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
                 params['period1']=int((query_now-dt.timedelta(days=30 if attempt==4 else 12)).timestamp())
                 params['period2']=int((query_now+dt.timedelta(days=2)).timestamp())
                 if attempt==5:host='query1.finance.yahoo.com'
-        query=urllib.parse.urlencode(params)
+        # If a complete dated chart is stale, try the vendor's alternate
+        # chart windows within the same request budget. Never use raw-only
+        # quotes to approximate total return or a future/incomplete daily bar.
+        window=None
+        if alternate_ranges and stale_full is not None and not fx_pair:
+            window={1:'5y',3:'5y',4:'3mo',5:'1mo'}.get(attempt)
+        request_params=params
+        if window:
+            request_params={'range':window,'interval':'1d','events':'div,splits','includeAdjustedClose':'true'}
+            if attempt==1:host='query1.finance.yahoo.com'
+        query=urllib.parse.urlencode(request_params)
         url=f'https://{host}/v8/finance/chart/{urllib.parse.quote(symbol,safe="")}?{query}'
         try:
             req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0 (compatible; AtlasV4ExactPaper/1.0)','Accept':'application/json','Cache-Control':'no-cache','Pragma':'no-cache'})
@@ -438,6 +448,8 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
             payload=json.loads(body)
             raw=payload['chart']['result'][0]
             if not raw:raise RuntimeError('empty result')
+            if window and str(raw.get('meta',{}).get('symbol','')).upper()!=symbol.upper():
+                raise ValueError('RECOVERY_WRONG_SYMBOL')
             timestamps=raw.get('timestamp') or []
             q=(raw['indicators'].get('quote') or [{}])[0]
             aj=(raw['indicators'].get('adjclose') or [{}])[0].get('adjclose')
@@ -519,6 +531,16 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
                     raise RuntimeError('STALE_REQUIRED_LOCAL_EOD '+symbol+
                                        ' expected='+str(expected)+' observed='+str(latest)+
                                        ' provider='+host)
+            if window and not short_recovery:
+                # The full chart replaces the dated one only when it has at
+                # least the full calibration history, same listing and units.
+                history=frame.loc[:stale_full.index[-1]]
+                if not stale_full.index.isin(history.index).all():
+                    raise ValueError('RECOVERY_HISTORY_GAP')
+                for k in ('listing_exchange_vendor','quote_currency','quote_unit_scale','adjustment_source'):
+                    if frame[k].iloc[-1]!=stale_full[k].iloc[-1]:
+                        raise ValueError('RECOVERY_BASIS_MISMATCH '+k)
+                frame.loc[frame.index[-1],'recovery_policy']='VENDOR_FULL_5Y_CONFIRMED_SESSION'
             temporary=path.with_suffix('.tmp')
             frame.to_csv(temporary,compression='gzip',float_format='%.10g')
             os.replace(temporary,path)
@@ -548,7 +570,7 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False):
                      or (fx_pair and fx_missed_weekdays(old.index[-1].date(),expected)==1))):
             return old
     if stale_full is not None:
-        raise RuntimeError(f'Yahoo adjusted chart unavailable: {symbol}: STALE_REQUIRED_LOCAL_EOD; recovery rejected: {type(last).__name__}: {str(last)[:180]}')
+        raise RuntimeError(f'Yahoo adjusted chart unavailable: {symbol}: STALE_REQUIRED_LOCAL_EOD expected={expected} observed={stale_full.index[-1].date()}; recovery rejected: {type(last).__name__}: {str(last)[:180]}')
     raise RuntimeError(f'Yahoo adjusted chart unavailable: {symbol}: {last}')
 
 
@@ -556,7 +578,7 @@ def get_adjusted(symbols,asof,max_workers=8,require_current_us=None):
     unique=sorted(set(symbols));d={};failed={}
     strict=set(require_current_us or ())
     with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
-        jobs={pool.submit(_chart,s,asof,True,s in strict):s for s in unique}
+        jobs={pool.submit(_chart,s,asof,True,s in strict,True):s for s in unique}
         for future in concurrent.futures.as_completed(jobs):
             symbol=jobs[future]
             try:d[symbol]=future.result()

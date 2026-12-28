@@ -529,7 +529,7 @@ def main(now=None,retry_delays=()):
             if mismatched and not failed:
                 continue
             removable={ticker for ticker,reason in failed.items()
-                       if ticker in symbols and
+                       if ticker in symbols and 'STALE_REQUIRED_LOCAL_EOD' not in reason and
                        ('insufficient history' in reason.lower() or
                         'few clean adjusted closes' in reason.lower())}
             other={ticker:reason for ticker,reason in failed.items()

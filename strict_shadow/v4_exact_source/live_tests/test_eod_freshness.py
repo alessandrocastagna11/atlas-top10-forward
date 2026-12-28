@@ -245,3 +245,36 @@ class ExactUSPriceFreshnessTests(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+class AlternateVendorWindows(unittest.TestCase):
+    def test_partial_december_window_cannot_change_listing_or_fill_next_day(self):
+        day=dt.date(2026,12,28)
+        times=pd.date_range(end=day,periods=353,freq='B',tz='UTC')
+        def chart(index,symbol):
+            px=[100.]*len(index)
+            result=dict(timestamp=[int(t.timestamp()) for t in index],
+                        meta=dict(symbol=symbol,currency='EUR',exchangeName='PAR',exchangeTimezoneName='Europe/Paris'),
+                        indicators=dict(quote=[dict(open=px,close=px,volume=px)],adjclose=[dict(adjclose=px)]))
+            return io.BytesIO(json.dumps({'chart':{'result':[result]}}).encode())
+        for good in (True,False):
+            with tempfile.TemporaryDirectory() as td:
+                seen=[]
+                def fetch(req,**kw):
+                    q=parse_qs(urlsplit(req.full_url).query);seen.append(q)
+                    if 'range' not in q:return chart(times[:-1],'ABC.PA')
+                    return chart(times.append(pd.DatetimeIndex(['2026-12-29'],tz='UTC')),
+                                 'ABC.PA' if good else 'OTHER.PA')
+                with mock.patch.object(live_model,'CACHE',Path(td)),mock.patch.object(
+                    live_model.urllib.request,'urlopen',side_effect=fetch),mock.patch.object(
+                    live_model,'expected_local_close',return_value=day),mock.patch.object(
+                    live_model,'is_final_bar',return_value=True),mock.patch.object(live_model.time,'sleep'):
+                    frames,errors=live_model.get_adjusted(['ABC.PA'],day,require_current_us={'ABC.PA'})
+                self.assertEqual(seen[1]['range'],['5y'])
+                self.assertLessEqual(len(seen),6)
+                if good:
+                    self.assertFalse(errors)
+                    self.assertEqual(frames['ABC.PA'].index[-1].date(),day)
+                    self.assertEqual(frames['ABC.PA'].iloc[-1].recovery_policy,'VENDOR_FULL_5Y_CONFIRMED_SESSION')
+                else:
+                    self.assertFalse(frames)
+                    self.assertIn('RECOVERY_WRONG_SYMBOL',errors['ABC.PA'])
