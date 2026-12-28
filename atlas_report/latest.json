@@ -57,24 +57,24 @@
       "verification": "LEDGER_AND_REPORT_MATCH"
     },
     "etf_pac": {
-      "blocker": "PLAN_SESSION_MISMATCH",
+      "blocker": null,
       "branch": "atlas-etf-pac-exact-forward-paper",
       "cash_eur": 625.0,
-      "commit": "aa0edbe47f8aa549210d1870c7d5637c1ae26ffc",
+      "commit": "b4faf2b5c24703f8ad7dce7dd1190cdfa6f8f906",
       "contributed_eur": 1250.0,
-      "engine_status": "BLOCKED",
-      "freshness": "LAGGING",
+      "engine_status": "EXACT_ACCOUNTING_PAPER_SHADOW_READY",
+      "freshness": "AHEAD_OF_DUE_SESSION",
       "ledger_path": "atlas_etf_pac/exact_forward/ledger.json",
-      "ledger_sha256": "a3cd4af885948a3e29c96580027935b4e1736a052a264b717cb153b4c78ecc16",
-      "nav_net_eur": 1262.0312645197166,
-      "next_plan_status": null,
+      "ledger_sha256": "912acc301fd56b88e9d035eb33e9ddfd41f56525dd7340cd14feeafea857f084",
+      "nav_net_eur": 1272.6140775546125,
+      "next_plan_status": "SEALED_AWAITING_GIT_PUBLICATION",
       "orders": 2,
       "positions": 1,
       "report_path": "atlas_etf_pac/exact_forward/latest.json",
-      "session": "2026-12-18",
-      "twr_pct": 1.199396781372486,
-      "valuation_session": "2026-12-18",
-      "verification": "LEDGER_HASH_ONLY_BLOCKED_DIAGNOSTIC"
+      "session": "2026-12-28",
+      "twr_pct": 2.0480083217443434,
+      "valuation_session": "2026-12-28",
+      "verification": "LEDGER_AND_REPORT_MATCH"
     },
     "hybrid_v66": {
       "blocker": null,
@@ -130,7 +130,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-28T18:05:23.430729+00:00",
+  "generated_at_utc": "2026-12-28T18:41:51.964753+00:00",
   "infrastructure": {
     "cohort": {
       "checked_at_utc": "2026-12-26T14:07:20.812485+00:00",
@@ -168,24 +168,126 @@
       "symbols_requested": 770
     },
     "pac_shadow": {
+      "archived_orders": 2,
       "authoritative": false,
+      "cash_eur": 625.0,
+      "cash_interest_policy": "ZERO_CASH_INTEREST_BROKER_INDEPENDENT",
+      "full_independent_parity": false,
+      "historical_cash_rate_policy_differs": true,
+      "historical_parity_on_matched_inputs": true,
+      "independent_source": false,
+      "live_full_parity_certified": false,
+      "macro_sources": {
+        "aaa": {
+          "acquisition": "FRED_AUTHENTICATED_API",
+          "api_error": null,
+          "attempts": 1,
+          "error": null,
+          "last_month": "2026-11",
+          "online_checked": true,
+          "status": "ONLINE_LATEST_MONTH_AVAILABLE"
+        },
+        "baa": {
+          "acquisition": "FRED_AUTHENTICATED_API",
+          "api_error": null,
+          "attempts": 1,
+          "error": null,
+          "last_month": "2026-11",
+          "online_checked": true,
+          "status": "ONLINE_LATEST_MONTH_AVAILABLE"
+        },
+        "gs10": {
+          "acquisition": "FRED_AUTHENTICATED_API",
+          "api_error": null,
+          "attempts": 1,
+          "error": null,
+          "last_month": "2026-11",
+          "online_checked": true,
+          "status": "ONLINE_LATEST_MONTH_AVAILABLE"
+        },
+        "rf_annualized": {
+          "acquisition": null,
+          "api_error": null,
+          "attempts": 1,
+          "error": null,
+          "last_month": "2026-10",
+          "online_checked": true,
+          "status": "ONLINE_UPSTREAM_BEHIND_REQUESTED_MONTH"
+        },
+        "six": {
+          "acquisition": null,
+          "api_error": null,
+          "attempts": 1,
+          "error": null,
+          "last_month": "2026-10",
+          "online_checked": true,
+          "status": "ONLINE_UPSTREAM_BEHIND_REQUESTED_MONTH"
+        }
+      },
+      "mode": "INDEPENDENT_EXACT_PAC_SHADOW",
+      "nav_delta_eur": null,
+      "nav_eur": 1272.6140775546125,
+      "new_orders": 0,
+      "next_plan_blocker": null,
+      "next_plan_status": "SEALED_AWAITING_GIT_PUBLICATION",
+      "pac_reset": false,
+      "policy": "PRECOMMITTED_CONDITIONAL_CLOSE_PAPER_V23_ACCOUNTING",
+      "primary_nav_eur": null,
+      "primary_session": null,
+      "proof_published_at_utc": "2026-12-28T18:41:27+00:00",
+      "proof_status": "PUBLISHED_VERIFIED",
+      "provenance": "RECONSTRUCTED_PAPER",
+      "raw_storage": "EPHEMERAL",
       "real_broker_orders": 0,
-      "reason": "step() missing 1 required positional argument: 'now'",
-      "status": "BLOCKED"
+      "rf": {
+        "annualized_rate": 0.0,
+        "daily_rate": 0.0,
+        "month": null,
+        "policy": "ZERO_CASH_INTEREST_BROKER_INDEPENDENT"
+      },
+      "session": "2026-12-28",
+      "shared_vendor": true,
+      "source_history": {
+        "bond": {
+          "last_session": "2026-12-28",
+          "observed_at_utc": "2026-12-28T18:41:19.353372+00:00",
+          "provider": "YAHOO_QUERY1",
+          "rows": 4108,
+          "source_sha256": "0f15f70440cfddc4996710f808d35cc0307e01eb66d801278e991d2390f660ce"
+        },
+        "equity": {
+          "last_session": "2026-12-28",
+          "observed_at_utc": "2026-12-28T18:41:18.702104+00:00",
+          "provider": "YAHOO_QUERY1",
+          "rows": 4308,
+          "source_sha256": "8cddf4883e1b37ab4ce3f259f7ea824bf909a047bdcac979129f609f9e49fd2a"
+        }
+      },
+      "state_sha256": "912acc301fd56b88e9d035eb33e9ddfd41f56525dd7340cd14feeafea857f084",
+      "status": "EXACT_ACCOUNTING_PAPER_SHADOW_READY",
+      "verified_nav_points": 14,
+      "verified_restoration": {
+        "fields": [
+          "equity",
+          "bond"
+        ],
+        "session": "2026-12-18",
+        "sha256": "fa23663ee98d9f25942298acb7f90bc3aa3af019783c86c4ce829d9b3deb0a31"
+      }
     },
     "producer": {
-      "decision_session": null,
+      "decision_session": "2026-12-24",
       "last_verified_shared_input": {
-        "bytes": 13869455,
-        "decision_session": "2026-12-10",
-        "frame_count": 429,
+        "bytes": 14327199,
+        "decision_session": "2026-12-24",
+        "frame_count": 436,
         "lossless_roundtrip_verified": true,
         "path": "shared_inputs/latest.zip",
-        "recorded_at_utc": "2026-12-11T21:58:20.520525+00:00",
-        "roster_recorded_date": "2026-12-10",
-        "roster_sha256": "27759dadf5e103473a213340767bd7a516fc7ded6ed1f5bab22ae6dc8e14662e",
+        "recorded_at_utc": "2026-12-28T18:38:30.594804+00:00",
+        "roster_recorded_date": "2026-12-24",
+        "roster_sha256": "57d32676d125206c4bcab6c51f30c478d3bfc6693a7e5a3621da965c43d730f3",
         "schema": 1,
-        "sha256": "2d974939894da50dd9a245f2d1111d16c8d85572f3dcbbabffc03bd8c40b8555"
+        "sha256": "d275bcb5d28d4505f11c25310970bce2497f45fe85023de537be4ceed1a70aa1"
       },
       "requested_session": "2026-12-24",
       "sector_metadata_carry_audit": [
@@ -201,12 +303,36 @@
           "raw_roster_sha256": "27759dadf5e103473a213340767bd7a516fc7ded6ed1f5bab22ae6dc8e14662e",
           "raw_sector": "Other",
           "symbol": "BN.TO"
+        },
+        {
+          "country": "canada",
+          "currency": "CAD",
+          "effective_date": "2026-12-11",
+          "effective_sector": "Financials",
+          "issuer_name": "BROOKFIELD CLASS A",
+          "policy": "REVIEWED_TSX_BN_G16237102_20261211",
+          "prior_effective_date": "2026-12-09",
+          "prior_roster_sha256": "d8f88310591d6a9d8d1e9225a88872c52b45987a36532c38dd03f7ecdb6b0041",
+          "raw_roster_sha256": "285e71d7d36e414f21627d5c56671bd5056f9932736af4637088a8f41d4c5843",
+          "raw_sector": "Other",
+          "symbol": "BN.TO"
         }
       ],
-      "shared_input": null,
-      "shared_input_status": "WAITING_FOR_VERIFIED_INPUT",
-      "signal_engine_error": "Issuer symbol mapping changed; manual corporate-action review: BN.TO",
-      "signal_engine_status": "FAILED"
+      "shared_input": {
+        "bytes": 14327199,
+        "decision_session": "2026-12-24",
+        "frame_count": 436,
+        "lossless_roundtrip_verified": true,
+        "path": "shared_inputs/latest.zip",
+        "recorded_at_utc": "2026-12-28T18:38:30.594804+00:00",
+        "roster_recorded_date": "2026-12-24",
+        "roster_sha256": "57d32676d125206c4bcab6c51f30c478d3bfc6693a7e5a3621da965c43d730f3",
+        "schema": 1,
+        "sha256": "d275bcb5d28d4505f11c25310970bce2497f45fe85023de537be4ceed1a70aa1"
+      },
+      "shared_input_status": "PUBLISHED_LOSSLESS",
+      "signal_engine_error": null,
+      "signal_engine_status": "SIGNAL_READY"
     },
     "release": {
       "all_equity_routes_verified": true,
@@ -355,15 +481,15 @@
   "mode": "PAPER_ONLY",
   "read_complete": true,
   "real_money_orders": 0,
-  "registry_commit": "d44771c1801813e9a55c9fd6128036c23702df4b",
+  "registry_commit": "c0b57155dc040282c3059b442a9c0b58b3a17530",
   "schema": 1,
   "source_commits": {
-    "atlas-datahub-shadow-live": "eae60861668ae5bca24d079a60b58b4ccce23d87",
+    "atlas-datahub-shadow-live": "6884ee28499c3d38b6ae71c534b1d74ecb50fdf1",
     "atlas-equity-dec08-paper": "ae1401ec580bd3aea805c29592f0d797c0b01e9c",
     "atlas-equity-dec08-shadow": "7b5dc095d0b7ad381df3c1806f760177ec99db69",
-    "atlas-etf-pac-exact-forward-paper": "aa0edbe47f8aa549210d1870c7d5637c1ae26ffc",
+    "atlas-etf-pac-exact-forward-paper": "b4faf2b5c24703f8ad7dce7dd1190cdfa6f8f906",
     "atlas-market-data-live": "4c588491f99479ed29071539a3f05751f1553a84",
-    "atlas-v4-confidence70-live-paper": "809d866ca4bac2934ce3529b8f3485eb077263fa"
+    "atlas-v4-confidence70-live-paper": "7015dc5ca26c4ca53dae495bba357729d9f9f5d4"
   },
   "target_session": "2026-12-24"
 }
