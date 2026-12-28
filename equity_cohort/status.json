@@ -1,8 +1,1 @@
-{
-  "status": "BLOCKED_OR_WAITING_CURRENT_DATA",
-  "reason": "ValueError: WAITING_CURRENT_SHARED_INPUT",
-  "start_session": "2026-12-08",
-  "released": true,
-  "real_money_orders": 0,
-  "checked_at_utc": "2026-12-26T14:07:20.812485+00:00"
-}
+{"engine_outcomes":{"alpha_v2":{"last_verified_ledger_unchanged":true,"real_money_orders":0,"reason":"ALPHA_FORWARD_NOT_READY: MISSED_SESSION_NO_BACKFILL","requested_session":"2026-12-24","status":"DEFERRED_ENGINE_ONLY"},"confidence70":{"last_verified_ledger_unchanged":true,"real_money_orders":0,"reason":"SESSION_GAP_confidence70","requested_session":"2026-12-24","status":"DEFERRED_ENGINE_ONLY"},"ensemble40":{"last_verified_ledger_unchanged":true,"real_money_orders":0,"reason":"SESSION_GAP_ensemble40","requested_session":"2026-12-24","status":"DEFERRED_ENGINE_ONLY"},"hybrid":{"last_verified_ledger_unchanged":true,"real_money_orders":0,"reason":"SESSION_GAP_hybrid","requested_session":"2026-12-24","status":"DEFERRED_ENGINE_ONLY"},"robust":{"last_verified_ledger_unchanged":true,"real_money_orders":0,"reason":"SESSION_GAP_robust","requested_session":"2026-12-24","status":"DEFERRED_ENGINE_ONLY"},"top5_mom10":{"last_verified_ledger_unchanged":true,"real_money_orders":0,"reason":"TOP5_SESSION_GAP","requested_session":"2026-12-24","status":"DEFERRED_ENGINE_ONLY"}},"paper_flex_enabled":true,"quarantine_current":false,"real_money_orders":0,"release_blocker":null,"released":true,"session":"2026-12-24","start_session":"2026-12-08","status":"COHORT_PARTIAL_ACTIVE","strict_execution_parity":false,"total_initial_eur":60000}
