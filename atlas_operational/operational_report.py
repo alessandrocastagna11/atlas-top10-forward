@@ -66,6 +66,13 @@ def summarize(name,ledger,report):
     if not ledger_only:
         require(math.isclose(nav,report.get('nav_net_eur',report.get('nav_eur')),abs_tol=1e-7,rel_tol=0),'NAV_MISMATCH')
         require(math.isclose(cash,report['cash_eur'],abs_tol=1e-7,rel_tol=0),'CASH_MISMATCH')
+    rows=s.get('events',[]) if name=='alpha_v2' else s['orders']
+    extra['session_trades']=[dict(side=e.get('action') or e.get('side'),
+        symbol=e.get('symbol') or e.get('ticker') or e.get('asset'))
+        for e in rows if day and (e.get('session') or e.get('date'))==day and
+        (name!='alpha_v2' or e.get('action') in ('BUY','SELL'))]
+    if name=='alpha_v2':
+        extra['historical_gaps']=sorted({d for e in rows for d in e.get('missing_unverifiable',[])})
     return dict(session=day,nav_net_eur=nav,cash_eur=cash,orders=orders,positions=positions,
                 ledger_sha256=h,engine_status=report.get('status'),blocker=report.get('reason'),
                 verification='LEDGER_HASH_ONLY_BLOCKED_DIAGNOSTIC' if ledger_only else 'LEDGER_AND_REPORT_MATCH',**extra)
@@ -116,6 +123,12 @@ def collect(api,now):
             if name=='etf_pac':
                 # Original seed commit is immutable. No subsequent legacy orders.
                 archived=api.read('547ceea66f719670e9b47f22ffc1897868f474ca','atlas_etf_pac/state.json')['orders']
+                if v.get('next_plan_status')=='SEALED_PUBLISHED_AWAITING_CLOSE':
+                    plan=api.read(c,str(Path(r['ledger']).parent/'plans'/(v['session']+'.json')))
+                    require(plan['decision_session']==v['session'] and plan['state_sha256']==v['ledger_sha256']
+                            and plan['real_broker_orders']==0,'PAC_PLAN_NOT_BOUND')
+                    v['next_plan']=dict(session=plan['execution_session'],pending=plan['pending_original_actions'],
+                                        conditions=plan['conditional_rules'])
             v.update(monitor.ledger_checks(name,ledger,diag,archived))
             return dict(v,commit=c,branch=r['branch'],ledger_path=r['ledger'],report_path=r['report'])
         jobs={pool.submit(engine,n,r):('engines',n) for n,r in registry['routes'].items()}
@@ -149,17 +162,33 @@ def collect(api,now):
             row['blocker']=outcome.get('reason') or 'DEFERRED_ENGINE_ONLY'
         day=row['session']
         row['freshness']='BASELINE' if day is None else 'CURRENT' if day==target else 'LAGGING' if day<target else 'AHEAD_OF_DUE_SESSION'
+        row['paper_action']=action(row)
         row['valuation_session']=row.get('quote_session') if row.get('nav_quality')=='ESTIMATED_PREVIOUS_CLOSE' else day
     return {'schema':1,'generated_at_utc':now.isoformat(),'target_session':usa,'registry_commit':root,'source_commits':pins,
             'mode':'PAPER_ONLY','engines':engines,'infrastructure':infra,'errors':errors,
             'read_complete':not errors and set(engines)==ROUTES,'real_money_orders':0,
             'formal_parity_certified':False}
 
+def action(row):
+    if row.get('blocker') or row.get('freshness') not in ('CURRENT','AHEAD_OF_DUE_SESSION'):
+        return 'ATTENDI — segnale non verificato'
+    plan=row.get('next_plan')
+    if plan:
+        return plan['session']+' · '+('Azioni PAPER previste '+json.dumps(plan['pending'],ensure_ascii=False)
+            if plan['pending'] else 'Nessun ordine prefissato')+' · verifica alla chiusura'
+    if row.get('provenance')!='LIVE_PAPER':
+        return 'ATTENDI — solo storico ricostruito'
+    if row.get('session_trades'):
+        return 'Già registrato PAPER · '+', '.join(str(t['side'])+' '+str(t['symbol']) for t in row['session_trades'])
+    return 'Nessun ordine · '+('posizioni invariate' if row['positions'] else 'in liquidità')
+
 def markdown(report):
     lines=['# Atlas PAPER — ultimo stato verificato','',
            'Acquisizione UTC: '+report['generated_at_utc'],
            'Seduta target: '+report['target_session'],
            'Lettura completa: '+str(report['read_complete']),
+           '', '## Operazioni PAPER', '', 'Gli eseguiti sono simulati. Non replicare gli ordini storici.', '',
+           *['- '+n+' · '+report['engines'].get(n,{}).get('paper_action','ATTENDI — dati mancanti') for n in sorted(ROUTES)],
            '', '| Motore | Sessione ledger | NAV netto EUR | Liquidità EUR | Ordini cumulativi | Posizioni |',
            '|---|---|---:|---:|---:|---:|']
     for n in sorted(ROUTES):
