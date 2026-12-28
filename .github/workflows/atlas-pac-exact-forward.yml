@@ -47,7 +47,8 @@ jobs:
           assert r['active_branch']=='atlas-etf-pac-exact-forward-paper'
           PY
           git diff --exit-code b4792253481485d325a5082a1bf82e6e431024a6 -- atlas_etf_pac/engine.py
-          git diff --exit-code e27acee8bbd680c1b09d7ae0fa6fecdaa7f97ca4 -- atlas_etf_pac/config.json atlas_etf_pac/exact_accounting.py atlas_etf_pac/exact_seed_bridge.py atlas_etf_pac/exact_forward_adapter.py atlas_etf_pac/v23_original
+          git diff --exit-code e27acee8bbd680c1b09d7ae0fa6fecdaa7f97ca4 -- atlas_etf_pac/config.json atlas_etf_pac/exact_accounting.py atlas_etf_pac/exact_seed_bridge.py atlas_etf_pac/v23_original
+          git diff --exit-code 6eb0f67f613d8561b1e1e513126292fd220a6ede -- atlas_etf_pac/exact_forward_adapter.py atlas_etf_pac/valuation_recovery.py atlas_etf_pac/tests/test_valuation_recovery.py
           python -m unittest discover -s atlas_etf_pac/tests -p 'test_*.py' -v
       - name: Publish user-authorized zero cash-interest assumption before cutoff
         run: |
@@ -79,7 +80,16 @@ jobs:
           assert s['real_broker_orders']==0
           assert s['rf'] is None or s['rf']['daily_rate']==0
           s['authoritative']=True;s['financial_route']='V23_EXACT_ACCOUNTING_ZERO_CASH_INTEREST'
-          s['first_financial_execution_verified']=s['verified_nav_points']>0
+          ledger=json.loads((p.parent/'ledger.json').read_text())
+          import hashlib
+          state=ledger['state']
+          h=hashlib.sha256(json.dumps(state,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+          assert h==ledger['state_sha256']==s['state_sha256']
+          assert state['last_session']==s['session'] and state['last_nav']==s['nav_eur']
+          assert state['core']['cash']+state['sat']['cash']+state['def_cash']==s['cash_eur']
+          days=[r['date'] for r in ledger['nav']]
+          assert days==sorted(set(days)) and (not days or days[-1]==s['session'])
+          s['first_financial_execution_verified']=bool(state['orders'])
           p.write_text(json.dumps(s,sort_keys=True,indent=2)+'\n')
           PY
           git add -- atlas_etf_pac/exact_forward
@@ -104,3 +114,18 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Record blocked PAC exact candidate without accounting changes"
           git push origin HEAD:refs/heads/atlas-etf-pac-exact-forward-paper
+
+      - name: Confirm published next plan and immutable state before cutoff
+        if: steps.advance.outcome == 'success'
+        run: |
+          PYTHONPATH=atlas_etf_pac python - <<'PY'
+          import datetime as dt, json
+          from pathlib import Path
+          import exact_forward_adapter as a
+          root=Path('atlas_etf_pac/exact_forward')
+          env=a.legacy.read(root/'ledger.json')
+          s=a.wait_for_next_completed_session(a.legacy.read(a.legacy.CONFIG),env,root,dt.datetime.now(a.UTC))
+          if not s:
+              raise SystemExit('Next plan not sealed or calendar rolled over')
+          print(s['session'],s['next_session'],s['next_plan_status'])
+          PY

@@ -19,12 +19,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 4715deb65b0240069121c0dec0cff4cbb84241ca
+          ref: 7ea6496766d6735b9e124214089d0e062849a0ab
           path: hub
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 97a8ffef6ac512a38c0debf6f79549292d98f84c
+          ref: 6eb0f67f613d8561b1e1e513126292fd220a6ede
           path: pac
           persist-credentials: false
           sparse-checkout: atlas_etf_pac
