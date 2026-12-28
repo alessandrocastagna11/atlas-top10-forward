@@ -2,12 +2,12 @@
   "engines": {
     "alpha_v2": {
       "approximate_orders": 10,
-      "blocker": null,
+      "blocker": "MISSED_SESSION_NO_BACKFILL",
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 8.751913412506715,
-      "commit": "ae1401ec580bd3aea805c29592f0d797c0b01e9c",
+      "commit": "07a09770c34bd890c89ff7e35633cf3f59de890d",
       "decision_session": "2026-12-10",
-      "engine_status": "FRESH_ALPHA_FLEX_PAPER_ESTIMATE",
+      "engine_status": "BLOCKED",
       "executed_at_utc": "2026-12-11T10:06:58.945965+00:00",
       "freshness": "LAGGING",
       "ledger_path": "alpha_v2_dec08/ledger.json",
@@ -26,7 +26,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10001.215688291504,
-      "commit": "ae1401ec580bd3aea805c29592f0d797c0b01e9c",
+      "commit": "07a09770c34bd890c89ff7e35633cf3f59de890d",
       "engine_status": "COHORT_ACTIVE",
       "freshness": "LAGGING",
       "ledger_path": "equity_cohort/confidence70/ledger.json",
@@ -43,7 +43,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10001.215688291504,
-      "commit": "ae1401ec580bd3aea805c29592f0d797c0b01e9c",
+      "commit": "07a09770c34bd890c89ff7e35633cf3f59de890d",
       "engine_status": "COHORT_ACTIVE",
       "freshness": "LAGGING",
       "ledger_path": "equity_cohort/ensemble40/ledger.json",
@@ -60,14 +60,14 @@
       "blocker": null,
       "branch": "atlas-etf-pac-exact-forward-paper",
       "cash_eur": 625.0,
-      "commit": "b4faf2b5c24703f8ad7dce7dd1190cdfa6f8f906",
+      "commit": "0c7a6eb7a6e27c11ba8849237ad45f0a449251d4",
       "contributed_eur": 1250.0,
-      "engine_status": "EXACT_ACCOUNTING_PAPER_SHADOW_READY",
+      "engine_status": "WAITING_NEXT_COMPLETED_SESSION",
       "freshness": "AHEAD_OF_DUE_SESSION",
       "ledger_path": "atlas_etf_pac/exact_forward/ledger.json",
       "ledger_sha256": "912acc301fd56b88e9d035eb33e9ddfd41f56525dd7340cd14feeafea857f084",
       "nav_net_eur": 1272.6140775546125,
-      "next_plan_status": "SEALED_AWAITING_GIT_PUBLICATION",
+      "next_plan_status": "SEALED_PUBLISHED_AWAITING_CLOSE",
       "orders": 2,
       "positions": 1,
       "report_path": "atlas_etf_pac/exact_forward/latest.json",
@@ -80,7 +80,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10001.215688291504,
-      "commit": "ae1401ec580bd3aea805c29592f0d797c0b01e9c",
+      "commit": "07a09770c34bd890c89ff7e35633cf3f59de890d",
       "engine_status": "COHORT_ACTIVE",
       "freshness": "LAGGING",
       "ledger_path": "equity_cohort/hybrid/ledger.json",
@@ -97,7 +97,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10001.215688291504,
-      "commit": "ae1401ec580bd3aea805c29592f0d797c0b01e9c",
+      "commit": "07a09770c34bd890c89ff7e35633cf3f59de890d",
       "engine_status": "COHORT_ACTIVE",
       "freshness": "LAGGING",
       "ledger_path": "equity_cohort/robust/ledger.json",
@@ -114,7 +114,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10001.215688291504,
-      "commit": "ae1401ec580bd3aea805c29592f0d797c0b01e9c",
+      "commit": "07a09770c34bd890c89ff7e35633cf3f59de890d",
       "engine_status": "COHORT_ACTIVE",
       "freshness": "LAGGING",
       "ledger_path": "equity_cohort/top5_mom10/ledger.json",
@@ -130,15 +130,65 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-28T18:41:51.964753+00:00",
+  "generated_at_utc": "2026-12-28T18:45:30.314098+00:00",
   "infrastructure": {
     "cohort": {
-      "checked_at_utc": "2026-12-26T14:07:20.812485+00:00",
+      "engine_outcomes": {
+        "alpha_v2": {
+          "last_verified_ledger_unchanged": true,
+          "real_money_orders": 0,
+          "reason": "ALPHA_FORWARD_NOT_READY: MISSED_SESSION_NO_BACKFILL",
+          "requested_session": "2026-12-24",
+          "status": "DEFERRED_ENGINE_ONLY"
+        },
+        "confidence70": {
+          "last_verified_ledger_unchanged": true,
+          "real_money_orders": 0,
+          "reason": "SESSION_GAP_confidence70",
+          "requested_session": "2026-12-24",
+          "status": "DEFERRED_ENGINE_ONLY"
+        },
+        "ensemble40": {
+          "last_verified_ledger_unchanged": true,
+          "real_money_orders": 0,
+          "reason": "SESSION_GAP_ensemble40",
+          "requested_session": "2026-12-24",
+          "status": "DEFERRED_ENGINE_ONLY"
+        },
+        "hybrid": {
+          "last_verified_ledger_unchanged": true,
+          "real_money_orders": 0,
+          "reason": "SESSION_GAP_hybrid",
+          "requested_session": "2026-12-24",
+          "status": "DEFERRED_ENGINE_ONLY"
+        },
+        "robust": {
+          "last_verified_ledger_unchanged": true,
+          "real_money_orders": 0,
+          "reason": "SESSION_GAP_robust",
+          "requested_session": "2026-12-24",
+          "status": "DEFERRED_ENGINE_ONLY"
+        },
+        "top5_mom10": {
+          "last_verified_ledger_unchanged": true,
+          "real_money_orders": 0,
+          "reason": "TOP5_SESSION_GAP",
+          "requested_session": "2026-12-24",
+          "status": "DEFERRED_ENGINE_ONLY"
+        }
+      },
+      "paper_flex_enabled": true,
+      "quarantine_current": false,
       "real_money_orders": 0,
-      "reason": "ValueError: WAITING_CURRENT_SHARED_INPUT",
+      "release_blocker": null,
+      "release_commit_time_utc": "2026-12-07T11:11:57+00:00",
+      "release_publication_verified": true,
       "released": true,
+      "session": "2026-12-24",
       "start_session": "2026-12-08",
-      "status": "BLOCKED_OR_WAITING_CURRENT_DATA"
+      "status": "COHORT_PARTIAL_ACTIVE",
+      "strict_execution_parity": false,
+      "total_initial_eur": 60000
     },
     "datahub": {
       "comparison_counts": {
@@ -481,13 +531,13 @@
   "mode": "PAPER_ONLY",
   "read_complete": true,
   "real_money_orders": 0,
-  "registry_commit": "c0b57155dc040282c3059b442a9c0b58b3a17530",
+  "registry_commit": "b283b8bbd53f19b8e523c048c8eebf2721fb3805",
   "schema": 1,
   "source_commits": {
     "atlas-datahub-shadow-live": "6884ee28499c3d38b6ae71c534b1d74ecb50fdf1",
-    "atlas-equity-dec08-paper": "ae1401ec580bd3aea805c29592f0d797c0b01e9c",
+    "atlas-equity-dec08-paper": "07a09770c34bd890c89ff7e35633cf3f59de890d",
     "atlas-equity-dec08-shadow": "7b5dc095d0b7ad381df3c1806f760177ec99db69",
-    "atlas-etf-pac-exact-forward-paper": "b4faf2b5c24703f8ad7dce7dd1190cdfa6f8f906",
+    "atlas-etf-pac-exact-forward-paper": "0c7a6eb7a6e27c11ba8849237ad45f0a449251d4",
     "atlas-market-data-live": "4c588491f99479ed29071539a3f05751f1553a84",
     "atlas-v4-confidence70-live-paper": "7015dc5ca26c4ca53dae495bba357729d9f9f5d4"
   },
