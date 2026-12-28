@@ -1,5 +1,38 @@
 # Atlas Finanziario PAPER • 28 dicembre 2026
 
+## Stato da cui riprendere • 19.51 italiane
+
+**DEGRADED. 6/7 alla seduta dovuta, 7/7 registri riconciliati.** Nessun conto azzerato. Nessun ordine nuovo. I 12 record di ordine esistenti sono distinti, inclusi i 2 archiviati del PAC. Non è dimostrata l'assenza universale di errori silenziosi. Stato di riferimento nel [report verificato](https://github.com/alessandrocastagna11/atlas-top10-forward/blob/dab60efbe8f812b3bfcd7180c9bc5147d82818d4/atlas_report/latest.json). Per riprendere, rileggere [il JSON più recente](https://github.com/alessandrocastagna11/atlas-top10-forward/blob/atlas-operational-report/atlas_report/latest.json) e confrontare source_commits prima di scrivere.
+
+| Conto | Seduta | NAV EUR | Cassa EUR | Posizioni | Ordini cumulativi | Evidenza |
+|---|---|---:|---:|---:|---:|---|
+| Confidence70 T9 | 24/12 | 10006,94 | 10006,94 | 0 | 0 | RECONSTRUCTED_PAPER |
+| Top5 MOM10 | 24/12 | 10006,94 | 10006,94 | 0 | 0 | RECONSTRUCTED_PAPER |
+| Alpha V2 FLEX | 11/12 | 9915,45 | 8,75 | 10 | 10 | LIVE_PAPER stimato con prezzi del 10 |
+| Hybrid V6.6 | 24/12 | 10006,94 | 10006,94 | 0 | 0 | RECONSTRUCTED_PAPER |
+| Ensemble40 | 24/12 | 10006,94 | 10006,94 | 0 | 0 | RECONSTRUCTED_PAPER |
+| Robust Allocation | 24/12 | 10006,94 | 10006,94 | 0 | 0 | RECONSTRUCTED_PAPER |
+| ETF PAC V2.3 Exact | 28/12 | 1272,61 | 625,00 | 1 | 2 | RECONSTRUCTED_PAPER |
+
+Alla lettura la seduta USA del 28 non era ancora chiusa. Nessun rendimento di confronto è calcolato su sedute diverse. Le conferme operative di seguito riguardano il recupero e i controlli eseguiti. La prossima generazione di segnali in orario, i futuri ordini e la parità storica completa restano da verificare.
+
+### Evidenze e vincoli
+
+- Rilette le sette coppie ledger/report pubblicate. Impronte, cassa, NAV e conteggi concordano. Confrontati i prefissi di storico NAV e imposte dei cinque conti, lo storico e l'origine PAC e il blob Alpha immutato. Le 50 valorizzazioni liquide su GitHub coincidono con il replay locale. La liquidità segue il tasso già in vigore alla seduta precedente, applicando gli stessi costi e imposte del simulatore. [Variazione BCE](https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html) effettiva il 23 dicembre. Per i cinque conti le dieci sedute sono 11, 14–18 e 21–24 dicembre. Le decisioni perse sono MISSING_UNVERIFIABLE. Nessuna posizione può essere aperta retroattivamente.
+- PAC, 4,895407657112228 quote sintetiche EUNL.DE. Versamenti cumulativi 1250 EUR, nessuna duplicazione. Le sedute 21, 22, 23 e 28 sono state valorizzate col motore V2.3 originale e macro sigillata del 18. NAV rispettivi 1264,22, 1262,60, 1267,31 e 1272,61 EUR. Il recupero automatico si ferma su cambio di mese, transizione, azione pendente, dati mancanti o revisione dell'impronta. [Piano 29/12](https://github.com/alessandrocastagna11/atlas-top10-forward/blob/0c7a6eb7a6e27c11ba8849237ad45f0a449251d4/atlas_etf_pac/exact_forward/plans/2026-12-28.json) pubblicato in tempo.
+- DataHub ha confrontato 436 serie dello stesso fornitore in due acquisizioni. Questo non certifica l'indipendenza dei prezzi. Lo stato EXECUTION_BLOCKED è imposto nel confronto SHADOW dei conti precedenti, che risultano PENDING. La parità finanziaria di quei conti non è stata verificata. La quarantena attiva è vuota. Il produttore segnala 12 calendari locali indiani non certificati.
+- [Supervisore](https://github.com/alessandrocastagna11/atlas-top10-forward/commit/077b3b8b79dea81294a9a0348beb07f9d17eef7d), [report riuscito](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/52361975627), [registro](https://github.com/alessandrocastagna11/atlas-top10-forward/blob/dab60efbe8f812b3bfcd7180c9bc5147d82818d4/atlas_report/monitoring/2026-12/52361975627-1.json), [controller riuscito](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/52361975783). Il controller ha restituito VERIFIED, COHORT_RECORDED, parallel ALIGNED ed equity-pairs ALIGNED. Nessuna riesecuzione duplicata. La cancellazione riportata nel JSON riguarda il precedente run 52361900077. Il limite di tentativi è testato localmente, non è stata provocata una nuova avaria per esaurirlo. Test operativi finali 14. Nessun servizio a pagamento attivato. Disponibilità residua dei runner e addebiti del conto non misurati.
+
+### Blocco Alpha e prossimo intervento
+
+Per Alpha le nove sedute 14–18 e 21–24 sono MISSING_UNVERIFIABLE. La cronologia del file shared_inputs/latest.zip salta dall'input del 10 (0d50cba8) a quello del 24 acquisito il 28 (7015dc5c). Presenti osservazioni dell'8, 10 e 24. Ricevute FLEX del 9 e 11. Nessuna prova per le decisioni intermedie. La soglia di una singola osservazione omessa non è stata estesa. I 10 acquisti stimati riportano complessivamente 10 EUR di commissioni e 9,97104 EUR di slippage. Nessun nuovo movimento Alpha.
+
+1. Cercare eventuali snapshot originali firmati e datati, ranking, prezzi e prove anteriori ai rispettivi cutoff fuori dall'archivio rotante. Per CNQ.TO documentare la riconciliazione di denominazione delle unità sintetiche sulle due basi rettificate prima di ogni transizione. In assenza di prove conservare il blocco e richiedere una decisione esplicita per una diversa politica prospettica. Vietato introdurre automaticamente tale cambio.
+2. Verificare al prossimo EOD USA che il nuovo riferimento, la quarantena, la contabilizzazione dei cinque motori e gli eventuali piani pre-apertura abbiano la seduta corretta. Il PAC procede su XETR. Controllare i registri dei singoli conti anche se il ciclo aggregato resta rosso per Alpha.
+3. Per un rollback usare un nuovo commit limitato al codice, mantenendo allineati i pin dei workflow e gli archivi pubblicati. Non ripristinare intere branch finanziarie. Le scritture passano per commit Git e push senza forzatura. Un errore isolato ripristina la copia del conto nella directory temporanea.
+
+## Cronologia del lavoro
+
 ## Checkpoint prima degli interventi
 
 GitHub segnala repository pubblico. Nessun cambio di visibilità o credenziali. Nessun AGENTS.md nei rami operativi esaminati. I commit immutabili permettono il confronto senza ripristinare o cancellare transazioni.
