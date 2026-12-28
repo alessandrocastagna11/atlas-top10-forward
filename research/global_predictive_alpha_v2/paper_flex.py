@@ -57,12 +57,53 @@ def initial_estimate(st, signal, marks, now, quarantine):
     require(empty(st),'FLEX_ONLY_UNARMED_EMPTY_ACCOUNT')
     return estimate(st,signal,marks,now,quarantine)
 
-def estimate(st,signal,marks,now,quarantine,*,prior_receipt=None,prior_anchors=None,allow_one_gap=False):
+RESUME_HASH='426a074a835b01cd721c4319df3a08b0c32d8c347fcb89dfc3f4b038aa045ca2'
+
+def resume_days(out,state,day):
+    if not ('2026-12-24'<=day<='2026-12-30' and fingerprint(state)==RESUME_HASH):
+        return []
+    d=state['session']
+    days=[]
+    while d<=day:
+        require(not (out/'proofs'/(d+'.json')).exists(),'FLEX_PROOF_REQUIRES_REVIEW')
+        if d!=state['session']:
+            require(not (out/'flex_receipts'/(d+'.json')).exists(),'FLEX_CONFLICTING_RECEIPT')
+            days.append(d)
+        d=x.next_day(d)
+    require(days[-1]==day,'FLEX_INVALID_RESUME_SESSION')
+    return days
+
+def cnq_factor(signal):
+    # https://www.cnrl.com/wp-content/uploads/2026/11/1105-Dividend.pdf
+    from io import BytesIO
+    from zipfile import ZipFile
+    from hashlib import sha256
+    import pandas as pd
+    from .shared_ranking import read_price_frame
+    from .preflight import timestamp
+    url=f'https://raw.githubusercontent.com/{observer.REPOSITORY}/{signal["producer_commit"]}/{observer.SOURCE_DIR}/shared_inputs/latest.zip'
+    data=observer.fetch(url,32_000_000)
+    require(sha256(data).hexdigest()==signal['archive_sha256'],'ALPHA_ARCHIVE_CHANGED')
+    with ZipFile(BytesIO(data)) as z:
+        j=json.loads(z.read('manifest.json'))['frame_symbols'].index('CNQ.TO')
+        f=read_price_frame(z,j,'CNQ.TO',pd.Timestamp(signal['session']),timestamp(signal['cutoff_utc'],'cutoff')).loc['2026-12-10':]
+        require((f.quote_currency=='CAD').all() and f.at[pd.Timestamp('2026-12-15'),'dividend']==.625
+                and f.dividend.abs().sum()==.625,'FLEX_CNQ_EVENT_CHANGED')
+        factor=1-.625/float(f.at[pd.Timestamp('2026-12-14'),'raw_close'])
+        require(0<factor<1 and math.isclose(factor,float(f.iloc[0].adj_close/f.iloc[0].raw_close),rel_tol=1e-5),'FLEX_CNQ_FACTOR')
+        return factor
+
+def estimate(st,signal,marks,now,quarantine,*,prior_receipt=None,prior_anchors=None,allow_one_gap=False,resume_out=None):
     starting=empty(st)
     gap=None
+    days=resume_days(resume_out,st,signal["session"]) if resume_out is not None else []
+    factor=1.
     held={s for s,q in zip(st['symbols'],st['kernel']['q']) if q>0}
     if not starting:
         require(prior_receipt and prior_anchors is not None,'FLEX_MISSING_PRIOR_RECEIPT')
+        if days:
+            gap=days[-1]
+            factor=cnq_factor(signal)
         if allow_one_gap and signal['session']==x.next_day(st['session']):
             gap=signal['session']
         require((st['session']==signal['session'] or gap is not None) and st['session']==prior_receipt['execution_session']
@@ -81,6 +122,9 @@ def estimate(st,signal,marks,now,quarantine,*,prior_receipt=None,prior_anchors=N
         anchors={s:float(v) for s,v in zip(st['symbols'],st['kernel']['last']) if s in held}
         require(held<=set(prior_anchors),'FLEX_MISSING_HELD_ANCHOR')
         for s,v in anchors.items():
+            if days and s=='CNQ.TO':
+                require(math.isclose(v*factor,float(prior_anchors[s]),rel_tol=1e-5),'FLEX_CNQ_ANCHOR')
+                continue
             require(math.isfinite(v) and v>0 and math.isclose(v,float(prior_anchors[s]),rel_tol=.001,abs_tol=1e-8),
                     'FLEX_HELD_ANCHOR_REVISED_'+s)
     else:
@@ -113,15 +157,18 @@ def estimate(st,signal,marks,now,quarantine,*,prior_receipt=None,prior_anchors=N
     old=x.remap(armed,names)
     gap_levy=0.
     if gap:
-        # The missed decision was never executed. Do not invent a ranking,
-        # fill, or a historical NAV point. Age the positions by one session
-        # and account for the omitted daily synthetic stamp using the
-        # currently verified mark. No change to quantities or tax basis.
+        # Apply the existing one-day FLEX stamp estimate per omitted session.
+        # Synthetic redenomination preserves total cost basis and anchor NAV.
+        if days:
+            j=names.index('CNQ.TO')
+            old['q'][j]/=factor
+            old['last'][j]*=factor
+        count=len(days) or 1
         gap_levy=sum(float(q)*float(marks[s]['adjusted_eur'])
-                     for s,q in zip(names,old['q']) if q>0)*.002/252
+                     for s,q in zip(names,old['q']) if q>0)*.002/252*count
         require(math.isfinite(gap_levy) and 0<=gap_levy<=old['cash'],'FLEX_GAP_STAMP_CASH_INSUFFICIENT')
         old['cash']-=gap_levy
-        old['last_index']+=1
+        old['last_index']+=count
     i=old['last_index']+1
     P=np.full((i+1,len(names)),np.nan);raw=P.copy();rank=P.copy()
     mask=np.zeros(P.shape,bool)
@@ -144,6 +191,9 @@ def estimate(st,signal,marks,now,quarantine,*,prior_receipt=None,prior_anchors=N
            'quote_session':source,'archive_sha256':signal['archive_sha256'],
            'producer_commit':signal['producer_commit'],'signal_sha256':fingerprint(signal),
            'strict_execution_parity':False,'synthetic_only':True,'real_money_orders':0}
+    if days:
+        audit.update(missing_unverifiable=days,cnq_adjustment_factor=factor,
+                     stamp_method='ESTIMATED_FLEX_CURRENT_MARK_PER_MISSED_SESSION')
     result=[]
     if gap:
         result.append(dict(audit,session=target,action='FLEX_MISSED_SESSION_ACCOUNTING',
@@ -267,8 +317,10 @@ def _run(root,now,clock):
     one_gap=bool(state['session'] and day==x.next_day(state['session']) and
                  (out/'flex_receipts'/(state['session']+'.json')).exists() and
                  not (out/'proofs'/(state['session']+'.json')).exists())
-    if one_gap:
+    resume=env['state_sha256']==RESUME_HASH and '2026-12-24'<=day<='2026-12-30'
+    if one_gap or resume:
         try:
+            if resume:resume_days(out,state,day)
             manifest=x.read(out/'reset_manifest.json')
             require(state['origin']['old_account']==manifest['old_account'],'ARCHIVE_IDENTITY_CHANGED')
             observed=observer.observe(out/'observation',now)
@@ -292,7 +344,7 @@ def _run(root,now,clock):
             observer.save(p,r)
         return rc
     failure=x.read(out/'latest.json')
-    if failure.get('reason')!='ALPHA_PROOF_AFTER_CLOSE_CUTOFF' and not (one_gap and failure.get('reason')=='FLEX_MISSING_PROOF_ONE_SESSION'):
+    if failure.get('reason')!='ALPHA_PROOF_AFTER_CLOSE_CUTOFF' and not ((one_gap or resume) and failure.get('reason')=='FLEX_MISSING_PROOF_ONE_SESSION'):
         return rc
     # The strict adapter already validated the common release and current
     # observed signal before rejecting its elapsed execution deadline.
@@ -314,7 +366,7 @@ def _run(root,now,clock):
             held={s for s,q in zip(state['symbols'],state['kernel']['q']) if q>0}
             anchors=x.prior_anchors(signal,prior['quote_session'],held)
             updated,receipt=estimate(state,signal,marks,clock(),quarantine,
-                                     prior_receipt=prior,prior_anchors=anchors,allow_one_gap=one_gap)
+                                     prior_receipt=prior,prior_anchors=anchors,allow_one_gap=one_gap,resume_out=out if resume else None)
         path=out/'flex_receipts'/(updated['session']+'.json')
         require(not path.exists(),'FLEX_RECEIPT_ALREADY_EXISTS')
         observer.save(path,receipt)

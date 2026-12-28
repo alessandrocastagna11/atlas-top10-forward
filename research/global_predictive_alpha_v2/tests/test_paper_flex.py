@@ -212,3 +212,38 @@ class PaperFlexTests(unittest.TestCase):
             f.estimate(first,second,current,now,{},prior_receipt=receipt,prior_anchors=anchors)
         with self.assertRaisesRegex(ValueError,'PRIOR_RECEIPT_MISMATCH'):
             f.estimate(first,dict(second,session='2026-12-11'),current,now,{},prior_receipt=receipt,prior_anchors=anchors,allow_one_gap=True)
+
+class ResumeGuard(unittest.TestCase):
+    def test_pinned_window_and_conflicts(self):
+        st={'session':'2026-12-11'}
+        with tempfile.TemporaryDirectory() as td:
+            out=Path(td)
+            self.assertEqual(f.resume_days(out,st,'2026-12-24'),[])
+            with patch.object(f,'RESUME_HASH',f.fingerprint(st)):
+                self.assertEqual(len(f.resume_days(out,st,'2026-12-24')),9)
+                self.assertEqual(f.resume_days(out,st,'2026-12-31'),[])
+                for folder in ('proofs','flex_receipts'):
+                    (out/folder).mkdir()
+                    p=out/folder/'2026-12-18.json'
+                    p.touch()
+                    with self.assertRaises(ValueError):f.resume_days(out,st,'2026-12-24')
+                    p.unlink()
+
+    def test_synthetic_resumption(self):
+        _,st,sig,marks=PaperFlexTests().fixtures()
+        sig['ranking'][1]['symbol']='CNQ.TO'
+        marks['CNQ.TO']=marks.pop('A00')
+        first,receipt=f.initial_estimate(st,sig,marks,NOW,{})
+        second=dict(sig,session='2026-12-29')
+        current={s:dict(m,session='2026-12-29') for s,m in marks.items()}
+        anchors=dict.fromkeys(marks,100.)
+        anchors['CNQ.TO']=current['CNQ.TO']['adjusted_eur']=99.
+        before=f.fingerprint(first)
+        with tempfile.TemporaryDirectory() as td, patch.object(f,'RESUME_HASH',before), patch.object(f,'cnq_factor',return_value=.99):
+            new,proof=f.estimate(first,second,current,dt.datetime(2026,12,30,18,tzinfo=UTC),{},
+                prior_receipt=receipt,prior_anchors=anchors,resume_out=Path(td))
+        self.assertEqual(f.fingerprint(first),before)
+        self.assertEqual(set(new['equity'])-set(first['equity']),{'2026-12-30'})
+        self.assertEqual(proof['new_approximate_orders'],0)
+        self.assertAlmostEqual(proof['missed_stamp_eur'],sum(first['kernel']['q'])*100*.002/252*13)
+        self.assertEqual(first['kernel']['basis'],new['kernel']['basis'])
