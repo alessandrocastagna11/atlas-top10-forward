@@ -109,3 +109,19 @@ jobs:
           git commit -m "DataHub SHADOW audit $(date -u +%FT%TZ)"
           git pull --rebase origin atlas-datahub-shadow-live
           git push origin HEAD:atlas-datahub-shadow-live
+      - name: Check audit session and current producer after publishing diagnostics
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          read=lambda path:json.loads(pathlib.Path(path).read_text())
+          p=read('original/strict_shadow/v4_exact_source/forward/latest_status.json')
+          d=p.get('shared_input') or {}
+          q=read('output/datahub_shadow/latest.json')
+          if not d.get('sha256') or p.get('shared_input_status')!='PUBLISHED_LOSSLESS':
+              raise SystemExit('Missing published producer reference')
+          if q.get('session')!=d['decision_session']:
+              raise SystemExit('Stale DataHub session')
+          if q.get('reference_session')!=q['session'] or q.get('fx_received')!=q.get('fx_expected') or not q.get('fx_expected'):
+              raise SystemExit('Pending reference or FX reconciliation')
+          print('DataHub audit on',q['session'])
+          PY

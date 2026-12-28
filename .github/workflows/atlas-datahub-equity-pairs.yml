@@ -93,3 +93,19 @@ jobs:
           git commit -m "Isolated equity PAPER audit $(date -u +%FT%TZ)"
           git pull --rebase origin atlas-datahub-shadow-live
           git push origin HEAD:atlas-datahub-shadow-live
+      - name: Check audit session and current producer after publishing diagnostics
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          read=lambda path:json.loads(pathlib.Path(path).read_text())
+          p=read('reference/strict_shadow/v4_exact_source/forward/latest_status.json')
+          d=p.get('shared_input') or {}
+          q=read('output/datahub_shadow/pairs/quarantine.json')
+          if not d.get('sha256') or p.get('shared_input_status')!='PUBLISHED_LOSSLESS':
+              raise SystemExit('Missing published producer reference')
+          if q.get('session')!=d['decision_session']:
+              raise SystemExit('Stale DataHub session')
+          if q.get('reference_sha256')!=d['sha256'] or q.get('required')!=d['frame_count'] or not isinstance(q.get('instruments'),dict):
+              raise SystemExit('Quarantine coverage or reference mismatch')
+          print('DataHub audit on',q['session'])
+          PY
