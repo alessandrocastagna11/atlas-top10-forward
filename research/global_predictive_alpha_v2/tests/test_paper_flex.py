@@ -132,10 +132,68 @@ class PaperFlexTests(unittest.TestCase):
         bad=dict(anchors);bad[next(iter(bad))]*=1.1
         with self.assertRaisesRegex(ValueError,'HELD_ANCHOR_REVISED'):
             f.estimate(first,second_signal,current,now,{},prior_receipt=receipt,prior_anchors=bad)
-        with self.assertRaisesRegex(ValueError,'HELD_MARK_MISSING_OR_QUARANTINED'):
-            f.estimate(first,second_signal,current,now,{next(iter(anchors)):{}},prior_receipt=receipt,prior_anchors=anchors)
+        symbol=next(iter(anchors))
+        paused,r=f.estimate(first,second_signal,current,now,{symbol:{}},prior_receipt=receipt,prior_anchors=anchors)
+        self.assertEqual(r['frozen_holdings'],{symbol:sig['session']})
+        self.assertEqual(r['blocked_symbols'][symbol],'QUARANTINE')
+        self.assertEqual(paused['kernel']['orders'],10)
         with self.assertRaisesRegex(ValueError,'PRIOR_RECEIPT_MISMATCH'):
             f.estimate(new,second_signal,current,now,{},prior_receipt=receipt,prior_anchors=anchors)
+
+    def test_missing_held_quote_freezes_only_it_then_releases(self):
+        _,st,sig,marks=self.fixtures()
+        first,receipt=f.initial_estimate(st,sig,marks,NOW,{})
+        second=dict(sig,session='2026-12-09')
+        available={s:dict(m,session=second['session']) for s,m in marks.items() if s!='A00'}
+        second['ranking']=[r for r in sig['ranking'] if r['symbol']!='A01']+[{'symbol':'A19','rank':21}]
+        available['A19']=dict(available['A02'])
+        anchors=dict.fromkeys(marks,100.)
+        nxt,r=f.estimate(first,second,available,dt.datetime(2026,12,10,12,tzinfo=UTC),{},
+                         prior_receipt=receipt,prior_anchors=anchors)
+        self.assertEqual(r['frozen_holdings'],{'A00':'2026-12-08'})
+        trades=[(e['symbol'],e['action']) for e in nxt['events'][len(first['events']):] if e['action'] in ('BUY','SELL')]
+        self.assertIn(('A01','SELL'),trades)
+        j=nxt['symbols'].index('A00')
+        self.assertEqual(nxt['kernel']['q'][j],first['kernel']['q'][first['symbols'].index('A00')])
+        self.assertNotIn('A00',r['deferred_symbols'])
+        self.assertFalse(any(s=='A00' for s,a in trades))
+        third=dict(sig,session='2026-12-10')
+        fresh={s:dict(m,session=third['session']) for s,m in marks.items()}
+        updated,r2=f.estimate(nxt,third,fresh,dt.datetime(2026,12,11,12,tzinfo=UTC),{},
+                              prior_receipt=r,prior_anchors=anchors)
+        self.assertEqual(r2['frozen_holdings'],{})
+        self.assertEqual(r2['held_quote_sessions']['A00'],third['session'])
+
+    def test_missing_quote_blocks_exit_until_current_signal_and_price(self):
+        _,st,sig,marks=self.fixtures()
+        first,receipt=f.initial_estimate(st,sig,marks,NOW,{})
+        second=dict(sig,session='2026-12-09',ranking=[r for r in sig['ranking'] if r['symbol']!='A00'])
+        current={s:dict(m,session=second['session']) for s,m in marks.items() if s!='A00'}
+        anchors=dict.fromkeys(marks,100.)
+        paused,r=f.estimate(first,second,current,dt.datetime(2026,12,10,12,tzinfo=UTC),{},
+                             prior_receipt=receipt,prior_anchors=anchors)
+        self.assertEqual(paused['kernel']['orders'],10)
+        self.assertEqual(r['frozen_holdings'],{'A00':'2026-12-08'})
+        for exit_now in [False,True]:
+            third=dict(second if exit_now else sig,session='2026-12-10')
+            fresh={s:dict(m,session=third['session']) for s,m in marks.items()}
+            nxt,proof=f.estimate(paused,third,fresh,dt.datetime(2026,12,11,12,tzinfo=UTC),{},
+                                 prior_receipt=r,prior_anchors=anchors)
+            sales=[e['symbol'] for e in nxt['events'][len(paused['events']):] if e['action']=='SELL']
+            self.assertEqual(sales,['A00'] if exit_now else [])
+            self.assertFalse(proof['frozen_holdings'])
+
+    def test_holiday_not_tradable(self):
+        _,st,sig,marks=self.fixtures()
+        sig=dict(sig,session='2026-12-28')
+        sig['ranking'][1]['symbol']='CNQ.TO'
+        marks['CNQ.TO']=marks.pop('A00')
+        for s,m in marks.items():m['session']='2026-12-24' if s in ('CNQ.TO','BHP.AX') else sig['session']
+        new,r=f.initial_estimate(st,sig,marks,dt.datetime(2026,12,29,12,tzinfo=UTC),{})
+        self.assertEqual(r['observed_price_count'],20)
+        self.assertEqual(r['same_session_price_count'],18)
+        self.assertEqual(r['new_approximate_orders'],8)
+        self.assertEqual(r['blocked_symbols']['CNQ.TO'],'LOCAL_HOLIDAY')
 
     def test_contiguous_flex_executes_original_membership_exit(self):
         _,st,sig,marks=self.fixtures()

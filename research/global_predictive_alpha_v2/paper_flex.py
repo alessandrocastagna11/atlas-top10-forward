@@ -53,6 +53,20 @@ def usable_mark(mark,source):
     except (ValueError,TypeError,KeyError):
         return False
 
+def expected_close(symbol,source):
+    suffix=symbol.rpartition('.')[2] if '.' in symbol else ''
+    if suffix not in x.CALENDARS:
+        return source
+    cal=x.xc.get_calendar(x.CALENDARS[suffix])
+    return str(cal.date_to_session(source,direction='previous').date())
+
+def dated_anchors(signal,dates):
+    result={}
+    for day in sorted(set(dates.values())):
+        symbols={s for s,d in dates.items() if d==day}
+        result.update(x.prior_anchors(signal,day,symbols))
+    return result
+
 def initial_estimate(st, signal, marks, now, quarantine):
     require(empty(st),'FLEX_ONLY_UNARMED_EMPTY_ACCOUNT')
     return estimate(st,signal,marks,now,quarantine)
@@ -144,28 +158,45 @@ def estimate(st,signal,marks,now,quarantine,*,prior_receipt=None,prior_anchors=N
             and len(set(ranked.values()))==len(ranked),'FLEX_INVALID_RANK')
     closes,cutoff=x.cutoff_for(set(ranks)|held,target)
     require(now>=cutoff,'FLEX_STRICT_WINDOW_STILL_OPEN')
-    covered={s for s in ranked if usable_mark(marks.get(s),source)}
-    # Availability and trade permission are separate. A quarantined
-    # instrument can have a valid observed price but must not be traded.
-    require(len(covered)*100>=95*len(ranked),'FLEX_PRICE_COVERAGE_BELOW_95_PERCENT')
-    good={s for s in covered if s in closes and s.upper() not in quarantine}
-    valid={s for s in set(ranks)|held if s in closes and s.upper() not in quarantine
-           and usable_mark(marks.get(s),source)}
-    require(held<=valid,'FLEX_HELD_MARK_MISSING_OR_QUARANTINED')
+    # Holiday closes count for feed completeness only, never for execution.
+    expected={s:expected_close(s,source) for s in set(ranks)|held}
+    observed={s for s,d in expected.items() if usable_mark(marks.get(s),d)}
+    covered=observed & set(ranked)
+    require(len(covered)*100>=95*len(ranked),
+            f'FLEX_PRICE_COVERAGE_BELOW_95_PERCENT {len(covered)}/{len(ranked)}')
+    valid={s for s in observed if expected[s]==source and s in closes and s.upper() not in quarantine}
+    good=valid & set(ranked)
+    frozen=held-valid
+    reasons={s:('QUARANTINE' if s.upper() in quarantine else 'NO_VERIFIED_PRICE' if s not in observed
+                 else 'LOCAL_HOLIDAY' if expected[s]!=source else 'MARKET_CLOSED')
+             for s in sorted((set(ranked)|held)-valid)}
+    # Preserve the last verified EUR mark until a new one is available.
+    dates={s:prior_receipt.get('held_quote_sessions',{}).get(s,prior_receipt['quote_session']) for s in held}
+    holiday={s:expected[s] for s in frozen & observed if expected[s]!=source and s.upper() not in quarantine}
+    local=dated_anchors(signal,holiday)
     names=sorted(set(st['symbols'])|set(ranks))
     armed=strict.arm(st,signal) if starting else st
     old=x.remap(armed,names)
+    if days:
+        j=names.index('CNQ.TO')
+        old['q'][j]/=factor
+        old['last'][j]*=factor
+    for s in frozen:
+        j=names.index(s)
+        if s in local:
+            old['last'][j]=local[s]
+            dates[s]=expected[s]
+        elif s in observed and expected[s]==source and s.upper() not in quarantine:
+            old['last'][j]=float(marks[s]['adjusted_eur'])
+            dates[s]=source
+        require(math.isfinite(old['last'][j]) and old['last'][j]>0,'FLEX_NO_VERIFIED_FROZEN_MARK')
     gap_levy=0.
     if gap:
         # Apply the existing one-day FLEX stamp estimate per omitted session.
         # Synthetic redenomination preserves total cost basis and anchor NAV.
-        if days:
-            j=names.index('CNQ.TO')
-            old['q'][j]/=factor
-            old['last'][j]*=factor
         count=len(days) or 1
-        gap_levy=sum(float(q)*float(marks[s]['adjusted_eur'])
-                     for s,q in zip(names,old['q']) if q>0)*.002/252*count
+        gap_levy=sum(float(q)*(float(old['last'][j]) if names[j] in frozen else float(marks[names[j]]['adjusted_eur']))
+                     for j,q in enumerate(old['q']) if q>0)*.002/252*count
         require(math.isfinite(gap_levy) and 0<=gap_levy<=old['cash'],'FLEX_GAP_STAMP_CASH_INSUFFICIENT')
         old['cash']-=gap_levy
         old['last_index']+=count
@@ -180,9 +211,19 @@ def estimate(st,signal,marks,now,quarantine,*,prior_receipt=None,prior_anchors=N
         if s in valid:
             P[i,j]=float(marks[s]['adjusted_eur'])
             raw[i,j]=float(marks[s]['eur'])
+    # No observation is passed for a suspended holding. Do not count
+    # a trading suspension as a delisting or rank confirmation.
+    suspended={names.index(s) for s in frozen}
+    saved={j:(old['bad'][j],old['stale'][j]) for j in suspended}
+    for j in suspended:
+        require(old['stale'][j]<20,'FLEX_EXISTING_STALE_LIMIT_REVIEW')
     order=np.argsort(np.where(np.isfinite(rank),rank,np.inf),axis=1)
     nav,exp,new,events=advance_audited(P,raw,rank,order,mask,np.ones(i+1),
                                     np.full(i+1,int(target[:4]),dtype=np.int64),i,i,old)
+    for j,(bad,stale) in saved.items():
+        new['bad'][j]=bad
+        new['stale'][j]=stale
+        require(new['basis'][j]==old['basis'][j] and new['q'][j]>0,'FLEX_FROZEN_HOLDING_CHANGED')
     require(not any(e['action']=='WRITE_OFF' for e in events),'FLEX_UNEXPECTED_WRITE_OFF')
     # Never replace a quarantined/unpriced name with a lower-ranked buy.
     top=set(sorted(ranked,key=ranked.get)[:10])
@@ -194,6 +235,7 @@ def estimate(st,signal,marks,now,quarantine,*,prior_receipt=None,prior_anchors=N
     if days:
         audit.update(missing_unverifiable=days,cnq_adjustment_factor=factor,
                      stamp_method='ESTIMATED_FLEX_CURRENT_MARK_PER_MISSED_SESSION')
+    audit.update(frozen_holdings={s:dates[s] for s in sorted(frozen)})
     result=[]
     if gap:
         result.append(dict(audit,session=target,action='FLEX_MISSED_SESSION_ACCOUNTING',
@@ -215,7 +257,7 @@ def estimate(st,signal,marks,now,quarantine,*,prior_receipt=None,prior_anchors=N
                 event['raw_reference_eur']=float(marks[symbol]['eur'])
                 event['price_quality']='PREVIOUS_VERIFIED_CLOSE'
         result.append(event)
-    for s in sorted(top-good):
+    for s in sorted(top-good-held):
         result.append(dict(audit,session=target,action='FLEX_DEFERRED_BUY',symbol=s,
                            reason='QUARANTINED_OR_NO_VERIFIED_PREVIOUS_CLOSE'))
     new_orders=sum(e['action'] in ('BUY','SELL') for e in result)
@@ -225,13 +267,15 @@ def estimate(st,signal,marks,now,quarantine,*,prior_receipt=None,prior_anchors=N
     state=dict(st,session=target,symbols=names,kernel=serialize(new),nav_net_eur=float(nav[0]),
                events=st['events']+result,equity=dict(st['equity'],**{target:float(nav[0])}))
     approximate=sum(e.get('execution_mode')==MODE and e['action'] in ('BUY','SELL') for e in state['events'])
-    receipt=dict(audit,previous_state_sha256=fingerprint(st),state_sha256=fingerprint(state),
+    receipt=dict(audit,blocked_symbols=reasons,
+                 held_quote_sessions={s:dates[s] if s in frozen else source for s,q in zip(names,new['q']) if q>0},
+                 same_session_price_count=sum(expected[s]==source for s in covered),previous_state_sha256=fingerprint(st),state_sha256=fingerprint(state),
                  eligible_rank_count=len(ranked),usable_price_count=len(good),
                  observed_price_count=len(covered),quarantined_rank_count=sum(s.upper() in quarantine for s in ranked),
                  approximate_orders=approximate,new_approximate_orders=new_orders,
                  nav_quality='ESTIMATED_PREVIOUS_CLOSE',held_anchor_count=len(anchors),
                  max_held_anchor_relative_difference=max((abs(float(prior_anchors[s])/v-1) for s,v in anchors.items()),default=0.),
-                 exposure=float(exp[0]),deferred_symbols=sorted(top-good),
+                 exposure=float(exp[0]),deferred_symbols=sorted(top-good-held),
                  missed_session=gap,missed_stamp_eur=gap_levy)
     return state,receipt
 
@@ -244,6 +288,9 @@ def report_flex(out,state,receipt):
              decision_session=receipt['decision_session'],
              quote_session=receipt['quote_session'],
              executed_at_utc=receipt['executed_at_utc'],
+             blocked_symbols=receipt.get('blocked_symbols',{}),frozen_holdings=receipt.get('frozen_holdings',{}),
+             price_coverage={k:receipt.get(k) for k in ('observed_price_count','same_session_price_count',
+                             'eligible_rank_count','usable_price_count')},
              nav_quality=receipt['nav_quality'],missed_session=receipt.get('missed_session'),
              missed_stamp_eur=receipt.get('missed_stamp_eur',0.))
     observer.save(p,r)
@@ -318,7 +365,13 @@ def _run(root,now,clock):
                  (out/'flex_receipts'/(state['session']+'.json')).exists() and
                  not (out/'proofs'/(state['session']+'.json')).exists())
     resume=env['state_sha256']==RESUME_HASH and '2026-12-24'<=day<='2026-12-30'
-    if one_gap or resume:
+    # Resolve each suspended holding against its own last dated anchor
+    # before allowing a return to the exact route. Never replace a proof.
+    previous=out/'flex_receipts'/(day+'.json')
+    thaw=(day==state['session'] and previous.exists() and
+          not (out/'proofs'/(day+'.json')).exists() and bool(x.read(previous).get('frozen_holdings')))
+    fallback=one_gap or resume or thaw
+    if fallback:
         try:
             if resume:resume_days(out,state,day)
             manifest=x.read(out/'reset_manifest.json')
@@ -326,7 +379,7 @@ def _run(root,now,clock):
             observed=observer.observe(out/'observation',now)
             require(observed['status']=='OBSERVING_SIGNALS' and observed['signal']['session']==day,
                     'FLEX_WAITING_CURRENT_SIGNAL')
-            strict.report(out,state,'BLOCKED','FLEX_MISSING_PROOF_ONE_SESSION')
+            strict.report(out,state,'BLOCKED','FLEX_WAITING_PROSPECTIVE_ESTIMATE')
             rc=2
         except Exception as e:
             strict.report(out,state,'BLOCKED',str(e)[:200])
@@ -344,7 +397,7 @@ def _run(root,now,clock):
             observer.save(p,r)
         return rc
     failure=x.read(out/'latest.json')
-    if failure.get('reason')!='ALPHA_PROOF_AFTER_CLOSE_CUTOFF' and not ((one_gap or resume) and failure.get('reason')=='FLEX_MISSING_PROOF_ONE_SESSION'):
+    if failure.get('reason')!='ALPHA_PROOF_AFTER_CLOSE_CUTOFF' and not (fallback and failure.get('reason')=='FLEX_WAITING_PROSPECTIVE_ESTIMATE'):
         return rc
     # The strict adapter already validated the common release and current
     # observed signal before rejecting its elapsed execution deadline.
@@ -355,7 +408,10 @@ def _run(root,now,clock):
         report=x.read(out/'observation'/'latest.json')
         require(report['status']=='OBSERVING_SIGNALS','FLEX_UNVERIFIED_SIGNAL')
         signal=report['signal']
-        marks=x.pinned_references(signal,{},include_adjusted=True)
+        # Include held symbols even when the new ranking drops one.
+        # An empty value forbids the raw-lot carried-forward fallback.
+        held={s for s,q in zip(state['symbols'],state['kernel']['q']) if q>0}
+        marks=x.pinned_references(signal,dict.fromkeys(held),include_adjusted=True)
         quarantine=json.loads(os.environ.get('ATLAS_EXECUTION_QUARANTINE','{}'))
         if empty(state):
             updated,receipt=initial_estimate(state,signal,marks,clock(),quarantine)
@@ -363,8 +419,9 @@ def _run(root,now,clock):
             previous=out/'flex_receipts'/(state['session']+'.json')
             require(previous.exists(),'FLEX_MISSING_PRIOR_RECEIPT')
             prior=x.read(previous)
-            held={s for s,q in zip(state['symbols'],state['kernel']['q']) if q>0}
-            anchors=x.prior_anchors(signal,prior['quote_session'],held)
+            dates={s:prior.get('held_quote_sessions',{}).get(s,prior['quote_session']) for s in held}
+            require(all(d<=prior['quote_session'] for d in dates.values()),'FLEX_FUTURE_ANCHOR')
+            anchors=dated_anchors(signal,dates)
             updated,receipt=estimate(state,signal,marks,clock(),quarantine,
                                      prior_receipt=prior,prior_anchors=anchors,allow_one_gap=one_gap,resume_out=out if resume else None)
         path=out/'flex_receipts'/(updated['session']+'.json')
