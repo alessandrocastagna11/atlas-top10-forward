@@ -96,3 +96,27 @@ class SupervisionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             for n in (1,1,2):m.record(r,d,14,n)
             self.assertEqual(len(list(Path(d).rglob('*.json'))),2)
+
+class SelectiveCoverage(unittest.TestCase):
+    def test_partial_and_timed_flex(self):
+        from operational_report import action,coverage_note
+        row=dict(freshness='LAGGING',blocker='ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION')
+        self.assertIn('prossima finestra FLEX',action(row))
+        self.assertEqual(coverage_note(row),'')
+        row.update(blocked_symbols={'ABC':'LOCAL_HOLIDAY','DEF':'QUARANTINE'},frozen_holdings={'ABC':'2026-12-24'},
+                   price_coverage=dict(eligible_rank_count=300,observed_price_count=300,usable_price_count=298))
+        note=coverage_note(row)
+        for value in ('2 strumenti sospesi','ABC (2026-12-24)','300/300','negoziabili 298'):
+            self.assertIn(value,note)
+
+    def test_orders_do_not_disappear_when_next_plan_exists(self):
+        from operational_report import action
+        row=dict(freshness='CURRENT',session='2026-12-28',provenance='LIVE_PAPER',
+                 session_trades=[dict(side='SELL',symbol='ABC',details={'gross_eur':400.})],
+                 next_plan=dict(session='2026-12-29',pending=[]))
+        msg=action(row)
+        self.assertIn('VENDITA ABC',msg)
+        self.assertIn('400.00 EUR',msg)
+        self.assertIn('Nessun ordine prefissato',msg)
+        row['provenance']='RECONSTRUCTED_PAPER'
+        self.assertNotIn('VENDITA',action(row))

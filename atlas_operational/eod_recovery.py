@@ -132,6 +132,13 @@ def main():
         lambda: request(api + "/dispatches", data=b'{"ref":"main"}', github_api=True),
     )
     print(outcome, session, flush=True)
+    if outcome!='VERIFIED':
+        audit=status.get('local_eod_quote_audit') or {}
+        errors=audit.get('provider_errors') or {}
+        stale=sorted(s for s,reason in errors.items() if 'STALE_REQUIRED_LOCAL_EOD' in reason)
+        print('Last producer attempt',status.get('requested_session'),
+              'stale adjusted series',len(stale),'other provider failures',len(errors)-len(stale),
+              'sample',stale[:10],flush=True)
     failures=[]
     if outcome == "RETRY_LIMIT":
         failures.append("Producer retry budget exhausted for "+session)

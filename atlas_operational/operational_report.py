@@ -70,8 +70,12 @@ def summarize(name,ledger,report):
         require(math.isclose(cash,report['cash_eur'],abs_tol=1e-7,rel_tol=0),'CASH_MISMATCH')
     rows=s.get('events',[]) if name=='alpha_v2' else s['orders']
     extra['session_trades']=[dict(side=e.get('action') or e.get('side'),
-        symbol=e.get('symbol') or e.get('ticker') or e.get('asset'))
-        for e in rows if day and (e.get('session') or e.get('date'))==day and
+        symbol=e.get('symbol') or e.get('ticker') or e.get('asset'),
+        details={k:e[k] for k in ('date','session','shares','synthetic_units','gross_eur',
+                 'cash_change_eur','fee_eur','commission_eur','slippage_eur','tax_eur','execution_price_eur',
+                 'adjusted_price_eur','raw_reference_eur','decision_session','executed_at_utc',
+                 'quote_session','reason','kind','execution_mode','capital_gains_tax_eur','slippage_bps_per_side') if k in e})
+        for e in rows if day and str(e.get('session') or e.get('date'))[:10]==day and
         (name!='alpha_v2' or e.get('action') in ('BUY','SELL'))]
     if name=='alpha_v2':
         extra['historical_gaps']=sorted({d for e in rows for d in e.get('missing_unverifiable',[])})
@@ -152,6 +156,9 @@ def collect(api,now):
     infra['datahub']['financial_parity']=h.get('financial_parity')
     infra['datahub']['legacy_portfolios']={k:v.get('status') for k,v in h.get('portfolios',{}).items()}
     infra['producer']['calendar_unverified']=(p.get('local_eod_quote_audit') or {}).get('calendar_unverified',[])
+    errors_by_symbol=(p.get('local_eod_quote_audit') or {}).get('provider_errors') or {}
+    infra['producer']['stale_adjusted_symbols']=sorted(s for s,e in errors_by_symbol.items()
+                                                        if 'STALE_REQUIRED_LOCAL_EOD' in e)
     usa=due_session(now)
     for name,row in engines.items():
         target=monitor.target(name,now,usa)
@@ -164,27 +171,67 @@ def collect(api,now):
             row['blocker']=outcome.get('reason') or 'DEFERRED_ENGINE_ONLY'
         day=row['session']
         row['freshness']='BASELINE' if day is None else 'CURRENT' if day==target else 'LAGGING' if day<target else 'AHEAD_OF_DUE_SESSION'
+        if name!='etf_pac' and row['freshness']=='LAGGING' and p.get('requested_session')==target and p.get('shared_input_status')!='PUBLISHED_LOSSLESS':
+            row['previous_blocker']=row.get('blocker')
+            row['blocker']='WAITING_CURRENT_SHARED_INPUT '+target
         row['paper_action']=action(row)
-        if row.get('frozen_holdings'):
-            row['paper_action']+=' · sospesi (ultima quotazione EUR) '+', '.join(
-                f'{symbol} ({day})' for symbol,day in sorted(row['frozen_holdings'].items()))
+        if name=='alpha_v2':
+            row['coverage_note']=coverage_note(row)
+            if row['coverage_note']:
+                row['paper_action']+=' · '+row['coverage_note']
         row['valuation_session']=row.get('quote_session') if row.get('nav_quality')=='ESTIMATED_PREVIOUS_CLOSE' else day
     return {'schema':1,'generated_at_utc':now.isoformat(),'target_session':usa,'registry_commit':root,'source_commits':pins,
             'mode':'PAPER_ONLY','engines':engines,'infrastructure':infra,'errors':errors,
             'read_complete':not errors and set(engines)==ROUTES,'real_money_orders':0,
             'formal_parity_certified':False}
 
+def coverage_note(row):
+    blocked=row.get('blocked_symbols') or {}
+    held=row.get('frozen_holdings') or {}
+    coverage=row.get('price_coverage') or {}
+    notes=[]
+    if coverage.get('eligible_rank_count'):
+        notes.append(f"prezzi locali {coverage.get('observed_price_count')}/{coverage['eligible_rank_count']}, "
+                     f"negoziabili {coverage.get('usable_price_count')}")
+    if blocked:
+        notes.append(f"{len(blocked)} strumenti sospesi")
+    if held:
+        notes.append('posizioni sospese con ultima quotazione EUR '+', '.join(
+            f'{symbol} ({day})' for symbol,day in sorted(held.items())))
+    return ' · '.join(notes)
+
+def describe_trade(t):
+    details=t.get('details',{})
+    label={'BUY':'ACQUISTO','SELL':'VENDITA'}.get(t['side'],str(t['side']))+' '+str(t['symbol'])
+    if finite(details.get('synthetic_units')):
+        label+=f" · {details['synthetic_units']:.5f} unità sintetiche"
+    elif finite(details.get('shares')):
+        label+=f" · {details['shares']:.5f} quote"
+    if finite(details.get('cash_change_eur')):
+        label+=f" · variazione cassa {details['cash_change_eur']:+.2f} EUR"
+    elif finite(details.get('gross_eur')):
+        label+=f" · lordo {details['gross_eur']:.2f} EUR"
+    return label
+
 def action(row):
+    if str(row.get('blocker')).startswith('WAITING_CURRENT_SHARED_INPUT'):
+        return 'ATTENDI — dati comuni ancora da verificare per il '+str(row.get('target_session'))
+    if row.get('blocker') in ('ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION',
+                               'ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_STRICT_WINDOW_STILL_OPEN'):
+        return 'ATTENDI — prossima finestra FLEX, nessun ordine ancora verificato'
     if row.get('blocker') or row.get('freshness') not in ('CURRENT','AHEAD_OF_DUE_SESSION'):
         return 'ATTENDI — segnale non verificato'
+    recorded=''
+    if row.get('session_trades') and row.get('provenance')=='LIVE_PAPER':
+        recorded='Già registrato PAPER il '+str(row['session'])+' · '+', '.join(map(describe_trade,row['session_trades']))
     plan=row.get('next_plan')
     if plan:
-        return plan['session']+' · '+('Azioni PAPER previste '+json.dumps(plan['pending'],ensure_ascii=False)
+        return (recorded+' / ' if recorded else '')+plan['session']+' · '+('Azioni PAPER previste '+json.dumps(plan['pending'],ensure_ascii=False)
             if plan['pending'] else 'Nessun ordine prefissato')+' · verifica alla chiusura'
     if row.get('provenance')!='LIVE_PAPER':
         return 'ATTENDI — solo storico ricostruito'
-    if row.get('session_trades'):
-        return 'Già registrato PAPER · '+', '.join(str(t['side'])+' '+str(t['symbol']) for t in row['session_trades'])
+    if recorded:
+        return recorded
     return 'Nessun ordine · '+('posizioni invariate' if row['positions'] else 'in liquidità')
 
 def markdown(report):
@@ -207,6 +254,8 @@ def markdown(report):
     for n,r in sorted(report['engines'].items()):
         missing=r.get('missing_sessions')
         gap='MISSING_UNVERIFIABLE '+', '.join(missing) if missing else ('—' if missing==[] else 'SCONOSCIUTO')
+        if r.get('historical_gaps'):
+            gap+=' · precedenti MISSING_UNVERIFIABLE '+', '.join(r['historical_gaps'])
         quality=r.get('provenance','SCONOSCIUTO')
         if r.get('nav_quality')=='ESTIMATED_PREVIOUS_CLOSE':
             quality+=' · stima del '+str(r.get('quote_session'))
