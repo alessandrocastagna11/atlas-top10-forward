@@ -17,7 +17,11 @@ class ReportTests(unittest.TestCase):
         h=digest(s);r={'session':s['session'],'nav_net_eur':s['nav_net_eur'],'cash_eur':8.91,
                         'orders':10,'positions':10,'state_sha256':h,'real_money_orders':0,
                         'nav_quality':'ESTIMATED_PREVIOUS_CLOSE'}
+        s['events'].append(dict(action='STAMP',execution_mode='PAPER_FLEX_PREVIOUS_VERIFIED_CLOSE',
+                                session=s['session'],frozen_holdings={'XYZ':'2026-12-07'}))
+        r['state_sha256']=h=digest(s)
         v=summarize('alpha_v2',{'state':s,'state_sha256':h},r)
+        self.assertEqual(v['frozen_holdings'],{'XYZ':'2026-12-07'})
         self.assertEqual(v['orders'],10)
         self.assertEqual(v['approximate_orders'],10)
         self.assertEqual(v['nav_quality'],'ESTIMATED_PREVIOUS_CLOSE')

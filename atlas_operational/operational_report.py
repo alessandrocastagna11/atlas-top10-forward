@@ -36,7 +36,9 @@ def summarize(name,ledger,report):
               e.get('execution_mode','').startswith('PAPER_FLEX')]
         evidence=flex[-1] if flex else {}
         quality='ESTIMATED_PREVIOUS_CLOSE' if flex else report.get('nav_quality','EXACT_OR_UNSPECIFIED')
-        extra={'approximate_orders':approx,'nav_quality':quality,
+        extra={'frozen_holdings':evidence.get('frozen_holdings',{}),
+               'price_coverage':report.get('price_coverage',{}),
+               'blocked_symbols':report.get('blocked_symbols',{}),'approximate_orders':approx,'nav_quality':quality,
                'decision_session':evidence.get('decision_session',report.get('decision_session')),
                'quote_session':evidence.get('quote_session',report.get('quote_session')),
                'executed_at_utc':evidence.get('executed_at_utc',report.get('executed_at_utc'))}
@@ -163,6 +165,9 @@ def collect(api,now):
         day=row['session']
         row['freshness']='BASELINE' if day is None else 'CURRENT' if day==target else 'LAGGING' if day<target else 'AHEAD_OF_DUE_SESSION'
         row['paper_action']=action(row)
+        if row.get('frozen_holdings'):
+            row['paper_action']+=' · sospesi (ultima quotazione EUR) '+', '.join(
+                f'{symbol} ({day})' for symbol,day in sorted(row['frozen_holdings'].items()))
         row['valuation_session']=row.get('quote_session') if row.get('nav_quality')=='ESTIMATED_PREVIOUS_CLOSE' else day
     return {'schema':1,'generated_at_utc':now.isoformat(),'target_session':usa,'registry_commit':root,'source_commits':pins,
             'mode':'PAPER_ONLY','engines':engines,'infrastructure':infra,'errors':errors,
