@@ -2,16 +2,14 @@
   "archived_orders": 2,
   "authoritative": true,
   "cash_eur": 625.0,
-  "cash_interest_policy": "ZERO_CASH_INTEREST_BROKER_INDEPENDENT",
+  "data_status": "NOT_REACQUIRED_NO_NEW_COMPLETED_SESSION",
   "financial_route": "V23_EXACT_ACCOUNTING_ZERO_CASH_INTEREST",
   "first_financial_execution_verified": false,
-  "historical_cash_rate_policy_differs": true,
-  "historical_parity_on_matched_inputs": true,
   "live_full_parity_certified": false,
   "nav_eur": 1272.6140775546125,
   "new_orders": 0,
-  "next_plan_blocker": null,
-  "next_plan_status": "SEALED_AWAITING_GIT_PUBLICATION",
+  "next_plan_status": "SEALED_PUBLISHED_AWAITING_CLOSE",
+  "next_session": "2026-12-29",
   "policy": "PRECOMMITTED_CONDITIONAL_CLOSE_PAPER_V23_ACCOUNTING",
   "provenance": "RECONSTRUCTED_PAPER",
   "real_broker_orders": 0,
@@ -23,14 +21,6 @@
   },
   "session": "2026-12-28",
   "state_sha256": "912acc301fd56b88e9d035eb33e9ddfd41f56525dd7340cd14feeafea857f084",
-  "status": "EXACT_ACCOUNTING_PAPER_SHADOW_READY",
-  "verified_nav_points": 14,
-  "verified_restoration": {
-    "fields": [
-      "equity",
-      "bond"
-    ],
-    "session": "2026-12-18",
-    "sha256": "fa23663ee98d9f25942298acb7f90bc3aa3af019783c86c4ce829d9b3deb0a31"
-  }
+  "status": "WAITING_NEXT_COMPLETED_SESSION",
+  "verified_nav_points": 14
 }
