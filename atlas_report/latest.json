@@ -272,7 +272,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-28T20:49:22.930185+00:00",
+  "generated_at_utc": "2026-12-28T22:23:34.882574+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -743,11 +743,11 @@
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 52382666410,
+        "last_run": 52398382264,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-28T20:49:27Z"
+        "updated_at": "2026-12-28T22:23:35Z"
       },
       "equity-synchronized-cycle": {
         "active": [],
@@ -781,18 +781,18 @@
       },
       "operational-report": {
         "active": [
-          52382666358
+          52398382252
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [
           52361900077
         ],
-        "last_run": 52364470882,
+        "last_run": 52382666358,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-28T19:05:04Z"
+        "updated_at": "2026-12-28T20:49:34Z"
       },
       "pac-exact-forward": {
         "active": [],
@@ -802,11 +802,11 @@
           52360325077,
           52342048448
         ],
-        "last_run": 52360985001,
+        "last_run": 52398179378,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-28T18:45:10Z"
+        "updated_at": "2026-12-28T22:23:11Z"
       },
       "pac-native-exact": {
         "active": [],
@@ -828,8 +828,7 @@
           52312965078,
           52272364532,
           52209751101,
-          52208355061,
-          52179564250
+          52208355061
         ],
         "failures_24h": [
           52319260231,
@@ -838,8 +837,7 @@
           52272364532,
           52209751101,
           52208727341,
-          52208355061,
-          52179564250
+          52208355061
         ],
         "last_run": 52342257378,
         "reruns_24h": [
