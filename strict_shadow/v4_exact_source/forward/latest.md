@@ -1,28 +1,28 @@
 # Atlas V4 Confidence70 — paper originale, vincolo 35 giorni di rotazione
 
-**Stato:** `T9_ROUTED_SHARED_INPUT_PRODUCER_READY` — **Validità della valutazione:** `LAST_VERIFIED_PORTFOLIO_NOT_NEW_VALUATION`
+**Stato:** `PENDING_EXACT_DATA_OR_PARITY` — **Validità della valutazione:** `LAST_VERIFIED_PORTFOLIO_NOT_NEW_VALUATION`
 
-**Motore segnali:** SIGNAL_READY; errore: nessuno
-**Capitalizzazione osservata:** 2026-12-28; copertura USA/RoW: 317/266; NON PIT storico
-**Titoli sostituiti per storico insufficiente:** ANT, SPCX
+**Motore segnali:** FAILED; errore: Required market/FX data unavailable; no fake substitute: [('1120.SR', 'Yahoo adjusted chart unavailable: 1120.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('1180.SR', 'Yahoo adjusted chart unavailable: 1180.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BBVA.MC', 'Yahoo adjusted chart unavailable: BBVA.MC: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BN.PA', 'Yahoo adjusted chart unavailable: BN.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BNP.PA', 'Yahoo adjusted chart unavailable: BNP.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('CABK.MC', 'Yahoo adjusted chart unavailable: CABK.MC: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('CS.PA', 'Yahoo adjusted chart unavailable: CS.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('DG.PA', 'Yahoo adjusted chart unavailable: DG.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('EL.PA', 'Yahoo adjusted chart unavailable: EL.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ENGI.PA', 'Yahoo adjusted chart unavailable: ENGI.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT')]
+**Capitalizzazione osservata:** 2026-12-28; copertura USA/RoW: 322/254; NON PIT storico
+**Titoli sostituiti per storico insufficiente:** nessuno
 
-**Ultima sessione decisionale:** 2026-12-24
-**Seduta verificata sul benchmark:** 2026-12-24
-**Ultimo pacchetto condiviso verificato:** 2026-12-24; stato acquisizione: PUBLISHED_LOSSLESS
+**Ultima sessione decisionale:** non disponibile
+**Seduta verificata sul benchmark:** 2026-12-28
+**Ultimo pacchetto condiviso verificato:** 2026-12-24; stato acquisizione: WAITING_FOR_VERIFIED_INPUT
 **Ultima sessione valorizzata:** 2026-12-04
-**Dati mercato / universo:** MARKET_CAP_USD_AS_RECORDED_WITHIN_ACWI_NOT_HISTORICAL_PIT; fotografia utilizzata al 2026-12-24
-**Universo dinamico:** 47 fotografie cronologiche, ultima disponibile 2026-12-24; nuove società eleggibili SOLO dalla data registrata
-**Primo segnale / apertura successiva:** 2026-12-24 / 2026-12-28
-**Candidati segnalati (NON ORDINI):** MRNA, MPC, CRWD, CME, MAR, PSX, KO, VLO, WELL, AAPL; verifica: SIGNAL_PUBLISHED_ALL_EXECUTIONS_DEFERRED
-**Segnale originale pubblicato:** SÌ; esito: SIGNAL_PUBLISHED_ALL_EXECUTIONS_DEFERRED
+**Dati mercato / universo:** in attesa; fotografia utilizzata al n/d
+**Universo dinamico:** 0 fotografie cronologiche, ultima disponibile n/d; nuove società eleggibili SOLO dalla data registrata
+**Primo segnale / apertura successiva:** n/d / n/d
+**Candidati segnalati (NON ORDINI):** nessuno; verifica: n/d
+**Segnale originale pubblicato:** in attesa; esito: n/d
 **Contabilità paper:** attesa — prezzi degli ordini non verificati; nessun ordine reale.
 **Ultimo aggiornamento portafoglio:** 2026-12-06T03:31:04.837052+00:00; fonte ultimo prezzo 2026-12-04.
 **Recuperi dopo interruzioni:** 0 sedute; in attesa
 
 ## Segnali, proposte e ordini: tre cose diverse
 
-**Segnale giornaliero:** pubblicato — NON equivale a un ordine.
-**Proposte sopra soglia (solo indicazioni):** 1.
+**Segnale giornaliero:** non disponibile — NON equivale a un ordine.
+**Proposte sopra soglia (solo indicazioni):** n/d.
 **Rotazione completa:** ogni 5 settimane; prossimo lunedi teorico: da calendario; non sono previsti nuovi acquisti quotidiani.
 **Ordini registrati nell'ultimo aggiornamento:** 0.
 **Rotazione differita (guardie di esecuzione):** NESSUNA.
@@ -31,7 +31,7 @@
 
 **Numero di chiusure di mercato distinte:** n/d; **revisioni di valutazione:** 0.
 **Revisione della stessa chiusura durante il run:** NO. Una revisione non genera una seconda giornata di rendimento.
-**Cambio EUR/USD:** 1.0674637556 USD per EUR; seduta FX 2026-12-24. Il fixing giornaliero non e un cambio di broker.
+**Cambio EUR/USD:** n/d USD per EUR; seduta FX n/d. Il fixing giornaliero non e un cambio di broker.
 **Fingerprint dei dati:** n/d.
 **Attenzione:** l’universo ACWI attuale è un proxy, non la classifica originale PIT per capitalizzazione.
 
@@ -59,16 +59,7 @@
 
 | Titolo | Primo mercato utile | Stato del segnale | Prossima apertura locale prevista (UTC)* |
 |---|---|---|---|
-| AAPL | 2026-12-28 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-29T14:30:00+00:00 |
-| CME | 2026-12-28 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-29T14:30:00+00:00 |
-| CRWD | 2026-12-28 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-29T14:30:00+00:00 |
-| KO | 2026-12-28 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-29T14:30:00+00:00 |
-| MAR | 2026-12-28 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-29T14:30:00+00:00 |
-| MPC | 2026-12-28 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-29T14:30:00+00:00 |
-| MRNA | 2026-12-28 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-29T14:30:00+00:00 |
-| PSX | 2026-12-28 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-29T14:30:00+00:00 |
-| VLO | 2026-12-28 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-29T14:30:00+00:00 |
-| WELL | 2026-12-28 | DEFERRED_PAST_FIRST_LOCAL_OPEN | 2026-12-29T14:30:00+00:00 |
+| — Non ancora disponibile | — | — | — |
 
 *Orari indicativi: festività, sospensioni e quotazioni reali devono essere verificate dal provider. Il segnale non equivale a un acquisto; un mercato già aperto non autorizza esecuzioni retroattive.*
 
@@ -83,4 +74,4 @@
 
 Il workflow aggiorna i dati e verifica il modello, ma non garantisce che ogni giorno vi sia un acquisto o una vendita.
 
-**Eventuale blocco:** nessuno
+**Eventuale blocco:** Required market/FX data unavailable; no fake substitute: [('1120.SR', 'Yahoo adjusted chart unavailable: 1120.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('1180.SR', 'Yahoo adjusted chart unavailable: 1180.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BBVA.MC', 'Yahoo adjusted chart unavailable: BBVA.MC: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BN.PA', 'Yahoo adjusted chart unavailable: BN.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BNP.PA', 'Yahoo adjusted chart unavailable: BNP.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('CABK.MC', 'Yahoo adjusted chart unavailable: CABK.MC: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('CS.PA', 'Yahoo adjusted chart unavailable: CS.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('DG.PA', 'Yahoo adjusted chart unavailable: DG.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('EL.PA', 'Yahoo adjusted chart unavailable: EL.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ENGI.PA', 'Yahoo adjusted chart unavailable: ENGI.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT')]
