@@ -37,12 +37,29 @@ def ready(status, session):
             and not audit.get("stale_or_missing"))
 
 
+def bounded_retry(runs, session, limit=2):
+    """Count dispatches for the same due close, even across a holiday.
+    Check scheduled activity separately, so a cron run does not burn retries.
+    """
+    if any(run["status"] in ACTIVE_RUN_STATES for run in runs):
+        return "ALREADY_RUNNING"
+    total = 0
+    for run in runs:
+        if run.get("event") != "workflow_dispatch":
+            continue
+        created = dt.datetime.fromisoformat(run["created_at"].replace("Z","+00:00"))
+        if due_session(created) == session:
+            total += int(run.get("run_attempt",1))
+    return "RETRY_LIMIT" if total >= limit else None
+
+
 def reconcile(now, status, read_runs, dispatch):
     session = due_session(now)
     if ready(status, session):
         return "VERIFIED", session
-    if any(run["status"] in ACTIVE_RUN_STATES for run in read_runs()):
-        return "ALREADY_RUNNING", session
+    reason = bounded_retry(read_runs(),session)
+    if reason:
+        return reason, session
     dispatch()
     return "RECOVERY_REQUESTED", session
 
@@ -53,10 +70,21 @@ def reconcile_cohort(session, status, read_runs, dispatch):
         "COMMON_RELEASE_SEALED", "COHORT_PARTIAL_ACTIVE", "WAITING_PUBLISHED_BASELINE_PROOF"
     }:
         return "COHORT_RECORDED"
-    if any(run["status"] in ACTIVE_RUN_STATES for run in read_runs()):
-        return "COHORT_ALREADY_RUNNING"
+    reason = bounded_retry(read_runs(),session)
+    if reason:
+        return "COHORT_"+reason
     dispatch()
     return "COHORT_RECOVERY_REQUESTED"
+
+
+def retry_unaligned(session, aligned, read_runs, dispatch):
+    if aligned:
+        return 'ALIGNED'
+    reason=bounded_retry(read_runs(),session,limit=1)
+    if reason:
+        return reason
+    dispatch()
+    return 'RECOVERY_REQUESTED'
 
 
 def main():
@@ -74,22 +102,48 @@ def main():
             body = response.read()
         return json.loads(body) if body else {}
 
-    status = request(f"https://raw.githubusercontent.com/{repo}/{BRANCH}/{FORWARD}/latest_status.json")
+    def read_json(branch,path):
+        import base64
+        item=request(f"https://api.github.com/repos/{repo}/contents/{path}?ref={branch}",github_api=True)
+        return json.loads(base64.b64decode(item["content"]))
+    status = read_json(BRANCH,FORWARD+"/latest_status.json")
     outcome, session = reconcile(
         dt.datetime.now(dt.timezone.utc), status,
-        lambda: request(api + "/runs?branch=main&per_page=12", github_api=True)["workflow_runs"],
+        lambda: request(api + "/runs?branch=main&per_page=100", github_api=True)["workflow_runs"],
         lambda: request(api + "/dispatches", data=b'{"ref":"main"}', github_api=True),
     )
     print(outcome, session, flush=True)
+    failures=[]
+    if outcome == "RETRY_LIMIT":
+        failures.append("Producer retry budget exhausted for "+session)
     if outcome == "VERIFIED":
         # A published data snapshot does not imply the consumer was scheduled.
         # Retry only a missing handoff; do not loop on a recorded partial cycle.
         cohort_api=f"https://api.github.com/repos/{repo}/actions/workflows/atlas-equity-synchronized-cycle.yml"
-        cohort=request(f"https://raw.githubusercontent.com/{repo}/atlas-equity-dec08-paper/equity_cohort/status.json")
+        cohort=read_json("atlas-equity-dec08-paper","equity_cohort/status.json")
         result=reconcile_cohort(session,cohort,
-            lambda:request(cohort_api+"/runs?branch=main&per_page=12",github_api=True)["workflow_runs"],
+            lambda:request(cohort_api+"/runs?branch=main&per_page=100",github_api=True)["workflow_runs"],
             lambda:request(cohort_api+"/dispatches",data=b'{"ref":"main"}',github_api=True))
         print(result, session, flush=True)
+        if result == "COHORT_RETRY_LIMIT":
+            failures.append("Consumer retry budget exhausted for "+session)
+        # A rerun may have no downstream workflow_run event. Check both
+        # financial-input audit paths independently, keyed by archive hash.
+        for slug,path in (('parallel','latest.json'),('equity-pairs','pairs/quarantine.json')):
+            try:
+                current=read_json("atlas-datahub-shadow-live","datahub_shadow/"+path)
+                aligned=(current.get('session')==session and bool(current.get('reference_sha256'))
+                         and current['reference_sha256']==status['shared_input']['sha256'])
+                endpoint=f"https://api.github.com/repos/{repo}/actions/workflows/atlas-datahub-{slug}.yml"
+                result=retry_unaligned(session,aligned,
+                    lambda:request(endpoint+"/runs?branch=main&per_page=100",github_api=True)["workflow_runs"],
+                    lambda:request(endpoint+"/dispatches",data=b'{"ref":"main"}',github_api=True))
+                print(slug,result,session,flush=True)
+                if result=='RETRY_LIMIT':failures.append(slug+' retry limit')
+            except Exception as exc:
+                failures.append(slug+' '+type(exc).__name__)
+    if failures:
+        raise SystemExit(', '.join(failures))
 
 
 if __name__ == "__main__":

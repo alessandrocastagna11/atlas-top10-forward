@@ -48,3 +48,29 @@ class RecoveryTests(unittest.TestCase):
         read_runs.return_value=[{'status':'completed','conclusion':'failure'}]
         self.assertEqual(reconcile_cohort(day,{'status':'BLOCKED_OR_WAITING_CURRENT_DATA'},read_runs,dispatch),'COHORT_RECOVERY_REQUESTED')
         dispatch.assert_called_once_with()
+
+class BoundedRecovery(unittest.TestCase):
+    def test_limit_survives_weekend_and_excludes_other_sessions(self):
+        day='2026-12-24'
+        now=dt.datetime.fromisoformat('2026-12-28T15:00:00+00:00')
+        rows=[dict(status='completed',event='workflow_dispatch',created_at='2026-12-26T14:00:00Z')]*2
+        dispatch=Mock()
+        self.assertEqual(reconcile(now,{},lambda:rows,dispatch),('RETRY_LIMIT',day))
+        self.assertEqual(reconcile_cohort(day,{},lambda:rows,dispatch),'COHORT_RETRY_LIMIT')
+        dispatch.assert_not_called()
+        self.assertEqual(reconcile(now+dt.timedelta(days=1),{},lambda:rows,dispatch)[0],'RECOVERY_REQUESTED')
+        dispatch.assert_called_once()
+
+    def test_hub_active_complete_and_one_retry(self):
+        from eod_recovery import retry_unaligned
+        read,send=Mock(),Mock()
+        day='2026-12-24'
+        self.assertEqual(retry_unaligned(day,True,read,send),'ALIGNED')
+        read.assert_not_called()
+        read.return_value=[{'status':'queued'}]
+        self.assertEqual(retry_unaligned(day,False,read,send),'ALREADY_RUNNING')
+        read.return_value=[]
+        self.assertEqual(retry_unaligned(day,False,read,send),'RECOVERY_REQUESTED')
+        read.return_value=[dict(status='completed',event='workflow_dispatch',created_at='2026-12-28T14:00:00Z')]
+        self.assertEqual(retry_unaligned(day,False,read,send),'RETRY_LIMIT')
+        send.assert_called_once()

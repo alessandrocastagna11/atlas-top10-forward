@@ -5,6 +5,7 @@ from pathlib import Path
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 from eod_recovery import due_session
+import supervision as monitor
 
 UTC=dt.timezone.utc
 ROUTES={'confidence70','top5_mom10','hybrid_v66','ensemble40','robust','alpha_v2','etf_pac'}
@@ -97,6 +98,7 @@ def collect(api,now):
            'datahub':('atlas-datahub-shadow-live','datahub_shadow/latest.json'),
            'monitor':('atlas-market-data-live','atlas_market_data/latest_status.json'),
            'shadow_comparison':('atlas-equity-dec08-shadow','equity_cohort/comparison.json'),
+           'quarantine':('atlas-datahub-shadow-live','datahub_shadow/pairs/quarantine.json'),
            'pac_shadow':('atlas-datahub-shadow-live','datahub_shadow/pairs/etf_pac_exact/latest.json')}
     branches={r['branch'] for r in registry['routes'].values()}|{b for b,p in specs.values()}
     pins={};errors={}
@@ -108,7 +110,13 @@ def collect(api,now):
             except Exception as e:errors['branch:'+b]=str(e)[:250]
         def engine(name,r):
             c=pins[r['branch']]
-            v=summarize(name,api.read(c,r['ledger']),api.read(c,r['report']))
+            ledger,diag=api.read(c,r['ledger']),api.read(c,r['report'])
+            v=summarize(name,ledger,diag)
+            archived=[]
+            if name=='etf_pac':
+                # Original seed commit is immutable. No subsequent legacy orders.
+                archived=api.read('547ceea66f719670e9b47f22ffc1897868f474ca','atlas_etf_pac/state.json')['orders']
+            v.update(monitor.ledger_checks(name,ledger,diag,archived))
             return dict(v,commit=c,branch=r['branch'],ledger_path=r['ledger'],report_path=r['report'])
         jobs={pool.submit(engine,n,r):('engines',n) for n,r in registry['routes'].items()}
         jobs.update({pool.submit(lambda b,p:api.read(pins[b],p),b,p):('infra',n) for n,(b,p) in specs.items()})
@@ -122,12 +130,27 @@ def collect(api,now):
     infra['producer']={k:p.get(k) for k in ('decision_session','requested_session','shared_input_status','signal_engine_status','signal_engine_error','shared_input','last_verified_shared_input','sector_metadata_carry_audit')}
     infra['datahub']={k:h.get(k) for k in ('session','reference_session','native_coverage','comparison_counts','finished_at_utc','fx_received','fx_expected','state')}
     infra['monitor']={k:m.get(k) for k in ('finished_at_utc','seconds_since_previous_snapshot','symbols_requested','quote_counts','schedule_target_seconds')}
-    target=due_session(now)
-    for row in engines.values():
+    q=infra.get('quarantine',{})
+    infra['quarantine']={k:q.get(k) for k in ('session','reference_sha256','coverage','required','checked_at_utc')}
+    infra['quarantine']['symbols']=sorted(q.get('instruments',{}))
+    infra['datahub']['same_vendor']=h.get('independent_acquisition_same_vendor')
+    infra['datahub']['financial_parity']=h.get('financial_parity')
+    infra['datahub']['legacy_portfolios']={k:v.get('status') for k,v in h.get('portfolios',{}).items()}
+    infra['producer']['calendar_unverified']=(p.get('local_eod_quote_audit') or {}).get('calendar_unverified',[])
+    usa=due_session(now)
+    for name,row in engines.items():
+        target=monitor.target(name,now,usa)
+        row['target_session']=target
+        row['missing_sessions']=monitor.missing(name,row['session'],target)
+        row['missing_quality']='MISSING_UNVERIFIABLE' if row['missing_sessions'] else None
+        key='hybrid' if name=='hybrid_v66' else name
+        outcome=infra.get('cohort',{}).get('engine_outcomes',{}).get(key,{})
+        if outcome.get('status')=='DEFERRED_ENGINE_ONLY':
+            row['blocker']=outcome.get('reason') or 'DEFERRED_ENGINE_ONLY'
         day=row['session']
         row['freshness']='BASELINE' if day is None else 'CURRENT' if day==target else 'LAGGING' if day<target else 'AHEAD_OF_DUE_SESSION'
         row['valuation_session']=row.get('quote_session') if row.get('nav_quality')=='ESTIMATED_PREVIOUS_CLOSE' else day
-    return {'schema':1,'generated_at_utc':now.isoformat(),'target_session':target,'registry_commit':root,'source_commits':pins,
+    return {'schema':1,'generated_at_utc':now.isoformat(),'target_session':usa,'registry_commit':root,'source_commits':pins,
             'mode':'PAPER_ONLY','engines':engines,'infrastructure':infra,'errors':errors,
             'read_complete':not errors and set(engines)==ROUTES,'real_money_orders':0,
             'formal_parity_certified':False}
@@ -143,6 +166,27 @@ def markdown(report):
         s=report['engines'].get(n)
         if not s:lines.append('| '+n+' | NON VERIFICATO | — | — | — | — |');continue
         lines.append(f"| {n} | {s['session'] or 'BASELINE'} | {s['nav_net_eur']:.2f} | {s['cash_eur']:.2f} | {s['orders']} | {s['positions']} |")
+    sup=report.get('supervision',{})
+    lines+=['','## Supervisione GitHub','',f"Stato {sup.get('health')} · {sup.get('current')}/7 alla seduta dovuta · {sup.get('checked_orders')} ordini controllati.",
+            '','| Motore | Seduta dovuta | Provenienza ultimo NAV | Sedute mancanti | Blocco |',
+            '|---|---|---|---|---|']
+    for n,r in sorted(report['engines'].items()):
+        missing=r.get('missing_sessions')
+        gap='MISSING_UNVERIFIABLE '+', '.join(missing) if missing else ('—' if missing==[] else 'SCONOSCIUTO')
+        quality=r.get('provenance','SCONOSCIUTO')
+        if r.get('nav_quality')=='ESTIMATED_PREVIOUS_CLOSE':
+            quality+=' · stima del '+str(r.get('quote_session'))
+        lines.append(f"| {n} | {r.get('target_session')} | {quality} | {gap} | {r.get('blocker') or '—'} |")
+    lines+=['','### Esecuzioni','','Il runner del report è attivo. La capacità residua del pool GitHub non è esposta.',
+            '','| Workflow | Ultimo esito | In corso | Nuovi tentativi e avvii manuali nelle ultime 24 ore |',
+            '|---|---|---|---|']
+    for n,r in sorted(sup.get('workflows',{}).items()):
+        link='https://github.com/'+os.environ.get('GITHUB_REPOSITORY','alessandrocastagna11/atlas-top10-forward')+'/actions/runs/'
+        label=r.get('conclusion') or r.get('error') or 'SCONOSCIUTO'
+        if r.get('last_run'):label=f"[{label}]({link}{r['last_run']})"
+        lines.append(f"| {n} | {label} | {len(r.get('active',[]))} | {len(r.get('dispatches_24h',[]))+len(r.get('reruns_24h',[]))} |")
+    lines+=['','Campione di 12 esecuzioni per workflow. Gli avvii includono le richieste automatiche.',
+            '','### Anomalie','']+['- '+m for m in sup.get('incidents',[])]
     lines+=['','## Infrastruttura','']
     for n,s in report['infrastructure'].items():
         if n=='shadow_comparison':
@@ -157,8 +201,12 @@ def markdown(report):
     return '\n'.join(lines)+'\n'
 
 def main():
-    report=collect(GitHub(os.environ['GITHUB_REPOSITORY'],os.environ['GH_TOKEN']),dt.datetime.now(UTC))
+    api=GitHub(os.environ['GITHUB_REPOSITORY'],os.environ['GH_TOKEN'])
+    now=dt.datetime.now(UTC)
+    report=collect(api,now)
+    report['supervision']=monitor.assess(report,monitor.workflows(api,now))
     out=Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=True)
+    monitor.record(report,out,os.environ['GITHUB_RUN_ID'],os.environ['GITHUB_RUN_ATTEMPT'])
     (out/'latest.json').write_text(json.dumps(report,indent=2,sort_keys=True,allow_nan=False)+'\n')
     (out/'latest.md').write_text(markdown(report))
     print('ATLAS_REPORT',len(report['engines']),'/7', 'errors=',report['errors'])

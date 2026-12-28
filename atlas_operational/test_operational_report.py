@@ -64,3 +64,31 @@ class ReportTests(unittest.TestCase):
         v=summarize('alpha_v2',{'state':s,'state_sha256':h},r)
         self.assertEqual(v['nav_quality'],'ESTIMATED_PREVIOUS_CLOSE')
         self.assertEqual(v['quote_session'],'2026-12-08')
+
+class SupervisionTests(unittest.TestCase):
+    def test_exchange_specific_close_and_missing_dates(self):
+        import datetime as dt, supervision as m
+        now=dt.datetime.fromisoformat('2026-12-28T18:35:00+00:00')
+        self.assertEqual(m.target('etf_pac',now,'2026-12-24'),'2026-12-28')
+        self.assertEqual(m.missing('etf_pac','2026-12-18','2026-12-28'),
+                         ['2026-12-21','2026-12-22','2026-12-23','2026-12-28'])
+        self.assertEqual(len(m.missing('alpha_v2','2026-12-11','2026-12-24')),9)
+
+    def test_duplicate_and_invalid_history(self):
+        import supervision as m
+        s={'session':'x','equity_history':{'x':1},'nav_net_eur':1,'orders':[{'ticker':'X'}]*2}
+        with self.assertRaisesRegex(ValueError,'DUPLICATE'):
+            m.ledger_checks('robust',{'ledger':s},{})
+        s['orders']=[]
+        s['nav_net_eur']=0
+        with self.assertRaisesRegex(ValueError,'TAIL'):
+            m.ledger_checks('robust',{'ledger':s},{})
+
+    def test_one_incident_per_attempt(self):
+        from pathlib import Path
+        import tempfile, supervision as m
+        r=dict(generated_at_utc='2026-12-28T18:35:00Z',source_commits={},errors={},
+               supervision=dict(current=6,health='DEGRADED',incidents=['alpha_v2']))
+        with tempfile.TemporaryDirectory() as d:
+            for n in (1,1,2):m.record(r,d,14,n)
+            self.assertEqual(len(list(Path(d).rglob('*.json'))),2)
