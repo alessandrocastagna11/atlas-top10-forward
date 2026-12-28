@@ -4,6 +4,8 @@ orders. Cash interest is zero, independent of broker. The original macro
 risk-free indicator is kept unchanged for the strategy's stress signal.
 """
 from __future__ import annotations
+import sys
+import valuation_recovery as recovery
 import copy,datetime as dt,hashlib,json,math,subprocess
 from pathlib import Path
 import pandas as pd
@@ -165,6 +167,9 @@ def finalize_verified_session(c,env,feeds,root,now):
           'historical_parity_on_matched_inputs':True,'cash_interest_policy':'ZERO_CASH_INTEREST_BROKER_INDEPENDENT',
           'historical_cash_rate_policy_differs':True,'live_full_parity_certified':False,
           'real_broker_orders':0,'authoritative':False}
+    if env['nav'] and env['nav'][-1].get('provenance'):
+        report['provenance']=env['nav'][-1]['provenance']
+    report['verified_restoration']=feeds.get('verified_restoration')
     legacy.save(root/'latest.json',report)
     return report
 def wait_for_next_completed_session(c,env,root,now):
@@ -213,6 +218,8 @@ def main():
         if state_path.exists():
             waiting=wait_for_next_completed_session(c,env,root,now)
             if waiting is not None:
+                if env['nav'] and env['nav'][-1].get('provenance'):
+                    waiting['provenance']=env['nav'][-1]['provenance']
                 legacy.save(latest,waiting)
                 print(latest.read_text());return 0
         feeds=legacy.historical_feeds(c,now)
@@ -220,7 +227,10 @@ def main():
         if feeds['session']<day or feeds['session']<due:
             raise ValueError('STALE_PROVIDER_SESSION expected='+due+' observed='+feeds['session']+' ledger='+day)
         path=root/'plans'/(day+'.json')
-        if feeds['session']!=day:
+        feeds=recovery.reconcile(sys.modules[__name__],c,feeds)
+        if feeds['session']>next_session(c,day):
+            env=recovery.recover(sys.modules[__name__],c,env,feeds,root,now)
+        elif feeds['session']!=day:
             if not path.exists():raise ValueError('MISSING_PUBLISHED_PLAN_NO_BACKFILL')
             new,point=step(c,st,legacy.read(path),feeds,publication(path),now)
             env['state']=new;env['state_sha256']=digest(new);env['nav'].append(point);st=new
