@@ -293,7 +293,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-29T02:35:15.457664+00:00",
+  "generated_at_utc": "2026-12-29T03:25:24.389226+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -363,17 +363,17 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "finished_at_utc": "2026-12-28T20:48:53.070675+00:00",
+      "finished_at_utc": "2026-12-29T03:24:39.511849+00:00",
       "quote_counts": {
-        "INDICATIVE_INTRADAY": 426,
-        "INDICATIVE_POST_CLOSE_PENDING_EOD": 144,
-        "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 200,
+        "INDICATIVE_INTRADAY": 86,
+        "INDICATIVE_POST_CLOSE_PENDING_EOD": 68,
+        "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 539,
         "PENDING_PROVIDER_ERROR": 2,
-        "STALE_DURING_REPORTED_SESSION": 1
+        "STALE_DURING_REPORTED_SESSION": 75
       },
       "schedule_target_seconds": 900,
-      "seconds_since_previous_snapshot": 23654.940964,
-      "symbols_requested": 773
+      "seconds_since_previous_snapshot": 23746.441174,
+      "symbols_requested": 770
     },
     "pac_shadow": {
       "archived_orders": 2,
@@ -433,15 +433,15 @@
         }
       },
       "mode": "INDEPENDENT_EXACT_PAC_SHADOW",
-      "nav_delta_eur": null,
+      "nav_delta_eur": 0.0,
       "nav_eur": 1272.6140775546125,
       "new_orders": 0,
       "next_plan_blocker": null,
-      "next_plan_status": "SEALED_AWAITING_GIT_PUBLICATION",
+      "next_plan_status": "EXISTING_SEALED_PLAN",
       "pac_reset": false,
       "policy": "PRECOMMITTED_CONDITIONAL_CLOSE_PAPER_V23_ACCOUNTING",
-      "primary_nav_eur": null,
-      "primary_session": null,
+      "primary_nav_eur": 1272.6140775546125,
+      "primary_session": "2026-12-28",
       "proof_published_at_utc": "2026-12-28T18:41:27+00:00",
       "proof_status": "PUBLISHED_VERIFIED",
       "provenance": "RECONSTRUCTED_PAPER",
@@ -458,17 +458,17 @@
       "source_history": {
         "bond": {
           "last_session": "2026-12-28",
-          "observed_at_utc": "2026-12-28T18:41:19.353372+00:00",
+          "observed_at_utc": "2026-12-29T02:37:03.543856+00:00",
           "provider": "YAHOO_QUERY1",
           "rows": 4108,
-          "source_sha256": "0f15f70440cfddc4996710f808d35cc0307e01eb66d801278e991d2390f660ce"
+          "source_sha256": "7859955179057b1d21c0a370ecd267ab9f537d1fbba5b83c81e3e2b0bd581d83"
         },
         "equity": {
           "last_session": "2026-12-28",
-          "observed_at_utc": "2026-12-28T18:41:18.702104+00:00",
+          "observed_at_utc": "2026-12-29T02:37:03.005796+00:00",
           "provider": "YAHOO_QUERY1",
           "rows": 4308,
-          "source_sha256": "8cddf4883e1b37ab4ce3f259f7ea824bf909a047bdcac979129f609f9e49fd2a"
+          "source_sha256": "714e6b4afd3986ef0d7de75b2bb7783d96f32ec329200dbb7c957519f60e9add"
         }
       },
       "state_sha256": "912acc301fd56b88e9d035eb33e9ddfd41f56525dd7340cd14feeafea857f084",
@@ -721,11 +721,11 @@
   "registry_commit": "1ed5b95aa41f9441cc77a596e4defcd1cf060516",
   "schema": 1,
   "source_commits": {
-    "atlas-datahub-shadow-live": "2386eb76a437ecca8b6b743e5216743d58a624e0",
+    "atlas-datahub-shadow-live": "879a20586ad8e6def35063e69c8d89fea3cb7c9b",
     "atlas-equity-dec08-paper": "548093a466f79d5a139c64214e7a28f65048b6db",
     "atlas-equity-dec08-shadow": "7b5dc095d0b7ad381df3c1806f760177ec99db69",
     "atlas-etf-pac-exact-forward-paper": "0c7a6eb7a6e27c11ba8849237ad45f0a449251d4",
-    "atlas-market-data-live": "34a31cba00e681eddf3ede169f51aaab4d2b1d53",
+    "atlas-market-data-live": "62f56666d66d971318dc624104e8ec64fe95cea8",
     "atlas-v4-confidence70-live-paper": "75febad3f0047c898dfa378663d359adbe7129d4"
   },
   "supervision": {
@@ -734,9 +734,9 @@
     "health": "DEGRADED",
     "incidents": [
       "confidence70 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+      "hybrid_v66 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "ensemble40 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "robust WAITING_CURRENT_SHARED_INPUT 2026-12-28",
-      "hybrid_v66 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "alpha_v2 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "top5_mom10 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "v4-exact-forward failure",
@@ -781,14 +781,15 @@
         "conclusion": "failure",
         "dispatches_24h": [],
         "failures_24h": [
+          52440723558,
           52432883138,
           52413571698
         ],
-        "last_run": 52432883138,
+        "last_run": 52440723558,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-29T02:25:26Z"
+        "updated_at": "2026-12-29T03:25:08Z"
       },
       "equity-synchronized-cycle": {
         "active": [],
@@ -814,26 +815,26 @@
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 52382476218,
+        "last_run": 52440591276,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-28T20:48:59Z"
+        "updated_at": "2026-12-29T03:24:45Z"
       },
       "operational-report": {
         "active": [
-          52434172710
+          52440723571
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [
           52361900077
         ],
-        "last_run": 52432883205,
+        "last_run": 52434172710,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-29T02:25:38Z"
+        "updated_at": "2026-12-29T02:35:29Z"
       },
       "pac-exact-forward": {
         "active": [],
@@ -854,11 +855,11 @@
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 52360329398,
+        "last_run": 52434324019,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-28T18:41:36Z"
+        "updated_at": "2026-12-29T02:37:14Z"
       },
       "v4-exact-forward": {
         "active": [],
