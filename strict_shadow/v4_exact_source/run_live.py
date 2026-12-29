@@ -431,6 +431,16 @@ def carry_missing_sector_metadata(vintages):
     return normalized,audit
 
 
+def freeze_list(audit,eligible,day):
+    if os.environ.get('ATLAS_SELECTIVE_PAPER')!='1':return {}
+    result={}
+    for symbol,item in audit['stale_or_missing'].items():
+        if symbol not in eligible or item['observed'] in ('None',None):continue
+        obs=dt.date.fromisoformat(item['observed'])
+        if obs<dt.date.fromisoformat(item['expected'])<=day and (day-obs).days<=7:
+            result[symbol]=item
+    return result
+
 def main(now=None,retry_delays=()):
     observation=now
     clock=(lambda:dt.datetime.now(UTC)) if observation is None else (lambda:observation)
@@ -559,13 +569,19 @@ def main(now=None,retry_delays=()):
         status['short_history_excluded_from_daily_universe']=sorted(excluded_short_history)
         status['wrong_currency_excluded_from_daily_universe']=sorted(excluded_quote_currency)
         status['daily_universe_replacement_rounds']=attempt
-        # The feed must be complete before we publish a snapshot or signal.
-        status['us_eod_quote_audit']=check_required_us_closes(frames,strict_us,asof)
+        # Only dated constituent marks can be suspended. Benchmarks and FX stay mandatory.
+
         status['local_eod_quote_audit']=check_required_local_closes(frames,active_local,asof,now)
         status['multisource_audit']=independent_data_audit(frames,active_local,fx_symbols,asof,
             status['local_eod_quote_audit']['expected_session_by_symbol'],now,
             missing=status['local_eod_quote_audit']['stale_or_missing'])
-        if status['local_eod_quote_audit']['stale_or_missing']:
+        local=status['local_eod_quote_audit']
+        frozen=freeze_list(local,active_local-set(SECTOR.values())-{'SPY','EFA','EEM'},asof)
+        status['frozen_symbols']=frozen
+        if frozen and set(local['stale_or_missing'])==set(frozen):
+            local['status']='SELECTIVE_FREEZE'
+        status['us_eod_quote_audit']=check_required_us_closes(frames,strict_us-set(frozen),asof)
+        if set(local['stale_or_missing'])!=set(frozen):
             raise ValueError('STALE_REQUIRED_LOCAL_EOD '+str(status['local_eod_quote_audit']['stale_or_missing']))
         status['fx_freshness_audit']=check_fx_freshness(frames,fx_symbols,asof,now)
         status['fx_recovery_audit']={}

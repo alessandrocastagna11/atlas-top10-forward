@@ -278,3 +278,11 @@ class AlternateVendorWindows(unittest.TestCase):
                 else:
                     self.assertFalse(frames)
                     self.assertIn('RECOVERY_WRONG_SYMBOL',errors['ABC.PA'])
+
+class SelectiveFreeze(unittest.TestCase):
+    def test_constituents_only(self):
+        day=dt.date(2026,12,28)
+        a=dict(stale_or_missing={s:dict(expected=str(day),observed=d) for s,d in (
+            ('A','2026-12-24'),('B','None'),('C','2026-12-01'),('SPY','2026-12-24'))})
+        with mock.patch.dict('os.environ',ATLAS_SELECTIVE_PAPER='1'):
+            self.assertEqual(list(run_live.freeze_list(a,{'A','B','C'},day)),['A'])

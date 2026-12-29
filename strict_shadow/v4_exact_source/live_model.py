@@ -569,6 +569,11 @@ def _chart(symbol,end_day,refresh=True,require_current_us=False,alternate_ranges
                 and (expected is None or old.index[-1].date()==expected
                      or (fx_pair and fx_missed_weekdays(old.index[-1].date(),expected)==1))):
             return old
+    if stale_full is not None and os.environ.get('ATLAS_SELECTIVE_PAPER')=='1' and not fx_pair:
+        # Keep the actual dated frame. Never create an OHLC row for the missing day.
+        if (stale_full.index[-1].date()<expected and 'RECOVERY_NOT_CURRENT' in str(last)
+            and str(raw.get('meta',{}).get('symbol','')).upper()==symbol.upper()):
+            return stale_full
     if stale_full is not None:
         raise RuntimeError(f'Yahoo adjusted chart unavailable: {symbol}: STALE_REQUIRED_LOCAL_EOD expected={expected} observed={stale_full.index[-1].date()}; recovery rejected: {type(last).__name__}: {str(last)[:180]}')
     raise RuntimeError(f'Yahoo adjusted chart unavailable: {symbol}: {last}')
