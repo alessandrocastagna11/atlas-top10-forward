@@ -61,6 +61,7 @@ jobs:
       - name: Update adjusted global market and generate original-engine PAPER
         env:
           ATLAS_EXACT_DEBUG: '1'
+          ATLAS_SELECTIVE_PAPER: '1'
           ATLAS_EOD_RETRY_SECONDS: '45,90'
           ATLAS_MULTISOURCE_OPT_IN: ${{ vars.ATLAS_MULTISOURCE_OPT_IN }}
           MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
@@ -147,7 +148,9 @@ jobs:
               print('::error::Common snapshot unavailable: '+str(status.get('shared_input_error')))
               raise SystemExit(1)
           local=status.get('local_eod_quote_audit') or {}
-          if local.get('status') not in ('COMPLETE','PARTIAL_CALENDAR_COVERAGE') or local.get('stale_or_missing'):
+          if local.get('status')=='SELECTIVE_FREEZE' and status.get('frozen_symbols') and local.get('stale_or_missing')==status['frozen_symbols']:
+              print('::warning::PAPER suspended listings',sorted(status['frozen_symbols']))
+          elif local.get('status') not in ('COMPLETE','PARTIAL_CALENDAR_COVERAGE') or local.get('stale_or_missing'):
               print('::error::Local exchange EOD freshness audit failed: '+str(local.get('stale_or_missing')))
               raise SystemExit(1)
           if local.get('calendar_unverified'):
