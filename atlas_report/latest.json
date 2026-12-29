@@ -293,7 +293,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-28T23:44:41.000660+00:00",
+  "generated_at_utc": "2026-12-29T02:25:25.880589+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -514,7 +514,7 @@
       "sector_metadata_carry_audit": null,
       "shared_input": null,
       "shared_input_status": "WAITING_FOR_VERIFIED_INPUT",
-      "signal_engine_error": "Required market/FX data unavailable; no fake substitute: [('1120.SR', 'Yahoo adjusted chart unavailable: 1120.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('1180.SR', 'Yahoo adjusted chart unavailable: 1180.SR: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BBVA.MC', 'Yahoo adjusted chart unavailable: BBVA.MC: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BN.PA', 'Yahoo adjusted chart unavailable: BN.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BNP.PA', 'Yahoo adjusted chart unavailable: BNP.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('CABK.MC', 'Yahoo adjusted chart unavailable: CABK.MC: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('CS.PA', 'Yahoo adjusted chart unavailable: CS.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('DG.PA', 'Yahoo adjusted chart unavailable: DG.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('EL.PA', 'Yahoo adjusted chart unavailable: EL.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('ENGI.PA', 'Yahoo adjusted chart unavailable: ENGI.PA: STALE_REQUIRED_LOCAL_EOD; recovery rejected: ValueError: RECOVERY_NOT_CURRENT')]",
+      "signal_engine_error": "Required market/FX data unavailable; no fake substitute: [('1120.SR', 'Yahoo adjusted chart unavailable: 1120.SR: STALE_REQUIRED_LOCAL_EOD expected=2026-12-28 observed=2026-12-27; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('1180.SR', 'Yahoo adjusted chart unavailable: 1180.SR: STALE_REQUIRED_LOCAL_EOD expected=2026-12-28 observed=2026-12-27; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BBVA.MC', 'Yahoo adjusted chart unavailable: BBVA.MC: STALE_REQUIRED_LOCAL_EOD expected=2026-12-28 observed=2026-12-24; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BN.PA', 'Yahoo adjusted chart unavailable: BN.PA: STALE_REQUIRED_LOCAL_EOD expected=2026-12-28 observed=2026-12-24; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('BNP.PA', 'Yahoo adjusted chart unavailable: BNP.PA: STALE_REQUIRED_LOCAL_EOD expected=2026-12-28 observed=2026-12-24; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('CABK.MC', 'Yahoo adjusted chart unavailable: CABK.MC: STALE_REQUIRED_LOCAL_EOD expected=2026-12-28 observed=2026-12-24; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('CS.PA', 'Yahoo adjusted chart unavailable: CS.PA: STALE_REQUIRED_LOCAL_EOD expected=2026-12-28 observed=2026-12-24; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('DANSKE.CO', 'Yahoo adjusted chart unavailable: DANSKE.CO: STALE_REQUIRED_LOCAL_EOD expected=2026-12-28 observed=2026-12-23; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('DG.PA', 'Yahoo adjusted chart unavailable: DG.PA: STALE_REQUIRED_LOCAL_EOD expected=2026-12-28 observed=2026-12-24; recovery rejected: ValueError: RECOVERY_NOT_CURRENT'), ('DSV.CO', 'Yahoo adjusted chart unavailable: DSV.CO: STALE_REQUIRED_LOCAL_EOD expected=2026-12-28 observed=2026-12-23; recovery rejected: ValueError: RECOVERY_NOT_CURRENT')]",
       "signal_engine_status": "FAILED",
       "stale_adjusted_symbols": [
         "1120.SR",
@@ -718,7 +718,7 @@
   "mode": "PAPER_ONLY",
   "read_complete": true,
   "real_money_orders": 0,
-  "registry_commit": "603ff1f7adfb941f6f4a42ace6489663c003ef20",
+  "registry_commit": "1ed5b95aa41f9441cc77a596e4defcd1cf060516",
   "schema": 1,
   "source_commits": {
     "atlas-datahub-shadow-live": "2386eb76a437ecca8b6b743e5216743d58a624e0",
@@ -726,21 +726,22 @@
     "atlas-equity-dec08-shadow": "7b5dc095d0b7ad381df3c1806f760177ec99db69",
     "atlas-etf-pac-exact-forward-paper": "0c7a6eb7a6e27c11ba8849237ad45f0a449251d4",
     "atlas-market-data-live": "34a31cba00e681eddf3ede169f51aaab4d2b1d53",
-    "atlas-v4-confidence70-live-paper": "b63ba326cd59eedf31374580540f69c8e654f3c1"
+    "atlas-v4-confidence70-live-paper": "75febad3f0047c898dfa378663d359adbe7129d4"
   },
   "supervision": {
     "checked_orders": 12,
     "current": 1,
     "health": "DEGRADED",
     "incidents": [
-      "alpha_v2 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+      "ensemble40 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+      "top5_mom10 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+      "hybrid_v66 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "robust WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "confidence70 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
-      "hybrid_v66 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
-      "top5_mom10 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
-      "ensemble40 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+      "alpha_v2 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "v4-exact-forward failure",
       "equity-synchronized-cycle failure",
+      "eod-recovery failure",
       "PRODUCER_NOT_READY",
       "QUARANTINE_NOT_ALIGNED",
       "DATAHUB_NOT_READY"
@@ -777,14 +778,17 @@
       },
       "eod-recovery": {
         "active": [],
-        "conclusion": "success",
+        "conclusion": "failure",
         "dispatches_24h": [],
-        "failures_24h": [],
-        "last_run": 52410804761,
+        "failures_24h": [
+          52432883138,
+          52413571698
+        ],
+        "last_run": 52432883138,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-28T23:44:43Z"
+        "updated_at": "2026-12-29T02:25:26Z"
       },
       "equity-synchronized-cycle": {
         "active": [],
@@ -818,18 +822,18 @@
       },
       "operational-report": {
         "active": [
-          52410804651
+          52432883205
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [
           52361900077
         ],
-        "last_run": 52408259131,
+        "last_run": 52410804651,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-28T23:27:18Z"
+        "updated_at": "2026-12-28T23:44:51Z"
       },
       "pac-exact-forward": {
         "active": [],
@@ -839,11 +843,11 @@
           52360325077,
           52342048448
         ],
-        "last_run": 52398179378,
+        "last_run": 52432745691,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-28T22:23:11Z"
+        "updated_at": "2026-12-29T02:25:01Z"
       },
       "pac-native-exact": {
         "active": [],
@@ -857,9 +861,7 @@
         "updated_at": "2026-12-28T18:41:36Z"
       },
       "v4-exact-forward": {
-        "active": [
-          52410854088
-        ],
+        "active": [],
         "conclusion": "failure",
         "dispatches_24h": [
           52410854088,
@@ -868,26 +870,24 @@
           52319260231,
           52312965078,
           52272364532,
-          52209751101,
-          52208355061
+          52209751101
         ],
         "failures_24h": [
+          52410854088,
           52408019391,
           52319260231,
           52312965078,
           52311711259,
           52272364532,
-          52209751101,
-          52208727341,
-          52208355061
+          52209751101
         ],
-        "last_run": 52408019391,
+        "last_run": 52410854088,
         "reruns_24h": [
           52342257378
         ],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-28T23:40:43Z"
+        "updated_at": "2026-12-29T00:00:50Z"
       }
     }
   },
