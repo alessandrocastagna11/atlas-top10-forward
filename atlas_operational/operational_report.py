@@ -146,7 +146,7 @@ def collect(api,now):
             except Exception as e:errors[typ+':'+n]=str(e)[:250]
     # Do not publish hundreds of source hashes or vendor cells in the report.
     p=infra.get('producer',{});h=infra.get('datahub',{});m=infra.get('monitor',{})
-    infra['producer']={k:p.get(k) for k in ('decision_session','requested_session','shared_input_status','signal_engine_status','signal_engine_error','shared_input','last_verified_shared_input','sector_metadata_carry_audit')}
+    infra['producer']={k:p.get(k) for k in ('frozen_symbols','decision_session','requested_session','shared_input_status','signal_engine_status','signal_engine_error','shared_input','last_verified_shared_input','sector_metadata_carry_audit')}
     infra['datahub']={k:h.get(k) for k in ('session','reference_session','native_coverage','comparison_counts','finished_at_utc','fx_received','fx_expected','state')}
     infra['monitor']={k:m.get(k) for k in ('finished_at_utc','seconds_since_previous_snapshot','symbols_requested','quote_counts','schedule_target_seconds')}
     q=infra.get('quarantine',{})
@@ -175,6 +175,9 @@ def collect(api,now):
             row['previous_blocker']=row.get('blocker')
             row['blocker']='WAITING_CURRENT_SHARED_INPUT '+target
         row['paper_action']=action(row)
+        if name!='etf_pac' and p.get('decision_session')==target and p.get('frozen_symbols'):
+            row['producer_freeze']=sorted(p['frozen_symbols'])
+            row['paper_action']+=' · sospesi dal produttore '+str(len(row['producer_freeze']))
         if name=='alpha_v2':
             row['coverage_note']=coverage_note(row)
             if row['coverage_note']:

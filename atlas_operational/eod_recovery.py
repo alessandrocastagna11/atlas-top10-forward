@@ -33,8 +33,10 @@ def ready(status, session):
             and status.get("decision_session") == latest.get("decision_session") == session
             and status.get("shared_input_status") == "PUBLISHED_LOSSLESS"
             and latest.get("lossless_roundtrip_verified") is True
-            and audit.get("status") in {"COMPLETE", "PARTIAL_CALENDAR_COVERAGE"}
-            and not audit.get("stale_or_missing"))
+            and ((audit.get("status") in {"COMPLETE", "PARTIAL_CALENDAR_COVERAGE"}
+                  and not audit.get("stale_or_missing"))
+                 or (audit.get("status")=="SELECTIVE_FREEZE" and bool(status.get("frozen_symbols"))
+                     and audit.get("stale_or_missing")==status["frozen_symbols"])))
 
 
 def bounded_retry(runs, session, limit=2):
