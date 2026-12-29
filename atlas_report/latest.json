@@ -293,7 +293,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-29T03:25:24.389226+00:00",
+  "generated_at_utc": "2026-12-29T04:26:43.789907+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -733,15 +733,14 @@
     "current": 1,
     "health": "DEGRADED",
     "incidents": [
-      "confidence70 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+      "top5_mom10 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "hybrid_v66 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
-      "ensemble40 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+      "confidence70 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "robust WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "alpha_v2 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
-      "top5_mom10 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+      "ensemble40 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "v4-exact-forward failure",
       "equity-synchronized-cycle failure",
-      "eod-recovery failure",
       "PRODUCER_NOT_READY",
       "QUARANTINE_NOT_ALIGNED",
       "DATAHUB_NOT_READY"
@@ -766,7 +765,9 @@
         "updated_at": "2026-12-28T18:45:48Z"
       },
       "datahub-parallel": {
-        "active": [],
+        "active": [
+          52448666730
+        ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
@@ -778,18 +779,19 @@
       },
       "eod-recovery": {
         "active": [],
-        "conclusion": "failure",
+        "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [
+          52445386802,
           52440723558,
           52432883138,
           52413571698
         ],
-        "last_run": 52440723558,
+        "last_run": 52448646343,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-29T03:25:08Z"
+        "updated_at": "2026-12-29T04:26:27Z"
       },
       "equity-synchronized-cycle": {
         "active": [],
@@ -823,18 +825,16 @@
       },
       "operational-report": {
         "active": [
-          52440723571
+          52448646432
         ],
         "conclusion": "success",
         "dispatches_24h": [],
-        "failures_24h": [
-          52361900077
-        ],
-        "last_run": 52434172710,
+        "failures_24h": [],
+        "last_run": 52440723571,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-29T02:35:29Z"
+        "updated_at": "2026-12-29T03:25:36Z"
       },
       "pac-exact-forward": {
         "active": [],
@@ -844,14 +844,16 @@
           52360325077,
           52342048448
         ],
-        "last_run": 52432745691,
+        "last_run": 52448503993,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-29T02:25:01Z"
+        "updated_at": "2026-12-29T04:26:03Z"
       },
       "pac-native-exact": {
-        "active": [],
+        "active": [
+          52448649006
+        ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
@@ -862,7 +864,9 @@
         "updated_at": "2026-12-29T02:37:14Z"
       },
       "v4-exact-forward": {
-        "active": [],
+        "active": [
+          52448265919
+        ],
         "conclusion": "failure",
         "dispatches_24h": [
           52410854088,
