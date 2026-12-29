@@ -293,7 +293,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-29T04:41:19.154681+00:00",
+  "generated_at_utc": "2026-12-29T04:41:51.854081+00:00",
   "infrastructure": {
     "cohort": {
       "checked_at_utc": "2026-12-29T04:40:13.754559+00:00",
@@ -582,54 +582,54 @@
           "status": "WAITING_MATCHED_SESSION"
         },
         "confidence70": {
-          "nav_delta_eur": 0.0,
-          "primary_nav_eur": 10001.215688291504,
+          "nav_delta_eur": null,
+          "primary_nav_eur": 10006.941575391009,
           "primary_orders": 0,
-          "primary_session": "2026-12-10",
+          "primary_session": "2026-12-24",
           "shadow_nav_eur": 10001.215688291504,
           "shadow_orders": 0,
           "shadow_session": "2026-12-10",
-          "status": "MATCHED_SESSION"
+          "status": "WAITING_MATCHED_SESSION"
         },
         "ensemble40": {
-          "nav_delta_eur": 0.0,
-          "primary_nav_eur": 10001.215688291504,
+          "nav_delta_eur": null,
+          "primary_nav_eur": 10006.941575391009,
           "primary_orders": 0,
-          "primary_session": "2026-12-10",
+          "primary_session": "2026-12-24",
           "shadow_nav_eur": 10001.215688291504,
           "shadow_orders": 0,
           "shadow_session": "2026-12-10",
-          "status": "MATCHED_SESSION"
+          "status": "WAITING_MATCHED_SESSION"
         },
         "hybrid": {
-          "nav_delta_eur": 0.0,
-          "primary_nav_eur": 10001.215688291504,
+          "nav_delta_eur": null,
+          "primary_nav_eur": 10006.941575391009,
           "primary_orders": 0,
-          "primary_session": "2026-12-10",
+          "primary_session": "2026-12-24",
           "shadow_nav_eur": 10001.215688291504,
           "shadow_orders": 0,
           "shadow_session": "2026-12-10",
-          "status": "MATCHED_SESSION"
+          "status": "WAITING_MATCHED_SESSION"
         },
         "robust": {
-          "nav_delta_eur": 0.0,
-          "primary_nav_eur": 10001.215688291504,
+          "nav_delta_eur": null,
+          "primary_nav_eur": 10006.941575391009,
           "primary_orders": 0,
-          "primary_session": "2026-12-10",
+          "primary_session": "2026-12-24",
           "shadow_nav_eur": 10001.215688291504,
           "shadow_orders": 0,
           "shadow_session": "2026-12-10",
-          "status": "MATCHED_SESSION"
+          "status": "WAITING_MATCHED_SESSION"
         },
         "top5_mom10": {
-          "nav_delta_eur": 0.0,
-          "primary_nav_eur": 10001.215688291504,
+          "nav_delta_eur": null,
+          "primary_nav_eur": 10006.941575391009,
           "primary_orders": 0,
-          "primary_session": "2026-12-10",
+          "primary_session": "2026-12-24",
           "shadow_nav_eur": 10001.215688291504,
           "shadow_orders": 0,
           "shadow_session": "2026-12-10",
-          "status": "MATCHED_SESSION"
+          "status": "WAITING_MATCHED_SESSION"
         }
       },
       "expected_flex_divergence": false,
@@ -691,7 +691,7 @@
   "source_commits": {
     "atlas-datahub-shadow-live": "a35514572a4495ba5ad2d0ea35a08210391e63be",
     "atlas-equity-dec08-paper": "b749ce441523b8bb562a2f2b14af959b04bb5bac",
-    "atlas-equity-dec08-shadow": "7b5dc095d0b7ad381df3c1806f760177ec99db69",
+    "atlas-equity-dec08-shadow": "4bcfd6d86750e3c8d3ca59914d21db7a5391ba1f",
     "atlas-etf-pac-exact-forward-paper": "0c7a6eb7a6e27c11ba8849237ad45f0a449251d4",
     "atlas-market-data-live": "5fdb0121d1dde5ef30e4ce50b86fc33fd1a239d4",
     "atlas-v4-confidence70-live-paper": "e5feba2d876eab13b7e39a1b717826487d70e196"
@@ -701,17 +701,16 @@
     "current": 1,
     "health": "DEGRADED",
     "incidents": [
-      "hybrid_v66 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
-      "robust WAITING_CURRENT_SHARED_INPUT 2026-12-28",
-      "ensemble40 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+      "confidence70 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "top5_mom10 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "alpha_v2 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
-      "confidence70 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+      "hybrid_v66 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+      "ensemble40 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+      "robust WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "v4-exact-forward failure",
       "equity-synchronized-cycle failure",
       "datahub-parallel failure",
       "datahub-equity-pairs failure",
-      "operational-report cancelled",
       "PRODUCER_NOT_READY",
       "QUARANTINE_NOT_ALIGNED",
       "DATAHUB_NOT_READY"
@@ -799,19 +798,20 @@
       },
       "operational-report": {
         "active": [
-          52450478740
+          52450635157,
+          52450617506
         ],
-        "conclusion": "cancelled",
+        "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [
           52450472302,
           52450472454
         ],
-        "last_run": 52450472302,
+        "last_run": 52450478740,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-29T04:40:23Z"
+        "updated_at": "2026-12-29T04:41:28Z"
       },
       "pac-exact-forward": {
         "active": [],
