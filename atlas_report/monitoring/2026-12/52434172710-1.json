@@ -1,0 +1,28 @@
+{
+  "asof": "2026-12-29T02:35:15.457664+00:00",
+  "current": 1,
+  "errors": {},
+  "health": "DEGRADED",
+  "incidents": [
+    "confidence70 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+    "ensemble40 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+    "robust WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+    "hybrid_v66 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+    "alpha_v2 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+    "top5_mom10 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+    "v4-exact-forward failure",
+    "equity-synchronized-cycle failure",
+    "eod-recovery failure",
+    "PRODUCER_NOT_READY",
+    "QUARANTINE_NOT_ALIGNED",
+    "DATAHUB_NOT_READY"
+  ],
+  "source_commits": {
+    "atlas-datahub-shadow-live": "2386eb76a437ecca8b6b743e5216743d58a624e0",
+    "atlas-equity-dec08-paper": "548093a466f79d5a139c64214e7a28f65048b6db",
+    "atlas-equity-dec08-shadow": "7b5dc095d0b7ad381df3c1806f760177ec99db69",
+    "atlas-etf-pac-exact-forward-paper": "0c7a6eb7a6e27c11ba8849237ad45f0a449251d4",
+    "atlas-market-data-live": "34a31cba00e681eddf3ede169f51aaab4d2b1d53",
+    "atlas-v4-confidence70-live-paper": "75febad3f0047c898dfa378663d359adbe7129d4"
+  }
+}
