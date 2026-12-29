@@ -1,6 +1,14 @@
-# Atlas Finanziario PAPER • 28 dicembre 2026
+# Atlas Finanziario PAPER • 29 dicembre 2026
 
-## Stato contabile • 19.51 italiane
+## Ripresa • 01.05 italiane
+
+**Seduta dovuta 28/12. Aggiornato 1/7, solo PAC. Nessun nuovo ordine PAPER certificato.** I saldi e le date della tabella sotto non sono cambiati. È avanzata la seduta dovuta negli USA. Il [report del 29](https://github.com/alessandrocastagna11/atlas-top10-forward/blob/6002ac0889a4057e6c88bad6edd95622649b6d70/atlas_report/latest.md) legge 7/7 conti, 12 ordini storici. Il PAC ha un piano per il 29 senza azioni prefissate e con condizioni alla chiusura. I cinque azionari ordinari rimangono liquidi. Nessun ingresso fuori rotazione. Alpha conserva dieci posizioni all'11, le dieci sedute mancanti fino al 28 sono MISSING_UNVERIFIABLE.
+
+Il [secondo ciclo](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/52410854088) non ha pubblicato i dati comuni. [Diagnostica più recente](https://github.com/alessandrocastagna11/atlas-top10-forward/blob/75febad3f0047c898dfa378663d359adbe7129d4/strict_shadow/v4_exact_source/forward/latest_status.json). Il [controllo leggero](https://github.com/alessandrocastagna11/atlas-top10-forward/commit/82a84ce6b6f31e96abadb4cfb5b9f3b1cdfc0005) è installato. [Esecuzione 52413571698](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/52413571698) terminata in RETRY_LIMIT. Il campione 1120.SR, KNEBV.HE e UCG.MI restituisce MISSING_close_adj. Nessun terzo avvio. Il campione non dimostra lo stesso difetto su tutti i 44 ritardi. Nessun pagamento o ordine reale attivato. Capacità residua del runner e addebiti del conto non verificati.
+
+Prossimo controllo alle esecuzioni EOD. Cercare ADJUSTED_FEED_PROBE e FEED_RETURN_RECOVERY_REQUESTED. Richiedere SIGNAL_READY e PUBLISHED_LOSSLESS del 28, archivio integro, audit DataHub e quarantena sulla medesima impronta, poi verificare lo stato di ciascun motore. Se rimane bloccato un solo strumento prima della certificazione, il produttore comune può ancora fermarsi. Il blocco selettivo è operativo nel codice FLEX su archivio valido, non esteso a dati comuni non certificati. Verificare in particolare la nuova ricevuta Alpha del 29, frozen_holdings, held_quote_sessions, la ripresa al nuovo segnale valido e il mantenimento del prefisso del ledger. Nessun segnale ricavabile dalle graduatorie precedenti. Il recupero positivo su GitHub e lo sblocco effettivo delle posizioni non sono ancora provati. Ultimi test locali 135 produttore, 26 Alpha e 19 operativi.
+
+## Stato contabile precedente • 28 dicembre 19.51 italiane
 
 **DEGRADED. 6/7 alla seduta dovuta, 7/7 registri riconciliati.** Nessun conto azzerato. Nessun ordine nuovo. I 12 record di ordine esistenti sono distinti, inclusi i 2 archiviati del PAC. Non è dimostrata l'assenza universale di errori silenziosi. Stato di riferimento nel [report verificato](https://github.com/alessandrocastagna11/atlas-top10-forward/blob/dab60efbe8f812b3bfcd7180c9bc5147d82818d4/atlas_report/latest.json). Per riprendere, rileggere [il JSON più recente](https://github.com/alessandrocastagna11/atlas-top10-forward/blob/atlas-operational-report/atlas_report/latest.json) e confrontare source_commits prima di scrivere.
 
