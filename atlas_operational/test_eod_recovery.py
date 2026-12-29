@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from eod_recovery import due_session, reconcile, reconcile_cohort
 
@@ -93,3 +93,38 @@ class FlexRecovery(unittest.TestCase):
         alpha['reason']='ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_PRICE_COVERAGE_BELOW_95_PERCENT'
         self.assertEqual(run(utc),'COHORT_RECORDED')
         send.assert_called_once()
+
+class FeedReturn(unittest.TestCase):
+    def test_require_complete_session_and_adjusted_close(self):
+        from feed_probe import inspect_chart
+        s='ABC.PA'
+        day='2026-12-28'
+        t=int(dt.datetime.fromisoformat(day+'T11:00:00+00:00').timestamp())
+        chart=dict(meta=dict(symbol=s,exchangeTimezoneName='Europe/Paris'),timestamp=[t,t],
+                   indicators=dict(quote=[dict(open=[2,2],close=[3,3])],adjclose=[dict(adjclose=[3,None])]))
+        self.assertEqual(inspect_chart(chart,s,day),'INCOMPLETE_DUPLICATE')
+        chart['indicators']['adjclose'][0]['adjclose']=[None,None]
+        self.assertEqual(inspect_chart(chart,s,day),'MISSING_adj')
+        chart['indicators']['adjclose'][0]['adjclose']=[3,3]
+        self.assertEqual(inspect_chart(chart,s,day),'READY')
+        self.assertEqual(inspect_chart(chart,s,'2026-12-29'),'LAST_BAR_'+day)
+        self.assertEqual(inspect_chart(chart,'DEF',day),'WRONG_SYMBOL')
+
+    @patch("builtins.print")
+    def test_one_conditional_recovery_after_all_prices_return(self,quiet):
+        from feed_probe import recovered
+        now=dt.datetime.fromisoformat('2026-12-29T04:15:00+00:00')
+        day='2026-12-28'
+        symbols=list('ABCDE')
+        status=dict(requested_session=day,local_eod_quote_audit=dict(
+            provider_errors=dict.fromkeys(symbols,'STALE_REQUIRED_LOCAL_EOD'),
+            expected_session_by_symbol=dict.fromkeys(symbols,day)))
+        rows=[dict(status='completed',event='workflow_dispatch',created_at='2026-12-28T23:11:00Z')]*2
+        dispatch=Mock()
+        def run(read,missing=''):
+            return reconcile(now,status,read,dispatch,lambda s,d:recovered(s,d,lambda t:'MISSING_adj' if t[0]==missing else 'READY'))[0]
+        self.assertEqual(run(lambda:rows,'B'),'RETRY_LIMIT')
+        self.assertEqual(run(Mock(side_effect=[rows,rows+[dict(status='queued')]])),'NEW_RUN_DETECTED')
+        self.assertEqual(run(lambda:rows),'FEED_RETURN_RECOVERY_REQUESTED')
+        self.assertEqual(run(lambda:rows*2),'RETRY_LIMIT')
+        dispatch.assert_called_once()

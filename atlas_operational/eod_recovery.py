@@ -53,11 +53,20 @@ def bounded_retry(runs, session, limit=2):
     return "RETRY_LIMIT" if total >= limit else None
 
 
-def reconcile(now, status, read_runs, dispatch):
+def reconcile(now, status, read_runs, dispatch, probe=None):
     session = due_session(now)
     if ready(status, session):
         return "VERIFIED", session
-    reason = bounded_retry(read_runs(),session)
+    runs=read_runs()
+    reason = bounded_retry(runs,session)
+    # Two ordinary retries. At most one extra on verified change from late
+    # to present for every delayed bar. The producer still rechecks all data.
+    if (reason=='RETRY_LIMIT' and probe is not None and
+        not bounded_retry(runs,session,limit=3) and probe(status,session)):
+        if bounded_retry(read_runs(),session,limit=3):
+            return 'NEW_RUN_DETECTED',session
+        dispatch()
+        return 'FEED_RETURN_RECOVERY_REQUESTED',session
     if reason:
         return reason, session
     dispatch()
@@ -126,10 +135,11 @@ def main():
         item=request(f"https://api.github.com/repos/{repo}/contents/{path}?ref={branch}",github_api=True)
         return json.loads(base64.b64decode(item["content"]))
     status = read_json(BRANCH,FORWARD+"/latest_status.json")
+    from feed_probe import recovered
     outcome, session = reconcile(
         dt.datetime.now(dt.timezone.utc), status,
         lambda: request(api + "/runs?branch=main&per_page=100", github_api=True)["workflow_runs"],
-        lambda: request(api + "/dispatches", data=b'{"ref":"main"}', github_api=True),
+        lambda: request(api + "/dispatches", data=b'{"ref":"main"}', github_api=True),probe=recovered,
     )
     print(outcome, session, flush=True)
     if outcome!='VERIFIED':
