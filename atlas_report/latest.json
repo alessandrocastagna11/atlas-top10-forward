@@ -293,7 +293,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-29T04:40:48.201973+00:00",
+  "generated_at_utc": "2026-12-29T04:41:19.154681+00:00",
   "infrastructure": {
     "cohort": {
       "checked_at_utc": "2026-12-29T04:40:13.754559+00:00",
@@ -702,11 +702,11 @@
     "health": "DEGRADED",
     "incidents": [
       "hybrid_v66 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
-      "confidence70 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "robust WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "ensemble40 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
-      "alpha_v2 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "top5_mom10 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+      "alpha_v2 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+      "confidence70 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "v4-exact-forward failure",
       "equity-synchronized-cycle failure",
       "datahub-parallel failure",
@@ -799,8 +799,7 @@
       },
       "operational-report": {
         "active": [
-          52450478740,
-          52450443772
+          52450478740
         ],
         "conclusion": "cancelled",
         "dispatches_24h": [],
