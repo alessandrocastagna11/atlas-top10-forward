@@ -288,12 +288,21 @@ def main(root,workspace,now):
     # Never label stale quarantine as full independent parity.
     q_current=q['session']==target and q['reference_sha256']==(status.get('native_reference_sha256') or desc['sha256'])
     q=dict(q,current_for_reference=q_current)
+    frozen=status.get('frozen_symbols',{})
+    local=status.get('local_eod_quote_audit',{})
+    need(frozen==local.get('stale_or_missing',{}),'UNACCOUNTED_MISSING_PRICES')
+    q['instruments']=dict(q['instruments'])
+    for symbol,item in frozen.items():
+        need(item['observed']<item['expected']<=target,'INVALID_FREEZE_DAY')
+        q['instruments'].setdefault(symbol,dict(status='FROZEN_NO_TRADE',rank_allowed_if_price_features_verified=True))
     code_sha=git(root,'rev-parse','HEAD:equity_cohort/runner.py')
     need(git(workspace/'candidate','rev-parse','HEAD')=='07796266887140709d5f76362255fcdfa5252f3d','PINNED_T9_CHANGED')
     need(git(workspace/'top5','rev-parse','HEAD')=='ddb05f000edee0083e31d6e4c47b0024432ab575','PINNED_TOP5_CHANGED')
     # Stable adapter blob identifier; engine source checkouts are immutable.
     srcsha=desc['sha256'];asof=dt.date.fromisoformat(target)
     v,frames,cash=core.shared_inputs.load(source,desc,asof,desc['roster_sha256'])
+    for symbol,item in frozen.items():
+        need(str(frames[symbol].index[-1].date())==item['observed'],'FROZEN_FRAME_MISMATCH')
     outcomes={}
     def alpha_engine():
         # Guard the original Alpha decision set before its unchanged transition.
@@ -429,7 +438,7 @@ def main(root,workspace,now):
         try:release_gate(root,now,q,srcsha)
         except Exception as e:release_error=str(e)[:300]
     released=(d/'release.json').exists()
-    save(d/'status.json',{'status':('COHORT_PARTIAL_ACTIVE' if any(x['status']!='OK' for x in outcomes.values()) else 'COMMON_RELEASE_SEALED') if released else 'WAITING_PUBLISHED_BASELINE_PROOF','session':target,'start_session':START,'total_initial_eur':60000,'released':released,'real_money_orders':0,'engine_outcomes':outcomes,'release_blocker':release_error,'quarantine_current':q_current,'paper_flex_enabled':os.environ.get('ATLAS_PAPER_FLEX')=='1' and not bool(os.environ.get('ATLAS_NATIVE_FORWARD')),'strict_execution_parity':all(o.get('strict_execution_parity',True) for o in outcomes.values()) and all(o['status']=='OK' for o in outcomes.values())})
+    save(d/'status.json',{'status':('COHORT_PARTIAL_ACTIVE' if any(x['status']!='OK' for x in outcomes.values()) else 'COMMON_RELEASE_SEALED') if released else 'WAITING_PUBLISHED_BASELINE_PROOF','session':target,'start_session':START,'total_initial_eur':60000,'released':released,'real_money_orders':0,'frozen_symbols':frozen,'engine_outcomes':outcomes,'release_blocker':release_error,'quarantine_current':q_current,'paper_flex_enabled':os.environ.get('ATLAS_PAPER_FLEX')=='1' and not bool(os.environ.get('ATLAS_NATIVE_FORWARD')),'strict_execution_parity':not frozen and all(o.get('strict_execution_parity',True) for o in outcomes.values()) and all(o['status']=='OK' for o in outcomes.values())})
     for n,v in outcomes.items():
         if v['status']=='OK':
             folder=root/'alpha_v2_dec08' if n=='alpha_v2' else d/n

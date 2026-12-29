@@ -47,6 +47,7 @@ def to_eur(frame: pd.DataFrame, per_euro: pd.Series | None, expected_day: pd.Tim
 
 def local_sessions(status: dict, session: date, nse_confirmed: list[str] | None) -> dict:
     return {**status["local_eod_quote_audit"]["expected_session_by_symbol"],
+            **{s:v['observed'] for s,v in status.get('frozen_symbols',{}).items()},
             **dict.fromkeys(nse_confirmed or [], session.isoformat())}
 
 

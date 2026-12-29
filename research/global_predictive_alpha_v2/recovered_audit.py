@@ -89,6 +89,9 @@ def audit_shared(status_path: Path, bundle: Path, session, observed_at, cutoff, 
         blockers["missing_local_session_proofs"] = sorted(absent_sessions)
     stale = sorted(symbol for symbol in required & set(expected_sessions) - unverified
                    if expected_sessions[symbol] != observed_sessions.get(symbol))
+    frozen=status.get('frozen_symbols',{})
+    stale=[s for s in stale if s not in members or s in BENCHMARK_SYMBOLS or
+           frozen.get(s)!={'observed':observed_sessions.get(s),'expected':expected_sessions[s]}]
     if stale:
         blockers["stale_local_sessions"] = stale
     freshness = object_value(status.get("fx_freshness_audit"), "FX freshness audit")
