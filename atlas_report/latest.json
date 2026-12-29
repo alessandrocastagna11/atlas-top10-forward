@@ -6,7 +6,7 @@
       "blocker": "WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 8.751913412506715,
-      "commit": "b749ce441523b8bb562a2f2b14af959b04bb5bac",
+      "commit": "c4ae072919e4d9ea7c6dd2074b94576d10f95ff1",
       "coverage_note": "",
       "decision_session": "2026-12-10",
       "duplicate_records": 0,
@@ -52,7 +52,7 @@
       "blocker": "WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10006.941575391009,
-      "commit": "b749ce441523b8bb562a2f2b14af959b04bb5bac",
+      "commit": "c4ae072919e4d9ea7c6dd2074b94576d10f95ff1",
       "duplicate_records": 0,
       "engine_status": "CASH_RECONSTRUCTED_NO_BACKFILL",
       "freshness": "LAGGING",
@@ -92,7 +92,7 @@
       "blocker": "WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10006.941575391009,
-      "commit": "b749ce441523b8bb562a2f2b14af959b04bb5bac",
+      "commit": "c4ae072919e4d9ea7c6dd2074b94576d10f95ff1",
       "duplicate_records": 0,
       "engine_status": "CASH_RECONSTRUCTED_NO_BACKFILL",
       "freshness": "LAGGING",
@@ -174,7 +174,7 @@
       "blocker": "WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10006.941575391009,
-      "commit": "b749ce441523b8bb562a2f2b14af959b04bb5bac",
+      "commit": "c4ae072919e4d9ea7c6dd2074b94576d10f95ff1",
       "duplicate_records": 0,
       "engine_status": "CASH_RECONSTRUCTED_NO_BACKFILL",
       "freshness": "LAGGING",
@@ -214,7 +214,7 @@
       "blocker": "WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10006.941575391009,
-      "commit": "b749ce441523b8bb562a2f2b14af959b04bb5bac",
+      "commit": "c4ae072919e4d9ea7c6dd2074b94576d10f95ff1",
       "duplicate_records": 0,
       "engine_status": "CASH_RECONSTRUCTED_NO_BACKFILL",
       "freshness": "LAGGING",
@@ -254,7 +254,7 @@
       "blocker": "WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10006.941575391009,
-      "commit": "b749ce441523b8bb562a2f2b14af959b04bb5bac",
+      "commit": "c4ae072919e4d9ea7c6dd2074b94576d10f95ff1",
       "duplicate_records": 0,
       "engine_status": "CASH_RECONSTRUCTED_NO_BACKFILL",
       "freshness": "LAGGING",
@@ -293,10 +293,10 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-29T04:56:29.920476+00:00",
+  "generated_at_utc": "2026-12-29T05:01:23.336635+00:00",
   "infrastructure": {
     "cohort": {
-      "checked_at_utc": "2026-12-29T04:40:13.754559+00:00",
+      "checked_at_utc": "2026-12-29T05:01:01.766637+00:00",
       "real_money_orders": 0,
       "reason": "ValueError: WAITING_CURRENT_SHARED_INPUT",
       "released": true,
@@ -689,8 +689,8 @@
   "registry_commit": "1ed5b95aa41f9441cc77a596e4defcd1cf060516",
   "schema": 1,
   "source_commits": {
-    "atlas-datahub-shadow-live": "a35514572a4495ba5ad2d0ea35a08210391e63be",
-    "atlas-equity-dec08-paper": "b749ce441523b8bb562a2f2b14af959b04bb5bac",
+    "atlas-datahub-shadow-live": "8af526214bb6784b6dde545bf644bf4ee7cbf968",
+    "atlas-equity-dec08-paper": "c4ae072919e4d9ea7c6dd2074b94576d10f95ff1",
     "atlas-equity-dec08-shadow": "4bcfd6d86750e3c8d3ca59914d21db7a5391ba1f",
     "atlas-etf-pac-exact-forward-paper": "0c7a6eb7a6e27c11ba8849237ad45f0a449251d4",
     "atlas-market-data-live": "6ca3cf3a856ca53c77359464a28ff0d82249ef50",
@@ -702,16 +702,17 @@
     "health": "DEGRADED",
     "incidents": [
       "hybrid_v66 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
-      "confidence70 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
-      "robust WAITING_CURRENT_SHARED_INPUT 2026-12-28",
-      "top5_mom10 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "alpha_v2 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+      "robust WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+      "confidence70 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "ensemble40 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+      "top5_mom10 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "v4-exact-forward failure",
       "equity-synchronized-cycle failure",
       "datahub-parallel failure",
       "datahub-equity-pairs failure",
       "eod-recovery failure",
+      "operational-report cancelled",
       "PRODUCER_NOT_READY",
       "QUARANTINE_NOT_ALIGNED",
       "DATAHUB_NOT_READY"
@@ -729,13 +730,14 @@
         "conclusion": "failure",
         "dispatches_24h": [],
         "failures_24h": [
+          52452807539,
           52450375836
         ],
-        "last_run": 52450375836,
+        "last_run": 52452807539,
         "reruns_24h": [],
-        "skipped_latest": true,
+        "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-29T04:40:20Z"
+        "updated_at": "2026-12-29T04:59:26Z"
       },
       "datahub-parallel": {
         "active": [],
@@ -775,17 +777,18 @@
           52360578118
         ],
         "failures_24h": [
+          52452883194,
           52450284508,
           52363926924,
           52361484461,
           52361234797,
           52360578118
         ],
-        "last_run": 52450284508,
+        "last_run": 52452883194,
         "reruns_24h": [],
-        "skipped_latest": true,
+        "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-29T04:40:21Z"
+        "updated_at": "2026-12-29T05:01:07Z"
       },
       "market-data-monitor": {
         "active": [],
@@ -800,19 +803,21 @@
       },
       "operational-report": {
         "active": [
-          52452421191
+          52453148251,
+          52453119335
         ],
-        "conclusion": "success",
+        "conclusion": "cancelled",
         "dispatches_24h": [],
         "failures_24h": [
+          52453142184,
           52450472302,
           52450472454
         ],
-        "last_run": 52452351211,
+        "last_run": 52453142184,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-29T04:56:07Z"
+        "updated_at": "2026-12-29T05:01:12Z"
       },
       "pac-exact-forward": {
         "active": [],
