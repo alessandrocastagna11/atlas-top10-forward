@@ -1,0 +1,18 @@
+{
+  "asof": "2026-12-29T15:52:32.977158+00:00",
+  "current": 6,
+  "errors": {},
+  "health": "DEGRADED",
+  "incidents": [
+    "alpha_v2 AHEAD_OF_DUE_SESSION",
+    "QUARANTINED 4"
+  ],
+  "source_commits": {
+    "atlas-datahub-shadow-live": "1c6f2098ebfaa8b5388dd6982b66c6e5feec07b0",
+    "atlas-equity-dec08-paper": "748333d9e9ebd625df3a174dbc54f6aeafdf0d08",
+    "atlas-equity-dec08-shadow": "4971eb30f58f61d12b04a1d456d221fbad747e16",
+    "atlas-etf-pac-exact-forward-paper": "0c7a6eb7a6e27c11ba8849237ad45f0a449251d4",
+    "atlas-market-data-live": "5022ff91a650dbe821658cb62b05adad1d062c15",
+    "atlas-v4-confidence70-live-paper": "ffa48d02ceffcbf03850070a2fa7b04897e8ebd8"
+  }
+}
