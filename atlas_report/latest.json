@@ -333,7 +333,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-29T13:45:42.552656+00:00",
+  "generated_at_utc": "2026-12-29T15:14:33.389260+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -384,7 +384,7 @@
         "MATCH": 440
       },
       "financial_parity": "NOT_TESTED",
-      "finished_at_utc": "2026-12-29T13:34:25.756285+00:00",
+      "finished_at_utc": "2026-12-29T15:01:02.069207+00:00",
       "fx_expected": 14,
       "fx_received": 14,
       "legacy_portfolios": {
@@ -715,7 +715,7 @@
   "registry_commit": "68c008a26d051552b4597f6fe90104c2681bfcfc",
   "schema": 1,
   "source_commits": {
-    "atlas-datahub-shadow-live": "ef3713aa7161a7836247fe234be7c1b3eae9e945",
+    "atlas-datahub-shadow-live": "52c128300c489361941539eda64b91bdc0aaec1e",
     "atlas-equity-dec08-paper": "60e7a74a5145d9f1ba1b96c28582da9e7d410718",
     "atlas-equity-dec08-shadow": "1dde25ad4875b0c10b667a5de6ccb739684421b3",
     "atlas-etf-pac-exact-forward-paper": "0c7a6eb7a6e27c11ba8849237ad45f0a449251d4",
@@ -759,11 +759,11 @@
         "failures_24h": [
           52448666730
         ],
-        "last_run": 52531570378,
+        "last_run": 52547153953,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-29T13:34:34Z"
+        "updated_at": "2026-12-29T15:01:09Z"
       },
       "eod-recovery": {
         "active": [],
@@ -773,15 +773,13 @@
           52471714807,
           52452421219,
           52445386802,
-          52440723558,
-          52432883138,
-          52413571698
+          52440723558
         ],
-        "last_run": 52531730282,
+        "last_run": 52549901042,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-29T13:34:22Z"
+        "updated_at": "2026-12-29T15:14:40Z"
       },
       "equity-synchronized-cycle": {
         "active": [],
@@ -814,16 +812,16 @@
       },
       "operational-report": {
         "active": [
-          52533736400
+          52549900904
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 52533121138,
+        "last_run": 52533736400,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-29T13:42:31Z"
+        "updated_at": "2026-12-29T13:45:51Z"
       },
       "pac-exact-forward": {
         "active": [],
@@ -833,11 +831,11 @@
           52360325077,
           52342048448
         ],
-        "last_run": 52448503993,
+        "last_run": 52549726019,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-29T04:26:03Z"
+        "updated_at": "2026-12-29T15:14:14Z"
       },
       "pac-native-exact": {
         "active": [],
@@ -856,18 +854,13 @@
         "dispatches_24h": [
           52410854088,
           52408019391,
-          52342257378,
-          52319260231,
-          52312965078
+          52342257378
         ],
         "failures_24h": [
           52450020883,
           52448265919,
           52410854088,
-          52408019391,
-          52319260231,
-          52312965078,
-          52311711259
+          52408019391
         ],
         "last_run": 52530722482,
         "reruns_24h": [
