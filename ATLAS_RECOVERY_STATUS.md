@@ -1,3 +1,7 @@
+# Aggiornamento 29 dicembre • 10.15 italiane
+
+[Produzione](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/52487576608) e [ciclo](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/52488453645) riusciti. [Report](https://github.com/alessandrocastagna11/atlas-top10-forward/blob/41b31ba293cc249eb535a15decd53db9f985fecb/atlas_report/latest.json). Commit ec92d033. Tutti i sei esiti OK. Cinque conti liquidi al 28 con 10008,77 EUR ciascuno, PAC 1272,61. Alpha FLEX 29 con stima 10036,21 EUR, cassa 7,87, dieci posizioni, CNQ.TO e SU.TO congelate al 24, CVE.TO differito, nessun nuovo ordine. 300 prezzi locali e 253 utilizzabili. Nessuna seduta mancante riclassificata live. Supervisore 6 CURRENT e Alpha AHEAD_OF_DUE_SESSION. Quarantena non allineata al momento del ciclo, ora allineata con 9618.HK e CPG.L. Nessuna operazione da correggere. Verificare al ciclo successivo il rientro delle posizioni canadesi e il veto aggiornato. I 44 ritardi sono rientrati prima del rilascio, quindi il caso di ritardo massivo resta verificato solo in parte. Codice d1bc8091 e fc68ea42.
+
 # Atlas Finanziario PAPER • 29 dicembre 2026
 
 ## Ripresa • 01.05 italiane
