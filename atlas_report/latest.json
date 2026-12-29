@@ -54,7 +54,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 7.873527119120789,
-      "commit": "60e7a74a5145d9f1ba1b96c28582da9e7d410718",
+      "commit": "748333d9e9ebd625df3a174dbc54f6aeafdf0d08",
       "coverage_note": "prezzi locali 300/300, negoziabili 253 \u00b7 47 strumenti sospesi \u00b7 posizioni sospese con ultima quotazione EUR CNQ.TO (2026-12-24), SU.TO (2026-12-24)",
       "decision_session": "2026-12-28",
       "duplicate_records": 0,
@@ -107,7 +107,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10008.766474572423,
-      "commit": "60e7a74a5145d9f1ba1b96c28582da9e7d410718",
+      "commit": "748333d9e9ebd625df3a174dbc54f6aeafdf0d08",
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
@@ -144,7 +144,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10008.766474572423,
-      "commit": "60e7a74a5145d9f1ba1b96c28582da9e7d410718",
+      "commit": "748333d9e9ebd625df3a174dbc54f6aeafdf0d08",
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
@@ -223,7 +223,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10008.766474572423,
-      "commit": "60e7a74a5145d9f1ba1b96c28582da9e7d410718",
+      "commit": "748333d9e9ebd625df3a174dbc54f6aeafdf0d08",
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
@@ -260,7 +260,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10008.766474572423,
-      "commit": "60e7a74a5145d9f1ba1b96c28582da9e7d410718",
+      "commit": "748333d9e9ebd625df3a174dbc54f6aeafdf0d08",
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
@@ -297,7 +297,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10008.766474572423,
-      "commit": "60e7a74a5145d9f1ba1b96c28582da9e7d410718",
+      "commit": "748333d9e9ebd625df3a174dbc54f6aeafdf0d08",
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
@@ -333,7 +333,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-29T15:14:33.389260+00:00",
+  "generated_at_utc": "2026-12-29T15:47:20.960906+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -500,17 +500,17 @@
       "source_history": {
         "bond": {
           "last_session": "2026-12-28",
-          "observed_at_utc": "2026-12-29T04:27:18.823462+00:00",
+          "observed_at_utc": "2026-12-29T15:24:38.025117+00:00",
           "provider": "YAHOO_QUERY1",
           "rows": 4108,
-          "source_sha256": "5f4369f9ce213f3290c65d17c187066954838ddbbd37eb67bbb52809e0870633"
+          "source_sha256": "f42333741c64db9f76753af033514a73136c71d034be135f56369a1dfe063ae0"
         },
         "equity": {
           "last_session": "2026-12-28",
-          "observed_at_utc": "2026-12-29T04:27:18.524271+00:00",
+          "observed_at_utc": "2026-12-29T15:24:37.619698+00:00",
           "provider": "YAHOO_QUERY1",
           "rows": 4308,
-          "source_sha256": "ee00f84fa6e9fecc893227f93dadce6ac1e5f4f8faf6247e667545086c165268"
+          "source_sha256": "90018b33ae9e4bd288952b3468fea78d301c5bb78bf62fc152deca308f93a3aa"
         }
       },
       "state_sha256": "912acc301fd56b88e9d035eb33e9ddfd41f56525dd7340cd14feeafea857f084",
@@ -600,12 +600,17 @@
       "stale_adjusted_symbols": []
     },
     "quarantine": {
-      "checked_at_utc": "2026-12-29T13:34:40.076335+00:00",
+      "checked_at_utc": "2026-12-29T15:22:34.561692+00:00",
       "coverage": 440,
       "reference_sha256": "765490ff3096112db23c478b55ecc1b7fc10bb51de15f4a956beae041308e57f",
       "required": 440,
       "session": "2026-12-28",
-      "symbols": []
+      "symbols": [
+        "9618.HK",
+        "9988.HK",
+        "9999.HK",
+        "CPG.L"
+      ]
     },
     "release": {
       "all_equity_routes_verified": true,
@@ -715,9 +720,9 @@
   "registry_commit": "68c008a26d051552b4597f6fe90104c2681bfcfc",
   "schema": 1,
   "source_commits": {
-    "atlas-datahub-shadow-live": "52c128300c489361941539eda64b91bdc0aaec1e",
-    "atlas-equity-dec08-paper": "60e7a74a5145d9f1ba1b96c28582da9e7d410718",
-    "atlas-equity-dec08-shadow": "1dde25ad4875b0c10b667a5de6ccb739684421b3",
+    "atlas-datahub-shadow-live": "1c6f2098ebfaa8b5388dd6982b66c6e5feec07b0",
+    "atlas-equity-dec08-paper": "748333d9e9ebd625df3a174dbc54f6aeafdf0d08",
+    "atlas-equity-dec08-shadow": "cdf2be73ddd9b98a2d894775cc969c1648b59f22",
     "atlas-etf-pac-exact-forward-paper": "0c7a6eb7a6e27c11ba8849237ad45f0a449251d4",
     "atlas-market-data-live": "5022ff91a650dbe821658cb62b05adad1d062c15",
     "atlas-v4-confidence70-live-paper": "ffa48d02ceffcbf03850070a2fa7b04897e8ebd8"
@@ -727,7 +732,8 @@
     "current": 6,
     "health": "DEGRADED",
     "incidents": [
-      "alpha_v2 AHEAD_OF_DUE_SESSION"
+      "alpha_v2 AHEAD_OF_DUE_SESSION",
+      "QUARANTINED 4"
     ],
     "runner": {
       "pool_capacity": "UNKNOWN",
@@ -746,11 +752,11 @@
           52452807539,
           52450375836
         ],
-        "last_run": 52531570379,
+        "last_run": 52551128656,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-29T13:34:46Z"
+        "updated_at": "2026-12-29T15:22:42Z"
       },
       "datahub-parallel": {
         "active": [],
@@ -790,14 +796,13 @@
           52470876161,
           52452883194,
           52450284508,
-          52363926924,
-          52361484461
+          52363926924
         ],
-        "last_run": 52531570535,
+        "last_run": 52555633760,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-29T13:38:20Z"
+        "updated_at": "2026-12-29T15:46:59Z"
       },
       "market-data-monitor": {
         "active": [],
@@ -812,16 +817,16 @@
       },
       "operational-report": {
         "active": [
-          52549900904
+          52556090381
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 52533736400,
+        "last_run": 52549900904,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-29T13:45:51Z"
+        "updated_at": "2026-12-29T15:14:46Z"
       },
       "pac-exact-forward": {
         "active": [],
@@ -842,11 +847,11 @@
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 52448649006,
+        "last_run": 52551713286,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-29T04:27:29Z"
+        "updated_at": "2026-12-29T15:24:46Z"
       },
       "v4-exact-forward": {
         "active": [],
