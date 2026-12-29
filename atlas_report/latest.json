@@ -293,7 +293,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-29T04:42:22.176452+00:00",
+  "generated_at_utc": "2026-12-29T04:55:25.892005+00:00",
   "infrastructure": {
     "cohort": {
       "checked_at_utc": "2026-12-29T04:40:13.754559+00:00",
@@ -694,19 +694,19 @@
     "atlas-equity-dec08-shadow": "4bcfd6d86750e3c8d3ca59914d21db7a5391ba1f",
     "atlas-etf-pac-exact-forward-paper": "0c7a6eb7a6e27c11ba8849237ad45f0a449251d4",
     "atlas-market-data-live": "5fdb0121d1dde5ef30e4ce50b86fc33fd1a239d4",
-    "atlas-v4-confidence70-live-paper": "e5feba2d876eab13b7e39a1b717826487d70e196"
+    "atlas-v4-confidence70-live-paper": "b6d0730cc1ae901bd91518efca51dc40e2d9c338"
   },
   "supervision": {
     "checked_orders": 12,
     "current": 1,
     "health": "DEGRADED",
     "incidents": [
-      "ensemble40 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
-      "confidence70 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "top5_mom10 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+      "hybrid_v66 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+      "ensemble40 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "robust WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "alpha_v2 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
-      "hybrid_v66 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
+      "confidence70 WAITING_CURRENT_SHARED_INPUT 2026-12-28",
       "v4-exact-forward failure",
       "equity-synchronized-cycle failure",
       "datahub-parallel failure",
@@ -732,7 +732,7 @@
         ],
         "last_run": 52450375836,
         "reruns_24h": [],
-        "skipped_latest": false,
+        "skipped_latest": true,
         "stale": false,
         "updated_at": "2026-12-29T04:40:20Z"
       },
@@ -786,7 +786,9 @@
         "updated_at": "2026-12-29T04:40:21Z"
       },
       "market-data-monitor": {
-        "active": [],
+        "active": [
+          52452324208
+        ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
@@ -798,7 +800,8 @@
       },
       "operational-report": {
         "active": [
-          52450635157
+          52452351211,
+          52452345413
         ],
         "conclusion": "success",
         "dispatches_24h": [],
@@ -806,11 +809,11 @@
           52450472302,
           52450472454
         ],
-        "last_run": 52450617506,
+        "last_run": 52450635157,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-29T04:42:01Z"
+        "updated_at": "2026-12-29T04:42:33Z"
       },
       "pac-exact-forward": {
         "active": [],
@@ -838,9 +841,7 @@
         "updated_at": "2026-12-29T04:27:29Z"
       },
       "v4-exact-forward": {
-        "active": [
-          52450020883
-        ],
+        "active": [],
         "conclusion": "failure",
         "dispatches_24h": [
           52410854088,
@@ -851,6 +852,7 @@
           52272364532
         ],
         "failures_24h": [
+          52450020883,
           52448265919,
           52410854088,
           52408019391,
@@ -859,13 +861,13 @@
           52311711259,
           52272364532
         ],
-        "last_run": 52448265919,
+        "last_run": 52450020883,
         "reruns_24h": [
           52342257378
         ],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-29T04:39:22Z"
+        "updated_at": "2026-12-29T04:54:50Z"
       }
     }
   },
