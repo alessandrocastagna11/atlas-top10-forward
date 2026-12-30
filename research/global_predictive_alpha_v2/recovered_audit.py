@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import argparse
+import os
+from datetime import date
 import json
 import sys
 import zipfile
@@ -48,6 +50,26 @@ def roster_symbols(rows: object, label: str) -> list[str]:
     return symbol_list([object_value(row, label).get("symbol") for row in rows], label)
 
 
+def suspended_nse(archive,frames,candidates,evidence,session,observed_at,eod):
+    """Only stale, dated NSE frames with a current official bulletin can be isolated."""
+    if os.environ.get("ATLAS_PAPER_FLEX")!="1" or os.environ.get("ATLAS_NATIVE_FORWARD"):
+        return set()
+    result=set()
+    for symbol in candidates & evidence.nse_closes.keys():
+        if not symbol.endswith(".NS"):
+            continue
+        frame=json.loads(archive.read(f"frames/{frames.index(symbol)}.json"))
+        value=eod["observed_session_by_symbol"].get(symbol)
+        if not value or not 1<=(session-date.fromisoformat(value)).days<=7:
+            continue
+        row=dict(zip(frame["columns"],frame["rows"][-1]))
+        if (frame["index"][-1]==value+"T00:00:00" and row["listing_exchange_vendor"]=="NSI"
+            and row["quote_currency"]=="INR" and row["quote_unit_scale"]==1
+            and timestamp(row["observed_at_utc"],symbol)<=observed_at):
+            result.add(symbol)
+    return result
+
+
 def audit_shared(status_path: Path, bundle: Path, session, observed_at, cutoff, roster_sha: str,
                  evidence: ResearchInputs | None = None) -> dict:
     upstream = verify_shared_input(status_path, bundle, session, observed_at, cutoff, roster_sha)
@@ -74,12 +96,15 @@ def audit_shared(status_path: Path, bundle: Path, session, observed_at, cutoff, 
     eod = object_value(status.get("local_eod_quote_audit"), "Local session audit")
     unverified = set(symbol_list(eod.get("calendar_unverified"), "Unverified venue calendars"))
     confirmed = set()
+    suspended=set()
     if evidence and evidence.nse_closes:
         with zipfile.ZipFile(bundle) as archive:
             confirmed = confirmed_nse_closes(archive, frames, members & unverified, evidence, session, observed_at)
+            if confirmed:
+                suspended=suspended_nse(archive,frames,(members & unverified)-confirmed,evidence,session,observed_at,eod)
     unverified -= confirmed
-    if unverified & members:
-        blockers["unverified_calendar_symbols"] = sorted(unverified & members)
+    if (unverified & members)-suspended:
+        blockers["unverified_calendar_symbols"] = sorted((unverified & members)-suspended)
     session_proofs = dict.fromkeys(confirmed | supplemental, session.isoformat())
     expected_sessions = {**object_value(eod.get("expected_session_by_symbol"), "Expected local sessions"), **session_proofs}
     observed_sessions = {**object_value(eod.get("observed_session_by_symbol"), "Observed local sessions"), **session_proofs}
@@ -103,6 +128,7 @@ def audit_shared(status_path: Path, bundle: Path, session, observed_at, cutoff, 
         "available_benchmark_symbols": sorted(BENCHMARK_SYMBOLS & available),
         "supplemental_benchmark_symbols": sorted(supplemental),
         "nse_closes_confirmed": sorted(confirmed),
+        "nse_suspended": sorted(suspended),
         "research_evidence": evidence.sources if evidence else {},
         "blockers": blockers,
         "historical_replay": "NOT_EXECUTED",

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 from datetime import date, datetime
 from pathlib import Path
 from zipfile import ZipFile
@@ -46,9 +47,18 @@ def to_eur(frame: pd.DataFrame, per_euro: pd.Series | None, expected_day: pd.Tim
 
 
 def local_sessions(status: dict, session: date, nse_confirmed: list[str] | None) -> dict:
-    return {**status["local_eod_quote_audit"]["expected_session_by_symbol"],
+    local=status["local_eod_quote_audit"]
+    dates=dict.fromkeys(nse_confirmed or [],session.isoformat())
+    if os.environ.get("ATLAS_PAPER_FLEX")=="1" and not os.environ.get("ATLAS_NATIVE_FORWARD"):
+        # The audit validated a current bulletin. Preserve the actual frame date
+        # even when pinned_references asks for all .NS names as if confirmed.
+        for symbol in local.get("calendar_unverified",[]):
+            day=local.get("observed_session_by_symbol",{}).get(symbol)
+            if symbol.endswith(".NS") and day and 1<=(session-date.fromisoformat(day)).days<=7:
+                dates[symbol]=day
+    return {**local["expected_session_by_symbol"],
             **{s:v['observed'] for s,v in status.get('frozen_symbols',{}).items()},
-            **dict.fromkeys(nse_confirmed or [], session.isoformat())}
+            **dates}
 
 
 def recent_close_trend(frame: pd.DataFrame, expected_day: pd.Timestamp) -> dict | None:
@@ -129,4 +139,17 @@ def rank_shared(status_path: Path, bundle: Path, session: date, observed_at: dat
         benchmarks = pd.DataFrame({symbol: eur_close(symbol) for symbol in BENCHMARK})
         calendar = benchmarks["SPY"].dropna().index
         prices = pd.DataFrame({symbol: eur_close(symbol).reindex(calendar) for symbol in roster})
-    return rank_as_of(prices, benchmarks.reindex(calendar), as_of)
+    ranking=rank_as_of(prices, benchmarks.reindex(calendar), as_of)
+    if os.environ.get("ATLAS_PAPER_FLEX")=="1" and not os.environ.get("ATLAS_NATIVE_FORWARD"):
+        # Do not publish an immutable observation that already fails the
+        # execution coverage floor. A later verified release can still qualify.
+        check_dated_coverage(set(ranking.index[ranking["rank"].notna()]),expected,
+                             status["local_eod_quote_audit"],session)
+    return ranking
+
+
+def check_dated_coverage(ranked, dates, local, session):
+    required=local["expected_session_by_symbol"]
+    covered=sum(dates.get(s)==required.get(s,session.isoformat()) for s in ranked)
+    require(covered*100>=95*len(ranked),
+            f"FLEX_PRICE_COVERAGE_BELOW_95_PERCENT {covered}/{len(ranked)}")

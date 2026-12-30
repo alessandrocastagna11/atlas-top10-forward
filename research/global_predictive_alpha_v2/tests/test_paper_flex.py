@@ -305,3 +305,41 @@ class ResumeGuard(unittest.TestCase):
         self.assertEqual(proof['new_approximate_orders'],0)
         self.assertAlmostEqual(proof['missed_stamp_eur'],sum(first['kernel']['q'])*100*.002/252*13)
         self.assertEqual(first['kernel']['basis'],new['kernel']['basis'])
+
+class DelayedNSE(unittest.TestCase):
+    def test_isolate_dated_lag_only_on_flex_and_keep_original_floor(self):
+        import json,os
+        from types import SimpleNamespace
+        from research.global_predictive_alpha_v2.recovered_audit import suspended_nse
+        from research.global_predictive_alpha_v2.shared_ranking import local_sessions,check_dated_coverage
+        day=dt.date(2026,12,29)
+        eod=dict(calendar_unverified=['IND.NS'],observed_session_by_symbol={'IND.NS':'2026-12-28'},
+                 expected_session_by_symbol={str(i):str(day) for i in range(19)})
+        st=dict(local_eod_quote_audit=eod)
+        row=dict(quote_currency='INR',quote_unit_scale=1,listing_exchange_vendor='NSI',observed_at_utc='2026-12-29T13:00:00Z')
+        def read(name):
+            return json.dumps(dict(columns=list(row),rows=[list(row.values())],index=['2026-12-28T00:00:00']))
+        info=SimpleNamespace(nse_closes={'IND.NS':100})
+        def suspended():
+            return suspended_nse(SimpleNamespace(read=read),['IND.NS'],{'IND.NS'},info,day,
+                                 dt.datetime(2026,12,30,tzinfo=UTC),eod)
+        with patch.dict(os.environ,{'ATLAS_PAPER_FLEX':'1','ATLAS_NATIVE_FORWARD':''}):
+            self.assertEqual(suspended(),{'IND.NS'})
+            dates=local_sessions(st,day,['IND.NS'])
+            self.assertEqual(dates['IND.NS'],'2026-12-28')
+            self.assertFalse(f.usable_mark(dict(session=dates['IND.NS'],eur=10,adjusted_eur=10),str(day)))
+            check_dated_coverage(set(dates),dates,eod,day)
+            with self.assertRaisesRegex(ValueError,'18/19'):
+                check_dated_coverage(set(dates)-{'1'},dates,eod,day)
+            info.nse_closes={}
+            self.assertFalse(suspended())
+            info.nse_closes={'IND.NS':100}
+            row['quote_currency']='EUR'
+            self.assertFalse(suspended())
+            row['quote_currency']='INR'
+            eod['observed_session_by_symbol']['IND.NS']=str(day)
+            self.assertFalse(suspended())
+            self.assertEqual(local_sessions(st,day,['IND.NS'])['IND.NS'],str(day))
+            eod['observed_session_by_symbol']['IND.NS']='2026-12-28'
+            os.environ['ATLAS_NATIVE_FORWARD']='native'
+            self.assertFalse(suspended())

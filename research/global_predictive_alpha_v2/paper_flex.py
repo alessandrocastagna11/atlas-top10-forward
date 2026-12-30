@@ -378,7 +378,7 @@ def _run(root,now,clock):
             require(state['origin']['old_account']==manifest['old_account'],'ARCHIVE_IDENTITY_CHANGED')
             observed=observer.observe(out/'observation',now)
             require(observed['status']=='OBSERVING_SIGNALS' and observed['signal']['session']==day,
-                    'FLEX_WAITING_CURRENT_SIGNAL')
+                    'FLEX_WAITING_CURRENT_SIGNAL '+str(observed.get('reason') or '')[:155])
             strict.report(out,state,'BLOCKED','FLEX_WAITING_PROSPECTIVE_ESTIMATE')
             rc=2
         except Exception as e:
@@ -386,6 +386,12 @@ def _run(root,now,clock):
             return 2
     else:
         rc=strict.run(root,now)
+        if rc and x.read(out/'latest.json').get('reason')=='WAITING_CURRENT_SIGNAL':
+            path=out/'observation'/'latest.json'
+            if path.exists():
+                detail=x.read(path)
+                if detail.get('requested_session')==day and detail.get('reason'):
+                    strict.report(out,state,'BLOCKED','WAITING_CURRENT_SIGNAL '+str(detail['reason'])[:155])
     if rc==0:
         # A later exact cycle does not erase the earlier estimated fills.
         after=x.read(out/'ledger.json')['state']
