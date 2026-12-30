@@ -33,7 +33,7 @@
     "sha256": "57f19c5421ac3a312c32abfbb51e5cf51fb41b484649efee4600c13d47980dd0",
     "status": "REFRESHED"
   },
-  "checked_at_utc": "2026-12-30T00:42:19.840192+00:00",
+  "checked_at_utc": "2026-12-30T03:01:30.122972+00:00",
   "close_feed_retries": [],
   "daily_universe_replacement_rounds": 1,
   "data_universe": "MARKET_CAP_USD_AS_RECORDED_WITHIN_ACWI_NOT_HISTORICAL_PIT",
@@ -48,10 +48,6 @@
       "observed": "2026-12-28"
     },
     "1180.SR": {
-      "expected": "2026-12-29",
-      "observed": "2026-12-28"
-    },
-    "ABBN.SW": {
       "expected": "2026-12-29",
       "observed": "2026-12-28"
     },
@@ -207,15 +203,7 @@
       "expected": "2026-12-29",
       "observed": "2026-12-28"
     },
-    "NESN.SW": {
-      "expected": "2026-12-29",
-      "observed": "2026-12-28"
-    },
     "NOKIA.HE": {
-      "expected": "2026-12-29",
-      "observed": "2026-12-28"
-    },
-    "NOVN.SW": {
       "expected": "2026-12-29",
       "observed": "2026-12-28"
     },
@@ -240,10 +228,6 @@
       "observed": "2026-12-28"
     },
     "RHM.DE": {
-      "expected": "2026-12-29",
-      "observed": "2026-12-28"
-    },
-    "ROP.SW": {
       "expected": "2026-12-29",
       "observed": "2026-12-28"
     },
@@ -304,10 +288,6 @@
       "observed": "2026-12-28"
     },
     "UMG.AS": {
-      "expected": "2026-12-29",
-      "observed": "2026-12-28"
-    },
-    "ZURN.SW": {
       "expected": "2026-12-29",
       "observed": "2026-12-28"
     }
@@ -428,18 +408,18 @@
     "possible_buys_meeting_threshold": 7,
     "status": "INDICATIVE_ONLY_NO_ORDER_NO_FILL"
   },
-  "last_report_recorded_at_utc": "2026-12-30T00:51:41.673187+00:00",
+  "last_report_recorded_at_utc": "2026-12-30T03:09:54.811481+00:00",
   "last_verified_shared_input": {
-    "bytes": 14517327,
+    "bytes": 14522895,
     "decision_session": "2026-12-29",
     "frame_count": 440,
     "lossless_roundtrip_verified": true,
     "path": "shared_inputs/latest.zip",
-    "recorded_at_utc": "2026-12-30T00:51:36.366846+00:00",
+    "recorded_at_utc": "2026-12-30T03:09:49.843007+00:00",
     "roster_recorded_date": "2026-12-29",
     "roster_sha256": "374b1f2d13897758409b710ed880afad11543c42a80dffb2f545b5e03f2b4164",
     "schema": 1,
-    "sha256": "44a711d947d596ec832c1aec77c539cce654e95f2f5187489014337dbfb8eec9"
+    "sha256": "2bde0cb13de4303e2f650d4c78166875e90f6386db00fa8bd4c367452afa53da"
   },
   "latest_available_roster_recorded_date": "2026-12-29",
   "local_eod_quote_audit": {
@@ -831,7 +811,7 @@
       "9999.HK": "2026-12-29",
       "AAL.L": "2026-12-29",
       "AAPL": "2026-12-29",
-      "ABBN.SW": "2026-12-28",
+      "ABBN.SW": "2026-12-29",
       "ABBV": "2026-12-29",
       "ABNB": "2026-12-29",
       "ABT": "2026-12-29",
@@ -846,13 +826,13 @@
       "ASML.AS": "2026-12-28",
       "ATD.TO": "2026-12-29",
       "AVGO": "2026-12-29",
-      "AXISBANK.NS": "2026-12-28",
+      "AXISBANK.NS": "2026-12-29",
       "AXP": "2026-12-29",
       "AZN.L": "2026-12-29",
       "BA": "2026-12-29",
       "BA.L": "2026-12-29",
       "BAC": "2026-12-29",
-      "BAJFINANCE.NS": "2026-12-28",
+      "BAJFINANCE.NS": "2026-12-29",
       "BARC.L": "2026-12-29",
       "BAS.DE": "2026-12-28",
       "BATS.L": "2026-12-29",
@@ -910,7 +890,7 @@
       "ENR.DE": "2026-12-28",
       "EOAN.DE": "2026-12-28",
       "EQNR.OL": "2026-12-28",
-      "ETERNAL.NS": "2026-12-28",
+      "ETERNAL.NS": "2026-12-29",
       "FER.MC": "2026-12-28",
       "FNV.TO": "2026-12-29",
       "FTNT": "2026-12-29",
@@ -923,7 +903,7 @@
       "GS": "2026-12-29",
       "HCA": "2026-12-29",
       "HD": "2026-12-29",
-      "HDFCBANK.NS": "2026-12-28",
+      "HDFCBANK.NS": "2026-12-29",
       "HEIA.AS": "2026-12-28",
       "HLN.L": "2026-12-29",
       "HO.PA": "2026-12-28",
@@ -932,10 +912,10 @@
       "HWM": "2026-12-29",
       "IBE.MC": "2026-12-28",
       "ICE": "2026-12-29",
-      "ICICIBANK.NS": "2026-12-28",
+      "ICICIBANK.NS": "2026-12-29",
       "IFC.TO": "2026-12-29",
       "IMB.L": "2026-12-29",
-      "INFY.NS": "2026-12-28",
+      "INFY.NS": "2026-12-29",
       "INGA.AS": "2026-12-28",
       "INTC": "2026-12-29",
       "ISP.MI": "2026-12-28",
@@ -943,7 +923,7 @@
       "JPM": "2026-12-29",
       "KLAC": "2026-12-29",
       "KO": "2026-12-29",
-      "KOTAKBANK.NS": "2026-12-28",
+      "KOTAKBANK.NS": "2026-12-29",
       "L.TO": "2026-12-29",
       "LLOY.L": "2026-12-29",
       "LLY": "2026-12-29",
@@ -952,7 +932,7 @@
       "LR.PA": "2026-12-28",
       "LRCX": "2026-12-29",
       "LSEG.L": "2026-12-29",
-      "LT.NS": "2026-12-28",
+      "LT.NS": "2026-12-29",
       "MA": "2026-12-29",
       "MAR": "2026-12-29",
       "MBG.DE": "2026-12-28",
@@ -973,12 +953,12 @@
       "NDA-FI.HE": "2026-12-28",
       "NEE": "2026-12-29",
       "NEM": "2026-12-29",
-      "NESN.SW": "2026-12-28",
+      "NESN.SW": "2026-12-29",
       "NET": "2026-12-29",
       "NFLX": "2026-12-29",
       "NG.L": "2026-12-29",
       "NOKIA.HE": "2026-12-28",
-      "NOVN.SW": "2026-12-28",
+      "NOVN.SW": "2026-12-29",
       "NOVO-B.CO": "2026-12-28",
       "NVDA": "2026-12-29",
       "NWG.L": "2026-12-29",
@@ -999,11 +979,11 @@
       "RACE.MI": "2026-12-28",
       "REGN": "2026-12-29",
       "REL.L": "2026-12-29",
-      "RELIANCE.NS": "2026-12-28",
+      "RELIANCE.NS": "2026-12-29",
       "RHM.DE": "2026-12-28",
       "RIO.L": "2026-12-29",
       "RKT.L": "2026-12-29",
-      "ROP.SW": "2026-12-28",
+      "ROP.SW": "2026-12-29",
       "RR.L": "2026-12-29",
       "RTX": "2026-12-29",
       "RWE.DE": "2026-12-28",
@@ -1012,7 +992,7 @@
       "SAN.MC": "2026-12-28",
       "SAN.PA": "2026-12-28",
       "SAP.DE": "2026-12-28",
-      "SBIN.NS": "2026-12-28",
+      "SBIN.NS": "2026-12-29",
       "SBUX": "2026-12-29",
       "SCHW": "2026-12-29",
       "SDZ.SW": "2026-12-28",
@@ -1034,7 +1014,7 @@
       "SU.TO": "2026-12-29",
       "SYK": "2026-12-29",
       "T": "2026-12-29",
-      "TCS.NS": "2026-12-28",
+      "TCS.NS": "2026-12-29",
       "TMO": "2026-12-29",
       "TMUS": "2026-12-29",
       "TRP.TO": "2026-12-29",
@@ -1071,7 +1051,7 @@
       "XLU": "2026-12-29",
       "XLV": "2026-12-29",
       "XLY": "2026-12-29",
-      "ZURN.SW": "2026-12-28"
+      "ZURN.SW": "2026-12-29"
     },
     "stale_or_missing": {
       "1120.SR": {
@@ -1079,10 +1059,6 @@
         "observed": "2026-12-28"
       },
       "1180.SR": {
-        "expected": "2026-12-29",
-        "observed": "2026-12-28"
-      },
-      "ABBN.SW": {
         "expected": "2026-12-29",
         "observed": "2026-12-28"
       },
@@ -1238,15 +1214,7 @@
         "expected": "2026-12-29",
         "observed": "2026-12-28"
       },
-      "NESN.SW": {
-        "expected": "2026-12-29",
-        "observed": "2026-12-28"
-      },
       "NOKIA.HE": {
-        "expected": "2026-12-29",
-        "observed": "2026-12-28"
-      },
-      "NOVN.SW": {
         "expected": "2026-12-29",
         "observed": "2026-12-28"
       },
@@ -1271,10 +1239,6 @@
         "observed": "2026-12-28"
       },
       "RHM.DE": {
-        "expected": "2026-12-29",
-        "observed": "2026-12-28"
-      },
-      "ROP.SW": {
         "expected": "2026-12-29",
         "observed": "2026-12-28"
       },
@@ -1337,10 +1301,6 @@
       "UMG.AS": {
         "expected": "2026-12-29",
         "observed": "2026-12-28"
-      },
-      "ZURN.SW": {
-        "expected": "2026-12-29",
-        "observed": "2026-12-28"
       }
     },
     "status": "SELECTIVE_FREEZE"
@@ -1360,7 +1320,6 @@
     "primary_missing": [
       "1120.SR",
       "1180.SR",
-      "ABBN.SW",
       "ALC.SW",
       "ASML.AS",
       "BAS.DE",
@@ -1399,16 +1358,13 @@
       "MBG.DE",
       "MC.PA",
       "NDA-FI.HE",
-      "NESN.SW",
       "NOKIA.HE",
-      "NOVN.SW",
       "NOVO-B.CO",
       "ORA.PA",
       "PRX.AS",
       "PRY.MI",
       "RACE.MI",
       "RHM.DE",
-      "ROP.SW",
       "RWE.DE",
       "SAF.PA",
       "SAN.MC",
@@ -1423,8 +1379,7 @@
       "TTE.PA",
       "UBSG.SW",
       "UCG.MI",
-      "UMG.AS",
-      "ZURN.SW"
+      "UMG.AS"
     ],
     "provider_opt_in": false,
     "providers": {
@@ -1483,7 +1438,7 @@
         "status": "NOT_ENABLED"
       }
     },
-    "recorded_at_utc": "2026-12-30T00:51:29.230209+00:00",
+    "recorded_at_utc": "2026-12-30T03:09:43.970366+00:00",
     "schema": 1,
     "status": "AUDITED"
   },
@@ -1493,14 +1448,15 @@
     "any_market_preopen_eligible": true,
     "candidate_count": 300,
     "cutoff_utc": "2026-12-30T14:00:00+00:00",
-    "decision_model_sha256": "b6d90f4895cc4057d6bd740012cf44fdfb30e1dc8234769ec8a963b0856810b8",
+    "decision_model_sha256": "d673571407e44636162a5a299d5a10c8cf087a681d0fc23020039ed3df9c48b6",
     "decision_session": "2026-12-29",
     "earliest_open_utc": "2026-12-30T14:30:00+00:00",
     "engine_id": "ATLAS_UNIFIED_REGION_ROTATE_V4_CONFIDENCE_BETA070_2026-10-07",
     "exchange_execution_policy": "PER_SYMBOL_NEXT_UNOBSERVED_OPEN",
     "execution_session": "2026-12-30",
     "market_data_first_observed_before_open": true,
-    "model_source_sha256": "dde3e3fdfca3871ef96d304345ffba096cbb7d2a6792e0799f1a54da7e506106",
+    "model_source_sha256": "5143d1f26d70c1e4e1f7fd7fd838aa007e0176512ead08cf289ea0fd533d032c",
+    "original_proof_archived": true,
     "per_symbol_exchange_plan": {
       "ADP": {
         "attested_before_first_candidate_open": true,
@@ -1695,11 +1651,14 @@
       "PSX",
       "KO"
     ],
-    "produced_at_utc": "2026-12-30T00:51:41.592729+00:00",
+    "produced_at_utc": "2026-12-30T03:09:54.735248+00:00",
+    "revision_reason": "CORRECTED_CAUSAL_ROSTER_AND_INITIAL_ALPHA",
     "risk_state": 0.7178111427755424,
     "roster_sha256": "374b1f2d13897758409b710ed880afad11543c42a80dffb2f545b5e03f2b4164",
     "signal_published": true,
-    "status": "SIGNAL_PUBLISHED_PER_EXCHANGE"
+    "status": "ATTESTED_CORRECTION_BEFORE_OPEN",
+    "superseded_archive": "superseded/2026-12-29_b6d90f4895cc4057.json",
+    "supersedes_sha256": "b6d90f4895cc4057d6bd740012cf44fdfb30e1dc8234769ec8a963b0856810b8"
   },
   "orders_cumulative": 0,
   "ordinary_rotation_min_hold_calendar_days": 35,
@@ -1922,16 +1881,16 @@
     }
   ],
   "shared_input": {
-    "bytes": 14517327,
+    "bytes": 14522895,
     "decision_session": "2026-12-29",
     "frame_count": 440,
     "lossless_roundtrip_verified": true,
     "path": "shared_inputs/latest.zip",
-    "recorded_at_utc": "2026-12-30T00:51:36.366846+00:00",
+    "recorded_at_utc": "2026-12-30T03:09:49.843007+00:00",
     "roster_recorded_date": "2026-12-29",
     "roster_sha256": "374b1f2d13897758409b710ed880afad11543c42a80dffb2f545b5e03f2b4164",
     "schema": 1,
-    "sha256": "44a711d947d596ec832c1aec77c539cce654e95f2f5187489014337dbfb8eec9"
+    "sha256": "2bde0cb13de4303e2f650d4c78166875e90f6386db00fa8bd4c367452afa53da"
   },
   "shared_input_status": "PUBLISHED_LOSSLESS",
   "short_history_excluded_from_daily_universe": [
@@ -1941,7 +1900,7 @@
   "signal_engine_error": null,
   "signal_engine_status": "SIGNAL_READY",
   "signal_published": true,
-  "signal_status": "SIGNAL_PUBLISHED_PER_EXCHANGE",
+  "signal_status": "ATTESTED_CORRECTION_BEFORE_OPEN",
   "source": {
     "active_roster_names": 300,
     "cash_rate_audit": {
@@ -2615,7 +2574,7 @@
       "G::9988.HK": "2026-12-29",
       "G::9999.HK": "2026-12-29",
       "G::AAL.L": "2026-12-29",
-      "G::ABBN.SW": "2026-12-28",
+      "G::ABBN.SW": "2026-12-29",
       "G::ABX.TO": "2026-12-29",
       "G::AD.AS": "2026-12-28",
       "G::AEM.TO": "2026-12-29",
@@ -2627,10 +2586,10 @@
       "G::ASM.AS": "2026-12-28",
       "G::ASML.AS": "2026-12-28",
       "G::ATD.TO": "2026-12-29",
-      "G::AXISBANK.NS": "2026-12-28",
+      "G::AXISBANK.NS": "2026-12-29",
       "G::AZN.L": "2026-12-29",
       "G::BA.L": "2026-12-29",
-      "G::BAJFINANCE.NS": "2026-12-28",
+      "G::BAJFINANCE.NS": "2026-12-29",
       "G::BARC.L": "2026-12-29",
       "G::BAS.DE": "2026-12-28",
       "G::BATS.L": "2026-12-29",
@@ -2676,7 +2635,7 @@
       "G::ENR.DE": "2026-12-28",
       "G::EOAN.DE": "2026-12-28",
       "G::EQNR.OL": "2026-12-28",
-      "G::ETERNAL.NS": "2026-12-28",
+      "G::ETERNAL.NS": "2026-12-29",
       "G::EXPN.L": "2026-12-29",
       "G::FER.MC": "2026-12-28",
       "G::FFH.TO": "2026-12-29",
@@ -2690,31 +2649,31 @@
       "G::GMAB.CO": "2026-12-28",
       "G::GMG.AX": "2026-12-29",
       "G::GSK.L": "2026-12-29",
-      "G::HDFCBANK.NS": "2026-12-28",
+      "G::HDFCBANK.NS": "2026-12-29",
       "G::HEIA.AS": "2026-12-28",
       "G::HLN.L": "2026-12-29",
       "G::HO.PA": "2026-12-28",
       "G::HOLN.SW": "2026-12-28",
       "G::HSBA.L": "2026-12-29",
       "G::IBE.MC": "2026-12-28",
-      "G::ICICIBANK.NS": "2026-12-28",
+      "G::ICICIBANK.NS": "2026-12-29",
       "G::IFC.TO": "2026-12-29",
       "G::IFX.DE": "2026-12-28",
       "G::III.L": "2026-12-29",
       "G::IMB.L": "2026-12-29",
-      "G::INFY.NS": "2026-12-28",
+      "G::INFY.NS": "2026-12-29",
       "G::INGA.AS": "2026-12-28",
       "G::ISP.MI": "2026-12-28",
       "G::ITX.MC": "2026-12-28",
       "G::KNEBV.HE": "2026-12-28",
-      "G::KOTAKBANK.NS": "2026-12-28",
+      "G::KOTAKBANK.NS": "2026-12-29",
       "G::L.TO": "2026-12-29",
       "G::LLOY.L": "2026-12-29",
       "G::LONN.SW": "2026-12-28",
       "G::LR.PA": "2026-12-28",
       "G::LSEG.L": "2026-12-29",
-      "G::LT.NS": "2026-12-28",
-      "G::MARUTI.NS": "2026-12-28",
+      "G::LT.NS": "2026-12-29",
+      "G::MARUTI.NS": "2026-12-29",
       "G::MBG.DE": "2026-12-28",
       "G::MC.PA": "2026-12-28",
       "G::MFC.TO": "2026-12-29",
@@ -2724,10 +2683,10 @@
       "G::NA.TO": "2026-12-29",
       "G::NAB.AX": "2026-12-29",
       "G::NDA-FI.HE": "2026-12-28",
-      "G::NESN.SW": "2026-12-28",
+      "G::NESN.SW": "2026-12-29",
       "G::NG.L": "2026-12-29",
       "G::NOKIA.HE": "2026-12-28",
-      "G::NOVN.SW": "2026-12-28",
+      "G::NOVN.SW": "2026-12-29",
       "G::NOVO-B.CO": "2026-12-28",
       "G::NTR.TO": "2026-12-29",
       "G::NWG.L": "2026-12-29",
@@ -2739,13 +2698,13 @@
       "G::PRY.MI": "2026-12-28",
       "G::RACE.MI": "2026-12-28",
       "G::REL.L": "2026-12-29",
-      "G::RELIANCE.NS": "2026-12-28",
-      "G::REP.MC": "2026-12-28",
+      "G::RELIANCE.NS": "2026-12-29",
+      "G::REP.MC": "2026-12-29",
       "G::RHM.DE": "2026-12-28",
       "G::RIO.L": "2026-12-29",
       "G::RKT.L": "2026-12-29",
       "G::RMS.PA": "2026-12-28",
-      "G::ROP.SW": "2026-12-28",
+      "G::ROP.SW": "2026-12-29",
       "G::RR.L": "2026-12-29",
       "G::RWE.DE": "2026-12-28",
       "G::RY.TO": "2026-12-29",
@@ -2753,7 +2712,7 @@
       "G::SAN.MC": "2026-12-28",
       "G::SAN.PA": "2026-12-28",
       "G::SAP.DE": "2026-12-28",
-      "G::SBIN.NS": "2026-12-28",
+      "G::SBIN.NS": "2026-12-29",
       "G::SCMN.SW": "2026-12-28",
       "G::SDZ.SW": "2026-12-28",
       "G::SGO.PA": "2026-12-28",
@@ -2768,7 +2727,7 @@
       "G::STAN.L": "2026-12-29",
       "G::SU.PA": "2026-12-28",
       "G::SU.TO": "2026-12-29",
-      "G::TCS.NS": "2026-12-28",
+      "G::TCS.NS": "2026-12-29",
       "G::TD.TO": "2026-12-29",
       "G::TRP.TO": "2026-12-29",
       "G::TSCO.L": "2026-12-29",
@@ -2785,7 +2744,7 @@
       "G::WOW.AX": "2026-12-29",
       "G::WPM.TO": "2026-12-29",
       "G::Z74.SI": "2026-12-29",
-      "G::ZURN.SW": "2026-12-28",
+      "G::ZURN.SW": "2026-12-29",
       "GD": "2026-12-29",
       "GE": "2026-12-29",
       "GEV": "2026-12-29",
@@ -3301,18 +3260,18 @@
   "tax_simulator": "FROZEN_T9_WITH_TERMINAL_LIQUIDATION_DISABLED",
   "universe_lock_recorded_date": "2026-11-05",
   "universe_market_cap_pit_certified": false,
-  "universe_observed_capture_at_utc": "2026-12-30T00:41:57.802594+00:00",
+  "universe_observed_capture_at_utc": "2026-12-30T03:01:06.890443+00:00",
   "universe_observed_capture_day": "2026-12-30",
   "universe_observed_is_historical_pit": false,
-  "universe_observed_marketcap_nonusa_count": 261,
+  "universe_observed_marketcap_nonusa_count": 260,
   "universe_observed_marketcap_ready": true,
-  "universe_observed_marketcap_usa_count": 315,
+  "universe_observed_marketcap_usa_count": 318,
   "universe_observed_match_methods": {
-    "UNIQUE_NORMALIZED_ISSUER_NAME_AND_COUNTRY": 576
+    "UNIQUE_NORMALIZED_ISSUER_NAME_AND_COUNTRY": 578
   },
   "universe_observed_nonusa_fragile": false,
   "universe_observed_nonusa_quality": "QUALIFIED_WITH_NONUSA_REPLACEMENT_BUFFER",
-  "universe_observed_nonusa_spare_count": 61,
+  "universe_observed_nonusa_spare_count": 60,
   "universe_policy": "DAILY_CAUSAL_AS_RECORDED_ROSTERS_WITH_GAP_REPLAY",
   "universe_transition_audit": {
     "activation_not_before": "2026-11-30",
