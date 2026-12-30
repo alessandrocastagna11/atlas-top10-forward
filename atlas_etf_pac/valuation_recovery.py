@@ -20,7 +20,7 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def reconcile(a, c, feeds):
+def reconcile(a, c, feeds, plans=None):
     if feeds['session'] < DAY:
         return feeds
     require((c['signal_ticker'], c['equity_ticker'], c['defensive_ticker']) ==
@@ -40,6 +40,46 @@ def reconcile(a, c, feeds):
     if missing:
         require(a.history_hash(fixed, DAY) == SEAL, 'RESTORED_HISTORY_DIFFERS_FROM_SEAL')
         fixed['verified_restoration'] = {'session': DAY, 'fields': missing, 'sha256': SEAL}
+    if plans is not None:
+        fixed=restore_sealed_pairs(a,fixed,plans)
+    return fixed
+
+
+def restore_sealed_pairs(a, feeds, plans):
+    """Repair only a missing row from a dated plan. Never overwrite observed data."""
+    fixed=dict(feeds)
+    proof=[]
+    if feeds.get('verified_restoration'):
+        proof.append(feeds['verified_restoration'])
+    for path in sorted(plans.glob('????-??-??.json')):
+        day=path.stem
+        if not '2026-12-29'<=day<=feeds['session']:
+            continue
+        absent=[k for k in ('equity','bond') if not any(r['date']==day for r in fixed[k])]
+        if not absent:
+            continue
+        plan=a.legacy.read(path)
+        require(plan['decision_session']==day and plan['real_broker_orders']==0,'BAD_PRICE_SEAL')
+        marks=plan.get('observed_closes',{})
+        if day=='2026-12-29':
+            # Yahoo chartPreviousClose, 30 Dec single-day XETR / XMIL charts,
+            # represented as vendor float32. Bound to the 29 Dec pre-existing seal.
+            require(plan['prior_history_sha256']=='6857d3e6a9149ac0cd792f5915be60c7d74bf92246e052c2443c65a522a54362',
+                    'CHANGED_DEC29_SEAL')
+            marks={'equity':132.66000366210938,'bond':117.18000030517578}
+        if not marks:
+            continue
+        for key in absent:
+            if key not in marks:
+                continue
+            value=marks[key]
+            require(type(value) in (float,int) and math.isfinite(value) and value>0,'INVALID_SEALED_CLOSE')
+            fixed[key]=sorted(fixed[key]+[dict(date=day,close=value)],key=lambda r:r['date'])
+        seal=plan['prior_history_sha256']
+        require(a.history_hash(fixed,day)==seal,'PAIR_DIFFERS_FROM_SEAL_'+day)
+        proof.append(dict(session=day,fields=[k for k in absent if k in marks],sha256=seal))
+    if proof:
+        fixed['verified_restoration']={'source':'SEALED_HISTORY','pairs':proof}
     return fixed
 
 

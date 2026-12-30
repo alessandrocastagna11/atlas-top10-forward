@@ -153,6 +153,10 @@ def finalize_verified_session(c,env,feeds,root,now):
     else:
         try:
             p=build_plan(c,st,feeds,now)
+            # Store only dated closes used by this exact plan in the primary.
+            if root==legacy.ROOT/'exact_forward':
+                p['observed_closes']={key:rows[-1]['close'] for key in ('equity','bond')
+                                      if (rows:=feeds[key]) and rows[-1]['date']==st['last_session']}
             legacy.save(path,p);proof_status='SEALED_AWAITING_GIT_PUBLICATION'
         except (ValueError,KeyError,legacy.InsufficientData) as exc:
             p=None;reason=str(exc)[:250]
@@ -227,7 +231,7 @@ def main():
         if feeds['session']<day or feeds['session']<due:
             raise ValueError('STALE_PROVIDER_SESSION expected='+due+' observed='+feeds['session']+' ledger='+day)
         path=root/'plans'/(day+'.json')
-        feeds=recovery.reconcile(sys.modules[__name__],c,feeds)
+        feeds=recovery.reconcile(sys.modules[__name__],c,feeds,root/"plans")
         if feeds['session']>next_session(c,day):
             env=recovery.recover(sys.modules[__name__],c,env,feeds,root,now)
         elif feeds['session']!=day:

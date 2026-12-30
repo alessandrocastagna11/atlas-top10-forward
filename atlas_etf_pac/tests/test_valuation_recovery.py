@@ -66,3 +66,19 @@ class Recovery(unittest.TestCase):
         self.issued=self.now
         with self.assertRaisesRegex(ValueError,'UNVERIFIED'):
             self.replay()
+
+    def test_paired_repair_never_overwrites_or_uses_future_seal(self):
+        day='2026-12-30'
+        rows=[dict(date=day,close=123.5)]
+        feeds=dict(equity=rows,bond=rows,session=day)
+        path=self.root/'plans'/(day+'.json')
+        pac.save(path,dict(decision_session=day,prior_history_sha256=a.history_hash(feeds,day),
+                            observed_closes=dict(equity=123.5,bond=123.5),real_broker_orders=0))
+        missing=dict(feeds,bond=[])
+        self.assertEqual(v.restore_sealed_pairs(a,missing,path.parent)['bond'],rows)
+        self.assertEqual(missing['bond'],[])
+        early=dict(missing,session='2026-12-29')
+        self.assertEqual(v.restore_sealed_pairs(a,early,path.parent)['bond'],[])
+        missing['equity']=[dict(date=day,close=123.)]
+        with self.assertRaisesRegex(ValueError,'PAIR_DIFFERS_FROM_SEAL'):
+            v.restore_sealed_pairs(a,missing,path.parent)
