@@ -664,7 +664,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-30T03:34:21.802629+00:00",
+  "generated_at_utc": "2026-12-30T03:36:09.814107+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -1394,9 +1394,9 @@
         },
         "confidence70": {
           "nav_delta_eur": null,
-          "primary_nav_eur": 10008.766474572423,
+          "primary_nav_eur": 10009.222740403333,
           "primary_orders": 0,
-          "primary_session": "2026-12-28",
+          "primary_session": "2026-12-29",
           "shadow_nav_eur": 10001.215688291504,
           "shadow_orders": 0,
           "shadow_session": "2026-12-10",
@@ -1404,9 +1404,9 @@
         },
         "ensemble40": {
           "nav_delta_eur": null,
-          "primary_nav_eur": 10008.766474572423,
+          "primary_nav_eur": 10009.222740403333,
           "primary_orders": 0,
-          "primary_session": "2026-12-28",
+          "primary_session": "2026-12-29",
           "shadow_nav_eur": 10001.215688291504,
           "shadow_orders": 0,
           "shadow_session": "2026-12-10",
@@ -1414,9 +1414,9 @@
         },
         "hybrid": {
           "nav_delta_eur": null,
-          "primary_nav_eur": 10008.766474572423,
+          "primary_nav_eur": 10009.222740403333,
           "primary_orders": 0,
-          "primary_session": "2026-12-28",
+          "primary_session": "2026-12-29",
           "shadow_nav_eur": 10001.215688291504,
           "shadow_orders": 0,
           "shadow_session": "2026-12-10",
@@ -1424,9 +1424,9 @@
         },
         "robust": {
           "nav_delta_eur": null,
-          "primary_nav_eur": 10008.766474572423,
+          "primary_nav_eur": 10009.222740403333,
           "primary_orders": 0,
-          "primary_session": "2026-12-28",
+          "primary_session": "2026-12-29",
           "shadow_nav_eur": 10001.215688291504,
           "shadow_orders": 0,
           "shadow_session": "2026-12-10",
@@ -1434,9 +1434,9 @@
         },
         "top5_mom10": {
           "nav_delta_eur": null,
-          "primary_nav_eur": 10008.766474572423,
+          "primary_nav_eur": 10009.222740403333,
           "primary_orders": 0,
-          "primary_session": "2026-12-28",
+          "primary_session": "2026-12-29",
           "shadow_nav_eur": 10001.215688291504,
           "shadow_orders": 0,
           "shadow_session": "2026-12-10",
@@ -1445,11 +1445,23 @@
       },
       "expected_flex_divergence": false,
       "fallback_symbols": [
+        "9618.HK",
+        "9988.HK",
+        "9999.HK",
+        "BMO.TO",
+        "BNS.TO",
+        "CNQ.TO",
         "CPG.L",
-        "VOD.L"
+        "DOL.TO",
+        "FNV.TO",
+        "NTR.TO",
+        "SLF.TO",
+        "SU.TO",
+        "TD.TO",
+        "TSCO.L"
       ],
       "formal_parity_certified": false,
-      "native_audit_session": "2026-12-28",
+      "native_audit_session": "2026-12-29",
       "real_money_orders": 0
     }
   },
@@ -1461,7 +1473,7 @@
   "source_commits": {
     "atlas-datahub-shadow-live": "fe6752cd447ec6cc1ae0421277f727ec45517240",
     "atlas-equity-dec08-paper": "79a7a8b6f0c09515aec3a8e3d33cab24dc280948",
-    "atlas-equity-dec08-shadow": "4971eb30f58f61d12b04a1d456d221fbad747e16",
+    "atlas-equity-dec08-shadow": "4dec09c55f101192199d40a6bb87a002e8c023ce",
     "atlas-etf-pac-exact-forward-paper": "6d1e9a9f6c9c80f35c1635d8a6d2df62fdaef4c1",
     "atlas-market-data-live": "1bc2f25c001015751562ec19b0c21e5d575760c0",
     "atlas-v4-confidence70-live-paper": "50c0b9187cb4c6d5431ab0bd98e5b56d653fbc69"
@@ -1561,16 +1573,17 @@
       },
       "operational-report": {
         "active": [
-          52671949008
+          52672235357,
+          52672234726
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 52669144415,
+        "last_run": 52671949008,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-30T03:14:31Z"
+        "updated_at": "2026-12-30T03:34:30Z"
       },
       "pac-exact-forward": {
         "active": [],
