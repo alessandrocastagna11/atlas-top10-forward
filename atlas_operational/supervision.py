@@ -125,7 +125,8 @@ def assess(report, runs):
                 runner={'status':'RUNNING_THIS_REPORT','pool_capacity':'UNKNOWN',
                         'source':'GITHUB_HOSTED','scope':'report_job'},
                 checked_orders=sum(r.get('order_records_checked',0) for r in report['engines'].values()),
-                current=sum(r['freshness']=='CURRENT' for r in report['engines'].values()),
+                current=sum(r['freshness']=='CURRENT' and not r.get('blocker') for r in report['engines'].values()),
+                ledger_current=sum(r.get('ledger_freshness',r['freshness']) in ('CURRENT','AHEAD_OF_DUE_SESSION') for r in report['engines'].values()),
                 workflow_sample_limit=12)
 
 

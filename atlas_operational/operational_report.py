@@ -100,6 +100,33 @@ class GitHub:
         require(j['type']=='file' and j['encoding']=='base64','UNSUPPORTED_FILE')
         return json.loads(base64.b64decode(j['content']))
 
+def weekly_window(session):
+    cal=monitor.xc.get_calendar('XNYS')
+    day=cal.date_to_session(session)
+    for _ in range(6):
+        nxt=cal.next_session(day)
+        if day.to_period('W-FRI')!=nxt.to_period('W-FRI'):
+            return dict(decision_session=day.date().isoformat(),execution_session=nxt.date().isoformat())
+        day=nxt
+    raise ValueError('MISSING_WEEKLY_BOUNDARY')
+
+
+def classify_freshness(name,row,target):
+    day=row['session']
+    ledger='BASELINE' if day is None else 'CURRENT' if day==target else 'LAGGING' if day<target else 'AHEAD_OF_DUE_SESSION'
+    row['ledger_freshness']=ledger
+    row['freshness']=ledger
+    if name=='alpha_v2' and row.get('nav_quality')=='ESTIMATED_PREVIOUS_CLOSE':
+        verified=(row.get('decision_session')==row.get('quote_session')==target
+                  and day==monitor.xc.get_calendar('XNYS').next_session(target).date().isoformat()
+                  and row.get('engine_status')=='FRESH_ALPHA_FLEX_PAPER_ESTIMATE'
+                  and not row.get('blocker'))
+        row['freshness']='CURRENT' if verified else 'LAGGING'
+        if not verified and not row.get('blocker'):
+            row['blocker']='FLEX_DECISION_OR_QUOTES_NOT_CURRENT'
+    row['operational_current']=row['freshness']=='CURRENT' and not bool(row.get('blocker'))
+
+
 def collect(api,now):
     root=api.ref('main')
     registry=api.read(root,'atlas_operational/active_paper_routes.json')
@@ -169,12 +196,15 @@ def collect(api,now):
         outcome=infra.get('cohort',{}).get('engine_outcomes',{}).get(key,{})
         if outcome.get('status')=='DEFERRED_ENGINE_ONLY':
             row['blocker']=outcome.get('reason') or 'DEFERRED_ENGINE_ONLY'
-        day=row['session']
-        row['freshness']='BASELINE' if day is None else 'CURRENT' if day==target else 'LAGGING' if day<target else 'AHEAD_OF_DUE_SESSION'
+        classify_freshness(name,row,target)
         if name!='etf_pac' and row['freshness']=='LAGGING' and p.get('requested_session')==target and p.get('shared_input_status')!='PUBLISHED_LOSSLESS':
             row['previous_blocker']=row.get('blocker')
             row['blocker']='WAITING_CURRENT_SHARED_INPUT '+target
         row['paper_action']=action(row)
+        if name not in ('etf_pac','alpha_v2') and row['operational_current']:
+            window=row['weekly_window']=weekly_window(target)
+            if window['decision_session']!=target and not row['session_trades']:
+                row['paper_action']+=' · prossima valutazione settimanale '+window['decision_session']
         if name!='etf_pac' and p.get('decision_session')==target and p.get('frozen_symbols'):
             row['producer_freeze']=sorted(p['frozen_symbols'])
             row['paper_action']+=' · sospesi dal produttore '+str(len(row['producer_freeze']))
@@ -182,7 +212,7 @@ def collect(api,now):
             row['coverage_note']=coverage_note(row)
             if row['coverage_note']:
                 row['paper_action']+=' · '+row['coverage_note']
-        row['valuation_session']=row.get('quote_session') if row.get('nav_quality')=='ESTIMATED_PREVIOUS_CLOSE' else day
+        row['valuation_session']=row.get('quote_session') if row.get('nav_quality')=='ESTIMATED_PREVIOUS_CLOSE' else row['session']
     return {'schema':1,'generated_at_utc':now.isoformat(),'target_session':usa,'registry_commit':root,'source_commits':pins,
             'mode':'PAPER_ONLY','engines':engines,'infrastructure':infra,'errors':errors,
             'read_complete':not errors and set(engines)==ROUTES,'real_money_orders':0,
@@ -251,7 +281,10 @@ def markdown(report):
         if not s:lines.append('| '+n+' | NON VERIFICATO | — | — | — | — |');continue
         lines.append(f"| {n} | {s['session'] or 'BASELINE'} | {s['nav_net_eur']:.2f} | {s['cash_eur']:.2f} | {s['orders']} | {s['positions']} |")
     sup=report.get('supervision',{})
-    lines+=['','## Supervisione GitHub','',f"Stato {sup.get('health')} · {sup.get('current')}/7 alla seduta dovuta · {sup.get('checked_orders')} ordini controllati.",
+    alpha=report['engines'].get('alpha_v2',{})
+    if alpha.get('decision_session'):
+        lines+=['',f"Alpha FLEX · decisione {alpha['decision_session']} · quotazioni {alpha.get('quote_session')} · registro {alpha['session']} · {alpha.get('blocker') or alpha.get('engine_status')}"]
+    lines+=['','## Supervisione GitHub','',f"Stato {sup.get('health')} · {sup.get('current')}/7 aggiornati senza blocco del motore · {sup.get('checked_orders')} ordini controllati.",
             '','| Motore | Seduta dovuta | Provenienza ultimo NAV | Sedute mancanti | Blocco |',
             '|---|---|---|---|---|']
     for n,r in sorted(report['engines'].items()):

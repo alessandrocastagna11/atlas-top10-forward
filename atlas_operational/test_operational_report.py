@@ -120,3 +120,25 @@ class SelectiveCoverage(unittest.TestCase):
         self.assertIn('Nessun ordine prefissato',msg)
         row['provenance']='RECONSTRUCTED_PAPER'
         self.assertNotIn('VENDITA',action(row))
+
+class DecisionTests(unittest.TestCase):
+    def test_execution_date_cannot_mask_old_quotes(self):
+        from operational_report import classify_freshness
+        row=dict(session='2026-12-29',decision_session='2026-12-28',quote_session='2026-12-28',
+                 nav_quality='ESTIMATED_PREVIOUS_CLOSE',engine_status='BLOCKED',blocker='WAITING')
+        classify_freshness('alpha_v2',row,'2026-12-29')
+        self.assertEqual(row['ledger_freshness'],'CURRENT')
+        self.assertFalse(row['operational_current'])
+        self.assertEqual(row['blocker'],'WAITING')
+        row.update(session='2026-12-30',decision_session='2026-12-29',quote_session='2026-12-29',
+                   engine_status='FRESH_ALPHA_FLEX_PAPER_ESTIMATE',blocker=None)
+        classify_freshness('alpha_v2',row,'2026-12-29')
+        self.assertTrue(row['operational_current'])
+        row.update(quote_session='2026-12-28')
+        classify_freshness('alpha_v2',row,'2026-12-29')
+        self.assertFalse(row['operational_current'])
+
+    def test_weekly_year_end_and_holiday(self):
+        from operational_report import weekly_window
+        self.assertEqual(weekly_window('2026-12-29'),dict(decision_session='2026-12-31',
+                                                         execution_session='2027-01-04'))
