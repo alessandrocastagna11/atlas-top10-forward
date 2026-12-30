@@ -14,7 +14,7 @@
       "duplicate_records": 0,
       "engine_status": "FRESH_ALPHA_FLEX_PAPER_ESTIMATE",
       "executed_at_utc": "2026-12-30T09:36:16.152155+00:00",
-      "freshness": "AHEAD_OF_DUE_SESSION",
+      "freshness": "CURRENT",
       "frozen_holdings": {},
       "historical_gaps": [
         "2026-12-14",
@@ -28,12 +28,14 @@
         "2026-12-24",
         "2026-12-28"
       ],
+      "ledger_freshness": "AHEAD_OF_DUE_SESSION",
       "ledger_path": "alpha_v2_dec08/ledger.json",
       "ledger_sha256": "f38513187352d6d4a9eb28fecb688b8116d3e2fc5a913181c3551be9ca791774",
       "missing_quality": null,
       "missing_sessions": [],
       "nav_net_eur": 10192.632679115544,
       "nav_quality": "ESTIMATED_PREVIOUS_CLOSE",
+      "operational_current": true,
       "order_records_checked": 10,
       "orders": 10,
       "paper_action": "Nessun ordine \u00b7 posizioni invariate \u00b7 prezzi locali 300/300, negoziabili 299 \u00b7 1 strumenti sospesi",
@@ -62,14 +64,16 @@
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
+      "ledger_freshness": "CURRENT",
       "ledger_path": "equity_cohort/confidence70/ledger.json",
       "ledger_sha256": "a29b200f85cf6f1c9299e9af833f3631815035602fbae9e01b6ac12d2d021c34",
       "missing_quality": null,
       "missing_sessions": [],
       "nav_net_eur": 10009.222740403333,
+      "operational_current": true,
       "order_records_checked": 0,
       "orders": 0,
-      "paper_action": "Nessun ordine \u00b7 in liquidit\u00e0",
+      "paper_action": "Nessun ordine \u00b7 in liquidit\u00e0 \u00b7 prossima valutazione settimanale 2026-12-31",
       "positions": 0,
       "provenance": "LIVE_PAPER",
       "reconstructed_sessions": [
@@ -89,7 +93,11 @@
       "session_trades": [],
       "target_session": "2026-12-29",
       "valuation_session": "2026-12-29",
-      "verification": "LEDGER_AND_REPORT_MATCH"
+      "verification": "LEDGER_AND_REPORT_MATCH",
+      "weekly_window": {
+        "decision_session": "2026-12-31",
+        "execution_session": "2027-01-04"
+      }
     },
     "ensemble40": {
       "blocker": null,
@@ -99,14 +107,16 @@
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
+      "ledger_freshness": "CURRENT",
       "ledger_path": "equity_cohort/ensemble40/ledger.json",
       "ledger_sha256": "a29b200f85cf6f1c9299e9af833f3631815035602fbae9e01b6ac12d2d021c34",
       "missing_quality": null,
       "missing_sessions": [],
       "nav_net_eur": 10009.222740403333,
+      "operational_current": true,
       "order_records_checked": 0,
       "orders": 0,
-      "paper_action": "Nessun ordine \u00b7 in liquidit\u00e0",
+      "paper_action": "Nessun ordine \u00b7 in liquidit\u00e0 \u00b7 prossima valutazione settimanale 2026-12-31",
       "positions": 0,
       "provenance": "LIVE_PAPER",
       "reconstructed_sessions": [
@@ -126,7 +136,11 @@
       "session_trades": [],
       "target_session": "2026-12-29",
       "valuation_session": "2026-12-29",
-      "verification": "LEDGER_AND_REPORT_MATCH"
+      "verification": "LEDGER_AND_REPORT_MATCH",
+      "weekly_window": {
+        "decision_session": "2026-12-31",
+        "execution_session": "2027-01-04"
+      }
     },
     "etf_pac": {
       "blocker": null,
@@ -137,6 +151,7 @@
       "duplicate_records": 0,
       "engine_status": "WAITING_NEXT_COMPLETED_SESSION",
       "freshness": "CURRENT",
+      "ledger_freshness": "CURRENT",
       "ledger_path": "atlas_etf_pac/exact_forward/ledger.json",
       "ledger_sha256": "6101232c712c1a5019b64e5b736286d3b3336deed04f45e43bac7ebfb62fd084",
       "missing_quality": null,
@@ -151,6 +166,7 @@
         "session": "2026-12-30"
       },
       "next_plan_status": "SEALED_PUBLISHED_AWAITING_CLOSE",
+      "operational_current": true,
       "order_records_checked": 2,
       "orders": 2,
       "paper_action": "2026-12-30 \u00b7 Nessun ordine prefissato \u00b7 verifica alla chiusura",
@@ -178,14 +194,16 @@
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
+      "ledger_freshness": "CURRENT",
       "ledger_path": "equity_cohort/hybrid/ledger.json",
       "ledger_sha256": "a29b200f85cf6f1c9299e9af833f3631815035602fbae9e01b6ac12d2d021c34",
       "missing_quality": null,
       "missing_sessions": [],
       "nav_net_eur": 10009.222740403333,
+      "operational_current": true,
       "order_records_checked": 0,
       "orders": 0,
-      "paper_action": "Nessun ordine \u00b7 in liquidit\u00e0",
+      "paper_action": "Nessun ordine \u00b7 in liquidit\u00e0 \u00b7 prossima valutazione settimanale 2026-12-31",
       "positions": 0,
       "provenance": "LIVE_PAPER",
       "reconstructed_sessions": [
@@ -205,7 +223,11 @@
       "session_trades": [],
       "target_session": "2026-12-29",
       "valuation_session": "2026-12-29",
-      "verification": "LEDGER_AND_REPORT_MATCH"
+      "verification": "LEDGER_AND_REPORT_MATCH",
+      "weekly_window": {
+        "decision_session": "2026-12-31",
+        "execution_session": "2027-01-04"
+      }
     },
     "robust": {
       "blocker": null,
@@ -215,14 +237,16 @@
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
+      "ledger_freshness": "CURRENT",
       "ledger_path": "equity_cohort/robust/ledger.json",
       "ledger_sha256": "a29b200f85cf6f1c9299e9af833f3631815035602fbae9e01b6ac12d2d021c34",
       "missing_quality": null,
       "missing_sessions": [],
       "nav_net_eur": 10009.222740403333,
+      "operational_current": true,
       "order_records_checked": 0,
       "orders": 0,
-      "paper_action": "Nessun ordine \u00b7 in liquidit\u00e0",
+      "paper_action": "Nessun ordine \u00b7 in liquidit\u00e0 \u00b7 prossima valutazione settimanale 2026-12-31",
       "positions": 0,
       "provenance": "LIVE_PAPER",
       "reconstructed_sessions": [
@@ -242,7 +266,11 @@
       "session_trades": [],
       "target_session": "2026-12-29",
       "valuation_session": "2026-12-29",
-      "verification": "LEDGER_AND_REPORT_MATCH"
+      "verification": "LEDGER_AND_REPORT_MATCH",
+      "weekly_window": {
+        "decision_session": "2026-12-31",
+        "execution_session": "2027-01-04"
+      }
     },
     "top5_mom10": {
       "blocker": null,
@@ -252,14 +280,16 @@
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
+      "ledger_freshness": "CURRENT",
       "ledger_path": "equity_cohort/top5_mom10/ledger.json",
       "ledger_sha256": "a29b200f85cf6f1c9299e9af833f3631815035602fbae9e01b6ac12d2d021c34",
       "missing_quality": null,
       "missing_sessions": [],
       "nav_net_eur": 10009.222740403333,
+      "operational_current": true,
       "order_records_checked": 0,
       "orders": 0,
-      "paper_action": "Nessun ordine \u00b7 in liquidit\u00e0",
+      "paper_action": "Nessun ordine \u00b7 in liquidit\u00e0 \u00b7 prossima valutazione settimanale 2026-12-31",
       "positions": 0,
       "provenance": "LIVE_PAPER",
       "reconstructed_sessions": [
@@ -279,12 +309,16 @@
       "session_trades": [],
       "target_session": "2026-12-29",
       "valuation_session": "2026-12-29",
-      "verification": "LEDGER_AND_REPORT_MATCH"
+      "verification": "LEDGER_AND_REPORT_MATCH",
+      "weekly_window": {
+        "decision_session": "2026-12-31",
+        "execution_session": "2027-01-04"
+      }
     }
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-30T09:38:52.672146+00:00",
+  "generated_at_utc": "2026-12-30T09:39:39.952466+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -682,7 +716,7 @@
   "mode": "PAPER_ONLY",
   "read_complete": true,
   "real_money_orders": 0,
-  "registry_commit": "e8cec187bd2b532a3d6de6a99b1389d404b8f433",
+  "registry_commit": "df948b9e41e1f102b89f8791866f960c936a2a42",
   "schema": 1,
   "source_commits": {
     "atlas-datahub-shadow-live": "2be91852b1456f59b6cb70e24f46490222bda230",
@@ -694,12 +728,12 @@
   },
   "supervision": {
     "checked_orders": 12,
-    "current": 6,
+    "current": 7,
     "health": "DEGRADED",
     "incidents": [
-      "alpha_v2 AHEAD_OF_DUE_SESSION",
       "QUARANTINED 1"
     ],
+    "ledger_current": 7,
     "runner": {
       "pool_capacity": "UNKNOWN",
       "scope": "report_job",
@@ -782,18 +816,18 @@
       },
       "operational-report": {
         "active": [
-          52722928266
+          52723045348
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [
           52674151892
         ],
-        "last_run": 52722706984,
+        "last_run": 52722928266,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-30T09:37:30Z"
+        "updated_at": "2026-12-30T09:39:01Z"
       },
       "pac-exact-forward": {
         "active": [],
