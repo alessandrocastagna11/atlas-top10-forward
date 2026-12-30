@@ -94,7 +94,7 @@ jobs:
       - name: Verify pinned engines and initialize six independent accounts
         run: |
           git -C output diff --exit-code 02d06d5f05b9a271917279c0c513b43b18c8c619 -- equity_cohort/test_runner.py equity_cohort/manifest.json equity_cohort/native_input.py equity_cohort/shadow_alpha.py equity_cohort/shadow_init.py research/global_predictive_alpha_v2 alpha_v2_live alpha_v2_dec08/reset_manifest.json
-          git -C output diff --exit-code 3e04734a8277edfd53970ee6aae711b4e421d312 -- equity_cohort/runner.py equity_cohort/compare.py equity_cohort/test_compare.py
+          git -C output diff --exit-code 16f2a78d142b1e90e893040e33c7e0dd7d100ab5 -- equity_cohort/test_native_cash.py equity_cohort/runner.py equity_cohort/compare.py equity_cohort/test_compare.py
           python -m unittest discover -s output/equity_cohort -v
           python output/equity_cohort/runner.py output . init
           python output/equity_cohort/shadow_init.py output
