@@ -46,23 +46,37 @@ def parse_history(payload,ticker,start,cutoff,calendar):
     if len(out)<160 or max(out,default='')!=cutoff:raise ValueError('INCOMPLETE_ADJUSTED_HISTORY')
     return [{'date':d,'close':v} for d,v in sorted(out.items())]
 
-def fetch_history(pac,cfg,ticker,now):
+def fetch_history(pac,cfg,ticker,now,*,sealed_tail=None):
     cutoff=pac.completed_cutoff(now,ticker).isoformat();start=cfg['history_start']
     start_ts=int(dt.datetime.combine(dt.date.fromisoformat(start),dt.time.min,UTC).timestamp())
     end_ts=int((now+dt.timedelta(days=1)).timestamp())
     args=urlencode({'period1':start_ts,'period2':end_ts,'interval':'1d','events':'div,splits','includeAdjustedClose':'true'})
+    candidate=None
     for host in ('query1','query2'):
         try:
             url='https://'+host+'.finance.yahoo.com/v8/finance/chart/'+quote(ticker,safe='')+'?'+args
             req=Request(url,headers={'User-Agent':'Mozilla/5.0 Atlas DataHub SHADOW','Cache-Control':'no-cache'})
             with urlopen(req,timeout=25) as f:raw=f.read(8_000_001)
             if len(raw)>8_000_000:raise ValueError('OVERSIZED_HISTORY')
-            rows=parse_history(raw,ticker,start,cutoff,pac.listing_calendar(ticker))
+            cal=pac.listing_calendar(ticker)
+            try:
+                rows=parse_history(raw,ticker,start,cutoff,cal)
+            except ValueError as exc:
+                if str(exc)!='INCOMPLETE_ADJUSTED_HISTORY' or sealed_tail!=cutoff:
+                    raise
+                # Both exact listings must still pass the combined hash in pac_exact_pair.
+                prior=str(cal.previous_session(cutoff).date())
+                rows=parse_history(raw,ticker,start,prior,cal)
+                candidate=rows,dict(provider='YAHOO_'+host.upper(),source_sha256=digest(raw),
+                     rows=len(rows),last_session=prior,missing_tail=cutoff,
+                     observed_at_utc=dt.datetime.now(UTC).isoformat())
+                continue
             return rows,{'provider':'YAHOO_'+host.upper(),'source_sha256':digest(raw),
                          'rows':len(rows),'last_session':rows[-1]['date'],'observed_at_utc':dt.datetime.now(UTC).isoformat()}
         except HTTPError as e:
             if e.code==429:break
         except (OSError,ValueError,TypeError,KeyError,IndexError):pass
+    if candidate is not None:return candidate
     raise ValueError('NO_VERIFIED_HISTORY_'+ticker)
 
 def compare_seed_history(path,rows):

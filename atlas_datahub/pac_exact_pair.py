@@ -27,13 +27,19 @@ def run(pacroot,output,primary,now):
         primary_env=read(primary/'ledger.json')
         if seed['state']!=primary_env['state']:raise ValueError('EXACT_SHADOW_SEED_DIFFERS_FROM_PRIMARY')
     st=env['state'];day=st['last_session']
-    equity,eqmeta=fetch_history(p,c,c['equity_ticker'],now)
-    bond,bmeta=fetch_history(p,c,c['defensive_ticker'],now)
+    plans=primary/'plans'
+    tail=target if (plans/(target+'.json')).exists() else None
+    equity,eqmeta=fetch_history(p,c,c['equity_ticker'],now,sealed_tail=tail)
+    bond,bmeta=fetch_history(p,c,c['defensive_ticker'],now,sealed_tail=tail)
     bond=[r for r in bond if r['date']<=target]
     macro,refresh=p.refresh_macro_independently(now)
     if not macro:raise ValueError('NO_OBSERVED_MACRO')
     feeds={'session':target,'equity':equity,'bond':bond,'bond_usable':bool(bond),'macro':macro}
-    feeds=a.recovery.reconcile(a,c,feeds)
+    feeds=a.recovery.reconcile(a,c,feeds,plans)
+    for key,meta in (('equity',eqmeta),('bond',bmeta)):
+        if meta.get('missing_tail') and (feeds[key][-1]['date']!=target or not feeds.get('verified_restoration')):
+            raise ValueError('UNVERIFIED_TAIL_'+key)
+    if feeds['equity'][-1]['date']!=target:raise ValueError('STALE_EQUITY')
     plan=output/'plans'/(day+'.json')
     if target!=day:
         if not plan.exists():raise ValueError('SHADOW_MISSING_PRECOMMITTED_PLAN')

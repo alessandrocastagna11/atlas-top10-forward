@@ -34,3 +34,23 @@ class PairTests(unittest.TestCase):
         self.assertEqual(history[0]['financial_state_changed'],False)
         with self.assertRaises(ValueError):restore_versioned(x,x['origin'],'b',b'unapproved',a)
         with self.assertRaises(ValueError):restore_versioned(x,x['origin'],'b',raw,{**a,'required_state_sha256':'wrong'})
+
+class TailTests(unittest.TestCase):
+    def test_only_exact_candidate_for_presealed_day(self):
+        from unittest.mock import patch,Mock
+        from io import BytesIO
+        from atlas_datahub.pac_pair import fetch_history
+        now=dt.datetime(2026,12,30,10,tzinfo=dt.timezone.utc)
+        pac=Mock()
+        pac.completed_cutoff.return_value=dt.date(2026,12,29)
+        pac.listing_calendar.return_value.previous_session.return_value=now-dt.timedelta(days=2)
+        args=pac,dict(history_start='2010-01-01'),'EUNL.DE',now
+        def parse(raw,ticker,start,day,cal):
+            if day=='2026-12-29':raise ValueError('INCOMPLETE_ADJUSTED_HISTORY')
+            return [dict(date=day,close=100.)]
+        with patch('atlas_datahub.pac_pair.urlopen',side_effect=lambda *a,**kw:BytesIO(b'1')),patch('atlas_datahub.pac_pair.parse_history',side_effect=parse):
+            with self.assertRaisesRegex(ValueError,'NO_VERIFIED_HISTORY'):
+                fetch_history(*args)
+            rows,meta=fetch_history(*args,sealed_tail='2026-12-29')
+            self.assertEqual(rows[-1]['date'],'2026-12-28')
+            self.assertEqual(meta['missing_tail'],'2026-12-29')
