@@ -148,6 +148,85 @@ def run_guarded(folder,target,q,meta,simulator,call,*,skip_all=False):
     finally:simulator.simulate_tax_aware=original
     save(p,journal);save(folder/'deferred_orders.json',deferred)
     return result
+def cash_gap(folder,old,target,cash,desc,status,core,now):
+    """Missing signals stay missing. Only uninvested, unarmed cash can bridge.
+    The original simulator must reproduce the dated accruals exactly.
+    """
+    import pandas as pd
+    import exchange_calendars as xc
+    day=old['session']
+    if day is None or day==target or core.next_session(day)==target:
+        return []
+    need(day<target and not old['positions'] and not old['orders']
+         and old['cash_eur']==old['nav_net_eur']==old['equity_history'][day]
+         and math.isfinite(old['cash_eur']) and old['cash_eur']>0,'NON_CASH_OR_INVALID_GAP')
+    audit=read(folder.parent/'native_audit.json')
+    need(status.get('native_snapshot') is True and audit.get('session')==target
+         and audit.get('native_archive_sha256')==desc['sha256']
+         and audit.get('reference_sha256')==status.get('native_reference_sha256')
+         and audit.get('reference_sha256') and audit.get('real_money_orders')==0
+         and audit.get('financial_execution_authorized') is False,
+         'UNVERIFIED_NATIVE_CASH_INPUT')
+    need(status.get('signal_engine_status')=='SIGNAL_READY'
+         and status.get('decision_session')==target and desc['lossless_roundtrip_verified'] is True
+         and (status.get('cash_rate_audit') or {}).get('status') in ('REFRESHED','VERIFIED_CACHE')
+         and not (status.get('fx_freshness_audit') or {}).get('blocked')
+         and not (status.get('local_eod_quote_audit') or {}).get('stale_or_missing'),
+         'UNVERIFIED_RECOVERY_SOURCE')
+    need(not any((folder/'proofs').glob('*.json')),'PROOF_EXISTS_NO_CASH_BRIDGE')
+    days=xc.get_calendar('XNYS').sessions_in_range(day,target)
+    need(len(days)>2 and len(days)<=32 and str(days[0].date())==day and str(days[-1].date())==target,
+         'INVALID_CASH_WINDOW')
+    need(cash.loc[day:target].index.equals(days) and all(math.isfinite(r) and r>=0 for r in cash.loc[day:target]),
+         'INCOMPLETE_ECB_OR_SESSION_INDEX')
+    need((folder/'execution_quarantine.json').exists(),'MISSING_EXECUTION_JOURNAL')
+    journal=read(folder/'execution_quarantine.json')
+    need(day in journal and not any(k>day for k in journal),'AMBIGUOUS_EXECUTION_JOURNAL')
+    for prev,exe in zip(days,days[1:]):
+        es=str(exe.date())
+        # No proof was ever committed. The same execution veto already
+        # used by this runner applies on every missed weekly opening.
+        journal[es]={'skip_all':prev.to_period('W-FRI')!=exe.to_period('W-FRI'),
+            'symbols':[], 'source_sha256':desc['sha256'], 'current_for_reference':False,
+            'provenance':'RECONSTRUCTED_PAPER','decision_evidence':'MISSING_UNVERIFIABLE'}
+    save(folder/'execution_quarantine.json',journal)
+    return list(days)
+
+
+def verify_cash_gap(folder,old,new,days,cash,rate_for,desc,now):
+    if not days:return
+    need(new['orders']==old['orders']==[] and new['positions']==old['positions']=={}
+         and new['nav_net_eur']==new['cash_eur'],'UNPROVEN_GAP_TRANSACTION')
+    check_prefix(old,new)
+    balance=old['cash_eur']
+    path=folder/'reconstructed_sessions.json'
+    receipts=read(path) if path.exists() else {}
+    for previous,end in zip(days,days[1:]):
+        day=str(end.date())
+        r=float(cash.at[previous])
+        gross=balance*(math.exp(r*(end-previous).days/365.25)-1.)
+        tax=gross*rate_for(previous)
+        balance+=gross-tax
+        need(day not in receipts and day not in old['equity_history']
+             and new['equity_history'].get(day)==balance,'CASH_PATH_DIVERGENCE_'+day)
+        receipts[day]={'provenance':'RECONSTRUCTED_PAPER','signal':'MISSING_UNVERIFIABLE',
+             'rate_session':str(previous.date()),'annual_rate':r,'gross_interest_eur':gross,
+             'tax_eur':tax,'cash_eur':balance,'orders':0,'archive_sha256':desc['sha256'],
+             'recorded_at_utc':now.isoformat()}
+    need(balance==new['cash_eur'] and set(new['equity_history'])==set(old['equity_history'])|
+         {str(d.date()) for d in days[1:]},'CASH_TAIL_CHANGED')
+    save(path,receipts)
+
+
+def missed_close(folder,target,nxt,now):
+    # A recovered Friday cannot issue a plan after the next US opening.
+    import exchange_calendars as xc
+    proof=folder/'proofs'/(target+'.json')
+    receipt=folder/'reconstructed_sessions.json'
+    return (not proof.exists() and receipt.exists() and target in read(receipt)
+            and now>=xc.get_calendar('XNYS').session_open(nxt).to_pydatetime())
+
+
 def main(root,workspace,now):
     root=root.resolve();workspace=workspace.resolve();d=root/'equity_cohort';init(root)
     sys.path[:0]=[str(root),str(workspace/'candidate/strict_shadow/v4_exact_source'),str(workspace/'candidate/strict_shadow/live_v4')]
@@ -187,7 +266,7 @@ def main(root,workspace,now):
         p=d/n/'ledger.json';env=read(p);old=env['ledger']
         need(env['ledger_sha256']==digest(old),'LEDGER_HASH_MISMATCH_'+n)
         if old['session'] is None:need(target==BASE,'MISSED_BASELINE_'+n)
-        else:need(target in (old['session'],core.next_session(old['session'])),'SESSION_GAP_'+n)
+        gap=cash_gap(d/n,old,target,cash,desc,status,core,now)
         model,meta=lm.build_model(v,asof,frames,shared_cash_rate=cash)
         if n!='confidence70':model=structural.transform(model,n,workspace/('hybrid' if n=='hybrid' else 'structural'))
         ranking_snapshot(d/n,model,meta,pd.Timestamp(target),q)
@@ -223,10 +302,12 @@ def main(root,workspace,now):
         for t in r.paper_positions:need(np.isfinite(model.raw.close_eur.at[pd.Timestamp(target),t]),'MISSING_HELD_CLOSE')
         new={'session':target,'orders':rows,'positions':r.paper_positions,'cash_eur':float(r.paper_cash_eur),'nav_net_eur':float(r.equity.iloc[-1]),'equity_history':{str(k.date()):float(x) for k,x in r.equity.items()},'tax_ledger':json.loads(r.tax_ledger.to_json(orient='records',date_format='iso',double_precision=15))}
         check_prefix(old,new)
+        verify_cash_gap(d/n,old,new,gap,cash,lm.live_sim.italian_financial_rate,desc,now)
         nxt=core.next_session(target);proof_status='NOT_WEEKLY_DECISION'
         if pd.Timestamp(target).to_period('W-FRI')!=pd.Timestamp(nxt).to_period('W-FRI'):
             pp=d/n/'proofs'/(target+'.json')
             if pp.exists():adapter.verify_proof(read(pp),publication(pp),model,rows,target,nxt,code_sha);proof_status='PUBLISHED_VERIFIED'
+            elif missed_close(d/n,target,nxt,now):proof_status='MISSED_CUTOFF_NO_ORDER'
             else:
                 pr=adapter.seal(model,meta,target,rows,now,code_sha,srcsha);save(pp,pr);proof_status='SEALED_AWAITING_PUBLICATION'
         save(p,dict(env,ledger=new,ledger_sha256=digest(new)))
@@ -242,7 +323,7 @@ def main(root,workspace,now):
         p=d/'top5_mom10/ledger.json';env=read(p);old=env['ledger']
         need(env['ledger_sha256']==digest(old),'TOP5_LEDGER_HASH')
         if old['session'] is None:need(target==BASE,'TOP5_BASELINE_MISSED')
-        else:need(target in (old['session'],core.next_session(old['session'])),'TOP5_SESSION_GAP')
+        gap=cash_gap(d/'top5_mom10',old,target,cash,desc,status,core,now)
         signals={}
         for pp in (d/'top5_mom10/proofs').glob('*.json'):
             pr=read(pp);stamp=publication(pp)
@@ -257,8 +338,9 @@ def main(root,workspace,now):
                 raise ValueError('HELD_PRICE_HISTORY_REQUIRES_RECONCILIATION_'+sym)
         new={'session':target,'orders':rows,'positions':result.paper_positions,'cash_eur':float(result.paper_cash_eur),'nav_net_eur':float(result.equity.iloc[-1]),'equity_history':{str(k.date()):float(x) for k,x in result.equity.items()},'tax_ledger':json.loads(result.tax_ledger.to_json(orient='records',date_format='iso',double_precision=15))}
         check_prefix(old,new)
+        verify_cash_gap(d/'top5_mom10',old,new,gap,cash,lm.live_sim.italian_financial_rate,desc,now)
         nxt=core.next_session(target)
-        if pd.Timestamp(target).to_period('W-FRI')!=pd.Timestamp(nxt).to_period('W-FRI') and target not in signals:
+        if pd.Timestamp(target).to_period('W-FRI')!=pd.Timestamp(nxt).to_period('W-FRI') and target not in signals and not missed_close(d/'top5_mom10',target,nxt,now):
             pos=rl.positions_asof(rows,asof);targets=top.choose_targets(model,cfg,pd.Timestamp(target),pos)
             exe,opens,eligible=top.exchange_plan(asof,set(pos)|{x['ticker'] for x in targets},meta['ticker_to_market_symbol'],now)
             need(eligible and str(exe)==nxt,'TOP5_PREOPEN_NOT_ELIGIBLE')
@@ -296,6 +378,15 @@ def main(root,workspace,now):
     for n,v in outcomes.items():
         if v['status']=='OK':
             folder=root/'alpha_v2_dec08' if n=='alpha_v2' else d/n
+            rp=folder/'reconstructed_sessions.json'
+            if n!='alpha_v2' and rp.exists():
+                report=read(folder/'latest.json')
+                history=read(rp)
+                report.update(reconstructed_sessions=sorted(history),strict_execution_parity=False)
+                if target in history:
+                    report.update(provenance='RECONSTRUCTED_PAPER',recovered_through=target,
+                                  status='CASH_RECONSTRUCTED_NO_BACKFILL')
+                save(folder/'latest.json',report)
             save(folder/'execution_status.json',{'status':'OK','requested_session':target,'real_money_orders':0})
 if __name__=='__main__':
     root=Path(sys.argv[1]).resolve();workspace=Path(sys.argv[2]).resolve()
