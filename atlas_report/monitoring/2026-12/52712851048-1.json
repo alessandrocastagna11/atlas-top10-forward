@@ -1,0 +1,21 @@
+{
+  "asof": "2026-12-30T08:34:35.694896+00:00",
+  "current": 7,
+  "errors": {},
+  "health": "DEGRADED",
+  "incidents": [
+    "alpha_v2 ALPHA_FORWARD_NOT_READY: FLEX_WAITING_CURRENT_SIGNAL",
+    "equity-synchronized-cycle failure",
+    "pac-native-exact failure",
+    "QUARANTINED 33",
+    "DATAHUB_NOT_READY"
+  ],
+  "source_commits": {
+    "atlas-datahub-shadow-live": "da48cff517102da05404e7103721bafd46b17681",
+    "atlas-equity-dec08-paper": "b25e6cad8106dbd2508c2bc2e7ce5bcf65a9cd09",
+    "atlas-equity-dec08-shadow": "21b97de82328ba65a08c5991e8138d8692b7db5a",
+    "atlas-etf-pac-exact-forward-paper": "6d1e9a9f6c9c80f35c1635d8a6d2df62fdaef4c1",
+    "atlas-market-data-live": "6ea7a23cd8071e9ed361669da57110d783597908",
+    "atlas-v4-confidence70-live-paper": "e4342a89409f20f7e3fac03437263782a2af97d7"
+  }
+}

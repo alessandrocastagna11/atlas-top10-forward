@@ -664,7 +664,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-30T07:21:06.373850+00:00",
+  "generated_at_utc": "2026-12-30T08:34:35.694896+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -1467,12 +1467,20 @@
       "expected_flex_divergence": false,
       "fallback_symbols": [
         "9618.HK",
+        "9988.HK",
+        "9999.HK",
+        "AAL.L",
         "ABX.TO",
         "AEM.TO",
         "ATD.TO",
+        "AZN.L",
+        "BA.L",
+        "BARC.L",
+        "BATS.L",
         "BMO.TO",
         "BN.TO",
         "BNS.TO",
+        "BP.L",
         "CM.TO",
         "CNQ.TO",
         "CNR.TO",
@@ -1480,22 +1488,44 @@
         "CPG.L",
         "CSU.TO",
         "CVE.TO",
+        "DGE.L",
         "DOL.TO",
         "ENB.TO",
+        "EXPN.L",
         "FFH.TO",
         "FNV.TO",
+        "GLEN.L",
+        "GSK.L",
+        "HLN.L",
+        "HSBA.L",
         "IFC.TO",
+        "III.L",
+        "IMB.L",
         "L.TO",
+        "LLOY.L",
+        "LSEG.L",
         "MFC.TO",
         "NA.TO",
+        "NG.L",
         "NTR.TO",
+        "NWG.L",
         "POW.TO",
+        "REL.L",
+        "RIO.L",
+        "RKT.L",
+        "RR.L",
         "RY.TO",
+        "SHEL.L",
         "SHOP.TO",
         "SLF.TO",
+        "SSE.L",
+        "STAN.L",
         "SU.TO",
         "TD.TO",
-        "TRP.TO"
+        "TRP.TO",
+        "TSCO.L",
+        "ULVR.L",
+        "VOD.L"
       ],
       "formal_parity_certified": false,
       "native_audit_session": "2026-12-29",
@@ -1510,7 +1540,7 @@
   "source_commits": {
     "atlas-datahub-shadow-live": "da48cff517102da05404e7103721bafd46b17681",
     "atlas-equity-dec08-paper": "b25e6cad8106dbd2508c2bc2e7ce5bcf65a9cd09",
-    "atlas-equity-dec08-shadow": "a2e53cc3dc67eedfa1b224b84aa22724d9255d4e",
+    "atlas-equity-dec08-shadow": "21b97de82328ba65a08c5991e8138d8692b7db5a",
     "atlas-etf-pac-exact-forward-paper": "6d1e9a9f6c9c80f35c1635d8a6d2df62fdaef4c1",
     "atlas-market-data-live": "6ea7a23cd8071e9ed361669da57110d783597908",
     "atlas-v4-confidence70-live-paper": "e4342a89409f20f7e3fac03437263782a2af97d7"
@@ -1540,9 +1570,7 @@
         "dispatches_24h": [
           52661342997
         ],
-        "failures_24h": [
-          52472109844
-        ],
+        "failures_24h": [],
         "last_run": 52697386282,
         "reruns_24h": [],
         "skipped_latest": false,
@@ -1607,18 +1635,18 @@
       },
       "operational-report": {
         "active": [
-          52702154620
+          52712851048
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [
           52674151892
         ],
-        "last_run": 52696162174,
+        "last_run": 52702154620,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-30T06:38:38Z"
+        "updated_at": "2026-12-30T07:21:15Z"
       },
       "pac-exact-forward": {
         "active": [],
