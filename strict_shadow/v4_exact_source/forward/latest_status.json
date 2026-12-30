@@ -33,7 +33,7 @@
     "sha256": "57f19c5421ac3a312c32abfbb51e5cf51fb41b484649efee4600c13d47980dd0",
     "status": "REFRESHED"
   },
-  "checked_at_utc": "2026-12-30T09:27:31.494443+00:00",
+  "checked_at_utc": "2026-12-30T12:49:29.286213+00:00",
   "close_feed_retries": [],
   "daily_universe_replacement_rounds": 1,
   "data_universe": "MARKET_CAP_USD_AS_RECORDED_WITHIN_ACWI_NOT_HISTORICAL_PIT",
@@ -153,25 +153,24 @@
   "holding_policy": "FLEX35_ROTATION_ONLY",
   "holding_policy_effective_decision_date": "2026-11-30",
   "holding_policy_reference_session": "2026-12-29",
-  "immutable_historical_proposal_preserved": "2026-12-29",
   "indicative_order_test": {
     "actual_fills": 0,
     "decision_session": "2026-12-29",
     "possible_buys_meeting_threshold": 7,
     "status": "INDICATIVE_ONLY_NO_ORDER_NO_FILL"
   },
-  "last_report_recorded_at_utc": "2026-12-30T09:28:13.964565+00:00",
+  "last_report_recorded_at_utc": "2026-12-30T12:50:27.466306+00:00",
   "last_verified_shared_input": {
-    "bytes": 14515269,
+    "bytes": 14523300,
     "decision_session": "2026-12-29",
     "frame_count": 440,
     "lossless_roundtrip_verified": true,
     "path": "shared_inputs/latest.zip",
-    "recorded_at_utc": "2026-12-30T09:28:08.654294+00:00",
+    "recorded_at_utc": "2026-12-30T12:50:19.847335+00:00",
     "roster_recorded_date": "2026-12-29",
     "roster_sha256": "374b1f2d13897758409b710ed880afad11543c42a80dffb2f545b5e03f2b4164",
     "schema": 1,
-    "sha256": "969ad6e509a1fce95663646f5f1b33eafd2360c0d8f4f1645f45cfb83b066526"
+    "sha256": "ac952514836d1c750947750477406f7c82e136fde931307e696eabbda65b6294"
   },
   "latest_available_roster_recorded_date": "2026-12-29",
   "local_eod_quote_audit": {
@@ -878,7 +877,7 @@
         "status": "NOT_ENABLED"
       }
     },
-    "recorded_at_utc": "2026-12-30T09:28:02.664356+00:00",
+    "recorded_at_utc": "2026-12-30T12:50:10.906766+00:00",
     "schema": 1,
     "status": "AUDITED"
   },
@@ -888,14 +887,14 @@
     "any_market_preopen_eligible": true,
     "candidate_count": 300,
     "cutoff_utc": "2026-12-30T14:00:00+00:00",
-    "decision_model_sha256": "972a48ef62ab2f9a7e41a0b2669cf9b6c836d92538baa816fd91858d216f6e78",
+    "decision_model_sha256": "ed8cf77ea452b1f3ecc58c5a83a6324d5d1c39c90f385ef69380bce8764b6fc0",
     "decision_session": "2026-12-29",
     "earliest_open_utc": "2026-12-30T14:30:00+00:00",
     "engine_id": "ATLAS_UNIFIED_REGION_ROTATE_V4_CONFIDENCE_BETA070_2026-10-07",
     "exchange_execution_policy": "PER_SYMBOL_NEXT_UNOBSERVED_OPEN",
     "execution_session": "2026-12-30",
     "market_data_first_observed_before_open": true,
-    "model_source_sha256": "ff35eea6b331b6d4cc2d0028870d5a62d7b25702253c6c5b33db526af93b18c0",
+    "model_source_sha256": "2d157545b141bb39a983c7cebfb026f8523df6dde061f3b826906a3f2b235c97",
     "original_proof_archived": true,
     "per_symbol_exchange_plan": {
       "ADP": {
@@ -1091,14 +1090,14 @@
       "PSX",
       "KO"
     ],
-    "produced_at_utc": "2026-12-30T09:28:13.883048+00:00",
+    "produced_at_utc": "2026-12-30T12:50:27.346847+00:00",
     "revision_reason": "CORRECTED_CAUSAL_ROSTER_AND_INITIAL_ALPHA",
-    "risk_state": 0.7178111256116871,
+    "risk_state": 0.7178111427755423,
     "roster_sha256": "374b1f2d13897758409b710ed880afad11543c42a80dffb2f545b5e03f2b4164",
     "signal_published": true,
     "status": "ATTESTED_CORRECTION_BEFORE_OPEN",
-    "superseded_archive": "superseded/2026-12-29_90df037368643f2d.json",
-    "supersedes_sha256": "90df037368643f2d3a988559f1e2f64eec090c6ba146a0def9af65771d4ddb73"
+    "superseded_archive": "superseded/2026-12-29_972a48ef62ab2f9a.json",
+    "supersedes_sha256": "972a48ef62ab2f9a7e41a0b2669cf9b6c836d92538baa816fd91858d216f6e78"
   },
   "orders_cumulative": 0,
   "ordinary_rotation_min_hold_calendar_days": 35,
@@ -1289,7 +1288,6 @@
   "portfolio_report_session": "2026-12-04",
   "portfolio_values_are_archived": true,
   "producer_only": true,
-  "proposal_revised_after_recording": true,
   "proxy_ledger_unchanged": true,
   "real_money_orders": 0,
   "requested_session": "2026-12-29",
@@ -1322,16 +1320,16 @@
     }
   ],
   "shared_input": {
-    "bytes": 14515269,
+    "bytes": 14523300,
     "decision_session": "2026-12-29",
     "frame_count": 440,
     "lossless_roundtrip_verified": true,
     "path": "shared_inputs/latest.zip",
-    "recorded_at_utc": "2026-12-30T09:28:08.654294+00:00",
+    "recorded_at_utc": "2026-12-30T12:50:19.847335+00:00",
     "roster_recorded_date": "2026-12-29",
     "roster_sha256": "374b1f2d13897758409b710ed880afad11543c42a80dffb2f545b5e03f2b4164",
     "schema": 1,
-    "sha256": "969ad6e509a1fce95663646f5f1b33eafd2360c0d8f4f1645f45cfb83b066526"
+    "sha256": "ac952514836d1c750947750477406f7c82e136fde931307e696eabbda65b6294"
   },
   "shared_input_status": "PUBLISHED_LOSSLESS",
   "short_history_excluded_from_daily_universe": [
@@ -2701,18 +2699,18 @@
   "tax_simulator": "FROZEN_T9_WITH_TERMINAL_LIQUIDATION_DISABLED",
   "universe_lock_recorded_date": "2026-11-05",
   "universe_market_cap_pit_certified": false,
-  "universe_observed_capture_at_utc": "2026-12-30T09:27:10.621321+00:00",
+  "universe_observed_capture_at_utc": "2026-12-30T12:49:02.176852+00:00",
   "universe_observed_capture_day": "2026-12-30",
   "universe_observed_is_historical_pit": false,
-  "universe_observed_marketcap_nonusa_count": 263,
+  "universe_observed_marketcap_nonusa_count": 267,
   "universe_observed_marketcap_ready": true,
-  "universe_observed_marketcap_usa_count": 322,
+  "universe_observed_marketcap_usa_count": 316,
   "universe_observed_match_methods": {
-    "UNIQUE_NORMALIZED_ISSUER_NAME_AND_COUNTRY": 585
+    "UNIQUE_NORMALIZED_ISSUER_NAME_AND_COUNTRY": 583
   },
   "universe_observed_nonusa_fragile": false,
   "universe_observed_nonusa_quality": "QUALIFIED_WITH_NONUSA_REPLACEMENT_BUFFER",
-  "universe_observed_nonusa_spare_count": 63,
+  "universe_observed_nonusa_spare_count": 67,
   "universe_policy": "DAILY_CAUSAL_AS_RECORDED_ROSTERS_WITH_GAP_REPLAY",
   "universe_transition_audit": {
     "activation_not_before": "2026-11-30",

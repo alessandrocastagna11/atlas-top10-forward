@@ -2,14 +2,14 @@
   "any_market_preopen_eligible": true,
   "candidate_count": 300,
   "cutoff_utc": "2026-12-30T14:00:00+00:00",
-  "decision_model_sha256": "972a48ef62ab2f9a7e41a0b2669cf9b6c836d92538baa816fd91858d216f6e78",
+  "decision_model_sha256": "ed8cf77ea452b1f3ecc58c5a83a6324d5d1c39c90f385ef69380bce8764b6fc0",
   "decision_session": "2026-12-29",
   "earliest_open_utc": "2026-12-30T14:30:00+00:00",
   "engine_id": "ATLAS_UNIFIED_REGION_ROTATE_V4_CONFIDENCE_BETA070_2026-10-07",
   "exchange_execution_policy": "PER_SYMBOL_NEXT_UNOBSERVED_OPEN",
   "execution_session": "2026-12-30",
   "market_data_first_observed_before_open": true,
-  "model_source_sha256": "ff35eea6b331b6d4cc2d0028870d5a62d7b25702253c6c5b33db526af93b18c0",
+  "model_source_sha256": "2d157545b141bb39a983c7cebfb026f8523df6dde061f3b826906a3f2b235c97",
   "original_proof_archived": true,
   "per_symbol_exchange_plan": {
     "ADP": {
@@ -205,12 +205,12 @@
     "PSX",
     "KO"
   ],
-  "produced_at_utc": "2026-12-30T09:28:13.883048+00:00",
+  "produced_at_utc": "2026-12-30T12:50:27.346847+00:00",
   "revision_reason": "CORRECTED_CAUSAL_ROSTER_AND_INITIAL_ALPHA",
-  "risk_state": 0.7178111256116871,
+  "risk_state": 0.7178111427755423,
   "roster_sha256": "374b1f2d13897758409b710ed880afad11543c42a80dffb2f545b5e03f2b4164",
   "signal_published": true,
   "status": "ATTESTED_CORRECTION_BEFORE_OPEN",
-  "superseded_archive": "superseded/2026-12-29_90df037368643f2d.json",
-  "supersedes_sha256": "90df037368643f2d3a988559f1e2f64eec090c6ba146a0def9af65771d4ddb73"
+  "superseded_archive": "superseded/2026-12-29_972a48ef62ab2f9a.json",
+  "supersedes_sha256": "972a48ef62ab2f9a7e41a0b2669cf9b6c836d92538baa816fd91858d216f6e78"
 }
