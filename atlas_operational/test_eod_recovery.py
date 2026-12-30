@@ -128,3 +128,32 @@ class FeedReturn(unittest.TestCase):
         self.assertEqual(run(lambda:rows),'FEED_RETURN_RECOVERY_REQUESTED')
         self.assertEqual(run(lambda:rows*2),'RETRY_LIMIT')
         dispatch.assert_called_once()
+
+class PartialFeed(unittest.TestCase):
+    def test_selective_freeze_late_return(self):
+        from eod_recovery import retry_partial_feed
+        from feed_probe import partial_return
+        now=dt.datetime.fromisoformat('2026-12-30T09:10+00:00')
+        day='2026-12-29'
+        frozen={'ENI.MI':dict(expected=day,observed='2026-12-28')}
+        local=dict(status='SELECTIVE_FREEZE',stale_or_missing=frozen,calendar_unverified=['ABC.NS'],
+                   observed_session_by_symbol={'ABC.NS':'2026-12-28'})
+        s=dict(decision_session=day,shared_input_status='PUBLISHED_LOSSLESS',signal_engine_status='SIGNAL_READY',
+               frozen_symbols=frozen,local_eod_quote_audit=local,shared_input=dict(decision_session=day,
+               lossless_roundtrip_verified=True,recorded_at_utc='2026-12-30T03:30Z'))
+        a=dict(status='DEFERRED_ENGINE_ONLY',last_verified_ledger_unchanged=True,requested_session=day,
+               reason='ALPHA_FORWARD_NOT_READY: FLEX_WAITING_CURRENT_SIGNAL')
+        c=dict(status='COHORT_PARTIAL_ACTIVE',session=day,paper_flex_enabled=True,engine_outcomes={'alpha_v2':a})
+        send=Mock()
+        def run(rows=lambda:[],cons=lambda:[],time=now,price='READY'):
+            return retry_partial_feed(time,s,c,rows,cons,send,
+                lambda d:partial_return(d,lambda t:price if t==('ABC.NS',day) else 'STALE'))
+        self.assertEqual(run(price='STALE'),'NO_FEED_CHANGE')
+        self.assertEqual(run(cons=lambda:[dict(status='queued')]),'ACTIVE_OR_BUDGET')
+        self.assertEqual(run(time=now.replace(hour=21)),'OUTSIDE_WINDOW')
+        self.assertEqual(run(lambda:[dict(status='completed',event='workflow_dispatch',created_at='2026-12-30T07:00Z')]),'ACTIVE_OR_BUDGET')
+        self.assertEqual(run(Mock(side_effect=[[],[dict(status='in_progress')]])),'NEW_RUN_DETECTED')
+        self.assertEqual(run(),'PARTIAL_FEED_REFRESH_REQUESTED')
+        a['reason']='LEDGER_HASH_MISMATCH'
+        self.assertEqual(run(),'NOT_FEED_WAIT')
+        send.assert_called_once()

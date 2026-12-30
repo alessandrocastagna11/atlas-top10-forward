@@ -117,6 +117,51 @@ def retry_unaligned(session, aligned, read_runs, dispatch):
     return 'RECOVERY_REQUESTED'
 
 
+def retry_partial_feed(now, status, cohort, read_runs, consumer_runs, dispatch, probe):
+    """Retry a *producer*, never a trade. An immutable decision must not be replayed."""
+    session=due_session(now)
+    if not ready(status,session) or cohort.get("session")!=session or (
+            cohort.get("status")!="COHORT_PARTIAL_ACTIVE" or not cohort.get("paper_flex_enabled")):
+        return "NOT_PARTIAL"
+    a=cohort.get("engine_outcomes",{}).get("alpha_v2",{})
+    reason=a.get("reason","").removeprefix("ALPHA_FORWARD_NOT_READY: ")
+    if (a.get("status")!="DEFERRED_ENGINE_ONLY" or not a.get("last_verified_ledger_unchanged")
+        or a.get("requested_session")!=session or not reason.startswith(
+            ("FLEX_WAITING_CURRENT_SIGNAL","WAITING_CURRENT_SIGNAL","PAPER_FLEX_REJECTED: FLEX_PRICE_COVERAGE_BELOW_95_PERCENT"))):
+        return "NOT_FEED_WAIT"
+    cal=calendars.get_calendar("XNYS")
+    execution=cal.next_session(session)
+    if (execution.date()!=now.astimezone(NEW_YORK).date() or now.hour<6
+            or now>=cal.session_close(execution).to_pydatetime()-dt.timedelta(minutes=45)):
+        return "OUTSIDE_WINDOW"
+    local=status["local_eod_quote_audit"]
+    delayed={s:v["expected"] for s,v in status.get("frozen_symbols",{}).items() if v["observed"]<v["expected"]<=session}
+    for s in local.get("calendar_unverified",[]):
+        if s.endswith(".NS") and (local.get("observed_session_by_symbol",{}).get(s) or "")<session:
+            delayed[s]=session
+    if not delayed or len(delayed)>80:
+        return "NO_BOUNDED_REFRESH"
+    def busy():
+        rows=read_runs()
+        if bounded_retry(rows,session,limit=3):
+            return True
+        published=dt.datetime.fromisoformat(status["shared_input"]["recorded_at_utc"].replace("Z","+00:00"))
+        published=min(published,now.replace(hour=6,minute=0,second=0,microsecond=0))
+        # At most one daytime dispatch including failed attempts.
+        if any(r["event"]=="workflow_dispatch" and dt.datetime.fromisoformat(
+                r["created_at"].replace("Z","+00:00"))>=published for r in rows):
+            return True
+        return any(r["status"] in ACTIVE_RUN_STATES for r in consumer_runs())
+    if busy():
+        return "ACTIVE_OR_BUDGET"
+    if not probe(delayed):
+        return "NO_FEED_CHANGE"
+    if busy():
+        return "NEW_RUN_DETECTED"
+    dispatch()
+    return "PARTIAL_FEED_REFRESH_REQUESTED"
+
+
 def main():
     repo = os.environ["GITHUB_REPOSITORY"]
     token = os.environ["GH_TOKEN"]
@@ -159,6 +204,14 @@ def main():
         # Partial cycles can retry only when a FLEX time gate has matured.
         cohort_api=f"https://api.github.com/repos/{repo}/actions/workflows/atlas-equity-synchronized-cycle.yml"
         cohort=read_json("atlas-equity-dec08-paper","equity_cohort/status.json")
+        from feed_probe import partial_return
+        refresh=retry_partial_feed(dt.datetime.now(dt.timezone.utc),status,cohort,
+            lambda:request(api+"/runs?branch=main&per_page=100",github_api=True)["workflow_runs"],
+            lambda:request(cohort_api+"/runs?branch=main&per_page=10",github_api=True)["workflow_runs"],
+            lambda:request(api+"/dispatches",data=b'{"ref":"main"}',github_api=True),partial_return)
+        print(refresh,session,flush=True)
+        if refresh=="PARTIAL_FEED_REFRESH_REQUESTED":
+            return  # the verified producer triggers the consumer
         result=reconcile_cohort(session,cohort,
             lambda:request(cohort_api+"/runs?branch=main&per_page=100",github_api=True)["workflow_runs"],
             lambda:request(cohort_api+"/dispatches",data=b'{"ref":"main"}',github_api=True), now=dt.datetime.now(dt.timezone.utc))

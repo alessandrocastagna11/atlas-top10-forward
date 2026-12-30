@@ -61,3 +61,15 @@ def recovered(status,session,probe=query):
             print('ADJUSTED_FEED_PROBE',session,json.dumps(checks,sort_keys=True),flush=True)
             if set(checks.values())!={'READY'}:return False
     return True
+
+
+def partial_return(delayed, probe=query):
+    """Readiness only. The official producer must reacquire and audit every price."""
+    if not 1<=len(delayed)<=80 or any(not re.fullmatch(r'[A-Z0-9.^=-]{1,24}',s) for s in delayed):
+        return False
+    # Keep one unavailable instrument from vetoing other recovered listings.
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        results=list(pool.map(probe,sorted(delayed.items())))
+    current=results.count("READY")
+    print("DELAYED_FEED_RETURN",current,"of",len(delayed),flush=True)
+    return current>0 and len(delayed)-current<=15
