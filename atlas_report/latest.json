@@ -310,7 +310,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-30T15:25:31.842062+00:00",
+  "generated_at_utc": "2026-12-30T15:29:55.129456+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -760,17 +760,15 @@
         "updated_at": "2026-12-30T14:20:34Z"
       },
       "eod-recovery": {
-        "active": [
-          52780323950
-        ],
+        "active": [],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 52772198414,
+        "last_run": 52780323950,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-30T14:40:53Z"
+        "updated_at": "2026-12-30T15:25:52Z"
       },
       "equity-synchronized-cycle": {
         "active": [],
@@ -807,16 +805,16 @@
       },
       "operational-report": {
         "active": [
-          52780323884
+          52781099850
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 52777474919,
+        "last_run": 52780323884,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-30T15:10:28Z"
+        "updated_at": "2026-12-30T15:25:46Z"
       },
       "pac-exact-forward": {
         "active": [],
