@@ -12,6 +12,7 @@ on:
     workflows:
       - 'Atlas shared asynchronous market data monitor (READ ONLY)'
       - 'Atlas PAC V2.3 exact accounting authoritative PAPER'
+      - 'Atlas DataHub — independent equity quarantine'
       - 'Atlas DataHub V3 — daily multisource SHADOW'
     types: [completed]
   schedule:

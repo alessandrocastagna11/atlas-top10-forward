@@ -75,7 +75,7 @@ def reconcile(now, status, read_runs, dispatch, probe=None):
     return "RECOVERY_REQUESTED", session
 
 
-def flex_window_retry(session, status, now):
+def flex_window_retry(session, status, now, refreshed=False):
     """Retry only a time-gated FLEX observation on its actual execution day."""
     if now is None or status.get('session')!=session or status.get('status')!='COHORT_PARTIAL_ACTIVE':
         return False
@@ -83,7 +83,9 @@ def flex_window_retry(session, status, now):
     if (alpha.get('status')!='DEFERRED_ENGINE_ONLY' or
         not alpha.get('last_verified_ledger_unchanged') or not status.get('paper_flex_enabled')):
         return False
-    if alpha.get('reason') not in {
+    recovered=refreshed and alpha.get('reason','').removeprefix('ALPHA_FORWARD_NOT_READY: ').startswith(
+        ('FLEX_WAITING_CURRENT_SIGNAL','WAITING_CURRENT_SIGNAL','PAPER_FLEX_REJECTED: FLEX_PRICE_COVERAGE_BELOW_95_PERCENT'))
+    if not recovered and alpha.get('reason') not in {
         'ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION',
         'ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_STRICT_WINDOW_STILL_OPEN'}:
         return False
@@ -94,9 +96,9 @@ def flex_window_retry(session, status, now):
             and now<cal.session_close(execution).to_pydatetime())
 
 
-def reconcile_cohort(session, status, read_runs, dispatch, now=None):
+def reconcile_cohort(session, status, read_runs, dispatch, now=None, refreshed=False):
     """Repair a missed handoff, not an already recorded strategy decision."""
-    if not flex_window_retry(session,status,now) and status.get("session")==session and status.get("status") in {
+    if not flex_window_retry(session,status,now,refreshed) and status.get("session")==session and status.get("status") in {
         "COMMON_RELEASE_SEALED", "COHORT_PARTIAL_ACTIVE", "WAITING_PUBLISHED_BASELINE_PROOF"
     }:
         return "COHORT_RECORDED"
@@ -107,10 +109,16 @@ def reconcile_cohort(session, status, read_runs, dispatch, now=None):
     return "COHORT_RECOVERY_REQUESTED"
 
 
-def retry_unaligned(session, aligned, read_runs, dispatch):
+def retry_unaligned(session, aligned, read_runs, dispatch, published=None):
     if aligned:
         return 'ALIGNED'
-    reason=bounded_retry(read_runs(),session,limit=1)
+    rows=read_runs()
+    reason=bounded_retry(rows,session,limit=1)
+    if reason=='RETRY_LIMIT' and published and not bounded_retry(rows,session,limit=2):
+        stamp=dt.datetime.fromisoformat(published.replace("Z","+00:00"))
+        if not any(r['event']=='workflow_dispatch' and dt.datetime.fromisoformat(
+                r['created_at'].replace("Z","+00:00"))>=stamp for r in rows):
+            reason=None
     if reason:
         return reason
     dispatch()
@@ -212,9 +220,13 @@ def main():
         print(refresh,session,flush=True)
         if refresh=="PARTIAL_FEED_REFRESH_REQUESTED":
             return  # the verified producer triggers the consumer
+        quarantine=read_json("atlas-datahub-shadow-live","datahub_shadow/pairs/quarantine.json")
+        refreshed=(quarantine.get('session')==session
+            and quarantine.get('reference_sha256')==status['shared_input']['sha256']
+            and len(cohort.get('frozen_symbols') or {})>len(status.get('frozen_symbols') or {}))
         result=reconcile_cohort(session,cohort,
             lambda:request(cohort_api+"/runs?branch=main&per_page=100",github_api=True)["workflow_runs"],
-            lambda:request(cohort_api+"/dispatches",data=b'{"ref":"main"}',github_api=True), now=dt.datetime.now(dt.timezone.utc))
+            lambda:request(cohort_api+"/dispatches",data=b'{"ref":"main"}',github_api=True), now=dt.datetime.now(dt.timezone.utc),refreshed=refreshed)
         print(result, session, flush=True)
         if result == "COHORT_RETRY_LIMIT":
             failures.append("Consumer retry budget exhausted for "+session)
@@ -222,13 +234,14 @@ def main():
         # financial-input audit paths independently, keyed by archive hash.
         for slug,path in (('parallel','latest.json'),('equity-pairs','pairs/quarantine.json')):
             try:
-                current=read_json("atlas-datahub-shadow-live","datahub_shadow/"+path)
+                current=quarantine if slug=="equity-pairs" else read_json("atlas-datahub-shadow-live","datahub_shadow/"+path)
                 aligned=(current.get('session')==session and bool(current.get('reference_sha256'))
                          and current['reference_sha256']==status['shared_input']['sha256'])
                 endpoint=f"https://api.github.com/repos/{repo}/actions/workflows/atlas-datahub-{slug}.yml"
                 result=retry_unaligned(session,aligned,
                     lambda:request(endpoint+"/runs?branch=main&per_page=100",github_api=True)["workflow_runs"],
-                    lambda:request(endpoint+"/dispatches",data=b'{"ref":"main"}',github_api=True))
+                    lambda:request(endpoint+"/dispatches",data=b'{"ref":"main"}',github_api=True),
+                    published=status["shared_input"].get("recorded_at_utc"))
                 print(slug,result,session,flush=True)
                 if result=='RETRY_LIMIT':failures.append(slug+' retry limit')
             except Exception as exc:

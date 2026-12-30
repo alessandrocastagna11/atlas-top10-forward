@@ -157,3 +157,24 @@ class PartialFeed(unittest.TestCase):
         a['reason']='LEDGER_HASH_MISMATCH'
         self.assertEqual(run(),'NOT_FEED_WAIT')
         send.assert_called_once()
+
+    def test_refreshed_consumer_only_after_matching_quarantine(self):
+        day='2026-12-29'
+        a=dict(status='DEFERRED_ENGINE_ONLY',last_verified_ledger_unchanged=True,requested_session=day,
+               reason='ALPHA_FORWARD_NOT_READY: FLEX_WAITING_CURRENT_SIGNAL')
+        c=dict(status='COHORT_PARTIAL_ACTIVE',session=day,paper_flex_enabled=True,engine_outcomes={'alpha_v2':a})
+        now=dt.datetime.fromisoformat('2026-12-30T09:10+00:00')
+        send=Mock()
+        self.assertEqual(reconcile_cohort(day,c,lambda:[],send,now),'COHORT_RECORDED')
+        self.assertEqual(reconcile_cohort(day,c,lambda:[],send,now,True),'COHORT_RECOVERY_REQUESTED')
+        self.assertEqual(reconcile_cohort(day,c,lambda:[dict(status='queued')],send,now,True),'COHORT_ALREADY_RUNNING')
+        send.assert_called_once()
+
+    def test_new_hash_allows_one_new_audit(self):
+        from eod_recovery import retry_unaligned
+        send=Mock()
+        row=dict(status='completed',event='workflow_dispatch',created_at='2026-12-30T08:00Z')
+        def check(stamp):return retry_unaligned('2026-12-29',False,lambda:[row],send,stamp)
+        self.assertEqual(check('2026-12-30T07:00Z'),'RETRY_LIMIT')
+        self.assertEqual(check('2026-12-30T09:00Z'),'RECOVERY_REQUESTED')
+        send.assert_called_once()

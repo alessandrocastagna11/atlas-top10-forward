@@ -48,7 +48,7 @@ jobs:
           PY
           git diff --exit-code b4792253481485d325a5082a1bf82e6e431024a6 -- atlas_etf_pac/engine.py
           git diff --exit-code e27acee8bbd680c1b09d7ae0fa6fecdaa7f97ca4 -- atlas_etf_pac/config.json atlas_etf_pac/exact_accounting.py atlas_etf_pac/exact_seed_bridge.py atlas_etf_pac/v23_original
-          git diff --exit-code 6eb0f67f613d8561b1e1e513126292fd220a6ede -- atlas_etf_pac/exact_forward_adapter.py atlas_etf_pac/valuation_recovery.py atlas_etf_pac/tests/test_valuation_recovery.py
+          git diff --exit-code 32a9baf6f2378a486511d6614808a5cb193ba048 -- atlas_etf_pac/exact_forward_adapter.py atlas_etf_pac/valuation_recovery.py atlas_etf_pac/tests/test_valuation_recovery.py
           python -m unittest discover -s atlas_etf_pac/tests -p 'test_*.py' -v
       - name: Publish user-authorized zero cash-interest assumption before cutoff
         run: |
