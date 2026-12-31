@@ -38,7 +38,7 @@
       "operational_current": false,
       "order_records_checked": 10,
       "orders": 10,
-      "paper_action": "ATTENDI \u2014 segnale non verificato \u00b7 prezzi locali 300/300, negoziabili 299 \u00b7 1 strumenti sospesi",
+      "paper_action": "ATTENDI \u2014 segnale non verificato \u00b7 sospesi dal produttore 94 \u00b7 prezzi locali 300/300, negoziabili 299 \u00b7 1 strumenti sospesi",
       "positions": 10,
       "price_coverage": {
         "eligible_rank_count": 300,
@@ -46,6 +46,102 @@
         "same_session_price_count": 300,
         "usable_price_count": 299
       },
+      "producer_freeze": [
+        "1120.SR",
+        "1180.SR",
+        "AAL.L",
+        "ABBN.SW",
+        "ALC.SW",
+        "ALV.DE",
+        "AZN.L",
+        "BA.L",
+        "BARC.L",
+        "BAS.DE",
+        "BATS.L",
+        "BAYN.DE",
+        "BBVA.MC",
+        "BMW.DE",
+        "BN.PA",
+        "BNP.PA",
+        "BP.L",
+        "CABK.MC",
+        "CFR.SW",
+        "CPG.L",
+        "CS.PA",
+        "DANSKE.CO",
+        "DBK.DE",
+        "DG.PA",
+        "DGE.L",
+        "DHL.DE",
+        "DSV.CO",
+        "DTE.DE",
+        "EL.PA",
+        "ENEL.MI",
+        "ENGI.PA",
+        "ENI.MI",
+        "ENR.DE",
+        "EOAN.DE",
+        "EQNR.OL",
+        "FER.MC",
+        "GALD.SW",
+        "GIVN.SW",
+        "GLE.PA",
+        "GMAB.CO",
+        "HEIA.AS",
+        "HLN.L",
+        "HO.PA",
+        "HOLN.SW",
+        "HSBA.L",
+        "IBE.MC",
+        "IMB.L",
+        "INGA.AS",
+        "ISP.MI",
+        "KNEBV.HE",
+        "LLOY.L",
+        "LONN.SW",
+        "LR.PA",
+        "LSEG.L",
+        "MBG.DE",
+        "MC.PA",
+        "NDA-FI.HE",
+        "NESN.SW",
+        "NG.L",
+        "NOKIA.HE",
+        "NOVO-B.CO",
+        "NWG.L",
+        "ORA.PA",
+        "PRX.AS",
+        "PRY.MI",
+        "RACE.MI",
+        "REL.L",
+        "RHM.DE",
+        "RIO.L",
+        "RKT.L",
+        "ROP.SW",
+        "RR.L",
+        "RWE.DE",
+        "SAF.PA",
+        "SAN.MC",
+        "SAN.PA",
+        "SAP.DE",
+        "SCMN.SW",
+        "SDZ.SW",
+        "SGO.PA",
+        "SHEL.L",
+        "SIE.DE",
+        "SIKA.SW",
+        "SREN.SW",
+        "SSE.L",
+        "STAN.L",
+        "SU.PA",
+        "TSCO.L",
+        "UBSG.SW",
+        "UCG.MI",
+        "ULVR.L",
+        "UMG.AS",
+        "VOD.L",
+        "ZURN.SW"
+      ],
       "provenance": "LIVE_PAPER",
       "quote_session": "2026-12-29",
       "reconstructed_sessions": [],
@@ -75,8 +171,104 @@
       "operational_current": false,
       "order_records_checked": 0,
       "orders": 0,
-      "paper_action": "ATTENDI \u2014 segnale non verificato",
+      "paper_action": "ATTENDI \u2014 segnale non verificato \u00b7 sospesi dal produttore 94",
       "positions": 0,
+      "producer_freeze": [
+        "1120.SR",
+        "1180.SR",
+        "AAL.L",
+        "ABBN.SW",
+        "ALC.SW",
+        "ALV.DE",
+        "AZN.L",
+        "BA.L",
+        "BARC.L",
+        "BAS.DE",
+        "BATS.L",
+        "BAYN.DE",
+        "BBVA.MC",
+        "BMW.DE",
+        "BN.PA",
+        "BNP.PA",
+        "BP.L",
+        "CABK.MC",
+        "CFR.SW",
+        "CPG.L",
+        "CS.PA",
+        "DANSKE.CO",
+        "DBK.DE",
+        "DG.PA",
+        "DGE.L",
+        "DHL.DE",
+        "DSV.CO",
+        "DTE.DE",
+        "EL.PA",
+        "ENEL.MI",
+        "ENGI.PA",
+        "ENI.MI",
+        "ENR.DE",
+        "EOAN.DE",
+        "EQNR.OL",
+        "FER.MC",
+        "GALD.SW",
+        "GIVN.SW",
+        "GLE.PA",
+        "GMAB.CO",
+        "HEIA.AS",
+        "HLN.L",
+        "HO.PA",
+        "HOLN.SW",
+        "HSBA.L",
+        "IBE.MC",
+        "IMB.L",
+        "INGA.AS",
+        "ISP.MI",
+        "KNEBV.HE",
+        "LLOY.L",
+        "LONN.SW",
+        "LR.PA",
+        "LSEG.L",
+        "MBG.DE",
+        "MC.PA",
+        "NDA-FI.HE",
+        "NESN.SW",
+        "NG.L",
+        "NOKIA.HE",
+        "NOVO-B.CO",
+        "NWG.L",
+        "ORA.PA",
+        "PRX.AS",
+        "PRY.MI",
+        "RACE.MI",
+        "REL.L",
+        "RHM.DE",
+        "RIO.L",
+        "RKT.L",
+        "ROP.SW",
+        "RR.L",
+        "RWE.DE",
+        "SAF.PA",
+        "SAN.MC",
+        "SAN.PA",
+        "SAP.DE",
+        "SCMN.SW",
+        "SDZ.SW",
+        "SGO.PA",
+        "SHEL.L",
+        "SIE.DE",
+        "SIKA.SW",
+        "SREN.SW",
+        "SSE.L",
+        "STAN.L",
+        "SU.PA",
+        "TSCO.L",
+        "UBSG.SW",
+        "UCG.MI",
+        "ULVR.L",
+        "UMG.AS",
+        "VOD.L",
+        "ZURN.SW"
+      ],
       "provenance": "LIVE_PAPER",
       "reconstructed_sessions": [
         "2026-12-11",
@@ -116,8 +308,104 @@
       "operational_current": false,
       "order_records_checked": 0,
       "orders": 0,
-      "paper_action": "ATTENDI \u2014 segnale non verificato",
+      "paper_action": "ATTENDI \u2014 segnale non verificato \u00b7 sospesi dal produttore 94",
       "positions": 0,
+      "producer_freeze": [
+        "1120.SR",
+        "1180.SR",
+        "AAL.L",
+        "ABBN.SW",
+        "ALC.SW",
+        "ALV.DE",
+        "AZN.L",
+        "BA.L",
+        "BARC.L",
+        "BAS.DE",
+        "BATS.L",
+        "BAYN.DE",
+        "BBVA.MC",
+        "BMW.DE",
+        "BN.PA",
+        "BNP.PA",
+        "BP.L",
+        "CABK.MC",
+        "CFR.SW",
+        "CPG.L",
+        "CS.PA",
+        "DANSKE.CO",
+        "DBK.DE",
+        "DG.PA",
+        "DGE.L",
+        "DHL.DE",
+        "DSV.CO",
+        "DTE.DE",
+        "EL.PA",
+        "ENEL.MI",
+        "ENGI.PA",
+        "ENI.MI",
+        "ENR.DE",
+        "EOAN.DE",
+        "EQNR.OL",
+        "FER.MC",
+        "GALD.SW",
+        "GIVN.SW",
+        "GLE.PA",
+        "GMAB.CO",
+        "HEIA.AS",
+        "HLN.L",
+        "HO.PA",
+        "HOLN.SW",
+        "HSBA.L",
+        "IBE.MC",
+        "IMB.L",
+        "INGA.AS",
+        "ISP.MI",
+        "KNEBV.HE",
+        "LLOY.L",
+        "LONN.SW",
+        "LR.PA",
+        "LSEG.L",
+        "MBG.DE",
+        "MC.PA",
+        "NDA-FI.HE",
+        "NESN.SW",
+        "NG.L",
+        "NOKIA.HE",
+        "NOVO-B.CO",
+        "NWG.L",
+        "ORA.PA",
+        "PRX.AS",
+        "PRY.MI",
+        "RACE.MI",
+        "REL.L",
+        "RHM.DE",
+        "RIO.L",
+        "RKT.L",
+        "ROP.SW",
+        "RR.L",
+        "RWE.DE",
+        "SAF.PA",
+        "SAN.MC",
+        "SAN.PA",
+        "SAP.DE",
+        "SCMN.SW",
+        "SDZ.SW",
+        "SGO.PA",
+        "SHEL.L",
+        "SIE.DE",
+        "SIKA.SW",
+        "SREN.SW",
+        "SSE.L",
+        "STAN.L",
+        "SU.PA",
+        "TSCO.L",
+        "UBSG.SW",
+        "UCG.MI",
+        "ULVR.L",
+        "UMG.AS",
+        "VOD.L",
+        "ZURN.SW"
+      ],
       "provenance": "LIVE_PAPER",
       "reconstructed_sessions": [
         "2026-12-11",
@@ -201,8 +489,104 @@
       "operational_current": false,
       "order_records_checked": 0,
       "orders": 0,
-      "paper_action": "ATTENDI \u2014 segnale non verificato",
+      "paper_action": "ATTENDI \u2014 segnale non verificato \u00b7 sospesi dal produttore 94",
       "positions": 0,
+      "producer_freeze": [
+        "1120.SR",
+        "1180.SR",
+        "AAL.L",
+        "ABBN.SW",
+        "ALC.SW",
+        "ALV.DE",
+        "AZN.L",
+        "BA.L",
+        "BARC.L",
+        "BAS.DE",
+        "BATS.L",
+        "BAYN.DE",
+        "BBVA.MC",
+        "BMW.DE",
+        "BN.PA",
+        "BNP.PA",
+        "BP.L",
+        "CABK.MC",
+        "CFR.SW",
+        "CPG.L",
+        "CS.PA",
+        "DANSKE.CO",
+        "DBK.DE",
+        "DG.PA",
+        "DGE.L",
+        "DHL.DE",
+        "DSV.CO",
+        "DTE.DE",
+        "EL.PA",
+        "ENEL.MI",
+        "ENGI.PA",
+        "ENI.MI",
+        "ENR.DE",
+        "EOAN.DE",
+        "EQNR.OL",
+        "FER.MC",
+        "GALD.SW",
+        "GIVN.SW",
+        "GLE.PA",
+        "GMAB.CO",
+        "HEIA.AS",
+        "HLN.L",
+        "HO.PA",
+        "HOLN.SW",
+        "HSBA.L",
+        "IBE.MC",
+        "IMB.L",
+        "INGA.AS",
+        "ISP.MI",
+        "KNEBV.HE",
+        "LLOY.L",
+        "LONN.SW",
+        "LR.PA",
+        "LSEG.L",
+        "MBG.DE",
+        "MC.PA",
+        "NDA-FI.HE",
+        "NESN.SW",
+        "NG.L",
+        "NOKIA.HE",
+        "NOVO-B.CO",
+        "NWG.L",
+        "ORA.PA",
+        "PRX.AS",
+        "PRY.MI",
+        "RACE.MI",
+        "REL.L",
+        "RHM.DE",
+        "RIO.L",
+        "RKT.L",
+        "ROP.SW",
+        "RR.L",
+        "RWE.DE",
+        "SAF.PA",
+        "SAN.MC",
+        "SAN.PA",
+        "SAP.DE",
+        "SCMN.SW",
+        "SDZ.SW",
+        "SGO.PA",
+        "SHEL.L",
+        "SIE.DE",
+        "SIKA.SW",
+        "SREN.SW",
+        "SSE.L",
+        "STAN.L",
+        "SU.PA",
+        "TSCO.L",
+        "UBSG.SW",
+        "UCG.MI",
+        "ULVR.L",
+        "UMG.AS",
+        "VOD.L",
+        "ZURN.SW"
+      ],
       "provenance": "LIVE_PAPER",
       "reconstructed_sessions": [
         "2026-12-11",
@@ -242,8 +626,104 @@
       "operational_current": false,
       "order_records_checked": 0,
       "orders": 0,
-      "paper_action": "ATTENDI \u2014 segnale non verificato",
+      "paper_action": "ATTENDI \u2014 segnale non verificato \u00b7 sospesi dal produttore 94",
       "positions": 0,
+      "producer_freeze": [
+        "1120.SR",
+        "1180.SR",
+        "AAL.L",
+        "ABBN.SW",
+        "ALC.SW",
+        "ALV.DE",
+        "AZN.L",
+        "BA.L",
+        "BARC.L",
+        "BAS.DE",
+        "BATS.L",
+        "BAYN.DE",
+        "BBVA.MC",
+        "BMW.DE",
+        "BN.PA",
+        "BNP.PA",
+        "BP.L",
+        "CABK.MC",
+        "CFR.SW",
+        "CPG.L",
+        "CS.PA",
+        "DANSKE.CO",
+        "DBK.DE",
+        "DG.PA",
+        "DGE.L",
+        "DHL.DE",
+        "DSV.CO",
+        "DTE.DE",
+        "EL.PA",
+        "ENEL.MI",
+        "ENGI.PA",
+        "ENI.MI",
+        "ENR.DE",
+        "EOAN.DE",
+        "EQNR.OL",
+        "FER.MC",
+        "GALD.SW",
+        "GIVN.SW",
+        "GLE.PA",
+        "GMAB.CO",
+        "HEIA.AS",
+        "HLN.L",
+        "HO.PA",
+        "HOLN.SW",
+        "HSBA.L",
+        "IBE.MC",
+        "IMB.L",
+        "INGA.AS",
+        "ISP.MI",
+        "KNEBV.HE",
+        "LLOY.L",
+        "LONN.SW",
+        "LR.PA",
+        "LSEG.L",
+        "MBG.DE",
+        "MC.PA",
+        "NDA-FI.HE",
+        "NESN.SW",
+        "NG.L",
+        "NOKIA.HE",
+        "NOVO-B.CO",
+        "NWG.L",
+        "ORA.PA",
+        "PRX.AS",
+        "PRY.MI",
+        "RACE.MI",
+        "REL.L",
+        "RHM.DE",
+        "RIO.L",
+        "RKT.L",
+        "ROP.SW",
+        "RR.L",
+        "RWE.DE",
+        "SAF.PA",
+        "SAN.MC",
+        "SAN.PA",
+        "SAP.DE",
+        "SCMN.SW",
+        "SDZ.SW",
+        "SGO.PA",
+        "SHEL.L",
+        "SIE.DE",
+        "SIKA.SW",
+        "SREN.SW",
+        "SSE.L",
+        "STAN.L",
+        "SU.PA",
+        "TSCO.L",
+        "UBSG.SW",
+        "UCG.MI",
+        "ULVR.L",
+        "UMG.AS",
+        "VOD.L",
+        "ZURN.SW"
+      ],
       "provenance": "LIVE_PAPER",
       "reconstructed_sessions": [
         "2026-12-11",
@@ -283,8 +763,104 @@
       "operational_current": false,
       "order_records_checked": 0,
       "orders": 0,
-      "paper_action": "ATTENDI \u2014 segnale non verificato",
+      "paper_action": "ATTENDI \u2014 segnale non verificato \u00b7 sospesi dal produttore 94",
       "positions": 0,
+      "producer_freeze": [
+        "1120.SR",
+        "1180.SR",
+        "AAL.L",
+        "ABBN.SW",
+        "ALC.SW",
+        "ALV.DE",
+        "AZN.L",
+        "BA.L",
+        "BARC.L",
+        "BAS.DE",
+        "BATS.L",
+        "BAYN.DE",
+        "BBVA.MC",
+        "BMW.DE",
+        "BN.PA",
+        "BNP.PA",
+        "BP.L",
+        "CABK.MC",
+        "CFR.SW",
+        "CPG.L",
+        "CS.PA",
+        "DANSKE.CO",
+        "DBK.DE",
+        "DG.PA",
+        "DGE.L",
+        "DHL.DE",
+        "DSV.CO",
+        "DTE.DE",
+        "EL.PA",
+        "ENEL.MI",
+        "ENGI.PA",
+        "ENI.MI",
+        "ENR.DE",
+        "EOAN.DE",
+        "EQNR.OL",
+        "FER.MC",
+        "GALD.SW",
+        "GIVN.SW",
+        "GLE.PA",
+        "GMAB.CO",
+        "HEIA.AS",
+        "HLN.L",
+        "HO.PA",
+        "HOLN.SW",
+        "HSBA.L",
+        "IBE.MC",
+        "IMB.L",
+        "INGA.AS",
+        "ISP.MI",
+        "KNEBV.HE",
+        "LLOY.L",
+        "LONN.SW",
+        "LR.PA",
+        "LSEG.L",
+        "MBG.DE",
+        "MC.PA",
+        "NDA-FI.HE",
+        "NESN.SW",
+        "NG.L",
+        "NOKIA.HE",
+        "NOVO-B.CO",
+        "NWG.L",
+        "ORA.PA",
+        "PRX.AS",
+        "PRY.MI",
+        "RACE.MI",
+        "REL.L",
+        "RHM.DE",
+        "RIO.L",
+        "RKT.L",
+        "ROP.SW",
+        "RR.L",
+        "RWE.DE",
+        "SAF.PA",
+        "SAN.MC",
+        "SAN.PA",
+        "SAP.DE",
+        "SCMN.SW",
+        "SDZ.SW",
+        "SGO.PA",
+        "SHEL.L",
+        "SIE.DE",
+        "SIKA.SW",
+        "SREN.SW",
+        "SSE.L",
+        "STAN.L",
+        "SU.PA",
+        "TSCO.L",
+        "UBSG.SW",
+        "UCG.MI",
+        "ULVR.L",
+        "UMG.AS",
+        "VOD.L",
+        "ZURN.SW"
+      ],
       "provenance": "LIVE_PAPER",
       "reconstructed_sessions": [
         "2026-12-11",
@@ -308,7 +884,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-31T00:37:02.387828+00:00",
+  "generated_at_utc": "2026-12-31T01:58:08.501692+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -381,133 +957,23 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "finished_at_utc": "2026-12-30T21:36:08.506823+00:00",
+      "finished_at_utc": "2026-12-31T01:57:40.982253+00:00",
       "quote_counts": {
-        "INDICATIVE_INTRADAY": 17,
-        "INDICATIVE_POST_CLOSE_PENDING_EOD": 20,
-        "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 734,
-        "PENDING_PROVIDER_ERROR": 2
+        "INDICATIVE_INTRADAY": 76,
+        "INDICATIVE_POST_CLOSE_PENDING_EOD": 571,
+        "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 121,
+        "PENDING_PROVIDER_ERROR": 2,
+        "STALE_DURING_REPORTED_SESSION": 3
       },
       "schedule_target_seconds": 900,
-      "seconds_since_previous_snapshot": 22267.139739,
+      "seconds_since_previous_snapshot": 15692.47543,
       "symbols_requested": 773
     },
     "pac_shadow": {
-      "archived_orders": 2,
       "authoritative": false,
-      "cash_eur": 625.0,
-      "cash_interest_policy": "ZERO_CASH_INTEREST_BROKER_INDEPENDENT",
-      "full_independent_parity": false,
-      "historical_cash_rate_policy_differs": true,
-      "historical_parity_on_matched_inputs": true,
-      "independent_source": false,
-      "live_full_parity_certified": false,
-      "macro_sources": {
-        "aaa": {
-          "acquisition": "FRED_AUTHENTICATED_API",
-          "api_error": null,
-          "attempts": 1,
-          "error": null,
-          "last_month": "2026-11",
-          "online_checked": true,
-          "status": "ONLINE_LATEST_MONTH_AVAILABLE"
-        },
-        "baa": {
-          "acquisition": "FRED_AUTHENTICATED_API",
-          "api_error": null,
-          "attempts": 1,
-          "error": null,
-          "last_month": "2026-11",
-          "online_checked": true,
-          "status": "ONLINE_LATEST_MONTH_AVAILABLE"
-        },
-        "gs10": {
-          "acquisition": "FRED_AUTHENTICATED_API",
-          "api_error": null,
-          "attempts": 1,
-          "error": null,
-          "last_month": "2026-11",
-          "online_checked": true,
-          "status": "ONLINE_LATEST_MONTH_AVAILABLE"
-        },
-        "rf_annualized": {
-          "acquisition": null,
-          "api_error": null,
-          "attempts": 1,
-          "error": null,
-          "last_month": "2026-10",
-          "online_checked": true,
-          "status": "ONLINE_UPSTREAM_BEHIND_REQUESTED_MONTH"
-        },
-        "six": {
-          "acquisition": null,
-          "api_error": null,
-          "attempts": 1,
-          "error": null,
-          "last_month": "2026-10",
-          "online_checked": true,
-          "status": "ONLINE_UPSTREAM_BEHIND_REQUESTED_MONTH"
-        }
-      },
-      "mode": "INDEPENDENT_EXACT_PAC_SHADOW",
-      "nav_delta_eur": 0.0,
-      "nav_eur": 1277.78294337696,
-      "new_orders": 0,
-      "next_plan_blocker": null,
-      "next_plan_status": "SEALED_AWAITING_GIT_PUBLICATION",
-      "pac_reset": false,
-      "policy": "PRECOMMITTED_CONDITIONAL_CLOSE_PAPER_V23_ACCOUNTING",
-      "primary_nav_eur": 1277.78294337696,
-      "primary_session": "2026-12-30",
-      "proof_published_at_utc": "2026-12-30T14:41:30+00:00",
-      "proof_status": "PUBLISHED_VERIFIED",
-      "raw_storage": "EPHEMERAL",
       "real_broker_orders": 0,
-      "rf": {
-        "annualized_rate": 0.0,
-        "daily_rate": 0.0,
-        "month": null,
-        "policy": "ZERO_CASH_INTEREST_BROKER_INDEPENDENT"
-      },
-      "session": "2026-12-30",
-      "shared_vendor": true,
-      "source_history": {
-        "bond": {
-          "last_session": "2026-12-29",
-          "observed_at_utc": "2026-12-30T14:41:28.649689+00:00",
-          "provider": "YAHOO_QUERY1",
-          "rows": 4109,
-          "source_sha256": "31e645523c84ab805fafad7b259feafb2cb359dce26101a873977a99d38a0192"
-        },
-        "equity": {
-          "last_session": "2026-12-30",
-          "observed_at_utc": "2026-12-30T14:41:28.131053+00:00",
-          "provider": "YAHOO_QUERY1",
-          "rows": 4310,
-          "source_sha256": "86c88b1068f9a696bbd8d6deda92c05b7d54fa9ffbecba3119b7da30ba7e152b"
-        }
-      },
-      "state_sha256": "50808e96ed97f36e60562c8b3d2e71b25346c4291bb2a85aee0e5d46e802974a",
-      "status": "EXACT_ACCOUNTING_PAPER_SHADOW_READY",
-      "verified_nav_points": 16,
-      "verified_restoration": {
-        "pairs": [
-          {
-            "fields": [
-              "equity",
-              "bond"
-            ],
-            "session": "2026-12-18",
-            "sha256": "fa23663ee98d9f25942298acb7f90bc3aa3af019783c86c4ce829d9b3deb0a31"
-          },
-          {
-            "fields": [],
-            "session": "2026-12-30",
-            "sha256": "2b0ef433d71cc8daef6e72f3f079c8e6a1323aca33907c2a6dd144f3a8c7e635"
-          }
-        ],
-        "source": "SEALED_HISTORY"
-      }
+      "reason": "UNVERIFIED_TAIL_bond",
+      "status": "BLOCKED"
     },
     "producer": {
       "calendar_unverified": [
@@ -524,21 +990,398 @@
         "SBIN.NS",
         "TCS.NS"
       ],
-      "decision_session": "2026-12-29",
-      "frozen_symbols": {},
+      "decision_session": "2026-12-30",
+      "frozen_symbols": {
+        "1120.SR": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "1180.SR": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "AAL.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "ABBN.SW": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "ALC.SW": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "ALV.DE": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "AZN.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "BA.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "BARC.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "BAS.DE": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "BATS.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "BAYN.DE": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "BBVA.MC": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "BMW.DE": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "BN.PA": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "BNP.PA": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "BP.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "CABK.MC": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "CFR.SW": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "CPG.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "CS.PA": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "DANSKE.CO": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "DBK.DE": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "DG.PA": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "DGE.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "DHL.DE": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "DSV.CO": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "DTE.DE": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "EL.PA": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "ENEL.MI": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "ENGI.PA": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "ENI.MI": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "ENR.DE": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "EOAN.DE": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "EQNR.OL": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "FER.MC": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "GALD.SW": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "GIVN.SW": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "GLE.PA": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "GMAB.CO": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "HEIA.AS": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "HLN.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "HO.PA": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "HOLN.SW": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "HSBA.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "IBE.MC": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "IMB.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "INGA.AS": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "ISP.MI": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "KNEBV.HE": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "LLOY.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "LONN.SW": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "LR.PA": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "LSEG.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "MBG.DE": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "MC.PA": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "NDA-FI.HE": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "NESN.SW": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "NG.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "NOKIA.HE": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "NOVO-B.CO": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "NWG.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "ORA.PA": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "PRX.AS": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "PRY.MI": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "RACE.MI": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "REL.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "RHM.DE": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "RIO.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "RKT.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "ROP.SW": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "RR.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "RWE.DE": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "SAF.PA": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "SAN.MC": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "SAN.PA": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "SAP.DE": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "SCMN.SW": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "SDZ.SW": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "SGO.PA": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "SHEL.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "SIE.DE": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "SIKA.SW": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "SREN.SW": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "SSE.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "STAN.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "SU.PA": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "TSCO.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "UBSG.SW": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "UCG.MI": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "ULVR.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "UMG.AS": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "VOD.L": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        },
+        "ZURN.SW": {
+          "expected": "2026-12-30",
+          "observed": "2026-12-29"
+        }
+      },
       "last_verified_shared_input": {
-        "bytes": 14523300,
-        "decision_session": "2026-12-29",
+        "bytes": 14533720,
+        "decision_session": "2026-12-30",
         "frame_count": 440,
         "lossless_roundtrip_verified": true,
         "path": "shared_inputs/latest.zip",
-        "recorded_at_utc": "2026-12-30T12:50:19.847335+00:00",
-        "roster_recorded_date": "2026-12-29",
-        "roster_sha256": "374b1f2d13897758409b710ed880afad11543c42a80dffb2f545b5e03f2b4164",
+        "recorded_at_utc": "2026-12-31T00:45:38.439468+00:00",
+        "roster_recorded_date": "2026-12-30",
+        "roster_sha256": "b638332e25c60909be7aae05f1d0d850cadf783c6a6149b94d35c2bbc029f77e",
         "schema": 1,
-        "sha256": "ac952514836d1c750947750477406f7c82e136fde931307e696eabbda65b6294"
+        "sha256": "24986c044733c61682077d23e38b7db8a13b04e33cc13263c4e361ea1d64e66d"
       },
-      "requested_session": "2026-12-29",
+      "requested_session": "2026-12-30",
       "sector_metadata_carry_audit": [
         {
           "country": "canada",
@@ -568,16 +1411,16 @@
         }
       ],
       "shared_input": {
-        "bytes": 14523300,
-        "decision_session": "2026-12-29",
+        "bytes": 14533720,
+        "decision_session": "2026-12-30",
         "frame_count": 440,
         "lossless_roundtrip_verified": true,
         "path": "shared_inputs/latest.zip",
-        "recorded_at_utc": "2026-12-30T12:50:19.847335+00:00",
-        "roster_recorded_date": "2026-12-29",
-        "roster_sha256": "374b1f2d13897758409b710ed880afad11543c42a80dffb2f545b5e03f2b4164",
+        "recorded_at_utc": "2026-12-31T00:45:38.439468+00:00",
+        "roster_recorded_date": "2026-12-30",
+        "roster_sha256": "b638332e25c60909be7aae05f1d0d850cadf783c6a6149b94d35c2bbc029f77e",
         "schema": 1,
-        "sha256": "ac952514836d1c750947750477406f7c82e136fde931307e696eabbda65b6294"
+        "sha256": "24986c044733c61682077d23e38b7db8a13b04e33cc13263c4e361ea1d64e66d"
       },
       "shared_input_status": "PUBLISHED_LOSSLESS",
       "signal_engine_error": null,
@@ -705,25 +1548,25 @@
   "registry_commit": "df948b9e41e1f102b89f8791866f960c936a2a42",
   "schema": 1,
   "source_commits": {
-    "atlas-datahub-shadow-live": "451010b3d147993a7935af1f0aeb98bff2d1360f",
+    "atlas-datahub-shadow-live": "45042cb065517c231e09588c8ede66a7e547db53",
     "atlas-equity-dec08-paper": "80350f64621cde9148e96967069c2711814e532f",
     "atlas-equity-dec08-shadow": "728931c16451fbf328a24c774c97d93ed198ba1f",
     "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
-    "atlas-market-data-live": "8e0c16604cf0aefda4ea579b5bcccab716bec993",
-    "atlas-v4-confidence70-live-paper": "3d11be94b4be4ec2dca2b109ae12ef29f7dfc6d4"
+    "atlas-market-data-live": "75a842c1a191accc0200f041764d1f7d82096457",
+    "atlas-v4-confidence70-live-paper": "e0ab04f663fb3fc2885d88e75e448ed6aafd20a8"
   },
   "supervision": {
     "checked_orders": 12,
     "current": 1,
     "health": "DEGRADED",
     "incidents": [
-      "confidence70 LAGGING",
-      "top5_mom10 LAGGING",
-      "ensemble40 LAGGING",
-      "hybrid_v66 LAGGING",
       "robust LAGGING",
+      "ensemble40 LAGGING",
+      "top5_mom10 LAGGING",
+      "confidence70 LAGGING",
+      "hybrid_v66 LAGGING",
       "alpha_v2 FLEX_DECISION_OR_QUOTES_NOT_CURRENT",
-      "PRODUCER_NOT_READY",
+      "pac-native-exact failure",
       "QUARANTINE_NOT_ALIGNED",
       "QUARANTINED 3",
       "DATAHUB_NOT_READY"
@@ -738,9 +1581,12 @@
     "workflow_sample_limit": 12,
     "workflows": {
       "datahub-equity-pairs": {
-        "active": [],
+        "active": [
+          52882556228
+        ],
         "conclusion": "success",
         "dispatches_24h": [
+          52882556228,
           52721839776,
           52661342997
         ],
@@ -752,9 +1598,12 @@
         "updated_at": "2026-12-30T14:40:07Z"
       },
       "datahub-parallel": {
-        "active": [],
+        "active": [
+          52882551034
+        ],
         "conclusion": "success",
         "dispatches_24h": [
+          52882551034,
           52721834015,
           52661334716
         ],
@@ -766,20 +1615,25 @@
         "updated_at": "2026-12-30T14:20:34Z"
       },
       "eod-recovery": {
-        "active": [],
+        "active": [
+          52882589611
+        ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 52870676585,
+        "last_run": 52882497179,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-31T00:29:18Z"
+        "updated_at": "2026-12-31T01:57:34Z"
       },
       "equity-synchronized-cycle": {
-        "active": [],
+        "active": [
+          52882544947
+        ],
         "conclusion": "success",
         "dispatches_24h": [
+          52882544947,
           52661326665
         ],
         "failures_24h": [
@@ -803,24 +1657,24 @@
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 52844766049,
+        "last_run": 52882445446,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-30T21:36:14Z"
+        "updated_at": "2026-12-31T01:57:47Z"
       },
       "operational-report": {
         "active": [
-          52871816185
+          52882589743
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 52870676589,
+        "last_run": 52871816185,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-31T00:29:17Z"
+        "updated_at": "2026-12-31T00:37:12Z"
       },
       "pac-exact-forward": {
         "active": [],
@@ -835,34 +1689,31 @@
       },
       "pac-native-exact": {
         "active": [],
-        "conclusion": "success",
+        "conclusion": "failure",
         "dispatches_24h": [],
         "failures_24h": [
-          52667683608,
-          52650311011
+          52872277544,
+          52667683608
         ],
-        "last_run": 52772310055,
+        "last_run": 52872277544,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-30T14:41:38Z"
+        "updated_at": "2026-12-31T00:41:16Z"
       },
       "v4-exact-forward": {
-        "active": [
-          52870733946
-        ],
+        "active": [],
         "conclusion": "success",
         "dispatches_24h": [
           52870733946,
-          52720617281,
-          52647528941
+          52720617281
         ],
         "failures_24h": [],
-        "last_run": 52752811595,
+        "last_run": 52870733946,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-30T12:50:44Z"
+        "updated_at": "2026-12-31T00:46:03Z"
       }
     }
   },
