@@ -2,18 +2,139 @@
   "engines": {
     "alpha_v2": {
       "approximate_orders": 10,
-      "blocked_symbols": {},
-      "blocker": "ALPHA_FORWARD_NOT_READY: WAITING_CURRENT_SIGNAL FLEX_PRICE_COVERAGE_BELOW_95_PERCENT 214/300",
+      "blocked_symbols": {
+        "068270.KS": "MARKET_CLOSED",
+        "105560.KS": "MARKET_CLOSED",
+        "285A.T": "MARKET_CLOSED",
+        "2914.T": "MARKET_CLOSED",
+        "402340.KS": "MARKET_CLOSED",
+        "4063.T": "MARKET_CLOSED",
+        "4502.T": "MARKET_CLOSED",
+        "4519.T": "MARKET_CLOSED",
+        "4568.T": "MARKET_CLOSED",
+        "4661.T": "MARKET_CLOSED",
+        "6098.T": "MARKET_CLOSED",
+        "6178.T": "MARKET_CLOSED",
+        "6301.T": "MARKET_CLOSED",
+        "6501.T": "MARKET_CLOSED",
+        "6503.T": "MARKET_CLOSED",
+        "6701.T": "MARKET_CLOSED",
+        "6702.T": "MARKET_CLOSED",
+        "6752.T": "MARKET_CLOSED",
+        "6758.T": "MARKET_CLOSED",
+        "6857.T": "MARKET_CLOSED",
+        "6861.T": "MARKET_CLOSED",
+        "6954.T": "MARKET_CLOSED",
+        "6981.T": "MARKET_CLOSED",
+        "7011.T": "MARKET_CLOSED",
+        "7182.T": "MARKET_CLOSED",
+        "7203.T": "MARKET_CLOSED",
+        "7267.T": "MARKET_CLOSED",
+        "7741.T": "MARKET_CLOSED",
+        "7974.T": "MARKET_CLOSED",
+        "8002.T": "MARKET_CLOSED",
+        "8015.T": "MARKET_CLOSED",
+        "8035.T": "MARKET_CLOSED",
+        "8053.T": "MARKET_CLOSED",
+        "8058.T": "MARKET_CLOSED",
+        "8306.T": "MARKET_CLOSED",
+        "8316.T": "MARKET_CLOSED",
+        "8411.T": "MARKET_CLOSED",
+        "8591.T": "MARKET_CLOSED",
+        "8630.T": "MARKET_CLOSED",
+        "8725.T": "MARKET_CLOSED",
+        "8766.T": "MARKET_CLOSED",
+        "9432.T": "MARKET_CLOSED",
+        "9433.T": "MARKET_CLOSED",
+        "9618.HK": "QUARANTINE",
+        "9983.T": "MARKET_CLOSED",
+        "9988.HK": "QUARANTINE",
+        "9999.HK": "QUARANTINE",
+        "ABBN.SW": "MARKET_CLOSED",
+        "AEM.TO": "QUARANTINE",
+        "ALC.SW": "MARKET_CLOSED",
+        "ALV.DE": "MARKET_CLOSED",
+        "ATD.TO": "QUARANTINE",
+        "BAS.DE": "MARKET_CLOSED",
+        "BAYN.DE": "MARKET_CLOSED",
+        "BMO.TO": "QUARANTINE",
+        "BMW.DE": "MARKET_CLOSED",
+        "BN.TO": "QUARANTINE",
+        "CFR.SW": "MARKET_CLOSED",
+        "CNQ.TO": "QUARANTINE",
+        "CNR.TO": "QUARANTINE",
+        "CSU.TO": "QUARANTINE",
+        "CVE.TO": "QUARANTINE",
+        "DANSKE.CO": "MARKET_CLOSED",
+        "DBK.DE": "MARKET_CLOSED",
+        "DHL.DE": "MARKET_CLOSED",
+        "DOL.TO": "QUARANTINE",
+        "DSV.CO": "MARKET_CLOSED",
+        "DTE.DE": "MARKET_CLOSED",
+        "ENB.TO": "QUARANTINE",
+        "ENEL.MI": "MARKET_CLOSED",
+        "ENI.MI": "MARKET_CLOSED",
+        "ENR.DE": "MARKET_CLOSED",
+        "EOAN.DE": "MARKET_CLOSED",
+        "EQNR.OL": "MARKET_CLOSED",
+        "FNV.TO": "QUARANTINE",
+        "GALD.SW": "MARKET_CLOSED",
+        "GIVN.SW": "MARKET_CLOSED",
+        "GMAB.CO": "MARKET_CLOSED",
+        "HOLN.SW": "MARKET_CLOSED",
+        "IFC.TO": "QUARANTINE",
+        "ISP.MI": "MARKET_CLOSED",
+        "KNEBV.HE": "MARKET_CLOSED",
+        "L.TO": "QUARANTINE",
+        "LONN.SW": "MARKET_CLOSED",
+        "MBG.DE": "MARKET_CLOSED",
+        "MFC.TO": "QUARANTINE",
+        "NA.TO": "QUARANTINE",
+        "NDA-FI.HE": "MARKET_CLOSED",
+        "NESN.SW": "MARKET_CLOSED",
+        "NOKIA.HE": "MARKET_CLOSED",
+        "NOVO-B.CO": "MARKET_CLOSED",
+        "POW.TO": "QUARANTINE",
+        "PRY.MI": "MARKET_CLOSED",
+        "RACE.MI": "MARKET_CLOSED",
+        "RHM.DE": "MARKET_CLOSED",
+        "ROP.SW": "MARKET_CLOSED",
+        "RWE.DE": "MARKET_CLOSED",
+        "RY.TO": "QUARANTINE",
+        "SAP.DE": "MARKET_CLOSED",
+        "SCMN.SW": "MARKET_CLOSED",
+        "SDZ.SW": "MARKET_CLOSED",
+        "SHOP.TO": "QUARANTINE",
+        "SIE.DE": "MARKET_CLOSED",
+        "SIKA.SW": "MARKET_CLOSED",
+        "SLF.TO": "QUARANTINE",
+        "SREN.SW": "MARKET_CLOSED",
+        "SU.TO": "QUARANTINE",
+        "TRP.TO": "QUARANTINE",
+        "UBSG.SW": "MARKET_CLOSED",
+        "UCG.MI": "MARKET_CLOSED",
+        "VOD.L": "QUARANTINE",
+        "WPM.TO": "QUARANTINE",
+        "ZURN.SW": "MARKET_CLOSED"
+      },
+      "blocker": null,
       "branch": "atlas-equity-dec08-paper",
-      "cash_eur": 7.7919936581056115,
-      "commit": "898f51a07e7d4b1e49d66ff5904b6e506bba1163",
-      "coverage_note": "",
-      "decision_session": "2026-12-29",
+      "cash_eur": 7.710278968258279,
+      "commit": "d2206abda7c6f1f74251137fb1e08c62df9c176c",
+      "coverage_note": "prezzi locali 300/300, negoziabili 187 \u00b7 113 strumenti sospesi \u00b7 posizioni sospese con ultima quotazione EUR 4502.T (2026-12-30), 6098.T (2026-12-30), CNQ.TO (2026-12-29), ENI.MI (2026-12-30), EQNR.OL (2026-12-30), SU.TO (2026-12-29)",
+      "decision_session": "2026-12-30",
       "duplicate_records": 0,
-      "engine_status": "BLOCKED",
-      "executed_at_utc": "2026-12-30T09:36:16.152155+00:00",
-      "freshness": "LAGGING",
-      "frozen_holdings": {},
+      "engine_status": "FRESH_ALPHA_FLEX_PAPER_ESTIMATE",
+      "executed_at_utc": "2026-12-31T13:06:50.299445+00:00",
+      "freshness": "CURRENT",
+      "frozen_holdings": {
+        "4502.T": "2026-12-30",
+        "6098.T": "2026-12-30",
+        "CNQ.TO": "2026-12-29",
+        "ENI.MI": "2026-12-30",
+        "EQNR.OL": "2026-12-30",
+        "SU.TO": "2026-12-29"
+      },
       "historical_gaps": [
         "2026-12-14",
         "2026-12-15",
@@ -26,34 +147,39 @@
         "2026-12-24",
         "2026-12-28"
       ],
-      "ledger_freshness": "CURRENT",
+      "ledger_freshness": "AHEAD_OF_DUE_SESSION",
       "ledger_path": "alpha_v2_dec08/ledger.json",
-      "ledger_sha256": "f38513187352d6d4a9eb28fecb688b8116d3e2fc5a913181c3551be9ca791774",
+      "ledger_sha256": "b8e4a3359e76f711eae1359b2bb6bd7caa1135648c1e1ae2e5d9ba5fd6bc26fa",
       "missing_quality": null,
       "missing_sessions": [],
-      "nav_net_eur": 10192.632679115544,
+      "nav_net_eur": 10209.431842959595,
       "nav_quality": "ESTIMATED_PREVIOUS_CLOSE",
-      "operational_current": false,
+      "operational_current": true,
       "order_records_checked": 10,
       "orders": 10,
-      "paper_action": "ATTENDI \u2014 segnale non verificato",
+      "paper_action": "Nessun ordine \u00b7 posizioni invariate \u00b7 prezzi locali 300/300, negoziabili 187 \u00b7 113 strumenti sospesi \u00b7 posizioni sospese con ultima quotazione EUR 4502.T (2026-12-30), 6098.T (2026-12-30), CNQ.TO (2026-12-29), ENI.MI (2026-12-30), EQNR.OL (2026-12-30), SU.TO (2026-12-29)",
       "positions": 10,
-      "price_coverage": {},
+      "price_coverage": {
+        "eligible_rank_count": 300,
+        "observed_price_count": 300,
+        "same_session_price_count": 300,
+        "usable_price_count": 187
+      },
       "provenance": "LIVE_PAPER",
-      "quote_session": "2026-12-29",
+      "quote_session": "2026-12-30",
       "reconstructed_sessions": [],
       "report_path": "alpha_v2_dec08/latest.json",
-      "session": "2026-12-30",
+      "session": "2026-12-31",
       "session_trades": [],
       "target_session": "2026-12-30",
-      "valuation_session": "2026-12-29",
+      "valuation_session": "2026-12-30",
       "verification": "LEDGER_AND_REPORT_MATCH"
     },
     "confidence70": {
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10009.679027033859,
-      "commit": "898f51a07e7d4b1e49d66ff5904b6e506bba1163",
+      "commit": "d2206abda7c6f1f74251137fb1e08c62df9c176c",
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
@@ -96,7 +222,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10009.679027033859,
-      "commit": "898f51a07e7d4b1e49d66ff5904b6e506bba1163",
+      "commit": "d2206abda7c6f1f74251137fb1e08c62df9c176c",
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
@@ -183,7 +309,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10009.679027033859,
-      "commit": "898f51a07e7d4b1e49d66ff5904b6e506bba1163",
+      "commit": "d2206abda7c6f1f74251137fb1e08c62df9c176c",
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
@@ -226,7 +352,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10009.679027033859,
-      "commit": "898f51a07e7d4b1e49d66ff5904b6e506bba1163",
+      "commit": "d2206abda7c6f1f74251137fb1e08c62df9c176c",
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
@@ -269,7 +395,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10009.679027033859,
-      "commit": "898f51a07e7d4b1e49d66ff5904b6e506bba1163",
+      "commit": "d2206abda7c6f1f74251137fb1e08c62df9c176c",
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
@@ -311,16 +437,16 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-31T13:06:00.319603+00:00",
+  "generated_at_utc": "2026-12-31T13:08:14.475948+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
         "alpha_v2": {
-          "last_verified_ledger_unchanged": true,
-          "real_money_orders": 0,
-          "reason": "ALPHA_FORWARD_NOT_READY: WAITING_CURRENT_SIGNAL FLEX_PRICE_COVERAGE_BELOW_95_PERCENT 214/300",
-          "requested_session": "2026-12-30",
-          "status": "DEFERRED_ENGINE_ONLY"
+          "approximate_orders": 10,
+          "execution_mode": "PAPER_FLEX_PREVIOUS_VERIFIED_CLOSE",
+          "financial_session": "2026-12-31",
+          "status": "OK",
+          "strict_execution_parity": false
         },
         "confidence70": {
           "status": "OK",
@@ -343,354 +469,9 @@
           "strict_execution_parity": false
         }
       },
-      "frozen_symbols": {
-        "1120.SR": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "1180.SR": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "AAL.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "ALC.SW": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "ALV.DE": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "AZN.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "BA.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "BARC.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "BAS.DE": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "BATS.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "BAYN.DE": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "BBVA.MC": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "BMW.DE": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "BN.PA": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "BNP.PA": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "BP.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "CABK.MC": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "CFR.SW": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "CPG.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "CS.PA": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "DANSKE.CO": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "DBK.DE": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "DG.PA": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "DGE.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "DHL.DE": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "DSV.CO": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "DTE.DE": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "EL.PA": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "ENEL.MI": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "ENGI.PA": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "ENI.MI": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "ENR.DE": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "EOAN.DE": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "EQNR.OL": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "FER.MC": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "GIVN.SW": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "GLE.PA": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "GMAB.CO": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "HEIA.AS": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "HLN.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "HO.PA": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "HSBA.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "IBE.MC": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "IMB.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "INGA.AS": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "ISP.MI": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "KNEBV.HE": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "LLOY.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "LR.PA": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "LSEG.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "MBG.DE": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "MC.PA": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "NDA-FI.HE": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "NESN.SW": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "NG.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "NOKIA.HE": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "NOVO-B.CO": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "NWG.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "ORA.PA": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "PRX.AS": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "PRY.MI": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "RACE.MI": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "REL.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "RHM.DE": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "RIO.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "RKT.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "RR.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "RWE.DE": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "SAF.PA": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "SAN.MC": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "SAN.PA": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "SAP.DE": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "SCMN.SW": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "SGO.PA": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "SHEL.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "SIE.DE": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "SIKA.SW": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "SREN.SW": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "SSE.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "STAN.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "SU.PA": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "TSCO.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "UCG.MI": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "ULVR.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "UMG.AS": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        },
-        "VOD.L": {
-          "expected": "2026-12-30",
-          "observed": "2026-12-29"
-        }
-      },
+      "frozen_symbols": {},
       "paper_flex_enabled": true,
-      "quarantine_current": true,
+      "quarantine_current": false,
       "real_money_orders": 0,
       "release_blocker": null,
       "release_commit_time_utc": "2026-12-07T11:11:57+00:00",
@@ -698,7 +479,7 @@
       "released": true,
       "session": "2026-12-30",
       "start_session": "2026-12-08",
-      "status": "COHORT_PARTIAL_ACTIVE",
+      "status": "COMMON_RELEASE_SEALED",
       "strict_execution_parity": false,
       "total_initial_eur": 60000
     },
@@ -822,45 +603,15 @@
       "stale_adjusted_symbols": []
     },
     "quarantine": {
-      "checked_at_utc": "2026-12-31T06:47:20.563566+00:00",
+      "checked_at_utc": "2026-12-31T13:06:08.762649+00:00",
       "coverage": 440,
-      "reference_sha256": "178a9c9586cd62c24cd9de8576e75524634bc3e6d7a7607d76e9676c3898046a",
+      "reference_sha256": "ee6f5014e642aa939329dfe08eb10fab6df1d8c6151fe0140c973b378184421b",
       "required": 440,
       "session": "2026-12-30",
       "symbols": [
         "9618.HK",
-        "9988.HK",
         "9999.HK",
-        "ABX.TO",
-        "AEM.TO",
-        "ATD.TO",
-        "BMO.TO",
-        "BN.TO",
-        "BNS.TO",
-        "CM.TO",
-        "CNQ.TO",
-        "CNR.TO",
-        "CP.TO",
-        "CSU.TO",
-        "CVE.TO",
-        "DOL.TO",
-        "ENB.TO",
-        "FFH.TO",
-        "FNV.TO",
-        "IFC.TO",
-        "L.TO",
-        "MFC.TO",
-        "NA.TO",
-        "NTR.TO",
-        "POW.TO",
-        "RY.TO",
-        "SHOP.TO",
-        "SLF.TO",
-        "SU.TO",
-        "TD.TO",
-        "TRP.TO",
-        "VOD.L",
-        "WPM.TO"
+        "CPG.L"
       ]
     },
     "release": {
@@ -1112,8 +863,8 @@
   "registry_commit": "df948b9e41e1f102b89f8791866f960c936a2a42",
   "schema": 1,
   "source_commits": {
-    "atlas-datahub-shadow-live": "2dfd03cd4a2d3ef18a1d9ab2a31cfd737d7dffd1",
-    "atlas-equity-dec08-paper": "898f51a07e7d4b1e49d66ff5904b6e506bba1163",
+    "atlas-datahub-shadow-live": "ee701652304bae271f83297c3deaa9758871f044",
+    "atlas-equity-dec08-paper": "d2206abda7c6f1f74251137fb1e08c62df9c176c",
     "atlas-equity-dec08-shadow": "d7e303c24b3700bc43e17f3bfcacc2b0eceb1ae6",
     "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
     "atlas-market-data-live": "80c7d83b0df46f6ca9bdf2ca7c0980f9c7dc37d4",
@@ -1121,14 +872,11 @@
   },
   "supervision": {
     "checked_orders": 12,
-    "current": 6,
+    "current": 7,
     "health": "DEGRADED",
     "incidents": [
-      "alpha_v2 ALPHA_FORWARD_NOT_READY: WAITING_CURRENT_SIGNAL FLEX_PRICE_COVERAGE_BELOW_95_PERCENT 214/300",
-      "equity-synchronized-cycle failure",
       "pac-native-exact failure",
-      "QUARANTINE_NOT_ALIGNED",
-      "QUARANTINED 33"
+      "QUARANTINED 3"
     ],
     "ledger_current": 7,
     "runner": {
@@ -1140,19 +888,17 @@
     "workflow_sample_limit": 12,
     "workflows": {
       "datahub-equity-pairs": {
-        "active": [
-          52969711732
-        ],
+        "active": [],
         "conclusion": "success",
         "dispatches_24h": [
           52882556228
         ],
         "failures_24h": [],
-        "last_run": 52918155949,
+        "last_run": 52969711732,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-31T06:47:29Z"
+        "updated_at": "2026-12-31T13:06:16Z"
       },
       "datahub-parallel": {
         "active": [],
@@ -1172,17 +918,17 @@
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 52969875049,
+        "last_run": 52969970772,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-31T13:06:04Z"
+        "updated_at": "2026-12-31T13:06:39Z"
       },
       "equity-synchronized-cycle": {
         "active": [
-          52969711776
+          52970196400
         ],
-        "conclusion": "failure",
+        "conclusion": "success",
         "dispatches_24h": [
           52882544947
         ],
@@ -1196,11 +942,11 @@
           52892318438,
           52882544947
         ],
-        "last_run": 52953487804,
+        "last_run": 52969711776,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-31T11:09:37Z"
+        "updated_at": "2026-12-31T13:07:50Z"
       },
       "market-data-monitor": {
         "active": [],
@@ -1215,19 +961,18 @@
       },
       "operational-report": {
         "active": [
-          52969875261
+          52970192617
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [
-          52932625087,
-          52897683665
+          52932625087
         ],
-        "last_run": 52954239277,
+        "last_run": 52969875261,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-31T11:12:56Z"
+        "updated_at": "2026-12-31T13:06:12Z"
       },
       "pac-exact-forward": {
         "active": [],
