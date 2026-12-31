@@ -33,7 +33,7 @@
     "sha256": "b0e79e1d8febee2da8179f6f13009cbc81ec9e24dad52ecb3448b1df2abb6f37",
     "status": "REFRESHED"
   },
-  "checked_at_utc": "2026-12-31T00:32:55.315970+00:00",
+  "checked_at_utc": "2026-12-31T03:02:39.129429+00:00",
   "close_feed_retries": [],
   "daily_universe_replacement_rounds": 1,
   "data_universe": "MARKET_CAP_USD_AS_RECORDED_WITHIN_ACWI_NOT_HISTORICAL_PIT",
@@ -52,10 +52,6 @@
       "observed": "2026-12-29"
     },
     "AAL.L": {
-      "expected": "2026-12-30",
-      "observed": "2026-12-29"
-    },
-    "ABBN.SW": {
       "expected": "2026-12-30",
       "observed": "2026-12-29"
     },
@@ -187,10 +183,6 @@
       "expected": "2026-12-30",
       "observed": "2026-12-29"
     },
-    "GALD.SW": {
-      "expected": "2026-12-30",
-      "observed": "2026-12-29"
-    },
     "GIVN.SW": {
       "expected": "2026-12-30",
       "observed": "2026-12-29"
@@ -212,10 +204,6 @@
       "observed": "2026-12-29"
     },
     "HO.PA": {
-      "expected": "2026-12-30",
-      "observed": "2026-12-29"
-    },
-    "HOLN.SW": {
       "expected": "2026-12-30",
       "observed": "2026-12-29"
     },
@@ -244,10 +232,6 @@
       "observed": "2026-12-29"
     },
     "LLOY.L": {
-      "expected": "2026-12-30",
-      "observed": "2026-12-29"
-    },
-    "LONN.SW": {
       "expected": "2026-12-30",
       "observed": "2026-12-29"
     },
@@ -323,10 +307,6 @@
       "expected": "2026-12-30",
       "observed": "2026-12-29"
     },
-    "ROP.SW": {
-      "expected": "2026-12-30",
-      "observed": "2026-12-29"
-    },
     "RR.L": {
       "expected": "2026-12-30",
       "observed": "2026-12-29"
@@ -352,10 +332,6 @@
       "observed": "2026-12-29"
     },
     "SCMN.SW": {
-      "expected": "2026-12-30",
-      "observed": "2026-12-29"
-    },
-    "SDZ.SW": {
       "expected": "2026-12-30",
       "observed": "2026-12-29"
     },
@@ -395,10 +371,6 @@
       "expected": "2026-12-30",
       "observed": "2026-12-29"
     },
-    "UBSG.SW": {
-      "expected": "2026-12-30",
-      "observed": "2026-12-29"
-    },
     "UCG.MI": {
       "expected": "2026-12-30",
       "observed": "2026-12-29"
@@ -412,10 +384,6 @@
       "observed": "2026-12-29"
     },
     "VOD.L": {
-      "expected": "2026-12-30",
-      "observed": "2026-12-29"
-    },
-    "ZURN.SW": {
       "expected": "2026-12-30",
       "observed": "2026-12-29"
     }
@@ -530,24 +498,25 @@
   "holding_policy": "FLEX35_ROTATION_ONLY",
   "holding_policy_effective_decision_date": "2026-11-30",
   "holding_policy_reference_session": "2026-12-30",
+  "immutable_historical_proposal_preserved": "2026-12-30",
   "indicative_order_test": {
     "actual_fills": 0,
     "decision_session": "2026-12-30",
     "possible_buys_meeting_threshold": 1,
     "status": "INDICATIVE_ONLY_NO_ORDER_NO_FILL"
   },
-  "last_report_recorded_at_utc": "2026-12-31T00:45:45.778022+00:00",
+  "last_report_recorded_at_utc": "2026-12-31T03:14:10.827375+00:00",
   "last_verified_shared_input": {
-    "bytes": 14533720,
+    "bytes": 14534330,
     "decision_session": "2026-12-30",
     "frame_count": 440,
     "lossless_roundtrip_verified": true,
     "path": "shared_inputs/latest.zip",
-    "recorded_at_utc": "2026-12-31T00:45:38.439468+00:00",
+    "recorded_at_utc": "2026-12-31T03:14:06.613573+00:00",
     "roster_recorded_date": "2026-12-30",
     "roster_sha256": "b638332e25c60909be7aae05f1d0d850cadf783c6a6149b94d35c2bbc029f77e",
     "schema": 1,
-    "sha256": "24986c044733c61682077d23e38b7db8a13b04e33cc13263c4e361ea1d64e66d"
+    "sha256": "1f1601ed2631a8d267fc6239040fd29f48e889974638d67b5e8d1f0abfd4a160"
   },
   "latest_available_roster_recorded_date": "2026-12-30",
   "local_eod_quote_audit": {
@@ -937,7 +906,7 @@
       "9999.HK": "2026-12-30",
       "AAL.L": "2026-12-29",
       "AAPL": "2026-12-30",
-      "ABBN.SW": "2026-12-29",
+      "ABBN.SW": "2026-12-30",
       "ABBV": "2026-12-30",
       "ABNB": "2026-12-30",
       "ADI": "2026-12-30",
@@ -950,19 +919,19 @@
       "APP": "2026-12-30",
       "ATD.TO": "2026-12-30",
       "AVGO": "2026-12-30",
-      "AXISBANK.NS": "2026-12-29",
+      "AXISBANK.NS": "2026-12-30",
       "AXP": "2026-12-30",
       "AZN.L": "2026-12-29",
       "BA": "2026-12-30",
       "BA.L": "2026-12-29",
       "BAC": "2026-12-30",
-      "BAJFINANCE.NS": "2026-12-29",
+      "BAJFINANCE.NS": "2026-12-30",
       "BARC.L": "2026-12-29",
       "BAS.DE": "2026-12-29",
       "BATS.L": "2026-12-29",
       "BAYN.DE": "2026-12-29",
       "BBVA.MC": "2026-12-29",
-      "BHARTIARTL.NS": "2026-12-29",
+      "BHARTIARTL.NS": "2026-12-30",
       "BHP.AX": "2026-12-30",
       "BKNG": "2026-12-30",
       "BLK": "2026-12-30",
@@ -1015,11 +984,11 @@
       "ENR.DE": "2026-12-29",
       "EOAN.DE": "2026-12-29",
       "EQNR.OL": "2026-12-29",
-      "ETERNAL.NS": "2026-12-29",
+      "ETERNAL.NS": "2026-12-30",
       "FER.MC": "2026-12-29",
       "FNV.TO": "2026-12-30",
       "FTNT": "2026-12-30",
-      "GALD.SW": "2026-12-29",
+      "GALD.SW": "2026-12-30",
       "GD": "2026-12-30",
       "GEV": "2026-12-30",
       "GILD": "2026-12-30",
@@ -1030,19 +999,19 @@
       "GS": "2026-12-30",
       "HCA": "2026-12-30",
       "HD": "2026-12-30",
-      "HDFCBANK.NS": "2026-12-29",
+      "HDFCBANK.NS": "2026-12-30",
       "HEIA.AS": "2026-12-29",
       "HLN.L": "2026-12-29",
       "HO.PA": "2026-12-29",
-      "HOLN.SW": "2026-12-29",
+      "HOLN.SW": "2026-12-30",
       "HSBA.L": "2026-12-29",
       "HWM": "2026-12-30",
       "IBE.MC": "2026-12-29",
       "ICE": "2026-12-30",
-      "ICICIBANK.NS": "2026-12-29",
+      "ICICIBANK.NS": "2026-12-30",
       "IFC.TO": "2026-12-30",
       "IMB.L": "2026-12-29",
-      "INFY.NS": "2026-12-29",
+      "INFY.NS": "2026-12-30",
       "INGA.AS": "2026-12-29",
       "INTC": "2026-12-30",
       "ISP.MI": "2026-12-29",
@@ -1051,16 +1020,16 @@
       "JPM": "2026-12-30",
       "KLAC": "2026-12-30",
       "KNEBV.HE": "2026-12-29",
-      "KOTAKBANK.NS": "2026-12-29",
+      "KOTAKBANK.NS": "2026-12-30",
       "L.TO": "2026-12-30",
       "LLOY.L": "2026-12-29",
       "LLY": "2026-12-30",
       "LMT": "2026-12-30",
-      "LONN.SW": "2026-12-29",
+      "LONN.SW": "2026-12-30",
       "LR.PA": "2026-12-29",
       "LRCX": "2026-12-30",
       "LSEG.L": "2026-12-29",
-      "LT.NS": "2026-12-29",
+      "LT.NS": "2026-12-30",
       "MAR": "2026-12-30",
       "MBG.DE": "2026-12-29",
       "MC.PA": "2026-12-29",
@@ -1107,11 +1076,11 @@
       "RACE.MI": "2026-12-29",
       "REGN": "2026-12-30",
       "REL.L": "2026-12-29",
-      "RELIANCE.NS": "2026-12-29",
+      "RELIANCE.NS": "2026-12-30",
       "RHM.DE": "2026-12-29",
       "RIO.L": "2026-12-29",
       "RKT.L": "2026-12-29",
-      "ROP.SW": "2026-12-29",
+      "ROP.SW": "2026-12-30",
       "RR.L": "2026-12-29",
       "RTX": "2026-12-30",
       "RWE.DE": "2026-12-29",
@@ -1120,11 +1089,11 @@
       "SAN.MC": "2026-12-29",
       "SAN.PA": "2026-12-29",
       "SAP.DE": "2026-12-29",
-      "SBIN.NS": "2026-12-29",
+      "SBIN.NS": "2026-12-30",
       "SBUX": "2026-12-30",
       "SCHW": "2026-12-30",
       "SCMN.SW": "2026-12-29",
-      "SDZ.SW": "2026-12-29",
+      "SDZ.SW": "2026-12-30",
       "SGO.PA": "2026-12-29",
       "SHEL.L": "2026-12-29",
       "SHOP.TO": "2026-12-30",
@@ -1143,12 +1112,12 @@
       "SU.TO": "2026-12-30",
       "SYK": "2026-12-30",
       "T": "2026-12-30",
-      "TCS.NS": "2026-12-29",
+      "TCS.NS": "2026-12-30",
       "TMUS": "2026-12-30",
       "TRP.TO": "2026-12-30",
       "TSCO.L": "2026-12-29",
       "TSLA": "2026-12-30",
-      "UBSG.SW": "2026-12-29",
+      "UBSG.SW": "2026-12-30",
       "UCG.MI": "2026-12-29",
       "ULVR.L": "2026-12-29",
       "UMG.AS": "2026-12-29",
@@ -1179,7 +1148,7 @@
       "XLU": "2026-12-30",
       "XLV": "2026-12-30",
       "XLY": "2026-12-30",
-      "ZURN.SW": "2026-12-29"
+      "ZURN.SW": "2026-12-30"
     },
     "stale_or_missing": {
       "1120.SR": {
@@ -1191,10 +1160,6 @@
         "observed": "2026-12-29"
       },
       "AAL.L": {
-        "expected": "2026-12-30",
-        "observed": "2026-12-29"
-      },
-      "ABBN.SW": {
         "expected": "2026-12-30",
         "observed": "2026-12-29"
       },
@@ -1326,10 +1291,6 @@
         "expected": "2026-12-30",
         "observed": "2026-12-29"
       },
-      "GALD.SW": {
-        "expected": "2026-12-30",
-        "observed": "2026-12-29"
-      },
       "GIVN.SW": {
         "expected": "2026-12-30",
         "observed": "2026-12-29"
@@ -1351,10 +1312,6 @@
         "observed": "2026-12-29"
       },
       "HO.PA": {
-        "expected": "2026-12-30",
-        "observed": "2026-12-29"
-      },
-      "HOLN.SW": {
         "expected": "2026-12-30",
         "observed": "2026-12-29"
       },
@@ -1383,10 +1340,6 @@
         "observed": "2026-12-29"
       },
       "LLOY.L": {
-        "expected": "2026-12-30",
-        "observed": "2026-12-29"
-      },
-      "LONN.SW": {
         "expected": "2026-12-30",
         "observed": "2026-12-29"
       },
@@ -1462,10 +1415,6 @@
         "expected": "2026-12-30",
         "observed": "2026-12-29"
       },
-      "ROP.SW": {
-        "expected": "2026-12-30",
-        "observed": "2026-12-29"
-      },
       "RR.L": {
         "expected": "2026-12-30",
         "observed": "2026-12-29"
@@ -1491,10 +1440,6 @@
         "observed": "2026-12-29"
       },
       "SCMN.SW": {
-        "expected": "2026-12-30",
-        "observed": "2026-12-29"
-      },
-      "SDZ.SW": {
         "expected": "2026-12-30",
         "observed": "2026-12-29"
       },
@@ -1534,10 +1479,6 @@
         "expected": "2026-12-30",
         "observed": "2026-12-29"
       },
-      "UBSG.SW": {
-        "expected": "2026-12-30",
-        "observed": "2026-12-29"
-      },
       "UCG.MI": {
         "expected": "2026-12-30",
         "observed": "2026-12-29"
@@ -1551,10 +1492,6 @@
         "observed": "2026-12-29"
       },
       "VOD.L": {
-        "expected": "2026-12-30",
-        "observed": "2026-12-29"
-      },
-      "ZURN.SW": {
         "expected": "2026-12-30",
         "observed": "2026-12-29"
       }
@@ -1577,7 +1514,6 @@
       "1120.SR",
       "1180.SR",
       "AAL.L",
-      "ABBN.SW",
       "ALC.SW",
       "ALV.DE",
       "AZN.L",
@@ -1610,14 +1546,12 @@
       "EOAN.DE",
       "EQNR.OL",
       "FER.MC",
-      "GALD.SW",
       "GIVN.SW",
       "GLE.PA",
       "GMAB.CO",
       "HEIA.AS",
       "HLN.L",
       "HO.PA",
-      "HOLN.SW",
       "HSBA.L",
       "IBE.MC",
       "IMB.L",
@@ -1625,7 +1559,6 @@
       "ISP.MI",
       "KNEBV.HE",
       "LLOY.L",
-      "LONN.SW",
       "LR.PA",
       "LSEG.L",
       "MBG.DE",
@@ -1644,7 +1577,6 @@
       "RHM.DE",
       "RIO.L",
       "RKT.L",
-      "ROP.SW",
       "RR.L",
       "RWE.DE",
       "SAF.PA",
@@ -1652,7 +1584,6 @@
       "SAN.PA",
       "SAP.DE",
       "SCMN.SW",
-      "SDZ.SW",
       "SGO.PA",
       "SHEL.L",
       "SIE.DE",
@@ -1662,12 +1593,10 @@
       "STAN.L",
       "SU.PA",
       "TSCO.L",
-      "UBSG.SW",
       "UCG.MI",
       "ULVR.L",
       "UMG.AS",
-      "VOD.L",
-      "ZURN.SW"
+      "VOD.L"
     ],
     "provider_opt_in": false,
     "providers": {
@@ -1726,7 +1655,7 @@
         "status": "NOT_ENABLED"
       }
     },
-    "recorded_at_utc": "2026-12-31T00:45:29.537652+00:00",
+    "recorded_at_utc": "2026-12-31T03:13:59.635905+00:00",
     "schema": 1,
     "status": "AUDITED"
   },
@@ -1736,14 +1665,15 @@
     "any_market_preopen_eligible": true,
     "candidate_count": 300,
     "cutoff_utc": "2026-12-31T14:00:00+00:00",
-    "decision_model_sha256": "c5ba01f5a9c61df5e82e770d4c8b8e11ad9e04f732b22a3cad810e3cb770a2fb",
+    "decision_model_sha256": "a77f57d8464823940a9b36983c9e6bbe20f4633bbf29ea4bd452015e7e46f50a",
     "decision_session": "2026-12-30",
     "earliest_open_utc": "2026-12-31T14:30:00+00:00",
     "engine_id": "ATLAS_UNIFIED_REGION_ROTATE_V4_CONFIDENCE_BETA070_2026-10-07",
     "exchange_execution_policy": "PER_SYMBOL_NEXT_UNOBSERVED_OPEN",
     "execution_session": "2026-12-31",
     "market_data_first_observed_before_open": true,
-    "model_source_sha256": "7076d8564f22595f06eb2b3cd6c627be8b23d1e838c065f78705e5f19e5afffe",
+    "model_source_sha256": "c1ae26f7b6744c5e937f0f97fce5d4fabbb901e1a2b985de073618e9bae370f4",
+    "original_proof_archived": true,
     "per_symbol_exchange_plan": {
       "6098.T": {
         "attested_before_first_candidate_open": true,
@@ -1938,11 +1868,14 @@
       "GMAB.CO",
       "6098.T"
     ],
-    "produced_at_utc": "2026-12-31T00:45:45.659686+00:00",
+    "produced_at_utc": "2026-12-31T03:14:10.755924+00:00",
+    "revision_reason": "CORRECTED_CAUSAL_ROSTER_AND_INITIAL_ALPHA",
     "risk_state": 0.682005855908326,
     "roster_sha256": "b638332e25c60909be7aae05f1d0d850cadf783c6a6149b94d35c2bbc029f77e",
     "signal_published": true,
-    "status": "SIGNAL_PUBLISHED_PER_EXCHANGE"
+    "status": "ATTESTED_CORRECTION_BEFORE_OPEN",
+    "superseded_archive": "superseded/2026-12-30_c5ba01f5a9c61df5.json",
+    "supersedes_sha256": "c5ba01f5a9c61df5e82e770d4c8b8e11ad9e04f732b22a3cad810e3cb770a2fb"
   },
   "orders_cumulative": 0,
   "ordinary_rotation_min_hold_calendar_days": 35,
@@ -2133,6 +2066,7 @@
   "portfolio_report_session": "2026-12-04",
   "portfolio_values_are_archived": true,
   "producer_only": true,
+  "proposal_revised_after_recording": true,
   "proxy_ledger_unchanged": true,
   "real_money_orders": 0,
   "requested_session": "2026-12-30",
@@ -2165,16 +2099,16 @@
     }
   ],
   "shared_input": {
-    "bytes": 14533720,
+    "bytes": 14534330,
     "decision_session": "2026-12-30",
     "frame_count": 440,
     "lossless_roundtrip_verified": true,
     "path": "shared_inputs/latest.zip",
-    "recorded_at_utc": "2026-12-31T00:45:38.439468+00:00",
+    "recorded_at_utc": "2026-12-31T03:14:06.613573+00:00",
     "roster_recorded_date": "2026-12-30",
     "roster_sha256": "b638332e25c60909be7aae05f1d0d850cadf783c6a6149b94d35c2bbc029f77e",
     "schema": 1,
-    "sha256": "24986c044733c61682077d23e38b7db8a13b04e33cc13263c4e361ea1d64e66d"
+    "sha256": "1f1601ed2631a8d267fc6239040fd29f48e889974638d67b5e8d1f0abfd4a160"
   },
   "shared_input_status": "PUBLISHED_LOSSLESS",
   "short_history_excluded_from_daily_universe": [
@@ -2184,7 +2118,7 @@
   "signal_engine_error": null,
   "signal_engine_status": "SIGNAL_READY",
   "signal_published": true,
-  "signal_status": "SIGNAL_PUBLISHED_PER_EXCHANGE",
+  "signal_status": "ATTESTED_CORRECTION_BEFORE_OPEN",
   "source": {
     "active_roster_names": 300,
     "cash_rate_audit": {
@@ -2858,7 +2792,7 @@
       "G::9988.HK": "2026-12-30",
       "G::9999.HK": "2026-12-30",
       "G::AAL.L": "2026-12-29",
-      "G::ABBN.SW": "2026-12-29",
+      "G::ABBN.SW": "2026-12-30",
       "G::ABX.TO": "2026-12-30",
       "G::AD.AS": "2026-12-29",
       "G::AEM.TO": "2026-12-30",
@@ -2870,16 +2804,16 @@
       "G::ASM.AS": "2026-12-29",
       "G::ASML.AS": "2026-12-29",
       "G::ATD.TO": "2026-12-30",
-      "G::AXISBANK.NS": "2026-12-29",
+      "G::AXISBANK.NS": "2026-12-30",
       "G::AZN.L": "2026-12-29",
       "G::BA.L": "2026-12-29",
-      "G::BAJFINANCE.NS": "2026-12-29",
+      "G::BAJFINANCE.NS": "2026-12-30",
       "G::BARC.L": "2026-12-29",
       "G::BAS.DE": "2026-12-29",
       "G::BATS.L": "2026-12-29",
       "G::BAYN.DE": "2026-12-29",
       "G::BBVA.MC": "2026-12-29",
-      "G::BHARTIARTL.NS": "2026-12-29",
+      "G::BHARTIARTL.NS": "2026-12-30",
       "G::BHP.AX": "2026-12-30",
       "G::BMO.TO": "2026-12-30",
       "G::BMW.DE": "2026-12-29",
@@ -2919,45 +2853,45 @@
       "G::ENR.DE": "2026-12-29",
       "G::EOAN.DE": "2026-12-29",
       "G::EQNR.OL": "2026-12-29",
-      "G::ETERNAL.NS": "2026-12-29",
+      "G::ETERNAL.NS": "2026-12-30",
       "G::EXPN.L": "2026-12-29",
       "G::FER.MC": "2026-12-29",
       "G::FFH.TO": "2026-12-30",
       "G::FNV.TO": "2026-12-30",
       "G::FRE.DE": "2026-12-29",
       "G::G.MI": "2026-12-29",
-      "G::GALD.SW": "2026-12-29",
+      "G::GALD.SW": "2026-12-30",
       "G::GIVN.SW": "2026-12-29",
       "G::GLE.PA": "2026-12-29",
       "G::GLEN.L": "2026-12-29",
       "G::GMAB.CO": "2026-12-29",
       "G::GMG.AX": "2026-12-30",
       "G::GSK.L": "2026-12-29",
-      "G::HDFCBANK.NS": "2026-12-29",
+      "G::HDFCBANK.NS": "2026-12-30",
       "G::HEIA.AS": "2026-12-29",
       "G::HLN.L": "2026-12-29",
       "G::HO.PA": "2026-12-29",
-      "G::HOLN.SW": "2026-12-29",
+      "G::HOLN.SW": "2026-12-30",
       "G::HSBA.L": "2026-12-29",
       "G::IBE.MC": "2026-12-29",
-      "G::ICICIBANK.NS": "2026-12-29",
+      "G::ICICIBANK.NS": "2026-12-30",
       "G::IFC.TO": "2026-12-30",
       "G::IFX.DE": "2026-12-29",
       "G::III.L": "2026-12-29",
       "G::IMB.L": "2026-12-29",
-      "G::INFY.NS": "2026-12-29",
+      "G::INFY.NS": "2026-12-30",
       "G::INGA.AS": "2026-12-29",
       "G::ISP.MI": "2026-12-29",
       "G::ITX.MC": "2026-12-29",
       "G::KNEBV.HE": "2026-12-29",
-      "G::KOTAKBANK.NS": "2026-12-29",
+      "G::KOTAKBANK.NS": "2026-12-30",
       "G::L.TO": "2026-12-30",
       "G::LLOY.L": "2026-12-29",
-      "G::LONN.SW": "2026-12-29",
+      "G::LONN.SW": "2026-12-30",
       "G::LR.PA": "2026-12-29",
       "G::LSEG.L": "2026-12-29",
-      "G::LT.NS": "2026-12-29",
-      "G::MARUTI.NS": "2026-12-29",
+      "G::LT.NS": "2026-12-30",
+      "G::MARUTI.NS": "2026-12-30",
       "G::MBG.DE": "2026-12-29",
       "G::MC.PA": "2026-12-29",
       "G::MFC.TO": "2026-12-30",
@@ -2970,7 +2904,7 @@
       "G::NESN.SW": "2026-12-29",
       "G::NG.L": "2026-12-29",
       "G::NOKIA.HE": "2026-12-29",
-      "G::NOVN.SW": "2026-12-29",
+      "G::NOVN.SW": "2026-12-30",
       "G::NOVO-B.CO": "2026-12-29",
       "G::NTR.TO": "2026-12-30",
       "G::NWG.L": "2026-12-29",
@@ -2982,13 +2916,13 @@
       "G::PRY.MI": "2026-12-29",
       "G::RACE.MI": "2026-12-29",
       "G::REL.L": "2026-12-29",
-      "G::RELIANCE.NS": "2026-12-29",
+      "G::RELIANCE.NS": "2026-12-30",
       "G::REP.MC": "2026-12-29",
       "G::RHM.DE": "2026-12-29",
       "G::RIO.L": "2026-12-29",
       "G::RKT.L": "2026-12-29",
       "G::RMS.PA": "2026-12-29",
-      "G::ROP.SW": "2026-12-29",
+      "G::ROP.SW": "2026-12-30",
       "G::RR.L": "2026-12-29",
       "G::RWE.DE": "2026-12-29",
       "G::RY.TO": "2026-12-30",
@@ -2996,9 +2930,9 @@
       "G::SAN.MC": "2026-12-29",
       "G::SAN.PA": "2026-12-29",
       "G::SAP.DE": "2026-12-29",
-      "G::SBIN.NS": "2026-12-29",
+      "G::SBIN.NS": "2026-12-30",
       "G::SCMN.SW": "2026-12-29",
-      "G::SDZ.SW": "2026-12-29",
+      "G::SDZ.SW": "2026-12-30",
       "G::SGO.PA": "2026-12-29",
       "G::SHEL.L": "2026-12-29",
       "G::SHOP.TO": "2026-12-30",
@@ -3011,13 +2945,13 @@
       "G::STAN.L": "2026-12-29",
       "G::SU.PA": "2026-12-29",
       "G::SU.TO": "2026-12-30",
-      "G::TCS.NS": "2026-12-29",
+      "G::TCS.NS": "2026-12-30",
       "G::TD.TO": "2026-12-30",
       "G::TRP.TO": "2026-12-30",
       "G::TSCO.L": "2026-12-29",
       "G::TTE.PA": "2026-12-29",
       "G::U11.SI": "2026-12-30",
-      "G::UBSG.SW": "2026-12-29",
+      "G::UBSG.SW": "2026-12-30",
       "G::UCG.MI": "2026-12-29",
       "G::ULVR.L": "2026-12-29",
       "G::UMG.AS": "2026-12-29",
@@ -3028,7 +2962,7 @@
       "G::WOW.AX": "2026-12-30",
       "G::WPM.TO": "2026-12-30",
       "G::Z74.SI": "2026-12-30",
-      "G::ZURN.SW": "2026-12-29",
+      "G::ZURN.SW": "2026-12-30",
       "GD": "2026-12-30",
       "GE": "2026-12-30",
       "GEV": "2026-12-30",
@@ -3544,18 +3478,18 @@
   "tax_simulator": "FROZEN_T9_WITH_TERMINAL_LIQUIDATION_DISABLED",
   "universe_lock_recorded_date": "2026-11-05",
   "universe_market_cap_pit_certified": false,
-  "universe_observed_capture_at_utc": "2026-12-31T00:32:33.576199+00:00",
+  "universe_observed_capture_at_utc": "2026-12-31T03:02:23.449248+00:00",
   "universe_observed_capture_day": "2026-12-31",
   "universe_observed_is_historical_pit": false,
-  "universe_observed_marketcap_nonusa_count": 260,
+  "universe_observed_marketcap_nonusa_count": 266,
   "universe_observed_marketcap_ready": true,
-  "universe_observed_marketcap_usa_count": 313,
+  "universe_observed_marketcap_usa_count": 312,
   "universe_observed_match_methods": {
-    "UNIQUE_NORMALIZED_ISSUER_NAME_AND_COUNTRY": 573
+    "UNIQUE_NORMALIZED_ISSUER_NAME_AND_COUNTRY": 578
   },
   "universe_observed_nonusa_fragile": false,
   "universe_observed_nonusa_quality": "QUALIFIED_WITH_NONUSA_REPLACEMENT_BUFFER",
-  "universe_observed_nonusa_spare_count": 60,
+  "universe_observed_nonusa_spare_count": 66,
   "universe_policy": "DAILY_CAUSAL_AS_RECORDED_ROSTERS_WITH_GAP_REPLAY",
   "universe_transition_audit": {
     "activation_not_before": "2026-11-30",

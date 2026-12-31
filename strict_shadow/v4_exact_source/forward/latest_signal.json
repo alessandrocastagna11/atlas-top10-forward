@@ -2,14 +2,15 @@
   "any_market_preopen_eligible": true,
   "candidate_count": 300,
   "cutoff_utc": "2026-12-31T14:00:00+00:00",
-  "decision_model_sha256": "c5ba01f5a9c61df5e82e770d4c8b8e11ad9e04f732b22a3cad810e3cb770a2fb",
+  "decision_model_sha256": "a77f57d8464823940a9b36983c9e6bbe20f4633bbf29ea4bd452015e7e46f50a",
   "decision_session": "2026-12-30",
   "earliest_open_utc": "2026-12-31T14:30:00+00:00",
   "engine_id": "ATLAS_UNIFIED_REGION_ROTATE_V4_CONFIDENCE_BETA070_2026-10-07",
   "exchange_execution_policy": "PER_SYMBOL_NEXT_UNOBSERVED_OPEN",
   "execution_session": "2026-12-31",
   "market_data_first_observed_before_open": true,
-  "model_source_sha256": "7076d8564f22595f06eb2b3cd6c627be8b23d1e838c065f78705e5f19e5afffe",
+  "model_source_sha256": "c1ae26f7b6744c5e937f0f97fce5d4fabbb901e1a2b985de073618e9bae370f4",
+  "original_proof_archived": true,
   "per_symbol_exchange_plan": {
     "6098.T": {
       "attested_before_first_candidate_open": true,
@@ -204,9 +205,12 @@
     "GMAB.CO",
     "6098.T"
   ],
-  "produced_at_utc": "2026-12-31T00:45:45.659686+00:00",
+  "produced_at_utc": "2026-12-31T03:14:10.755924+00:00",
+  "revision_reason": "CORRECTED_CAUSAL_ROSTER_AND_INITIAL_ALPHA",
   "risk_state": 0.682005855908326,
   "roster_sha256": "b638332e25c60909be7aae05f1d0d850cadf783c6a6149b94d35c2bbc029f77e",
   "signal_published": true,
-  "status": "SIGNAL_PUBLISHED_PER_EXCHANGE"
+  "status": "ATTESTED_CORRECTION_BEFORE_OPEN",
+  "superseded_archive": "superseded/2026-12-30_c5ba01f5a9c61df5.json",
+  "supersedes_sha256": "c5ba01f5a9c61df5e82e770d4c8b8e11ad9e04f732b22a3cad810e3cb770a2fb"
 }
