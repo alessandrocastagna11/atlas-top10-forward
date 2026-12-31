@@ -120,7 +120,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 7.710278968258279,
-      "commit": "d2206abda7c6f1f74251137fb1e08c62df9c176c",
+      "commit": "47960902be75fb5c1cc1462888dea5d03cbd89fc",
       "coverage_note": "prezzi locali 300/300, negoziabili 187 \u00b7 113 strumenti sospesi \u00b7 posizioni sospese con ultima quotazione EUR 4502.T (2026-12-30), 6098.T (2026-12-30), CNQ.TO (2026-12-29), ENI.MI (2026-12-30), EQNR.OL (2026-12-30), SU.TO (2026-12-29)",
       "decision_session": "2026-12-30",
       "duplicate_records": 0,
@@ -179,7 +179,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10009.679027033859,
-      "commit": "d2206abda7c6f1f74251137fb1e08c62df9c176c",
+      "commit": "47960902be75fb5c1cc1462888dea5d03cbd89fc",
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
@@ -222,7 +222,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10009.679027033859,
-      "commit": "d2206abda7c6f1f74251137fb1e08c62df9c176c",
+      "commit": "47960902be75fb5c1cc1462888dea5d03cbd89fc",
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
@@ -309,7 +309,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10009.679027033859,
-      "commit": "d2206abda7c6f1f74251137fb1e08c62df9c176c",
+      "commit": "47960902be75fb5c1cc1462888dea5d03cbd89fc",
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
@@ -352,7 +352,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10009.679027033859,
-      "commit": "d2206abda7c6f1f74251137fb1e08c62df9c176c",
+      "commit": "47960902be75fb5c1cc1462888dea5d03cbd89fc",
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
@@ -395,7 +395,7 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10009.679027033859,
-      "commit": "d2206abda7c6f1f74251137fb1e08c62df9c176c",
+      "commit": "47960902be75fb5c1cc1462888dea5d03cbd89fc",
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
@@ -437,7 +437,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-31T13:08:14.475948+00:00",
+  "generated_at_utc": "2026-12-31T13:10:24.110205+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -471,7 +471,7 @@
       },
       "frozen_symbols": {},
       "paper_flex_enabled": true,
-      "quarantine_current": false,
+      "quarantine_current": true,
       "real_money_orders": 0,
       "release_blocker": null,
       "release_commit_time_utc": "2026-12-07T11:11:57+00:00",
@@ -864,7 +864,7 @@
   "schema": 1,
   "source_commits": {
     "atlas-datahub-shadow-live": "ee701652304bae271f83297c3deaa9758871f044",
-    "atlas-equity-dec08-paper": "d2206abda7c6f1f74251137fb1e08c62df9c176c",
+    "atlas-equity-dec08-paper": "47960902be75fb5c1cc1462888dea5d03cbd89fc",
     "atlas-equity-dec08-shadow": "d7e303c24b3700bc43e17f3bfcacc2b0eceb1ae6",
     "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
     "atlas-market-data-live": "80c7d83b0df46f6ca9bdf2ca7c0980f9c7dc37d4",
@@ -925,9 +925,7 @@
         "updated_at": "2026-12-31T13:06:39Z"
       },
       "equity-synchronized-cycle": {
-        "active": [
-          52970196400
-        ],
+        "active": [],
         "conclusion": "success",
         "dispatches_24h": [
           52882544947
@@ -942,11 +940,11 @@
           52892318438,
           52882544947
         ],
-        "last_run": 52969711776,
+        "last_run": 52970196400,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-31T13:07:50Z"
+        "updated_at": "2026-12-31T13:09:50Z"
       },
       "market-data-monitor": {
         "active": [],
@@ -961,18 +959,18 @@
       },
       "operational-report": {
         "active": [
-          52970192617
+          52970475887
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [
           52932625087
         ],
-        "last_run": 52969875261,
+        "last_run": 52970192617,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-31T13:06:12Z"
+        "updated_at": "2026-12-31T13:08:26Z"
       },
       "pac-exact-forward": {
         "active": [],
