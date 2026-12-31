@@ -839,7 +839,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-31T08:37:07.105801+00:00",
+  "generated_at_utc": "2026-12-31T09:22:29.168804+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -1258,16 +1258,16 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "finished_at_utc": "2026-12-31T03:53:33.120978+00:00",
+      "finished_at_utc": "2026-12-31T09:22:03.282624+00:00",
       "quote_counts": {
-        "INDICATIVE_INTRADAY": 74,
-        "INDICATIVE_POST_CLOSE_PENDING_EOD": 139,
-        "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 538,
+        "INDICATIVE_INTRADAY": 117,
+        "INDICATIVE_POST_CLOSE_PENDING_EOD": 1,
+        "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 652,
         "PENDING_PROVIDER_ERROR": 2,
-        "STALE_DURING_REPORTED_SESSION": 20
+        "STALE_DURING_REPORTED_SESSION": 1
       },
       "schedule_target_seconds": 900,
-      "seconds_since_previous_snapshot": 2303.092385,
+      "seconds_since_previous_snapshot": 19710.161646,
       "symbols_requested": 773
     },
     "pac_shadow": {
@@ -1880,7 +1880,7 @@
     "atlas-equity-dec08-paper": "83cc1ad774d91f2e581fa7b0a3d0d8e02facc1db",
     "atlas-equity-dec08-shadow": "7e4a3cdb5eca64e13a2a8065971ed21e0a86ebc5",
     "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
-    "atlas-market-data-live": "fed05998fe54e2345b07d8f8e97c80e538998aa9",
+    "atlas-market-data-live": "ac370262481155ac83e1a39a8dac78d080559480",
     "atlas-v4-confidence70-live-paper": "86d4c177b95cf52492416de1cf74ed768841b671"
   },
   "supervision": {
@@ -1891,7 +1891,6 @@
       "alpha_v2 ALPHA_FORWARD_NOT_READY: WAITING_CURRENT_SIGNAL FLEX_PRICE_COVERAGE_BELOW_95_PERCENT 214/300",
       "equity-synchronized-cycle failure",
       "pac-native-exact failure",
-      "operational-report cancelled",
       "QUARANTINED 33",
       "DATAHUB_NOT_READY"
     ],
@@ -1933,7 +1932,9 @@
         "updated_at": "2026-12-31T03:54:25Z"
       },
       "eod-recovery": {
-        "active": [],
+        "active": [
+          52938873259
+        ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
@@ -1959,9 +1960,7 @@
           52882544947
         ],
         "last_run": 52932329120,
-        "reruns_24h": [
-          52713366983
-        ],
+        "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
         "updated_at": "2026-12-31T08:36:38Z"
@@ -1971,28 +1970,28 @@
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 52897070711,
+        "last_run": 52938741495,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-31T03:53:39Z"
+        "updated_at": "2026-12-31T09:22:08Z"
       },
       "operational-report": {
         "active": [
-          52932630890
+          52938873258
         ],
-        "conclusion": "cancelled",
+        "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [
           52932625087,
           52897683665,
           52897678282
         ],
-        "last_run": 52932625087,
+        "last_run": 52932630890,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-31T08:36:43Z"
+        "updated_at": "2026-12-31T08:37:17Z"
       },
       "pac-exact-forward": {
         "active": [],
