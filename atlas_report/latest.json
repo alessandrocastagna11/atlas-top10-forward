@@ -839,7 +839,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-31T03:45:04.339691+00:00",
+  "generated_at_utc": "2026-12-31T03:47:14.983278+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -1750,62 +1750,75 @@
         },
         "confidence70": {
           "nav_delta_eur": 0.0,
-          "primary_nav_eur": 10009.222740403333,
+          "primary_nav_eur": 10009.679027033859,
           "primary_orders": 0,
-          "primary_session": "2026-12-29",
-          "shadow_nav_eur": 10009.222740403333,
+          "primary_session": "2026-12-30",
+          "shadow_nav_eur": 10009.679027033859,
           "shadow_orders": 0,
-          "shadow_session": "2026-12-29",
+          "shadow_session": "2026-12-30",
           "status": "MATCHED_SESSION"
         },
         "ensemble40": {
           "nav_delta_eur": 0.0,
-          "primary_nav_eur": 10009.222740403333,
+          "primary_nav_eur": 10009.679027033859,
           "primary_orders": 0,
-          "primary_session": "2026-12-29",
-          "shadow_nav_eur": 10009.222740403333,
+          "primary_session": "2026-12-30",
+          "shadow_nav_eur": 10009.679027033859,
           "shadow_orders": 0,
-          "shadow_session": "2026-12-29",
+          "shadow_session": "2026-12-30",
           "status": "MATCHED_SESSION"
         },
         "hybrid": {
           "nav_delta_eur": 0.0,
-          "primary_nav_eur": 10009.222740403333,
+          "primary_nav_eur": 10009.679027033859,
           "primary_orders": 0,
-          "primary_session": "2026-12-29",
-          "shadow_nav_eur": 10009.222740403333,
+          "primary_session": "2026-12-30",
+          "shadow_nav_eur": 10009.679027033859,
           "shadow_orders": 0,
-          "shadow_session": "2026-12-29",
+          "shadow_session": "2026-12-30",
           "status": "MATCHED_SESSION"
         },
         "robust": {
           "nav_delta_eur": 0.0,
-          "primary_nav_eur": 10009.222740403333,
+          "primary_nav_eur": 10009.679027033859,
           "primary_orders": 0,
-          "primary_session": "2026-12-29",
-          "shadow_nav_eur": 10009.222740403333,
+          "primary_session": "2026-12-30",
+          "shadow_nav_eur": 10009.679027033859,
           "shadow_orders": 0,
-          "shadow_session": "2026-12-29",
+          "shadow_session": "2026-12-30",
           "status": "MATCHED_SESSION"
         },
         "top5_mom10": {
           "nav_delta_eur": 0.0,
-          "primary_nav_eur": 10009.222740403333,
+          "primary_nav_eur": 10009.679027033859,
           "primary_orders": 0,
-          "primary_session": "2026-12-29",
-          "shadow_nav_eur": 10009.222740403333,
+          "primary_session": "2026-12-30",
+          "shadow_nav_eur": 10009.679027033859,
           "shadow_orders": 0,
-          "shadow_session": "2026-12-29",
+          "shadow_session": "2026-12-30",
           "status": "MATCHED_SESSION"
         }
       },
       "expected_flex_divergence": false,
       "fallback_symbols": [
-        "9618.HK",
-        "VOD.L"
+        "AEM.TO",
+        "BMO.TO",
+        "BNS.TO",
+        "CNQ.TO",
+        "CNR.TO",
+        "CPG.L",
+        "CSU.TO",
+        "ENB.TO",
+        "FFH.TO",
+        "FNV.TO",
+        "L.TO",
+        "MFC.TO",
+        "NTR.TO",
+        "RY.TO",
+        "TD.TO"
       ],
       "formal_parity_certified": false,
-      "native_audit_session": "2026-12-29",
+      "native_audit_session": "2026-12-30",
       "real_money_orders": 0
     }
   },
@@ -1817,7 +1830,7 @@
   "source_commits": {
     "atlas-datahub-shadow-live": "082c32bf51a958f72208bc6f0c4c6b4641a850b9",
     "atlas-equity-dec08-paper": "c81e330ffcb549eb8c1655120146260b2b573e9c",
-    "atlas-equity-dec08-shadow": "728931c16451fbf328a24c774c97d93ed198ba1f",
+    "atlas-equity-dec08-shadow": "2f26c99c35749be2a115265d936d4718e285702d",
     "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
     "atlas-market-data-live": "c3ddcb6b8b2cef2f5755db0cd6a100925c3d7e04",
     "atlas-v4-confidence70-live-paper": "2f29019e9891ac61edcd0a0cda9a59068154dcc6"
@@ -1891,8 +1904,7 @@
           52895747308,
           52892318438,
           52882544947,
-          52695792985,
-          52673724352
+          52695792985
         ],
         "last_run": 52895747308,
         "reruns_24h": [
@@ -1915,16 +1927,17 @@
       },
       "operational-report": {
         "active": [
-          52896080935
+          52896309422,
+          52896309040
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 52892667158,
+        "last_run": 52896080935,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-31T03:18:14Z"
+        "updated_at": "2026-12-31T03:45:16Z"
       },
       "pac-exact-forward": {
         "active": [],
