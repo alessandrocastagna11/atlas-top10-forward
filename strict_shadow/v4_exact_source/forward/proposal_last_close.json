@@ -7,7 +7,7 @@
   "execution_price_is_not_yesterdays_close": true,
   "existing_equity_value_eur": 0.0,
   "existing_position_count": 0,
-  "exposure_room_before_buys_eur": 3765.4639,
+  "exposure_room_before_buys_eur": 3765.5059,
   "min_order_eur": 600.0,
   "note": "Only INCREMENTAL buy budgets, reflecting existing positions. Final fills require completed local-exchange session evidence.",
   "possible_buys_meeting_threshold": 1,
@@ -17,30 +17,30 @@
       "increment_required_to_reach_target_eur": 638.06,
       "indicative_allocation_eur": 638.06,
       "indicative_new_buy_eur": 638.06,
-      "indicative_new_shares_at_previous_close": 1.18227811,
-      "indicative_shares_at_previous_close": 1.18227811,
+      "indicative_new_shares_at_previous_close": 1.18226444,
+      "indicative_shares_at_previous_close": 1.18226444,
       "market_symbol": "MSI",
       "meets_minimum_order_threshold": true,
       "proposed_action": "POTENTIAL_INCREMENTAL_BUY_ONLY_NOT_ORDER",
       "reference_previous_close_eur": 539.68997838,
       "ticker": "MSI",
       "trade_threshold_eur": 600.0,
-      "weight_pct": 6.38064
+      "weight_pct": 6.38056
     },
     {
       "existing_position_value_eur": 0.0,
-      "increment_required_to_reach_target_eur": 518.29,
-      "indicative_allocation_eur": 518.29,
+      "increment_required_to_reach_target_eur": 518.28,
+      "indicative_allocation_eur": 518.28,
       "indicative_new_buy_eur": 0.0,
       "indicative_new_shares_at_previous_close": 0.0,
-      "indicative_shares_at_previous_close": 5.38333147,
+      "indicative_shares_at_previous_close": 5.38326924,
       "market_symbol": "6098.T",
       "meets_minimum_order_threshold": false,
       "proposed_action": "HOLD_OR_TOO_SMALL_NO_ORDER",
       "reference_previous_close_eur": 96.27616378,
       "ticker": "G::6098.T",
       "trade_threshold_eur": 600.0,
-      "weight_pct": 5.18287
+      "weight_pct": 5.18281
     },
     {
       "existing_position_value_eur": 0.0,
@@ -48,14 +48,14 @@
       "indicative_allocation_eur": 498.26,
       "indicative_new_buy_eur": 0.0,
       "indicative_new_shares_at_previous_close": 0.0,
-      "indicative_shares_at_previous_close": 1.63350254,
+      "indicative_shares_at_previous_close": 1.63348366,
       "market_symbol": "CME",
       "meets_minimum_order_threshold": false,
       "proposed_action": "HOLD_OR_TOO_SMALL_NO_ORDER",
       "reference_previous_close_eur": 305.02619716,
       "ticker": "CME",
       "trade_threshold_eur": 600.0,
-      "weight_pct": 4.98261
+      "weight_pct": 4.98255
     },
     {
       "existing_position_value_eur": 0.0,
@@ -63,29 +63,29 @@
       "indicative_allocation_eur": 348.1,
       "indicative_new_buy_eur": 0.0,
       "indicative_new_shares_at_previous_close": 0.0,
-      "indicative_shares_at_previous_close": 1.42375526,
+      "indicative_shares_at_previous_close": 1.4237388,
       "market_symbol": "MRNA",
       "meets_minimum_order_threshold": false,
       "proposed_action": "HOLD_OR_TOO_SMALL_NO_ORDER",
       "reference_previous_close_eur": 244.49512464,
       "ticker": "MRNA",
       "trade_threshold_eur": 600.0,
-      "weight_pct": 3.48101
+      "weight_pct": 3.48097
     },
     {
       "existing_position_value_eur": 0.0,
-      "increment_required_to_reach_target_eur": 345.07,
-      "indicative_allocation_eur": 345.07,
+      "increment_required_to_reach_target_eur": 345.15,
+      "indicative_allocation_eur": 345.15,
       "indicative_new_buy_eur": 0.0,
       "indicative_new_shares_at_previous_close": 0.0,
-      "indicative_shares_at_previous_close": 0.6971215,
+      "indicative_shares_at_previous_close": 0.69223481,
       "market_symbol": "GMAB.CO",
       "meets_minimum_order_threshold": false,
       "proposed_action": "HOLD_OR_TOO_SMALL_NO_ORDER",
-      "reference_previous_close_eur": 494.99319879,
+      "reference_previous_close_eur": 498.60531133,
       "ticker": "G::GMAB.CO",
       "trade_threshold_eur": 600.0,
-      "weight_pct": 3.4507
+      "weight_pct": 3.45152
     },
     {
       "existing_position_value_eur": 0.0,
@@ -93,14 +93,14 @@
       "indicative_allocation_eur": 310.99,
       "indicative_new_buy_eur": 0.0,
       "indicative_new_shares_at_previous_close": 0.0,
-      "indicative_shares_at_previous_close": 0.8788409,
+      "indicative_shares_at_previous_close": 0.87883074,
       "market_symbol": "MPC",
       "meets_minimum_order_threshold": false,
       "proposed_action": "HOLD_OR_TOO_SMALL_NO_ORDER",
       "reference_previous_close_eur": 353.86313181,
       "ticker": "MPC",
       "trade_threshold_eur": 600.0,
-      "weight_pct": 3.10989
+      "weight_pct": 3.10986
     },
     {
       "existing_position_value_eur": 0.0,
@@ -108,14 +108,14 @@
       "indicative_allocation_eur": 300.66,
       "indicative_new_buy_eur": 0.0,
       "indicative_new_shares_at_previous_close": 0.0,
-      "indicative_shares_at_previous_close": 1.94167938,
+      "indicative_shares_at_previous_close": 1.94165694,
       "market_symbol": "GILD",
       "meets_minimum_order_threshold": false,
       "proposed_action": "HOLD_OR_TOO_SMALL_NO_ORDER",
       "reference_previous_close_eur": 154.84627871,
       "ticker": "GILD",
       "trade_threshold_eur": 600.0,
-      "weight_pct": 3.00662
+      "weight_pct": 3.00658
     },
     {
       "existing_position_value_eur": 0.0,
@@ -123,29 +123,29 @@
       "indicative_allocation_eur": 288.95,
       "indicative_new_buy_eur": 0.0,
       "indicative_new_shares_at_previous_close": 0.0,
-      "indicative_shares_at_previous_close": 0.58735055,
+      "indicative_shares_at_previous_close": 0.58734376,
       "market_symbol": "PANW",
       "meets_minimum_order_threshold": false,
       "proposed_action": "HOLD_OR_TOO_SMALL_NO_ORDER",
       "reference_previous_close_eur": 491.9631522,
       "ticker": "PANW",
       "trade_threshold_eur": 600.0,
-      "weight_pct": 2.88955
+      "weight_pct": 2.88951
     },
     {
       "existing_position_value_eur": 0.0,
-      "increment_required_to_reach_target_eur": 277.2,
-      "indicative_allocation_eur": 277.2,
+      "increment_required_to_reach_target_eur": 277.19,
+      "indicative_allocation_eur": 277.19,
       "indicative_new_buy_eur": 0.0,
       "indicative_new_shares_at_previous_close": 0.0,
-      "indicative_shares_at_previous_close": 5.93789672,
+      "indicative_shares_at_previous_close": 5.93782808,
       "market_symbol": "CSX",
       "meets_minimum_order_threshold": false,
       "proposed_action": "HOLD_OR_TOO_SMALL_NO_ORDER",
       "reference_previous_close_eur": 46.68249806,
       "ticker": "CSX",
       "trade_threshold_eur": 600.0,
-      "weight_pct": 2.77196
+      "weight_pct": 2.77193
     },
     {
       "existing_position_value_eur": 0.0,
@@ -153,14 +153,14 @@
       "indicative_allocation_eur": 239.88,
       "indicative_new_buy_eur": 0.0,
       "indicative_new_shares_at_previous_close": 0.0,
-      "indicative_shares_at_previous_close": 0.9370582,
+      "indicative_shares_at_previous_close": 0.93704737,
       "market_symbol": "CRWD",
       "meets_minimum_order_threshold": false,
       "proposed_action": "HOLD_OR_TOO_SMALL_NO_ORDER",
       "reference_previous_close_eur": 255.99170254,
       "ticker": "CRWD",
       "trade_threshold_eur": 600.0,
-      "weight_pct": 2.39879
+      "weight_pct": 2.39876
     }
   ],
   "proposal_budget_is_incremental": true,
@@ -169,7 +169,7 @@
   "selection_considers_existing_lots": true,
   "source_original_engine": true,
   "status": "INDICATIVE_ONLY_NO_ORDER_NO_FILL",
-  "target_total_equity_value_eur": 3765.4639,
-  "unscaled_risky_volatility": 0.3260184,
-  "unused_budget_after_planned_buys_eur": 3127.4002
+  "target_total_equity_value_eur": 3765.5059,
+  "unscaled_risky_volatility": 0.3260148,
+  "unused_budget_after_planned_buys_eur": 3127.4496
 }
