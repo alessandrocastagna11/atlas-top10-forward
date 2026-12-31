@@ -839,7 +839,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-31T03:58:54.283886+00:00",
+  "generated_at_utc": "2026-12-31T06:28:11.143645+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -1818,21 +1818,35 @@
       },
       "expected_flex_divergence": false,
       "fallback_symbols": [
+        "ABX.TO",
         "AEM.TO",
+        "ATD.TO",
         "BMO.TO",
+        "BN.TO",
         "BNS.TO",
+        "CM.TO",
         "CNQ.TO",
         "CNR.TO",
-        "CPG.L",
+        "CP.TO",
         "CSU.TO",
+        "CVE.TO",
+        "DOL.TO",
         "ENB.TO",
         "FFH.TO",
         "FNV.TO",
+        "IFC.TO",
         "L.TO",
         "MFC.TO",
+        "NA.TO",
         "NTR.TO",
+        "POW.TO",
         "RY.TO",
-        "TD.TO"
+        "SHOP.TO",
+        "SLF.TO",
+        "SU.TO",
+        "TD.TO",
+        "TRP.TO",
+        "WPM.TO"
       ],
       "formal_parity_certified": false,
       "native_audit_session": "2026-12-30",
@@ -1847,7 +1861,7 @@
   "source_commits": {
     "atlas-datahub-shadow-live": "cc20dd68519a27f7a5ed72d0f828088be797cdbb",
     "atlas-equity-dec08-paper": "f1955b706c2f0878e1c9ebede81b4dac9c1240fd",
-    "atlas-equity-dec08-shadow": "d574c1d58f0c396391fb22267d878c3eab99ba7d",
+    "atlas-equity-dec08-shadow": "c48b49bbb612378cebab0c30a13899b3595b97c2",
     "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
     "atlas-market-data-live": "fed05998fe54e2345b07d8f8e97c80e538998aa9",
     "atlas-v4-confidence70-live-paper": "86d4c177b95cf52492416de1cf74ed768841b671"
@@ -1913,7 +1927,9 @@
         "updated_at": "2026-12-31T03:56:57Z"
       },
       "equity-synchronized-cycle": {
-        "active": [],
+        "active": [
+          52915978402
+        ],
         "conclusion": "failure",
         "dispatches_24h": [
           52882544947
@@ -1947,7 +1963,7 @@
       },
       "operational-report": {
         "active": [
-          52897684314
+          52915914036
         ],
         "conclusion": "cancelled",
         "dispatches_24h": [],
