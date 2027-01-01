@@ -1,0 +1,21 @@
+{
+  "asof": "2027-01-01T03:15:44.111031+00:00",
+  "current": 6,
+  "errors": {},
+  "health": "DEGRADED",
+  "incidents": [
+    "alpha_v2 ALPHA_FORWARD_NOT_READY: FLEX_WAITING_CURRENT_SIGNAL Shared input blocked: {\"unverified_calendar_symbols\": [\"AXISBANK.NS\", \"BAJFINANCE.NS\", \"BHARTIARTL.NS\", \"ETERNAL.NS\", \"HDFCBANK.NS\", \"ICICIBANK.NS\", \"KOTAK",
+    "equity-synchronized-cycle failure",
+    "pac-native-exact failure",
+    "QUARANTINED 79",
+    "DATAHUB_NOT_READY"
+  ],
+  "source_commits": {
+    "atlas-datahub-shadow-live": "a6e7d9de10672b54c8b6fe72c32d8bdf0cd00795",
+    "atlas-equity-dec08-paper": "900e55fc07d81238161e4bbe0334a6d7e08df625",
+    "atlas-equity-dec08-shadow": "1316c0cc742b1b0786ad504bc7008d84e0cfc67c",
+    "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
+    "atlas-market-data-live": "83d06063bd3b7e9f2cda6f75adf4105461235320",
+    "atlas-v4-confidence70-live-paper": "e977943c5e719e0fb2372a7461bf42c77bb25b5c"
+  }
+}
