@@ -3,7 +3,7 @@
 **Stato:** `T9_ROUTED_SHARED_INPUT_PRODUCER_READY` — **Validità della valutazione:** `LAST_VERIFIED_PORTFOLIO_NOT_NEW_VALUATION`
 
 **Motore segnali:** SIGNAL_READY; errore: nessuno
-**Capitalizzazione osservata:** 2026-12-31; copertura USA/RoW: 313/267; NON PIT storico
+**Capitalizzazione osservata:** 2027-01-01; copertura USA/RoW: 312/262; NON PIT storico
 **Titoli sostituiti per storico insufficiente:** ANT, SPCX
 
 **Ultima sessione decisionale:** 2026-12-31
@@ -13,8 +13,8 @@
 **Dati mercato / universo:** MARKET_CAP_USD_AS_RECORDED_WITHIN_ACWI_NOT_HISTORICAL_PIT; fotografia utilizzata al 2026-12-31
 **Universo dinamico:** 54 fotografie cronologiche, ultima disponibile 2026-12-31; nuove società eleggibili SOLO dalla data registrata
 **Primo segnale / apertura successiva:** 2026-12-31 / 2027-01-04
-**Candidati segnalati (NON ORDINI):** MRNA, PANW, MPC, MSI, CRWD, CME, GILD, CSX, VLO, MAR, SPY; verifica: SIGNAL_PUBLISHED_PER_EXCHANGE
-**Segnale originale pubblicato:** SÌ; esito: SIGNAL_PUBLISHED_PER_EXCHANGE
+**Candidati segnalati (NON ORDINI):** MRNA, PANW, MPC, MSI, CRWD, CME, GILD, CSX, VLO, MAR, SPY; verifica: ATTESTED_CORRECTION_BEFORE_OPEN
+**Segnale originale pubblicato:** SÌ; esito: ATTESTED_CORRECTION_BEFORE_OPEN
 **Contabilità paper:** attesa — prezzi degli ordini non verificati; nessun ordine reale.
 **Ultimo aggiornamento portafoglio:** 2026-12-06T03:31:04.837052+00:00; fonte ultimo prezzo 2026-12-04.
 **Recuperi dopo interruzioni:** 0 sedute; in attesa
@@ -31,7 +31,7 @@
 
 **Numero di chiusure di mercato distinte:** n/d; **revisioni di valutazione:** 0.
 **Revisione della stessa chiusura durante il run:** NO. Una revisione non genera una seconda giornata di rendimento.
-**Cambio EUR/USD:** 1.0539628267 USD per EUR; seduta FX 2026-12-31. Il fixing giornaliero non e un cambio di broker.
+**Cambio EUR/USD:** 1.0597149134 USD per EUR; seduta FX 2026-12-31. Il fixing giornaliero non e un cambio di broker.
 **Fingerprint dei dati:** n/d.
 **Attenzione:** l’universo ACWI attuale è un proxy, non la classifica originale PIT per capitalizzazione.
 
