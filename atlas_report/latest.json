@@ -326,7 +326,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2027-01-01T03:53:38.471792+00:00",
+  "generated_at_utc": "2027-01-01T03:54:06.401562+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -404,7 +404,7 @@
         "WAITING_FOR_PROVIDER_PUBLICATION": 69
       },
       "financial_parity": "NOT_TESTED",
-      "finished_at_utc": "2027-01-01T03:20:58.923753+00:00",
+      "finished_at_utc": "2027-01-01T03:53:48.599508+00:00",
       "fx_expected": 14,
       "fx_received": 14,
       "legacy_portfolios": {
@@ -764,7 +764,7 @@
   "registry_commit": "df948b9e41e1f102b89f8791866f960c936a2a42",
   "schema": 1,
   "source_commits": {
-    "atlas-datahub-shadow-live": "66a3aa9682b1ddaa4fd00ba38af7c3aed37c5113",
+    "atlas-datahub-shadow-live": "f9d9c6ecfbf1b34d23d61ba31de506944c73762a",
     "atlas-equity-dec08-paper": "aa33394db2a9ce85a243e49b0aca6a15e5d57b8e",
     "atlas-equity-dec08-shadow": "e36942fdb7dbd93cf7ea3da122b82b12d08a170e",
     "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
@@ -776,11 +776,11 @@
     "current": 2,
     "health": "DEGRADED",
     "incidents": [
+      "robust CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "ensemble40 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+      "hybrid_v66 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "confidence70 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "alpha_v2 ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION",
-      "robust CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
-      "hybrid_v66 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "equity-synchronized-cycle failure",
       "pac-native-exact failure",
       "operational-report cancelled",
@@ -813,19 +813,17 @@
         "updated_at": "2027-01-01T03:51:51Z"
       },
       "datahub-parallel": {
-        "active": [
-          53084811659
-        ],
+        "active": [],
         "conclusion": "success",
         "dispatches_24h": [
           53063120299
         ],
         "failures_24h": [],
-        "last_run": 53081249721,
+        "last_run": 53084811659,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-01T03:21:08Z"
+        "updated_at": "2027-01-01T03:53:56Z"
       },
       "eod-recovery": {
         "active": [],
@@ -874,8 +872,7 @@
       },
       "operational-report": {
         "active": [
-          53084881576,
-          53084871321
+          53084881576
         ],
         "conclusion": "cancelled",
         "dispatches_24h": [],
