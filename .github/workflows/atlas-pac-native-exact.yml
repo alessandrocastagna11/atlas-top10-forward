@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: b6a3dbda98749d0c23f91c620df5bee8efb0218f
+          ref: 32ce5ffb52710d9a08f53a9fbd43e37452992b5c
           path: hub
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -43,6 +43,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install numpy==1.26.4 pandas==2.2.3 exchange-calendars==4.13.1
+      - run: PYTHONPATH=hub python -m unittest discover -s hub/atlas_datahub/tests -p 'test_pac*.py' -v
       - name: Advance independent exact PAC shadow without resetting historic state
         id: shadow
         env:
