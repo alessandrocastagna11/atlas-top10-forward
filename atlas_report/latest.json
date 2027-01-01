@@ -355,7 +355,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2027-01-01T19:14:41.413315+00:00",
+  "generated_at_utc": "2027-01-01T19:17:33.138264+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -431,7 +431,7 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "age_seconds_at_read": 160,
+      "age_seconds_at_read": 332,
       "finished_at_utc": "2027-01-01T19:12:00.569503+00:00",
       "quote_counts": {
         "INDICATIVE_INTRADAY": 8,
@@ -595,14 +595,14 @@
       "cohort_start": "2026-12-08",
       "engines": {
         "alpha_v2": {
-          "nav_delta_eur": null,
+          "nav_delta_eur": -209.4318429595951,
           "primary_nav_eur": 10209.431842959595,
           "primary_orders": 10,
           "primary_session": "2026-12-31",
           "shadow_nav_eur": 10000.0,
           "shadow_orders": 0,
-          "shadow_session": null,
-          "status": "WAITING_MATCHED_SESSION"
+          "shadow_session": "2026-12-31",
+          "status": "MATCHED_SESSION"
         },
         "confidence70": {
           "nav_delta_eur": 0.0,
@@ -668,11 +668,7 @@
     "shadow_status": {
       "engine_outcomes": {
         "alpha_v2": {
-          "last_verified_ledger_unchanged": true,
-          "real_money_orders": 0,
-          "reason": "ALPHA_FORWARD_NOT_READY: Parameter `date` receieved as '2027-01-04 00:00:00' although cannot be later than the last session of calendar 'XSES' ('2026-12-31 00:00:00').",
-          "requested_session": "2026-12-31",
-          "status": "DEFERRED_ENGINE_ONLY"
+          "status": "OK"
         },
         "confidence70": {
           "last_verified_ledger_unchanged": true,
@@ -721,12 +717,12 @@
   "mode": "PAPER_ONLY",
   "read_complete": true,
   "real_money_orders": 0,
-  "registry_commit": "572c746f1e89e06f7b1de001b051f47530ca8dba",
+  "registry_commit": "75102e2039438defa802c329df1e6163a6d22fe3",
   "schema": 1,
   "source_commits": {
     "atlas-datahub-shadow-live": "a00b2e3dacbf8e912d9ba50c0e75ee7ffe689522",
     "atlas-equity-dec08-paper": "c66a818b26b074da1a19e785157ff47131194150",
-    "atlas-equity-dec08-shadow": "ebf688692078b43d6722af5cd290154be2acf2aa",
+    "atlas-equity-dec08-shadow": "ee8c345426f5f4d978bcd2604ab1ae301ea310e2",
     "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
     "atlas-market-data-live": "bfefa7386e7aa479a50073653f6d9174739ac122",
     "atlas-v4-confidence70-live-paper": "09d84d114a0eeb2e56addd643c509894674a46a5"
@@ -739,7 +735,6 @@
       "alpha_v2 ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION",
       "QUARANTINED 2",
       "DATAHUB_NOT_READY",
-      "SHADOW alpha_v2 ALPHA_FORWARD_NOT_READY: Parameter `date` receieved as '2027-01-04 00:00:00' although cannot be later than the last session of calendar 'XSES' ('2026-12-31 00:00:00').",
       "SHADOW confidence70 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "SHADOW ensemble40 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "SHADOW hybrid CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
@@ -768,7 +763,9 @@
         "updated_at": "2027-01-01T15:17:46Z"
       },
       "datahub-parallel": {
-        "active": [],
+        "active": [
+          53186526268
+        ],
         "conclusion": "success",
         "dispatches_24h": [
           53063120299
@@ -829,16 +826,16 @@
       },
       "operational-report": {
         "active": [
-          53186197336
+          53186598131
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53185965585,
+        "last_run": 53186197336,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-01T19:12:29Z"
+        "updated_at": "2027-01-01T19:14:53Z"
       },
       "pac-exact-forward": {
         "active": [],
