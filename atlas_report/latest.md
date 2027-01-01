@@ -1,6 +1,6 @@
 # Atlas PAPER — ultimo stato verificato
 
-Acquisizione UTC: 2027-01-01T19:10:34.049794+00:00
+Acquisizione UTC: 2027-01-01T19:11:18.620345+00:00
 Seduta target: 2026-12-31
 Lettura completa: True
 
@@ -8,7 +8,7 @@ Lettura completa: True
 
 Gli eseguiti sono simulati. Non replicare gli ordini storici.
 
-- alpha_v2 · ATTENDI — prossima finestra FLEX, nessun ordine ancora verificato · posizioni sospese con ultima quotazione EUR 4502.T (2026-12-30), 6098.T (2026-12-30), CNQ.TO (2026-12-29), ENI.MI (2026-12-30), EQNR.OL (2026-12-30), SU.TO (2026-12-29)
+- alpha_v2 · ATTENDI — prossima finestra FLEX del 2027-01-04, nessun ordine ancora verificato · posizioni sospese con ultima quotazione EUR 4502.T (2026-12-30), 6098.T (2026-12-30), CNQ.TO (2026-12-29), ENI.MI (2026-12-30), EQNR.OL (2026-12-30), SU.TO (2026-12-29)
 - confidence70 · Nessun ordine · in liquidità
 - ensemble40 · Nessun ordine · in liquidità
 - etf_pac · 2027-01-04 · Nessun ordine prefissato · verifica alla chiusura
@@ -25,6 +25,8 @@ Gli eseguiti sono simulati. Non replicare gli ordini storici.
 | hybrid_v66 | 2026-12-31 | 10010.14 | 10010.14 | 0 | 0 |
 | robust | 2026-12-31 | 10010.14 | 10010.14 | 0 | 0 |
 | top5_mom10 | 2026-12-31 | 10010.14 | 10010.14 | 0 | 0 |
+
+Per confidence70, ensemble40, hybrid_v66, robust, top5_mom10 i dati ripubblicati differiscono dalla versione usata per la decisione. Verifica riferita agli archivi originali indicati nel JSON.
 
 Alpha FLEX · decisione 2026-12-30 · quotazioni 2026-12-30 · registro 2026-12-31 · ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION
 
@@ -52,8 +54,8 @@ Il runner del report è attivo. La capacità residua del pool GitHub non è espo
 | datahub-parallel | [success](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/53155141193) | 0 | 1 |
 | eod-recovery | [success](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/53167746879) | 0 | 0 |
 | equity-synchronized-cycle | [success](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/53185467803) | 0 | 1 |
-| market-data-monitor | [success](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/53146445416) | 0 | 0 |
-| operational-report | [success](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/53162367901) | 1 | 0 |
+| market-data-monitor | [success](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/53146445416) | 1 | 0 |
+| operational-report | [success](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/53185711604) | 1 | 0 |
 | pac-exact-forward | [success](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/53156545383) | 0 | 0 |
 | pac-native-exact | [success](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/53184421824) | 0 | 0 |
 | v4-exact-forward | [success](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/53145912283) | 0 | 1 |
@@ -65,6 +67,12 @@ Campione di 12 esecuzioni per workflow. Gli avvii includono le richieste automat
 - alpha_v2 ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION
 - QUARANTINED 2
 - DATAHUB_NOT_READY
+- SHADOW alpha_v2 ALPHA_FORWARD_NOT_READY: Parameter `date` receieved as '2027-01-04 00:00:00' although cannot be later than the last session of calendar 'XSES' ('2026-12-31 00:00:00').
+- SHADOW confidence70 CANDIDATE_PAST_INPUT_OR_STATE_REVISED
+- SHADOW ensemble40 CANDIDATE_PAST_INPUT_OR_STATE_REVISED
+- SHADOW hybrid CANDIDATE_PAST_INPUT_OR_STATE_REVISED
+- SHADOW robust CANDIDATE_PAST_INPUT_OR_STATE_REVISED
+- MONITOR_SNAPSHOT_AGE_SECONDS 19803
 
 ## Infrastruttura
 
@@ -72,8 +80,9 @@ Campione di 12 esecuzioni per workflow. Gli avvii includono le richieste automat
 - **release**: {"meaning": "CASH_EPOCH_RELEASE_NOT_TRADE_AUTHORIZATION", "released_at_utc": "2026-12-07T11:11:54.093624+00:00", "start_session": "2026-12-08"}
 - **shadow_comparison**: {"expected_flex_divergence": false, "formal_parity_certified": false}
 - **datahub**: {"comparison_counts": {"DATA_QUARANTINED": 2, "MATCH": 438}, "financial_parity": "NOT_TESTED", "finished_at_utc": "2027-01-01T14:58:30.125770+00:00", "fx_expected": 14, "fx_received": 14, "legacy_portfolios": {"alpha_v2": "PENDING", "confidence70": "PENDING", "ensemble40": "PENDING", "etf_pac": "PENDING", "hybrid_v66": "PENDING", "robust_allocation": "PENDING", "top5_mom10": "PENDING"}, "native_coverage": {"received": 424, "requested": 426}, "reference_session": "2026-12-31", "same_vendor": true, "session": "2026-12-31", "state": "EXECUTION_BLOCKED"}
+- **shadow_status**: {"engine_outcomes": {"alpha_v2": {"last_verified_ledger_unchanged": true, "real_money_orders": 0, "reason": "ALPHA_FORWARD_NOT_READY: Parameter `date` receieved as '2027-01-04 00:00:00' although cannot be later than the last session of calendar 'XSES' ('2026-12-31 00:00:00').", "requested_session": "2026-12-31", "status": "DEFERRED_ENGINE_ONLY"}, "confidence70": {"last_verified_ledger_unchanged": true, "real_money_orders": 0, "reason": "CANDIDATE_PAST_INPUT_OR_STATE_REVISED", "requested_session": "2026-12-31", "status": "DEFERRED_ENGINE_ONLY"}, "ensemble40": {"last_verified_ledger_unchanged": true, "real_money_orders": 0, "reason": "CANDIDATE_PAST_INPUT_OR_STATE_REVISED", "requested_session": "2026-12-31", "status": "DEFERRED_ENGINE_ONLY"}, "hybrid": {"last_verified_ledger_unchanged": true, "real_money_orders": 0, "reason": "CANDIDATE_PAST_INPUT_OR_STATE_REVISED", "requested_session": "2026-12-31", "status": "DEFERRED_ENGINE_ONLY"}, "robust": {"last_verified_ledger_unchanged": true, "real_money_orders": 0, "reason": "CANDIDATE_PAST_INPUT_OR_STATE_REVISED", "requested_session": "2026-12-31", "status": "DEFERRED_ENGINE_ONLY"}, "top5_mom10": {"status": "OK"}}, "quarantine_current": true, "real_money_orders": 0, "release_blocker": null, "release_commit_time_utc": "2026-12-07T11:11:58+00:00", "release_publication_verified": true, "released": true, "session": "2026-12-31", "start_session": "2026-12-08", "status": "COHORT_PARTIAL_ACTIVE", "total_initial_eur": 60000}
 - **quarantine**: {"checked_at_utc": "2027-01-01T15:17:38.228917+00:00", "coverage": 438, "reference_sha256": "3b27f314907cf66c25cc378ce42eb2d46f9f38c4bb48434b80883720e607e928", "required": 440, "session": "2026-12-31", "symbols": ["CSL.AX", "WOW.AX"]}
-- **monitor**: {"finished_at_utc": "2027-01-01T13:41:15.163610+00:00", "quote_counts": {"INDICATIVE_INTRADAY": 1, "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 754, "PENDING_PROVIDER_ERROR": 2, "STALE_DURING_REPORTED_SESSION": 16}, "schedule_target_seconds": 900, "seconds_since_previous_snapshot": 6533.771407, "symbols_requested": 773}
+- **monitor**: {"age_seconds_at_read": 19803, "finished_at_utc": "2027-01-01T13:41:15.163610+00:00", "quote_counts": {"INDICATIVE_INTRADAY": 1, "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 754, "PENDING_PROVIDER_ERROR": 2, "STALE_DURING_REPORTED_SESSION": 16}, "schedule_target_seconds": 900, "seconds_since_previous_snapshot": 6533.771407, "symbols_requested": 773}
 - **pac_shadow**: {"archived_orders": 2, "authoritative": false, "cash_eur": 625.0, "data_status": "NOT_REACQUIRED_NO_NEW_COMPLETED_SESSION", "full_independent_parity": false, "independent_source": false, "live_full_parity_certified": false, "mode": "INDEPENDENT_EXACT_PAC_SHADOW", "nav_delta_eur": 0.0, "nav_eur": 1277.78294337696, "new_orders": 0, "next_plan_status": "SEALED_PUBLISHED_AWAITING_CLOSE", "next_session": "2027-01-04", "pac_reset": false, "policy": "PRECOMMITTED_CONDITIONAL_CLOSE_PAPER_V23_ACCOUNTING", "primary_nav_eur": 1277.78294337696, "primary_session": "2026-12-30", "proof_published_at_utc": "2026-12-30T14:41:30+00:00", "proof_status": "PUBLISHED_VERIFIED", "real_broker_orders": 0, "rf": {"annualized_rate": 0.0, "daily_rate": 0.0, "month": null, "policy": "ZERO_CASH_INTEREST_BROKER_INDEPENDENT"}, "session": "2026-12-30", "shared_vendor": true, "state_sha256": "50808e96ed97f36e60562c8b3d2e71b25346c4291bb2a85aee0e5d46e802974a", "status": "WAITING_NEXT_COMPLETED_SESSION", "verified_nav_points": 16}
 - **producer**: {"calendar_unverified": ["AXISBANK.NS", "BAJFINANCE.NS", "BHARTIARTL.NS", "ETERNAL.NS", "HDFCBANK.NS", "ICICIBANK.NS", "KOTAKBANK.NS", "LT.NS", "RELIANCE.NS", "SBIN.NS", "TCS.NS"], "decision_session": "2026-12-31", "frozen_symbols": {}, "last_verified_shared_input": {"bytes": 14566306, "decision_session": "2026-12-31", "frame_count": 440, "lossless_roundtrip_verified": true, "path": "shared_inputs/latest.zip", "recorded_at_utc": "2027-01-01T13:40:08.410894+00:00", "roster_recorded_date": "2026-12-31", "roster_sha256": "9d51aadd99c369c8c120b7b9ee71c5e7915a143fce846f7c2a258187942aa437", "schema": 1, "sha256": "3b27f314907cf66c25cc378ce42eb2d46f9f38c4bb48434b80883720e607e928"}, "requested_session": "2026-12-31", "sector_metadata_carry_audit": [{"country": "canada", "currency": "CAD", "effective_date": "2026-12-10", "effective_sector": "Financials", "issuer_name": "BROOKFIELD CORP LTD", "policy": "CARRY_KNOWN_SECTOR_ONLY_FOR_IDENTICAL_LISTING_METADATA", "prior_effective_date": "2026-12-09", "prior_roster_sha256": "d8f88310591d6a9d8d1e9225a88872c52b45987a36532c38dd03f7ecdb6b0041", "raw_roster_sha256": "27759dadf5e103473a213340767bd7a516fc7ded6ed1f5bab22ae6dc8e14662e", "raw_sector": "Other", "symbol": "BN.TO"}, {"country": "canada", "currency": "CAD", "effective_date": "2026-12-11", "effective_sector": "Financials", "issuer_name": "BROOKFIELD CLASS A", "policy": "REVIEWED_TSX_BN_G16237102_20261211", "prior_effective_date": "2026-12-09", "prior_roster_sha256": "d8f88310591d6a9d8d1e9225a88872c52b45987a36532c38dd03f7ecdb6b0041", "raw_roster_sha256": "285e71d7d36e414f21627d5c56671bd5056f9932736af4637088a8f41d4c5843", "raw_sector": "Other", "symbol": "BN.TO"}], "shared_input": {"bytes": 14566306, "decision_session": "2026-12-31", "frame_count": 440, "lossless_roundtrip_verified": true, "path": "shared_inputs/latest.zip", "recorded_at_utc": "2027-01-01T13:40:08.410894+00:00", "roster_recorded_date": "2026-12-31", "roster_sha256": "9d51aadd99c369c8c120b7b9ee71c5e7915a143fce846f7c2a258187942aa437", "schema": 1, "sha256": "3b27f314907cf66c25cc378ce42eb2d46f9f38c4bb48434b80883720e607e928"}, "shared_input_status": "PUBLISHED_LOSSLESS", "signal_engine_error": null, "signal_engine_status": "SIGNAL_READY", "stale_adjusted_symbols": []}
 

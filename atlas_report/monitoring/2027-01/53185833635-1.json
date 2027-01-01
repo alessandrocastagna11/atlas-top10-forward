@@ -1,0 +1,25 @@
+{
+  "asof": "2027-01-01T19:11:18.620345+00:00",
+  "current": 6,
+  "errors": {},
+  "health": "DEGRADED",
+  "incidents": [
+    "alpha_v2 ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION",
+    "QUARANTINED 2",
+    "DATAHUB_NOT_READY",
+    "SHADOW alpha_v2 ALPHA_FORWARD_NOT_READY: Parameter `date` receieved as '2027-01-04 00:00:00' although cannot be later than the last session of calendar 'XSES' ('2026-12-31 00:00:00').",
+    "SHADOW confidence70 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+    "SHADOW ensemble40 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+    "SHADOW hybrid CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+    "SHADOW robust CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+    "MONITOR_SNAPSHOT_AGE_SECONDS 19803"
+  ],
+  "source_commits": {
+    "atlas-datahub-shadow-live": "a00b2e3dacbf8e912d9ba50c0e75ee7ffe689522",
+    "atlas-equity-dec08-paper": "c66a818b26b074da1a19e785157ff47131194150",
+    "atlas-equity-dec08-shadow": "3647a5d420da10518a1685d8aff73efe41a40f03",
+    "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
+    "atlas-market-data-live": "6ba36121b34cd5c880b33a1a1da9ee6b9ac93ab3",
+    "atlas-v4-confidence70-live-paper": "09d84d114a0eeb2e56addd643c509894674a46a5"
+  }
+}
