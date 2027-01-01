@@ -326,7 +326,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2027-01-01T11:18:44.254495+00:00",
+  "generated_at_utc": "2027-01-01T11:19:12.205111+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -811,10 +811,10 @@
     "current": 2,
     "health": "DEGRADED",
     "incidents": [
-      "robust CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "confidence70 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
-      "ensemble40 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "hybrid_v66 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+      "robust CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+      "ensemble40 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "alpha_v2 ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION",
       "equity-synchronized-cycle failure",
       "pac-native-exact failure",
@@ -902,17 +902,16 @@
       },
       "operational-report": {
         "active": [
-          53130974952,
-          53130974551
+          53130974952
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53130782022,
+        "last_run": 53130974551,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-01T11:17:05Z"
+        "updated_at": "2027-01-01T11:18:56Z"
       },
       "pac-exact-forward": {
         "active": [],
