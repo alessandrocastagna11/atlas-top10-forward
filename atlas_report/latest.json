@@ -355,7 +355,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2027-01-01T19:17:33.138264+00:00",
+  "generated_at_utc": "2027-01-01T19:18:33.334718+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -409,7 +409,7 @@
         "MATCH": 438
       },
       "financial_parity": "NOT_TESTED",
-      "finished_at_utc": "2027-01-01T14:58:30.125770+00:00",
+      "finished_at_utc": "2027-01-01T19:18:02.555675+00:00",
       "fx_expected": 14,
       "fx_received": 14,
       "legacy_portfolios": {
@@ -431,7 +431,7 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "age_seconds_at_read": 332,
+      "age_seconds_at_read": 392,
       "finished_at_utc": "2027-01-01T19:12:00.569503+00:00",
       "quote_counts": {
         "INDICATIVE_INTRADAY": 8,
@@ -717,10 +717,10 @@
   "mode": "PAPER_ONLY",
   "read_complete": true,
   "real_money_orders": 0,
-  "registry_commit": "75102e2039438defa802c329df1e6163a6d22fe3",
+  "registry_commit": "887c2e4c3e96c7c799ab4e5bb27e9704f2de2f40",
   "schema": 1,
   "source_commits": {
-    "atlas-datahub-shadow-live": "a00b2e3dacbf8e912d9ba50c0e75ee7ffe689522",
+    "atlas-datahub-shadow-live": "fb7396a4e939db097e705dd0470667b0433a0c14",
     "atlas-equity-dec08-paper": "c66a818b26b074da1a19e785157ff47131194150",
     "atlas-equity-dec08-shadow": "ee8c345426f5f4d978bcd2604ab1ae301ea310e2",
     "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
@@ -763,19 +763,17 @@
         "updated_at": "2027-01-01T15:17:46Z"
       },
       "datahub-parallel": {
-        "active": [
-          53186526268
-        ],
+        "active": [],
         "conclusion": "success",
         "dispatches_24h": [
           53063120299
         ],
         "failures_24h": [],
-        "last_run": 53155141193,
+        "last_run": 53186526268,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-01T14:58:36Z"
+        "updated_at": "2027-01-01T19:18:08Z"
       },
       "eod-recovery": {
         "active": [],
@@ -826,16 +824,16 @@
       },
       "operational-report": {
         "active": [
-          53186598131
+          53186720083
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53186197336,
+        "last_run": 53186598131,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-01T19:14:53Z"
+        "updated_at": "2027-01-01T19:17:42Z"
       },
       "pac-exact-forward": {
         "active": [],
