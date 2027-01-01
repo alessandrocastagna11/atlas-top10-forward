@@ -355,7 +355,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2027-01-01T19:23:56.615794+00:00",
+  "generated_at_utc": "2027-01-01T19:47:59.914996+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -431,7 +431,7 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "age_seconds_at_read": 44,
+      "age_seconds_at_read": 1488,
       "finished_at_utc": "2027-01-01T19:23:11.878078+00:00",
       "quote_counts": {
         "INDICATIVE_INTRADAY": 8,
@@ -780,11 +780,11 @@
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53187328312,
+        "last_run": 53190211306,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-01T19:23:37Z"
+        "updated_at": "2027-01-01T19:47:44Z"
       },
       "equity-synchronized-cycle": {
         "active": [],
@@ -812,7 +812,9 @@
         "updated_at": "2027-01-01T19:10:01Z"
       },
       "market-data-monitor": {
-        "active": [],
+        "active": [
+          53190211270
+        ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
@@ -824,27 +826,27 @@
       },
       "operational-report": {
         "active": [
-          53187328243
+          53190211312
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53186720083,
+        "last_run": 53187328243,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-01T19:18:42Z"
+        "updated_at": "2027-01-01T19:24:07Z"
       },
       "pac-exact-forward": {
         "active": [],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53156545383,
+        "last_run": 53190121317,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-01T15:10:17Z"
+        "updated_at": "2027-01-01T19:47:22Z"
       },
       "pac-native-exact": {
         "active": [],
