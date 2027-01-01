@@ -326,7 +326,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2027-01-01T03:21:24.635518+00:00",
+  "generated_at_utc": "2027-01-01T03:28:37.729623+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -426,16 +426,16 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "finished_at_utc": "2027-01-01T03:19:10.921636+00:00",
+      "finished_at_utc": "2027-01-01T03:28:13.140065+00:00",
       "quote_counts": {
-        "INDICATIVE_INTRADAY": 12,
+        "INDICATIVE_INTRADAY": 13,
         "INDICATIVE_POST_CLOSE_PENDING_EOD": 88,
         "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 666,
         "PENDING_PROVIDER_ERROR": 2,
-        "STALE_DURING_REPORTED_SESSION": 5
+        "STALE_DURING_REPORTED_SESSION": 4
       },
       "schedule_target_seconds": 900,
-      "seconds_since_previous_snapshot": 16263.625981,
+      "seconds_since_previous_snapshot": 542.218429,
       "symbols_requested": 773
     },
     "pac_shadow": {
@@ -722,7 +722,7 @@
     "atlas-equity-dec08-paper": "d818d9852b0b282f7d1143fd1330ff28ee16ae1e",
     "atlas-equity-dec08-shadow": "1316c0cc742b1b0786ad504bc7008d84e0cfc67c",
     "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
-    "atlas-market-data-live": "a391745117722f1725bce7e08debc00261c52c6e",
+    "atlas-market-data-live": "7fb82384c4149ac95e154dc94e24ff2427f5b042",
     "atlas-v4-confidence70-live-paper": "48db83ba70a8321be18ca649d9f06a41a11591f6"
   },
   "supervision": {
@@ -730,10 +730,10 @@
     "current": 2,
     "health": "DEGRADED",
     "incidents": [
-      "ensemble40 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
-      "alpha_v2 ALPHA_FORWARD_NOT_READY: FLEX_WAITING_CURRENT_SIGNAL EEM closing evidence unavailable from configured providers",
       "confidence70 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "hybrid_v66 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+      "ensemble40 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+      "alpha_v2 ALPHA_FORWARD_NOT_READY: FLEX_WAITING_CURRENT_SIGNAL EEM closing evidence unavailable from configured providers",
       "robust CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "equity-synchronized-cycle failure",
       "pac-native-exact failure",
@@ -780,11 +780,11 @@
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53081462189,
+        "last_run": 53082271365,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-01T03:20:50Z"
+        "updated_at": "2027-01-01T03:28:39Z"
       },
       "equity-synchronized-cycle": {
         "active": [],
@@ -813,24 +813,24 @@
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53081249751,
+        "last_run": 53082216503,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-01T03:19:16Z"
+        "updated_at": "2027-01-01T03:28:18Z"
       },
       "operational-report": {
         "active": [
-          53081488807
+          53082271335
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53081484693,
+        "last_run": 53081488807,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-01T03:21:10Z"
+        "updated_at": "2027-01-01T03:21:33Z"
       },
       "pac-exact-forward": {
         "active": [],
