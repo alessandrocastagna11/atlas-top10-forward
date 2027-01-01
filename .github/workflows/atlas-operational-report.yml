@@ -12,6 +12,9 @@ on:
     workflows:
       - 'Atlas six equity PAPER synchronized cycle'
       - 'Atlas six equity native SHADOW comparison'
+      # Audits often finish after the account cycle. Re-read their own commits.
+      - 'Atlas DataHub — independent EOD SHADOW audit'
+      - 'Atlas DataHub — independent equity quarantine'
       - 'Atlas PAC V2.3 exact accounting authoritative PAPER'
       - 'Atlas shared asynchronous market data monitor (READ ONLY)'
     types: [completed]
