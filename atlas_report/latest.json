@@ -43,13 +43,9 @@
       "operational_current": false,
       "order_records_checked": 10,
       "orders": 10,
-      "paper_action": "ATTENDI \u2014 prossima finestra FLEX, nessun ordine ancora verificato \u00b7 sospesi dal produttore 2 \u00b7 posizioni sospese con ultima quotazione EUR 4502.T (2026-12-30), 6098.T (2026-12-30), CNQ.TO (2026-12-29), ENI.MI (2026-12-30), EQNR.OL (2026-12-30), SU.TO (2026-12-29)",
+      "paper_action": "ATTENDI \u2014 prossima finestra FLEX, nessun ordine ancora verificato \u00b7 posizioni sospese con ultima quotazione EUR 4502.T (2026-12-30), 6098.T (2026-12-30), CNQ.TO (2026-12-29), ENI.MI (2026-12-30), EQNR.OL (2026-12-30), SU.TO (2026-12-29)",
       "positions": 10,
       "price_coverage": {},
-      "producer_freeze": [
-        "1120.SR",
-        "1180.SR"
-      ],
       "provenance": "LIVE_PAPER",
       "quote_session": "2026-12-30",
       "reconstructed_sessions": [],
@@ -77,12 +73,8 @@
       "operational_current": false,
       "order_records_checked": 0,
       "orders": 0,
-      "paper_action": "ATTENDI \u2014 segnale non verificato \u00b7 sospesi dal produttore 2",
+      "paper_action": "ATTENDI \u2014 segnale non verificato",
       "positions": 0,
-      "producer_freeze": [
-        "1120.SR",
-        "1180.SR"
-      ],
       "provenance": "LIVE_PAPER",
       "reconstructed_sessions": [
         "2026-12-11",
@@ -120,12 +112,8 @@
       "operational_current": false,
       "order_records_checked": 0,
       "orders": 0,
-      "paper_action": "ATTENDI \u2014 segnale non verificato \u00b7 sospesi dal produttore 2",
+      "paper_action": "ATTENDI \u2014 segnale non verificato",
       "positions": 0,
-      "producer_freeze": [
-        "1120.SR",
-        "1180.SR"
-      ],
       "provenance": "LIVE_PAPER",
       "reconstructed_sessions": [
         "2026-12-11",
@@ -207,12 +195,8 @@
       "operational_current": false,
       "order_records_checked": 0,
       "orders": 0,
-      "paper_action": "ATTENDI \u2014 segnale non verificato \u00b7 sospesi dal produttore 2",
+      "paper_action": "ATTENDI \u2014 segnale non verificato",
       "positions": 0,
-      "producer_freeze": [
-        "1120.SR",
-        "1180.SR"
-      ],
       "provenance": "LIVE_PAPER",
       "reconstructed_sessions": [
         "2026-12-11",
@@ -250,12 +234,8 @@
       "operational_current": false,
       "order_records_checked": 0,
       "orders": 0,
-      "paper_action": "ATTENDI \u2014 segnale non verificato \u00b7 sospesi dal produttore 2",
+      "paper_action": "ATTENDI \u2014 segnale non verificato",
       "positions": 0,
-      "producer_freeze": [
-        "1120.SR",
-        "1180.SR"
-      ],
       "provenance": "LIVE_PAPER",
       "reconstructed_sessions": [
         "2026-12-11",
@@ -293,12 +273,8 @@
       "operational_current": true,
       "order_records_checked": 0,
       "orders": 0,
-      "paper_action": "Nessun ordine \u00b7 in liquidit\u00e0 \u00b7 sospesi dal produttore 2",
+      "paper_action": "Nessun ordine \u00b7 in liquidit\u00e0",
       "positions": 0,
-      "producer_freeze": [
-        "1120.SR",
-        "1180.SR"
-      ],
       "provenance": "LIVE_PAPER",
       "reconstructed_sessions": [
         "2026-12-11",
@@ -326,7 +302,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2027-01-01T11:52:43.213886+00:00",
+  "generated_at_utc": "2027-01-01T13:41:35.601744+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -426,7 +402,7 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "finished_at_utc": "2027-01-01T11:52:21.392203+00:00",
+      "finished_at_utc": "2027-01-01T13:41:15.163610+00:00",
       "quote_counts": {
         "INDICATIVE_INTRADAY": 1,
         "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 754,
@@ -434,7 +410,7 @@
         "STALE_DURING_REPORTED_SESSION": 16
       },
       "schedule_target_seconds": 900,
-      "seconds_since_previous_snapshot": 28758.665712,
+      "seconds_since_previous_snapshot": 6533.771407,
       "symbols_requested": 773
     },
     "pac_shadow": {
@@ -458,27 +434,18 @@
         "TCS.NS"
       ],
       "decision_session": "2026-12-31",
-      "frozen_symbols": {
-        "1120.SR": {
-          "expected": "2026-12-31",
-          "observed": "2026-12-30"
-        },
-        "1180.SR": {
-          "expected": "2026-12-31",
-          "observed": "2026-12-30"
-        }
-      },
+      "frozen_symbols": {},
       "last_verified_shared_input": {
-        "bytes": 14254792,
+        "bytes": 14566306,
         "decision_session": "2026-12-31",
         "frame_count": 440,
         "lossless_roundtrip_verified": true,
         "path": "shared_inputs/latest.zip",
-        "recorded_at_utc": "2027-01-01T03:52:08.767816+00:00",
+        "recorded_at_utc": "2027-01-01T13:40:08.410894+00:00",
         "roster_recorded_date": "2026-12-31",
         "roster_sha256": "9d51aadd99c369c8c120b7b9ee71c5e7915a143fce846f7c2a258187942aa437",
         "schema": 1,
-        "sha256": "9a100c77c6cf8167510a18d21eee272145ca4fdf7c7642346f9f686bf6a1def2"
+        "sha256": "3b27f314907cf66c25cc378ce42eb2d46f9f38c4bb48434b80883720e607e928"
       },
       "requested_session": "2026-12-31",
       "sector_metadata_carry_audit": [
@@ -510,16 +477,16 @@
         }
       ],
       "shared_input": {
-        "bytes": 14254792,
+        "bytes": 14566306,
         "decision_session": "2026-12-31",
         "frame_count": 440,
         "lossless_roundtrip_verified": true,
         "path": "shared_inputs/latest.zip",
-        "recorded_at_utc": "2027-01-01T03:52:08.767816+00:00",
+        "recorded_at_utc": "2027-01-01T13:40:08.410894+00:00",
         "roster_recorded_date": "2026-12-31",
         "roster_sha256": "9d51aadd99c369c8c120b7b9ee71c5e7915a143fce846f7c2a258187942aa437",
         "schema": 1,
-        "sha256": "9a100c77c6cf8167510a18d21eee272145ca4fdf7c7642346f9f686bf6a1def2"
+        "sha256": "3b27f314907cf66c25cc378ce42eb2d46f9f38c4bb48434b80883720e607e928"
       },
       "shared_input_status": "PUBLISHED_LOSSLESS",
       "signal_engine_error": null,
@@ -802,8 +769,8 @@
     "atlas-equity-dec08-paper": "1b05b73395e92889e84e57d7054dd85721cd21a1",
     "atlas-equity-dec08-shadow": "54790399af3d97864c3179f67512499918c479a4",
     "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
-    "atlas-market-data-live": "a0b15b9faf6547ad484ca89162fe471c183006e8",
-    "atlas-v4-confidence70-live-paper": "ffd7cd8a209af9d42524e771c6b2e981caed4683"
+    "atlas-market-data-live": "6ba36121b34cd5c880b33a1a1da9ee6b9ac93ab3",
+    "atlas-v4-confidence70-live-paper": "7b68a06125e0281e24602a367c24365b653ac3eb"
   },
   "supervision": {
     "checked_orders": 12,
@@ -811,12 +778,13 @@
     "health": "DEGRADED",
     "incidents": [
       "confidence70 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
-      "robust CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
-      "hybrid_v66 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "ensemble40 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+      "hybrid_v66 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+      "robust CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "alpha_v2 ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION",
       "equity-synchronized-cycle failure",
       "pac-native-exact failure",
+      "QUARANTINE_NOT_ALIGNED",
       "QUARANTINED 79",
       "DATAHUB_NOT_READY"
     ],
@@ -830,7 +798,9 @@
     "workflow_sample_limit": 12,
     "workflows": {
       "datahub-equity-pairs": {
-        "active": [],
+        "active": [
+          53146445446
+        ],
         "conclusion": "success",
         "dispatches_24h": [
           53063124813
@@ -843,7 +813,9 @@
         "updated_at": "2027-01-01T07:13:34Z"
       },
       "datahub-parallel": {
-        "active": [],
+        "active": [
+          53146445497
+        ],
         "conclusion": "success",
         "dispatches_24h": [
           53063120299
@@ -857,19 +829,22 @@
       },
       "eod-recovery": {
         "active": [
-          53134599922
+          53146541877
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53105403298,
+        "last_run": 53134599922,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-01T07:13:51Z"
+        "updated_at": "2027-01-01T11:52:51Z"
       },
       "equity-synchronized-cycle": {
-        "active": [],
+        "active": [
+          53146504404,
+          53146445467
+        ],
         "conclusion": "failure",
         "dispatches_24h": [
           53063114256
@@ -895,24 +870,24 @@
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53134486784,
+        "last_run": 53146445416,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-01T11:52:28Z"
+        "updated_at": "2027-01-01T13:41:21Z"
       },
       "operational-report": {
         "active": [
-          53134599910
+          53146541867
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53130974952,
+        "last_run": 53134599910,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-01T11:19:25Z"
+        "updated_at": "2027-01-01T11:52:55Z"
       },
       "pac-exact-forward": {
         "active": [],
@@ -947,11 +922,11 @@
           53050920624
         ],
         "failures_24h": [],
-        "last_run": 53083937916,
+        "last_run": 53145912283,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-01T03:52:30Z"
+        "updated_at": "2027-01-01T13:40:30Z"
       }
     }
   },
