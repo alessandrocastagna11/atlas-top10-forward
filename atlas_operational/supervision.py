@@ -119,6 +119,13 @@ def assess(report, runs):
             or hub.get('comparison_counts',{}).get('MATCH')!=q.get('required')
             or not q.get('required')):
         problems.append('DATAHUB_NOT_READY')
+    shadow=infra.get('shadow_status') or {}
+    for key,value in sorted(shadow.get('engine_outcomes',{}).items()):
+        if value.get('status')!='OK':
+            problems.append('SHADOW '+key+' '+str(value.get('reason') or value.get('status')))
+    age=(infra.get('monitor') or {}).get('age_seconds_at_read')
+    if age is not None and age>1800:
+        problems.append('MONITOR_SNAPSHOT_AGE_SECONDS '+str(age))
     if report['errors']:
         problems.append('INCOMPLETE_READ')
     return dict(health='DEGRADED' if problems else 'OK', incidents=problems, workflows=runs,

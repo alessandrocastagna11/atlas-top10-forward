@@ -142,3 +142,34 @@ class DecisionTests(unittest.TestCase):
         from operational_report import weekly_window
         self.assertEqual(weekly_window('2026-12-29'),dict(decision_session='2026-12-31',
                                                          execution_session='2027-01-04'))
+
+class ReplayEvidence(unittest.TestCase):
+    def test_age_is_not_the_previous_capture_interval(self):
+        from operational_report import monitor_age
+        now=dt.datetime(2027,1,1,10,tzinfo=dt.timezone.utc)
+        self.assertEqual(monitor_age(dict(finished_at_utc='2027-01-01T04:30:00Z',
+                                        seconds_since_previous_snapshot=900),now),19800)
+        self.assertIsNone(monitor_age({},now))
+        self.assertIsNone(monitor_age(dict(finished_at_utc='2027-01-01T11:00:00Z'),now))
+
+    def test_original_and_refreshed_inputs_remain_distinct(self):
+        s=dict(session='2026-12-31',nav_net_eur=10000.,cash_eur=10000.,orders=[],positions={})
+        h=digest(s)
+        report=dict(session=s['session'],ledger_sha256=h,nav_net_eur=10000.,cash_eur=10000.,
+                    real_money_orders=0,orders=0,positions=0,source_sha256='a'*64,
+                    latest_producer_sha256='b'*64,verified_decision_sources={s['session']:'c'*40})
+        row=summarize('confidence70',dict(ledger=s,ledger_sha256=h),report)
+        self.assertTrue(row['decision_evidence']['revised_since_decision'])
+        self.assertEqual(row['decision_evidence']['producer_commit'],'c'*40)
+
+    def test_shadow_incident_is_independent_of_primary_count(self):
+        import supervision
+        row=dict(freshness='CURRENT',blocker=None)
+        r=dict(target_session='2026-12-31',engines={'confidence70':row},errors={},
+               infrastructure={'shadow_status':{'engine_outcomes':{'confidence70':
+                   dict(status='DEFERRED_ENGINE_ONLY',reason='ARCHIVE_MISSING')}},
+                   'monitor':{'age_seconds_at_read':5401}})
+        checked=supervision.assess(r,{})
+        self.assertIn('SHADOW confidence70 ARCHIVE_MISSING',checked['incidents'])
+        self.assertIn('MONITOR_SNAPSHOT_AGE_SECONDS 5401',checked['incidents'])
+        self.assertEqual(checked['current'],1)

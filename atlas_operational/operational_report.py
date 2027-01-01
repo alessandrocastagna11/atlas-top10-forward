@@ -63,6 +63,11 @@ def summarize(name,ledger,report):
         require(report['ledger_sha256']==h and report['session']==day,'REPORT_LEDGER_MISMATCH')
         require(report['real_money_orders']==0 and report['orders']==orders and report['positions']==positions,'REPORT_COUNTS_MISMATCH')
         extra={}
+        sources=report.get('verified_decision_sources',{})
+        if sources.get(day):
+            extra['decision_evidence']=dict(session=day,producer_commit=sources[day],
+                sealed_source_sha256=report['source_sha256'],latest_source_sha256=report['latest_producer_sha256'],
+                revised_since_decision=report['source_sha256']!=report['latest_producer_sha256'])
     require(digest(s)==h,'LEDGER_HASH_MISMATCH')
     require(finite(nav) and nav>0 and finite(cash) and cash>=-1e-8,'INVALID_NAV_OR_CASH')
     if not ledger_only:
@@ -127,6 +132,16 @@ def classify_freshness(name,row,target):
     row['operational_current']=row['freshness']=='CURRENT' and not bool(row.get('blocker'))
 
 
+def monitor_age(snapshot,now):
+    try:
+        stamp=dt.datetime.fromisoformat(snapshot['finished_at_utc'].replace('Z','+00:00'))
+        age=int((now-stamp).total_seconds())
+        if age<0:return None
+        return age
+    except (KeyError,AttributeError,TypeError,ValueError):
+        return None
+
+
 def collect(api,now):
     root=api.ref('main')
     registry=api.read(root,'atlas_operational/active_paper_routes.json')
@@ -137,6 +152,7 @@ def collect(api,now):
            'producer':('atlas-v4-confidence70-live-paper','strict_shadow/v4_exact_source/forward/latest_status.json'),
            'datahub':('atlas-datahub-shadow-live','datahub_shadow/latest.json'),
            'monitor':('atlas-market-data-live','atlas_market_data/latest_status.json'),
+           'shadow_status':('atlas-equity-dec08-shadow','equity_cohort/status.json'),
            'shadow_comparison':('atlas-equity-dec08-shadow','equity_cohort/comparison.json'),
            'quarantine':('atlas-datahub-shadow-live','datahub_shadow/pairs/quarantine.json'),
            'pac_shadow':('atlas-datahub-shadow-live','datahub_shadow/pairs/etf_pac_exact/latest.json')}
@@ -176,6 +192,7 @@ def collect(api,now):
     infra['producer']={k:p.get(k) for k in ('frozen_symbols','decision_session','requested_session','shared_input_status','signal_engine_status','signal_engine_error','shared_input','last_verified_shared_input','sector_metadata_carry_audit')}
     infra['datahub']={k:h.get(k) for k in ('session','reference_session','native_coverage','comparison_counts','finished_at_utc','fx_received','fx_expected','state')}
     infra['monitor']={k:m.get(k) for k in ('finished_at_utc','seconds_since_previous_snapshot','symbols_requested','quote_counts','schedule_target_seconds')}
+    infra['monitor']['age_seconds_at_read']=monitor_age(m,now)
     q=infra.get('quarantine',{})
     infra['quarantine']={k:q.get(k) for k in ('session','reference_sha256','coverage','required','checked_at_utc')}
     infra['quarantine']['symbols']=sorted(q.get('instruments',{}))
@@ -196,6 +213,11 @@ def collect(api,now):
         outcome=infra.get('cohort',{}).get('engine_outcomes',{}).get(key,{})
         if outcome.get('status')=='DEFERRED_ENGINE_ONLY':
             row['blocker']=outcome.get('reason') or 'DEFERRED_ENGINE_ONLY'
+        if (name=='alpha_v2' and outcome.get('observed_session')==target
+                and outcome.get('waiting_until_session')==monitor.xc.get_calendar('XNYS').next_session(target).date().isoformat()
+                and row.get('blocker')=='ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION'):
+            row['observed_signal_session']=target
+            row['next_execution_session']=outcome['waiting_until_session']
         classify_freshness(name,row,target)
         if name!='etf_pac' and row['freshness']=='LAGGING' and p.get('requested_session')==target and p.get('shared_input_status')!='PUBLISHED_LOSSLESS':
             row['previous_blocker']=row.get('blocker')
@@ -251,7 +273,8 @@ def action(row):
         return 'ATTENDI — dati comuni ancora da verificare per il '+str(row.get('target_session'))
     if row.get('blocker') in ('ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION',
                                'ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_STRICT_WINDOW_STILL_OPEN'):
-        return 'ATTENDI — prossima finestra FLEX, nessun ordine ancora verificato'
+        when=' del '+row['next_execution_session'] if row.get('next_execution_session') else ''
+        return 'ATTENDI — prossima finestra FLEX'+when+', nessun ordine ancora verificato'
     if row.get('blocker') or row.get('freshness') not in ('CURRENT','AHEAD_OF_DUE_SESSION'):
         return 'ATTENDI — segnale non verificato'
     recorded=''
@@ -280,6 +303,10 @@ def markdown(report):
         s=report['engines'].get(n)
         if not s:lines.append('| '+n+' | NON VERIFICATO | — | — | — | — |');continue
         lines.append(f"| {n} | {s['session'] or 'BASELINE'} | {s['nav_net_eur']:.2f} | {s['cash_eur']:.2f} | {s['orders']} | {s['positions']} |")
+    revised=sorted(n for n,v in report['engines'].items()
+                   if v.get('decision_evidence',{}).get('revised_since_decision'))
+    if revised:
+        lines+=['','Per '+', '.join(revised)+' i dati ripubblicati differiscono dalla versione usata per la decisione. Verifica riferita agli archivi originali indicati nel JSON.']
     sup=report.get('supervision',{})
     alpha=report['engines'].get('alpha_v2',{})
     if alpha.get('decision_session'):
