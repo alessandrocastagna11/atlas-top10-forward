@@ -1,5 +1,6 @@
 """Six independent fresh PAPER accounts, one common release; no legacy writes."""
 from __future__ import annotations
+from contextlib import nullcontext
 import inspect,shutil,tempfile,copy,datetime as dt,hashlib,importlib.util,json,math,os,subprocess,sys
 from pathlib import Path
 UTC=dt.timezone.utc
@@ -151,7 +152,7 @@ def ranking_snapshot(folder,model,meta,day,q):
     save(folder/'ranking_latest.json',{'session':str(day.date()),'status':'REFERENCE_RANKING_AVAILABLE',
         'ranking':rows,'quarantine_source':q.get('reference_sha256'),'quality_mode':'NATIVE_WITH_EXPLICIT_CONTROLS' if os.environ.get('ATLAS_NATIVE_FORWARD') else 'PRIMARY_VERIFIED_REFERENCE',
         'reference_only':not bool(os.environ.get('ATLAS_NATIVE_FORWARD')),'real_money_orders':0})
-def guarded_simulator(simulator,journal,meta,deferred):
+def guarded_simulator(simulator,journal,meta,deferred,sealed=None):
     """Inject an execution-only veto into the pinned simulator, not its ranking.
     Preserve the original valuation, tax, sizing, and target construction.
     Keep the veto journal immutable for replay of accepted sessions.
@@ -171,17 +172,21 @@ def guarded_simulator(simulator,journal,meta,deferred):
             deferred.append({'session':day,'ticker':ticker,'symbol':sym,'action':action,'reason':reason})
         return blocked
     namespace=dict(fn.__globals__,_atlas_quarantine_veto=veto)
+    if sealed:
+        from point_in_time import DatedRisk
+        need(source.count('v2.estimate_risky_volatility(')==1,'PINNED_RISK_ANCHOR_CHANGED')
+        namespace['v2']=DatedRisk(namespace['v2'],sealed)
     exec(compile(source,'<pinned-paper-execution-quality-veto>','exec'),namespace)
     # Globals remain tied to the same module objects; no model parameters changed.
     return fn,namespace[fn.__name__]
-def run_guarded(folder,target,q,meta,simulator,call,*,skip_all=False):
+def run_guarded(folder,target,q,meta,simulator,call,*,skip_all=False,sealed=None):
     p=folder/'execution_quarantine.json'
     journal=read(p) if p.exists() else {}
     if target not in journal:
         journal[target]={'symbols':sorted(q['instruments']),'source_sha256':q.get('reference_sha256'),
                          'current_for_reference':q.get('current_for_reference',False),'skip_all':skip_all}
     deferred=[]
-    original,guarded=guarded_simulator(simulator,journal,meta,deferred)
+    original,guarded=guarded_simulator(simulator,journal,meta,deferred,sealed)
     simulator.simulate_tax_aware=guarded
     try:result=call()
     finally:simulator.simulate_tax_aware=original
@@ -260,6 +265,31 @@ def missed_close(folder,target,nxt,now):
             and now>=xc.get_calendar('XNYS').session_open(nxt).to_pydatetime())
 
 
+def flex_wait_only(status,now):
+    # This is a scheduler outcome, never an Alpha trading approval.
+    from zoneinfo import ZoneInfo
+    import exchange_calendars as xc
+    outcomes=status.get('engine_outcomes',{})
+    alpha=outcomes.get('alpha_v2',{})
+    if not (status.get('status')=='COHORT_PARTIAL_ACTIVE'
+            and status.get('paper_flex_enabled') is True
+            and status.get('real_money_orders')==0 and status.get('released') is True
+            and status.get('release_publication_verified') is True
+            and not status.get('release_blocker')
+            and set(outcomes)==set(ALL) and all(outcomes[n].get('status')=='OK' for n in FIVE)
+            and alpha.get('status')=='DEFERRED_ENGINE_ONLY'
+            and alpha.get('reason')=='ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION'
+            and alpha.get('last_verified_ledger_unchanged') is True and alpha.get('real_money_orders')==0
+            and alpha.get('requested_session')==status.get('session')
+            and alpha.get('waiting_until_session')):
+        return False
+    cal=xc.get_calendar('XNYS')
+    execution=cal.next_session(status['session']).date()
+    return (execution.isoformat()==alpha['waiting_until_session'] and
+            cal.session_close(status['session']).to_pydatetime()<=now and
+            now.astimezone(ZoneInfo('America/New_York')).date()<execution)
+
+
 def main(root,workspace,now):
     root=root.resolve();workspace=workspace.resolve();d=root/'equity_cohort';init(root)
     sys.path[:0]=[str(root),str(workspace/'candidate/strict_shadow/v4_exact_source'),str(workspace/'candidate/strict_shadow/live_v4')]
@@ -334,21 +364,47 @@ def main(root,workspace,now):
         qgate(q,[o['symbol'] for o in new_events if o.get('action') in ('BUY','SELL')],{})
         need(ast['real_money_orders']==0,'ALPHA_REAL_ORDER_FORBIDDEN')
     outcomes['alpha_v2']=isolated(root,'alpha_v2',alpha_engine,target=target)
+    alpha=outcomes['alpha_v2']
+    if (alpha.get('reason')=='ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION'
+            and os.environ.get('ATLAS_PAPER_FLEX')=='1' and not os.environ.get('ATLAS_NATIVE_FORWARD')):
+        from zoneinfo import ZoneInfo
+        next_day=core.next_session(target)
+        aroot=root/'alpha_v2_dec08'
+        env=read(aroot/'ledger.json')
+        observation=aroot/'observation'/'signals'/(target+'.json')
+        if (env['state'].get('session')==target and env['state_sha256']==digest(env['state'])
+                and now.astimezone(ZoneInfo('America/New_York')).date().isoformat()<next_day
+                and observation.exists() and read(observation).get('session')==target
+                and read(aroot/'observation/latest.json').get('signal')==read(observation)):
+            alpha.update(waiting_until_session=next_day,observed_session=target)
     if outcomes['alpha_v2']['status']=='OK':
         report=read(root/'alpha_v2_dec08/latest.json')
         outcomes['alpha_v2'].update(financial_session=report.get('session'),
             execution_mode=report.get('execution_mode','STRICT'),
             strict_execution_parity=report.get('strict_execution_parity',True),
             approximate_orders=report.get('approximate_orders',report.get('historical_approximate_orders',0)))
+    import point_in_time as pit
+    archive=pit.Archive(root,workspace/'reference',lm,core,code_sha)
     def weekly_engine(n):
         p=d/n/'ledger.json';env=read(p);old=env['ledger']
         need(env['ledger_sha256']==digest(old),'LEDGER_HASH_MISMATCH_'+n)
         if old['session'] is None:need(target==BASE,'MISSED_BASELINE_'+n)
         gap=cash_gap(d/n,old,target,cash,desc,status,core,now)
-        model,meta=lm.build_model(v,asof,frames,shared_cash_rate=cash)
-        if n!='confidence70':model=structural.transform(model,n,workspace/('hybrid' if n=='hybrid' else 'structural'))
-        ranking_snapshot(d/n,model,meta,pd.Timestamp(target),q)
         adapter=core if n=='confidence70' else structural
+        def transform(m):
+            if n=='confidence70':return m
+            return structural.transform(m,n,workspace/('hybrid' if n=='hybrid' else 'structural'))
+        sealed={}
+        for pp in sorted((d/n/'proofs').glob('*.json')):
+            need(pp.stem<=target,'FUTURE_WEEKLY_PROOF')
+            sealed[pd.Timestamp(pp.stem)]=archive.prepare(pp,publication(pp),old['orders'],adapter,transform)
+        today=sealed.get(pd.Timestamp(target))
+        if today:
+            model,meta=today.model,today.meta
+        else:
+            current,meta=lm.build_model(v,asof,frames,shared_cash_rate=cash)
+            model=transform(current)
+        ranking_snapshot(d/n,model,meta,pd.Timestamp(target),q)
         weekly=lm.v1._weekly_execution_map(model.features.close_eur.index,pd.Timestamp('2026-11-10'))
         count=sum(e<=pd.Timestamp(BASE) for e in weekly)
         # Keep the original W-FRI phase and first seed day cash only.
@@ -356,7 +412,10 @@ def main(root,workspace,now):
         # Mark the missed decision in the journal and proceed with the account.
         exe=pd.Timestamp(target);ds=weekly.get(exe)
         skip=bool(target>BASE and ds is not None and not (d/n/'proofs'/(str(ds.date())+'.json')).exists())
-        r=run_guarded(d/n,target,q,meta,lm.live_sim,lambda:calculate(model,BASE,CAPITAL,minimum=600 if n=='confidence70' else 500,seed=True,prior_count=count),skip_all=skip)
+        past={date:item for date,item in sealed.items() if date<exe}
+        replay=pit.replay_model(model,past)
+        with pit.globals_for(lm,today.fields) if today else nullcontext():
+            r=run_guarded(d/n,target,q,meta,lm.live_sim,lambda:calculate(replay,BASE,CAPITAL,minimum=600 if n=='confidence70' else 500,seed=True,prior_count=count),skip_all=skip,sealed=past)
         journal=read(d/n/'execution_quarantine.json')
         rows=rl.serialize(r);proofs={}
         for exe,dec in weekly.items():
@@ -364,8 +423,12 @@ def main(root,workspace,now):
             if es<=BASE:continue
             if journal.get(es,{}).get('skip_all'):
                 need(not any(str(o['date'])[:10]==es for o in rows),'MISSED_DECISION_FILLED');continue
-            pp=d/n/'proofs'/(ds+'.json');proof=read(pp)
-            adapter.verify_proof(proof,publication(pp),model,rows,ds,es,code_sha);proofs[ds]=proof
+            need(dec in past,'MISSING_SEALED_DECISION_'+ds)
+            proof=past[dec].proof
+            need(proof['execution_session']==es and adapter.position_fingerprint(rows,ds)==proof['prior_orders_sha256'],
+                 'WEEKLY_EXECUTION_OR_ORDERS_CHANGED_'+ds)
+            proofs[ds]=proof
+        need(len(proofs)==len(past),'UNMATCHED_PUBLISHED_PROOF')
         if rows:verify_execution(rows,proofs,START,target)
         for row in rows:
             need(row['ticker'] in proofs[str(row['decision_date'])[:10]]['per_symbol'],'UNATTESTED_ORDER')
@@ -384,32 +447,52 @@ def main(root,workspace,now):
         nxt=core.next_session(target);proof_status='NOT_WEEKLY_DECISION'
         if pd.Timestamp(target).to_period('W-FRI')!=pd.Timestamp(nxt).to_period('W-FRI'):
             pp=d/n/'proofs'/(target+'.json')
-            if pp.exists():adapter.verify_proof(read(pp),publication(pp),model,rows,target,nxt,code_sha);proof_status='PUBLISHED_VERIFIED'
+            if pp.exists():
+                need(today and today.proof['prior_orders_sha256']==adapter.position_fingerprint(rows,target),
+                     'REPLAY_ORDERS_CHANGED')
+                proof_status='PUBLISHED_VERIFIED'
             elif missed_close(d/n,target,nxt,now):
                 proof_status='MISSED_CUTOFF_NO_ORDER'
             else:
-                pr=adapter.seal(model,meta,target,rows,now,code_sha,srcsha);save(pp,pr);proof_status='SEALED_AWAITING_PUBLICATION'
+                pr=adapter.seal(model,meta,target,rows,now,code_sha,srcsha)
+                pr['producer_commit']=git(workspace/'reference','rev-parse','HEAD')
+                save(pp,pr);proof_status='SEALED_AWAITING_PUBLICATION'
+        if today:
+            need(old==new,'SEALED_FINANCIAL_STATE_CHANGED')
         save(p,dict(env,ledger=new,ledger_sha256=digest(new)))
-        save(d/n/'latest.json',{'status':'BASELINE_VERIFIED' if target==BASE else 'COHORT_ACTIVE','session':target,'cohort_start':START,'cash_eur':new['cash_eur'],'nav_net_eur':new['nav_net_eur'],'orders':len(rows),'positions':len(new['positions']),'proof_status':proof_status,'source_sha256':srcsha,'ledger_sha256':digest(new),'real_money_orders':0})
+        save(d/n/'latest.json',{'status':'BASELINE_VERIFIED' if target==BASE else 'COHORT_ACTIVE','session':target,'cohort_start':START,'cash_eur':new['cash_eur'],'nav_net_eur':new['nav_net_eur'],'orders':len(rows),'positions':len(new['positions']),'proof_status':proof_status,
+          'source_sha256':today.proof['source_sha256'] if today else srcsha,
+          'latest_producer_sha256':srcsha,
+          'verified_decision_sources':{str(k.date()):v.producer for k,v in sealed.items()},'ledger_sha256':digest(new),'real_money_orders':0})
     for n in WEEKLY:
         outcomes[n]=isolated(root,n,lambda n=n:weekly_engine(n),target=target)
     def top5_engine():
         # Top5 uses its unchanged scoring, allocation, and replay callbacks.
         top=load_module('cohort_top5',workspace/'top5/challenger_top5/run.py')
         lm.START_PAPER=top.START
-        model,meta=lm.build_model(v,asof,frames,shared_cash_rate=cash);cfg=top.setup(model,v)
-        ranking_snapshot(d/'top5_mom10',model,meta,pd.Timestamp(target),q)
         p=d/'top5_mom10/ledger.json';env=read(p);old=env['ledger']
         need(env['ledger_sha256']==digest(old),'TOP5_LEDGER_HASH')
         if old['session'] is None:need(target==BASE,'TOP5_BASELINE_MISSED')
         gap=cash_gap(d/'top5_mom10',old,target,cash,desc,status,core,now)
-        signals={}
+        signals={};sealed={}
         for pp in (d/'top5_mom10/proofs').glob('*.json'):
             pr=read(pp);stamp=publication(pp)
             need(dt.datetime.fromisoformat(pr['first_recorded_at_utc'])<=stamp and all(stamp<dt.datetime.fromisoformat(o['utc']) for o in pr['candidate_exchange_opens'].values()),'TOP5_LATE_PROOF')
+            need(pp.stem<=target,'FUTURE_TOP5_PROOF')
+            sealed[pd.Timestamp(pp.stem)]=archive.prepare(pp,stamp,old['orders'],None,None,top=top,positions=rl.positions_asof)
             signals[pp.stem]=pr
+        today=sealed.get(pd.Timestamp(target))
+        if today:
+            model,meta=today.model,today.meta
+            cfg=model.bundle['cfg']
+        else:
+            model,meta=lm.build_model(v,asof,frames,shared_cash_rate=cash);cfg=top.setup(model,v)
+        ranking_snapshot(d/'top5_mom10',model,meta,pd.Timestamp(target),q)
+        past={date:item for date,item in sealed.items() if date<pd.Timestamp(target)}
+        replay=pit.replay_model(model,past)
         sim={'first_decision_session':BASE,'created_at':'2026-12-07T00:00:00+00:00'}
-        result,rows,missed=run_guarded(d/'top5_mom10',target,q,meta,lm.live_sim,lambda:top.replay(model,cfg,pd.Timestamp(target),{'simulation':sim,'orders':old['orders']},signals))
+        with pit.globals_for(lm,today.fields) if today else nullcontext():
+            result,rows,missed=run_guarded(d/'top5_mom10',target,q,meta,lm.live_sim,lambda:top.replay(replay,cfg,pd.Timestamp(target),{'simulation':sim,'orders':old['orders']},signals),sealed=past)
         save(d/'top5_mom10/missed_decisions.json',missed)
         for t in result.paper_positions:
             sym=str(meta.get('ticker_to_market_symbol',{}).get(t,t)).removeprefix('G::').upper()
@@ -423,9 +506,13 @@ def main(root,workspace,now):
             pos=rl.positions_asof(rows,asof);targets=top.choose_targets(model,cfg,pd.Timestamp(target),pos)
             exe,opens,eligible=top.exchange_plan(asof,set(pos)|{x['ticker'] for x in targets},meta['ticker_to_market_symbol'],now)
             need(eligible and str(exe)==nxt,'TOP5_PREOPEN_NOT_ELIGIBLE')
-            save(d/'top5_mom10/proofs'/(target+'.json'),{'decision_session':target,'execution_session':nxt,'first_recorded_at_utc':now.isoformat(),'preopen_eligible':True,'targets':targets,'candidate_exchange_opens':opens,'shared_input_sha256':srcsha})
+            save(d/'top5_mom10/proofs'/(target+'.json'),{'decision_session':target,'execution_session':nxt,'first_recorded_at_utc':now.isoformat(),'preopen_eligible':True,'targets':targets,'candidate_exchange_opens':opens,'shared_input_sha256':srcsha,'producer_commit':git(workspace/'reference','rev-parse','HEAD')})
+        if today:need(old==new,'SEALED_TOP5_FINANCIAL_STATE_CHANGED')
         save(p,dict(env,ledger=new,ledger_sha256=digest(new)))
-        save(d/'top5_mom10/latest.json',{'status':'BASELINE_VERIFIED' if target==BASE else 'COHORT_ACTIVE','session':target,'cohort_start':START,'cash_eur':new['cash_eur'],'nav_net_eur':new['nav_net_eur'],'orders':len(rows),'positions':len(new['positions']),'source_sha256':srcsha,'ledger_sha256':digest(new),'real_money_orders':0})
+        save(d/'top5_mom10/latest.json',{'status':'BASELINE_VERIFIED' if target==BASE else 'COHORT_ACTIVE','session':target,'cohort_start':START,'cash_eur':new['cash_eur'],'nav_net_eur':new['nav_net_eur'],'orders':len(rows),'positions':len(new['positions']),
+          'source_sha256':today.proof['shared_input_sha256'] if today else srcsha,
+          'latest_producer_sha256':srcsha,
+          'verified_decision_sources':{str(k.date()):v.producer for k,v in sealed.items()},'ledger_sha256':digest(new),'real_money_orders':0})
     outcomes['top5_mom10']=isolated(root,'top5_mom10',top5_engine,target=target)
     # First pass publishes baseline/proof. Second pass verifies actual Git
     # publication and creates one shared release. No proof is backdated.
