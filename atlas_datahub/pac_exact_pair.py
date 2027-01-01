@@ -27,6 +27,23 @@ def run(pacroot,output,primary,now):
         primary_env=read(primary/'ledger.json')
         if seed['state']!=primary_env['state']:raise ValueError('EXACT_SHADOW_SEED_DIFFERS_FROM_PRIMARY')
     st=env['state'];day=st['last_session']
+    # A provider refresh between closes must not replace the input vintage
+    # of a previously published conditional plan. Reuse the primary adapter's
+    # publication, policy, custody and calendar checks, on SHADOW files only.
+    if lp.exists():
+        waiting=a.wait_for_next_completed_session(c,env,output,now)
+        if waiting is not None:
+            current=read(primary/'latest.json')
+            matches=current.get('session')==day and current.get('status')!='BLOCKED' and current.get('nav_eur') is not None
+            waiting.update(mode='INDEPENDENT_EXACT_PAC_SHADOW',authoritative=False,
+                primary_session=current.get('session'),primary_nav_eur=current['nav_eur'] if matches else None,
+                nav_delta_eur=waiting['nav_eur']-current['nav_eur'] if matches else None,
+                independent_source=False,shared_vendor=True,full_independent_parity=False,pac_reset=False,
+                proof_status='PUBLISHED_VERIFIED',
+                proof_published_at_utc=a.publication(output/'plans'/(day+'.json')).isoformat())
+            save(latest,waiting)
+            print(json.dumps(waiting))
+            return
     plans=primary/'plans'
     tail=target if (plans/(target+'.json')).exists() else None
     equity,eqmeta=fetch_history(p,c,c['equity_ticker'],now,sealed_tail=tail)
