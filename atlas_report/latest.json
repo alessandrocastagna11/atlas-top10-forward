@@ -326,7 +326,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2027-01-01T04:08:53.540059+00:00",
+  "generated_at_utc": "2027-01-01T04:09:57.166736+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -766,7 +766,7 @@
   "source_commits": {
     "atlas-datahub-shadow-live": "82ddd29536d4b26bc9728d7fdbd7e863f4f69f03",
     "atlas-equity-dec08-paper": "09245ecf46772f5d2545661d24f173343b5c8012",
-    "atlas-equity-dec08-shadow": "43b2bc2e187a34178a7a2fc23e2ac06e1fb6c006",
+    "atlas-equity-dec08-shadow": "bd21ba8a9a205a526e943ad653c6df9d26d01978",
     "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
     "atlas-market-data-live": "3c43f9af56d035a4080bd5642f0c51004ab8d66d",
     "atlas-v4-confidence70-live-paper": "ffd7cd8a209af9d42524e771c6b2e981caed4683"
@@ -776,11 +776,11 @@
     "current": 2,
     "health": "DEGRADED",
     "incidents": [
-      "hybrid_v66 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
-      "robust CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "confidence70 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "ensemble40 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "alpha_v2 ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION",
+      "hybrid_v66 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+      "robust CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "equity-synchronized-cycle failure",
       "pac-native-exact failure",
       "QUARANTINED 50",
@@ -867,18 +867,19 @@
       },
       "operational-report": {
         "active": [
-          53086400383
+          53086512205,
+          53086511613
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [
           53084881120
         ],
-        "last_run": 53085036921,
+        "last_run": 53086400383,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-01T03:56:01Z"
+        "updated_at": "2027-01-01T04:09:06Z"
       },
       "pac-exact-forward": {
         "active": [],
