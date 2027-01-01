@@ -157,7 +157,7 @@
       "operational_current": false,
       "order_records_checked": 10,
       "orders": 10,
-      "paper_action": "ATTENDI \u2014 segnale non verificato \u00b7 prezzi locali 300/300, negoziabili 187 \u00b7 113 strumenti sospesi \u00b7 posizioni sospese con ultima quotazione EUR 4502.T (2026-12-30), 6098.T (2026-12-30), CNQ.TO (2026-12-29), ENI.MI (2026-12-30), EQNR.OL (2026-12-30), SU.TO (2026-12-29)",
+      "paper_action": "ATTENDI \u2014 segnale non verificato \u00b7 sospesi dal produttore 2 \u00b7 prezzi locali 300/300, negoziabili 187 \u00b7 113 strumenti sospesi \u00b7 posizioni sospese con ultima quotazione EUR 4502.T (2026-12-30), 6098.T (2026-12-30), CNQ.TO (2026-12-29), ENI.MI (2026-12-30), EQNR.OL (2026-12-30), SU.TO (2026-12-29)",
       "positions": 10,
       "price_coverage": {
         "eligible_rank_count": 300,
@@ -165,6 +165,10 @@
         "same_session_price_count": 300,
         "usable_price_count": 187
       },
+      "producer_freeze": [
+        "1120.SR",
+        "1180.SR"
+      ],
       "provenance": "LIVE_PAPER",
       "quote_session": "2026-12-30",
       "reconstructed_sessions": [],
@@ -194,8 +198,12 @@
       "operational_current": false,
       "order_records_checked": 0,
       "orders": 0,
-      "paper_action": "ATTENDI \u2014 segnale non verificato",
+      "paper_action": "ATTENDI \u2014 segnale non verificato \u00b7 sospesi dal produttore 2",
       "positions": 0,
+      "producer_freeze": [
+        "1120.SR",
+        "1180.SR"
+      ],
       "provenance": "LIVE_PAPER",
       "reconstructed_sessions": [
         "2026-12-11",
@@ -235,8 +243,12 @@
       "operational_current": false,
       "order_records_checked": 0,
       "orders": 0,
-      "paper_action": "ATTENDI \u2014 segnale non verificato",
+      "paper_action": "ATTENDI \u2014 segnale non verificato \u00b7 sospesi dal produttore 2",
       "positions": 0,
+      "producer_freeze": [
+        "1120.SR",
+        "1180.SR"
+      ],
       "provenance": "LIVE_PAPER",
       "reconstructed_sessions": [
         "2026-12-11",
@@ -320,8 +332,12 @@
       "operational_current": false,
       "order_records_checked": 0,
       "orders": 0,
-      "paper_action": "ATTENDI \u2014 segnale non verificato",
+      "paper_action": "ATTENDI \u2014 segnale non verificato \u00b7 sospesi dal produttore 2",
       "positions": 0,
+      "producer_freeze": [
+        "1120.SR",
+        "1180.SR"
+      ],
       "provenance": "LIVE_PAPER",
       "reconstructed_sessions": [
         "2026-12-11",
@@ -361,8 +377,12 @@
       "operational_current": false,
       "order_records_checked": 0,
       "orders": 0,
-      "paper_action": "ATTENDI \u2014 segnale non verificato",
+      "paper_action": "ATTENDI \u2014 segnale non verificato \u00b7 sospesi dal produttore 2",
       "positions": 0,
+      "producer_freeze": [
+        "1120.SR",
+        "1180.SR"
+      ],
       "provenance": "LIVE_PAPER",
       "reconstructed_sessions": [
         "2026-12-11",
@@ -402,8 +422,12 @@
       "operational_current": false,
       "order_records_checked": 0,
       "orders": 0,
-      "paper_action": "ATTENDI \u2014 segnale non verificato",
+      "paper_action": "ATTENDI \u2014 segnale non verificato \u00b7 sospesi dal produttore 2",
       "positions": 0,
+      "producer_freeze": [
+        "1120.SR",
+        "1180.SR"
+      ],
       "provenance": "LIVE_PAPER",
       "reconstructed_sessions": [
         "2026-12-11",
@@ -427,7 +451,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2026-12-31T22:48:49.018203+00:00",
+  "generated_at_utc": "2027-01-01T00:35:21.236688+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -526,28 +550,36 @@
         "ETERNAL.NS",
         "HDFCBANK.NS",
         "ICICIBANK.NS",
-        "INFY.NS",
         "KOTAKBANK.NS",
         "LT.NS",
         "RELIANCE.NS",
         "SBIN.NS",
         "TCS.NS"
       ],
-      "decision_session": "2026-12-30",
-      "frozen_symbols": {},
+      "decision_session": "2026-12-31",
+      "frozen_symbols": {
+        "1120.SR": {
+          "expected": "2026-12-31",
+          "observed": "2026-12-30"
+        },
+        "1180.SR": {
+          "expected": "2026-12-31",
+          "observed": "2026-12-30"
+        }
+      },
       "last_verified_shared_input": {
-        "bytes": 14538516,
-        "decision_session": "2026-12-30",
+        "bytes": 14554152,
+        "decision_session": "2026-12-31",
         "frame_count": 440,
         "lossless_roundtrip_verified": true,
         "path": "shared_inputs/latest.zip",
-        "recorded_at_utc": "2026-12-31T13:04:11.413872+00:00",
-        "roster_recorded_date": "2026-12-30",
-        "roster_sha256": "b638332e25c60909be7aae05f1d0d850cadf783c6a6149b94d35c2bbc029f77e",
+        "recorded_at_utc": "2026-12-31T22:53:28.934970+00:00",
+        "roster_recorded_date": "2026-12-31",
+        "roster_sha256": "9d51aadd99c369c8c120b7b9ee71c5e7915a143fce846f7c2a258187942aa437",
         "schema": 1,
-        "sha256": "ee6f5014e642aa939329dfe08eb10fab6df1d8c6151fe0140c973b378184421b"
+        "sha256": "0ff99b02fb0c86bad8011f5d2804094beb39384419a61ac886ccbc0e1bc5d0ff"
       },
-      "requested_session": "2026-12-30",
+      "requested_session": "2026-12-31",
       "sector_metadata_carry_audit": [
         {
           "country": "canada",
@@ -577,16 +609,16 @@
         }
       ],
       "shared_input": {
-        "bytes": 14538516,
-        "decision_session": "2026-12-30",
+        "bytes": 14554152,
+        "decision_session": "2026-12-31",
         "frame_count": 440,
         "lossless_roundtrip_verified": true,
         "path": "shared_inputs/latest.zip",
-        "recorded_at_utc": "2026-12-31T13:04:11.413872+00:00",
-        "roster_recorded_date": "2026-12-30",
-        "roster_sha256": "b638332e25c60909be7aae05f1d0d850cadf783c6a6149b94d35c2bbc029f77e",
+        "recorded_at_utc": "2026-12-31T22:53:28.934970+00:00",
+        "roster_recorded_date": "2026-12-31",
+        "roster_sha256": "9d51aadd99c369c8c120b7b9ee71c5e7915a143fce846f7c2a258187942aa437",
         "schema": 1,
-        "sha256": "ee6f5014e642aa939329dfe08eb10fab6df1d8c6151fe0140c973b378184421b"
+        "sha256": "0ff99b02fb0c86bad8011f5d2804094beb39384419a61ac886ccbc0e1bc5d0ff"
       },
       "shared_input_status": "PUBLISHED_LOSSLESS",
       "signal_engine_error": null,
@@ -723,21 +755,20 @@
     "atlas-equity-dec08-shadow": "1316c0cc742b1b0786ad504bc7008d84e0cfc67c",
     "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
     "atlas-market-data-live": "83d06063bd3b7e9f2cda6f75adf4105461235320",
-    "atlas-v4-confidence70-live-paper": "84b50d3551b5dcd737e2add7afef189fb01d2ba0"
+    "atlas-v4-confidence70-live-paper": "e977943c5e719e0fb2372a7461bf42c77bb25b5c"
   },
   "supervision": {
     "checked_orders": 12,
     "current": 1,
     "health": "DEGRADED",
     "incidents": [
-      "confidence70 LAGGING",
+      "robust LAGGING",
       "top5_mom10 LAGGING",
       "hybrid_v66 LAGGING",
-      "robust LAGGING",
       "ensemble40 LAGGING",
       "alpha_v2 FLEX_DECISION_OR_QUOTES_NOT_CURRENT",
+      "confidence70 LAGGING",
       "pac-native-exact failure",
-      "PRODUCER_NOT_READY",
       "QUARANTINE_NOT_ALIGNED",
       "QUARANTINED 5",
       "DATAHUB_NOT_READY"
@@ -778,7 +809,9 @@
         "updated_at": "2026-12-31T14:33:02Z"
       },
       "eod-recovery": {
-        "active": [],
+        "active": [
+          53063067875
+        ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
@@ -823,27 +856,27 @@
       },
       "operational-report": {
         "active": [
-          53050877525
+          53063067823
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53028062277,
+        "last_run": 53050877525,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-31T19:48:35Z"
+        "updated_at": "2026-12-31T22:49:02Z"
       },
       "pac-exact-forward": {
         "active": [],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53027957397,
+        "last_run": 53062951117,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-31T19:48:06Z"
+        "updated_at": "2027-01-01T00:35:01Z"
       },
       "pac-native-exact": {
         "active": [],
@@ -861,20 +894,17 @@
         "updated_at": "2026-12-31T14:53:23Z"
       },
       "v4-exact-forward": {
-        "active": [
-          53050920624
-        ],
+        "active": [],
         "conclusion": "success",
         "dispatches_24h": [
-          53050920624,
-          52870733946
+          53050920624
         ],
         "failures_24h": [],
-        "last_run": 52969070328,
+        "last_run": 53050920624,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2026-12-31T13:04:31Z"
+        "updated_at": "2026-12-31T22:53:49Z"
       }
     }
   },
