@@ -1,6 +1,6 @@
 # Atlas PAPER — ultimo stato verificato
 
-Acquisizione UTC: 2027-01-01T07:02:46.410779+00:00
+Acquisizione UTC: 2027-01-01T08:55:57.523014+00:00
 Seduta target: 2026-12-31
 Lettura completa: True
 
@@ -48,12 +48,12 @@ Il runner del report è attivo. La capacità residua del pool GitHub non è espo
 
 | Workflow | Ultimo esito | In corso | Nuovi tentativi e avvii manuali nelle ultime 24 ore |
 |---|---|---|---|
-| datahub-equity-pairs | [success](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/53086029475) | 0 | 1 |
+| datahub-equity-pairs | [success](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/53105214877) | 0 | 1 |
 | datahub-parallel | [success](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/53084811659) | 0 | 1 |
-| eod-recovery | [success](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/53086238460) | 0 | 0 |
-| equity-synchronized-cycle | [failure](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/53103858921) | 0 | 1 |
+| eod-recovery | [success](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/53105403298) | 0 | 0 |
+| equity-synchronized-cycle | [failure](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/53115738215) | 0 | 1 |
 | market-data-monitor | [success](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/53084811611) | 0 | 0 |
-| operational-report | [success](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/53104204029) | 1 | 0 |
+| operational-report | [success](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/53104208432) | 1 | 0 |
 | pac-exact-forward | [success](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/53080841315) | 0 | 0 |
 | pac-native-exact | [failure](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/53081163566) | 0 | 0 |
 | v4-exact-forward | [success](https://github.com/alessandrocastagna11/atlas-top10-forward/actions/runs/53083937916) | 0 | 1 |
@@ -62,14 +62,14 @@ Campione di 12 esecuzioni per workflow. Gli avvii includono le richieste automat
 
 ### Anomalie
 
+- confidence70 CANDIDATE_PAST_INPUT_OR_STATE_REVISED
 - hybrid_v66 CANDIDATE_PAST_INPUT_OR_STATE_REVISED
 - ensemble40 CANDIDATE_PAST_INPUT_OR_STATE_REVISED
 - robust CANDIDATE_PAST_INPUT_OR_STATE_REVISED
-- confidence70 CANDIDATE_PAST_INPUT_OR_STATE_REVISED
 - alpha_v2 ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION
 - equity-synchronized-cycle failure
 - pac-native-exact failure
-- QUARANTINED 50
+- QUARANTINED 79
 - DATAHUB_NOT_READY
 
 ## Infrastruttura
@@ -78,9 +78,9 @@ Campione di 12 esecuzioni per workflow. Gli avvii includono le richieste automat
 - **release**: {"meaning": "CASH_EPOCH_RELEASE_NOT_TRADE_AUTHORIZATION", "released_at_utc": "2026-12-07T11:11:54.093624+00:00", "start_session": "2026-12-08"}
 - **shadow_comparison**: {"expected_flex_divergence": false, "formal_parity_certified": false}
 - **pac_shadow**: {"authoritative": false, "real_broker_orders": 0, "reason": "FROZEN_PLAN_REVISED", "status": "BLOCKED"}
-- **quarantine**: {"checked_at_utc": "2027-01-01T04:06:35.359806+00:00", "coverage": 390, "reference_sha256": "9a100c77c6cf8167510a18d21eee272145ca4fdf7c7642346f9f686bf6a1def2", "required": 440, "session": "2026-12-31", "symbols": ["AAL.L", "ASM.AS", "AZN.L", "BA.L", "BARC.L", "BATS.L", "BBVA.MC", "BN.PA", "BNP.PA", "BP.L", "CPG.L", "CS.PA", "CSL.AX", "DG.PA", "DGE.L", "EL.PA", "ENGI.PA", "FER.MC", "GLE.PA", "HEIA.AS", "HLN.L", "HO.PA", "HSBA.L", "IBE.MC", "IMB.L", "INGA.AS", "LLOY.L", "LR.PA", "LSEG.L", "MC.PA", "NG.L", "NWG.L", "ORA.PA", "PRX.AS", "REL.L", "RIO.L", "RKT.L", "RR.L", "SAF.PA", "SAN.MC", "SAN.PA", "SGO.PA", "SHEL.L", "STAN.L", "SU.PA", "TSCO.L", "ULVR.L", "UMG.AS", "VOD.L", "WOW.AX"]}
 - **datahub**: {"comparison_counts": {"DATA_QUARANTINED": 2, "MATCH": 369, "WAITING_FOR_PROVIDER_PUBLICATION": 69}, "financial_parity": "NOT_TESTED", "finished_at_utc": "2027-01-01T03:53:48.599508+00:00", "fx_expected": 14, "fx_received": 14, "legacy_portfolios": {"alpha_v2": "PENDING", "confidence70": "PENDING", "ensemble40": "PENDING", "etf_pac": "PENDING", "hybrid_v66": "PENDING", "robust_allocation": "PENDING", "top5_mom10": "PENDING"}, "native_coverage": {"received": 355, "requested": 426}, "reference_session": "2026-12-31", "same_vendor": true, "session": "2026-12-31", "state": "EXECUTION_BLOCKED"}
 - **monitor**: {"finished_at_utc": "2027-01-01T03:53:02.726491+00:00", "quote_counts": {"INDICATIVE_INTRADAY": 28, "INDICATIVE_POST_CLOSE_PENDING_EOD": 86, "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 653, "PENDING_PROVIDER_ERROR": 2, "STALE_DURING_REPORTED_SESSION": 4}, "schedule_target_seconds": 900, "seconds_since_previous_snapshot": 1489.586426, "symbols_requested": 773}
+- **quarantine**: {"checked_at_utc": "2027-01-01T07:13:28.894007+00:00", "coverage": 390, "reference_sha256": "9a100c77c6cf8167510a18d21eee272145ca4fdf7c7642346f9f686bf6a1def2", "required": 440, "session": "2026-12-31", "symbols": ["AAL.L", "ABX.TO", "AEM.TO", "ASM.AS", "ATD.TO", "AZN.L", "BA.L", "BARC.L", "BATS.L", "BBVA.MC", "BMO.TO", "BN.PA", "BN.TO", "BNP.PA", "BNS.TO", "BP.L", "CM.TO", "CNQ.TO", "CNR.TO", "CP.TO", "CPG.L", "CS.PA", "CSL.AX", "CSU.TO", "CVE.TO", "DG.PA", "DGE.L", "DOL.TO", "EL.PA", "ENB.TO", "ENGI.PA", "FER.MC", "FFH.TO", "FNV.TO", "GLE.PA", "HEIA.AS", "HLN.L", "HO.PA", "HSBA.L", "IBE.MC", "IFC.TO", "IMB.L", "INGA.AS", "L.TO", "LLOY.L", "LR.PA", "LSEG.L", "MC.PA", "MFC.TO", "NA.TO", "NG.L", "NTR.TO", "NWG.L", "ORA.PA", "POW.TO", "PRX.AS", "REL.L", "RIO.L", "RKT.L", "RR.L", "RY.TO", "SAF.PA", "SAN.MC", "SAN.PA", "SGO.PA", "SHEL.L", "SHOP.TO", "SLF.TO", "STAN.L", "SU.PA", "SU.TO", "TD.TO", "TRP.TO", "TSCO.L", "ULVR.L", "UMG.AS", "VOD.L", "WOW.AX", "WPM.TO"]}
 - **producer**: {"calendar_unverified": ["AXISBANK.NS", "BAJFINANCE.NS", "BHARTIARTL.NS", "ETERNAL.NS", "HDFCBANK.NS", "ICICIBANK.NS", "KOTAKBANK.NS", "LT.NS", "RELIANCE.NS", "SBIN.NS", "TCS.NS"], "decision_session": "2026-12-31", "frozen_symbols": {"1120.SR": {"expected": "2026-12-31", "observed": "2026-12-30"}, "1180.SR": {"expected": "2026-12-31", "observed": "2026-12-30"}}, "last_verified_shared_input": {"bytes": 14254792, "decision_session": "2026-12-31", "frame_count": 440, "lossless_roundtrip_verified": true, "path": "shared_inputs/latest.zip", "recorded_at_utc": "2027-01-01T03:52:08.767816+00:00", "roster_recorded_date": "2026-12-31", "roster_sha256": "9d51aadd99c369c8c120b7b9ee71c5e7915a143fce846f7c2a258187942aa437", "schema": 1, "sha256": "9a100c77c6cf8167510a18d21eee272145ca4fdf7c7642346f9f686bf6a1def2"}, "requested_session": "2026-12-31", "sector_metadata_carry_audit": [{"country": "canada", "currency": "CAD", "effective_date": "2026-12-10", "effective_sector": "Financials", "issuer_name": "BROOKFIELD CORP LTD", "policy": "CARRY_KNOWN_SECTOR_ONLY_FOR_IDENTICAL_LISTING_METADATA", "prior_effective_date": "2026-12-09", "prior_roster_sha256": "d8f88310591d6a9d8d1e9225a88872c52b45987a36532c38dd03f7ecdb6b0041", "raw_roster_sha256": "27759dadf5e103473a213340767bd7a516fc7ded6ed1f5bab22ae6dc8e14662e", "raw_sector": "Other", "symbol": "BN.TO"}, {"country": "canada", "currency": "CAD", "effective_date": "2026-12-11", "effective_sector": "Financials", "issuer_name": "BROOKFIELD CLASS A", "policy": "REVIEWED_TSX_BN_G16237102_20261211", "prior_effective_date": "2026-12-09", "prior_roster_sha256": "d8f88310591d6a9d8d1e9225a88872c52b45987a36532c38dd03f7ecdb6b0041", "raw_roster_sha256": "285e71d7d36e414f21627d5c56671bd5056f9932736af4637088a8f41d4c5843", "raw_sector": "Other", "symbol": "BN.TO"}], "shared_input": {"bytes": 14254792, "decision_session": "2026-12-31", "frame_count": 440, "lossless_roundtrip_verified": true, "path": "shared_inputs/latest.zip", "recorded_at_utc": "2027-01-01T03:52:08.767816+00:00", "roster_recorded_date": "2026-12-31", "roster_sha256": "9d51aadd99c369c8c120b7b9ee71c5e7915a143fce846f7c2a258187942aa437", "schema": 1, "sha256": "9a100c77c6cf8167510a18d21eee272145ca4fdf7c7642346f9f686bf6a1def2"}, "shared_input_status": "PUBLISHED_LOSSLESS", "signal_engine_error": null, "signal_engine_status": "SIGNAL_READY", "stale_adjusted_symbols": []}
 
 ## Note
