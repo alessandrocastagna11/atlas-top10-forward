@@ -83,11 +83,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install 'numpy==1.26.4' 'pandas==2.2.3' 'exchange-calendars==4.13.1'
+      - run: pip install 'numpy==1.26.4' 'pandas==2.2.3' 'exchange-calendars==4.13.5'
       - name: Test shadow comparison guardrails
         env:
           PYTHONPATH: hub
         run: |
+          python - <<'PY'
+          from atlas_datahub.calendars import ExchangeCalendars
+          venue = {'mic': 'XSES', 'timezone': 'Asia/Singapore'}
+          if ExchangeCalendars().session(venue, '2027-01-04')[0] != 'HEALTHY':
+              raise SystemExit('Missing Singapore session after December 2026')
+          PY
           python -m unittest atlas_datahub.tests.test_parallel atlas_datahub.tests.test_data_quality atlas_datahub.tests.test_pac_pair -v
       - name: Acquire native quotes and compare frozen legacy holdings
         env:
