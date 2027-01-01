@@ -1,8 +1,11 @@
 name: Atlas six equity PAPER synchronized cycle
 on:
   workflow_dispatch:
-  # A code-only push is not a new price release. Wait for the producer,
-  # the scheduled windows or a bounded recovery dispatch.
+  # A workflow update may recheck the published cohort, but may not
+  # create, replace or advance financial records or pre-open decisions.
+  push:
+    branches: [main]
+    paths: ['.github/workflows/atlas-equity-synchronized-cycle.yml']
   workflow_run:
     workflows: ['Atlas V4 ORIGINAL Confidence70 — forward PAPER']
     types: [completed]
@@ -86,14 +89,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r candidate/strict_shadow/v4_exact_source/requirements-live.txt
+      - name: Install original numerical stack and 2027 venue calendars
+        run: |
+          sed 's/^exchange-calendars==4.13.1$/exchange-calendars==4.13.5/' candidate/strict_shadow/v4_exact_source/requirements-live.txt > "$RUNNER_TEMP/weekly.txt"
+          pip install -r "$RUNNER_TEMP/weekly.txt"
+          "$ALPHA_PYTHON" -c "import exchange_calendars as xc; assert str(xc.get_calendar('XSES').next_session('2026-12-31').date()) == '2027-01-04'"
       - name: Verify pinned engines and initialize six independent accounts
         run: |
-          git -C output diff --exit-code 02d06d5f05b9a271917279c0c513b43b18c8c619 -- equity_cohort/manifest.json research/global_predictive_alpha_v2 alpha_v2_live alpha_v2_dec08/reset_manifest.json ':(exclude)research/global_predictive_alpha_v2/recovered_audit.py' ':(exclude)research/global_predictive_alpha_v2/shared_ranking.py' ':(exclude)research/global_predictive_alpha_v2/tests/test_fresh_cycle.py' ':(exclude)research/global_predictive_alpha_v2/paper_flex.py' ':(exclude)research/global_predictive_alpha_v2/tests/test_paper_flex.py'
-          git -C output diff --exit-code 2c5fd635ebbafcf43f49b1bc5758e8e95c2e9ea9 -- equity_cohort/runner.py equity_cohort/test_runner.py
+          git -C output diff --exit-code 02d06d5f05b9a271917279c0c513b43b18c8c619 -- equity_cohort/manifest.json research/global_predictive_alpha_v2 alpha_v2_live alpha_v2_dec08/reset_manifest.json ':(exclude)research/global_predictive_alpha_v2/recovered_audit.py' ':(exclude)research/global_predictive_alpha_v2/shared_ranking.py' ':(exclude)research/global_predictive_alpha_v2/tests/test_fresh_cycle.py' ':(exclude)research/global_predictive_alpha_v2/paper_flex.py' ':(exclude)research/global_predictive_alpha_v2/tests/test_paper_flex.py' ':(exclude)research/global_predictive_alpha_v2/live-requirements.txt'
+          git -C output diff --exit-code 27bfb0c149bbfa5ca8056037136cb0f83ccbd938 -- equity_cohort/runner.py equity_cohort/point_in_time.py equity_cohort/test_point_in_time.py equity_cohort/test_runner.py research/global_predictive_alpha_v2/live-requirements.txt
           git -C output diff --exit-code 828e5cd10317261fc78322142ff495f0bf782699 -- research/global_predictive_alpha_v2/shared_ranking.py research/global_predictive_alpha_v2/recovered_audit.py research/global_predictive_alpha_v2/tests/test_fresh_cycle.py research/global_predictive_alpha_v2/paper_flex.py research/global_predictive_alpha_v2/tests/test_paper_flex.py
           python -m unittest discover -s output/equity_cohort -v
           (cd output && "$ALPHA_PYTHON" -m unittest research.global_predictive_alpha_v2.tests.test_exact_forward research.global_predictive_alpha_v2.tests.test_fresh_cycle research.global_predictive_alpha_v2.tests.test_paper_flex -v)
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            test -s output/equity_cohort/release.json
+            test -s output/alpha_v2_dec08/ledger.json
+            for engine in confidence70 top5_mom10 hybrid ensemble40 robust; do
+              test -s "output/equity_cohort/$engine/ledger.json"
+            done
+          fi
           python output/equity_cohort/runner.py output . init
           git -C output config user.name "Atlas synchronized PAPER"
           git -C output config user.email "atlas-synchronized-paper@users.noreply.github.com"
@@ -109,6 +123,11 @@ jobs:
             if python output/equity_cohort/runner.py output . > "$RUNNER_TEMP/cohort.log" 2>&1; then
               cat "$RUNNER_TEMP/cohort.log"
               git -C output add -- equity_cohort alpha_v2_dec08
+              if [ "$GITHUB_EVENT_NAME" = push ]; then
+                # Only diagnostics and rankings are writable during a recheck.
+                changed=$(git -C output diff --cached --name-only | grep -Ev '^(equity_cohort/status|equity_cohort/[^/]+/(latest|ranking_latest|execution_status)|alpha_v2_dec08/(latest|ranking_latest|execution_status))[.]json$' || true)
+                if [ -n "$changed" ]; then echo "Protected files changed on recheck: $changed"; exit 1; fi
+              fi
               if ! git -C output diff --cached --quiet; then
                 sleep 1
                 git -C output commit -m "Publish independently verified cohort states, rankings and prospective proofs"
@@ -154,6 +173,12 @@ jobs:
           import json
           from pathlib import Path
           s=json.loads(Path('output/equity_cohort/status.json').read_text())
+          import sys,datetime
+          sys.path.insert(0,'output/equity_cohort')
+          import runner
+          if runner.flex_wait_only(s,datetime.datetime.now(datetime.timezone.utc)):
+              print('::notice::Five weekly engines verified. Alpha FLEX pending its next execution session. No Alpha approval.')
+              sys.exit(0)
           if s.get('status')=='COHORT_PARTIAL_ACTIVE':
               raise SystemExit('One or more engine outcomes blocked: '+str(s.get('engine_outcomes')))
           if s.get('released') and s.get('status')!='COMMON_RELEASE_SEALED':
