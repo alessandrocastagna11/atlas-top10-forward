@@ -3,10 +3,10 @@
     "alpha_v2": {
       "approximate_orders": 10,
       "blocked_symbols": {},
-      "blocker": "ALPHA_FORWARD_NOT_READY: FLEX_WAITING_CURRENT_SIGNAL Shared input blocked: {\"unverified_calendar_symbols\": [\"AXISBANK.NS\", \"BAJFINANCE.NS\", \"BHARTIARTL.NS\", \"ETERNAL.NS\", \"HDFCBANK.NS\", \"ICICIBANK.NS\", \"KOTAK",
+      "blocker": "ALPHA_FORWARD_NOT_READY: FLEX_WAITING_CURRENT_SIGNAL EEM closing evidence unavailable from configured providers",
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 7.710278968258279,
-      "commit": "900e55fc07d81238161e4bbe0334a6d7e08df625",
+      "commit": "d818d9852b0b282f7d1143fd1330ff28ee16ae1e",
       "coverage_note": "posizioni sospese con ultima quotazione EUR 4502.T (2026-12-30), 6098.T (2026-12-30), CNQ.TO (2026-12-29), ENI.MI (2026-12-30), EQNR.OL (2026-12-30), SU.TO (2026-12-29)",
       "decision_session": "2026-12-30",
       "duplicate_records": 0,
@@ -61,10 +61,10 @@
       "verification": "LEDGER_AND_REPORT_MATCH"
     },
     "confidence70": {
-      "blocker": null,
+      "blocker": "CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10010.13533446495,
-      "commit": "900e55fc07d81238161e4bbe0334a6d7e08df625",
+      "commit": "d818d9852b0b282f7d1143fd1330ff28ee16ae1e",
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
@@ -74,10 +74,10 @@
       "missing_quality": null,
       "missing_sessions": [],
       "nav_net_eur": 10010.13533446495,
-      "operational_current": true,
+      "operational_current": false,
       "order_records_checked": 0,
       "orders": 0,
-      "paper_action": "Nessun ordine \u00b7 in liquidit\u00e0 \u00b7 sospesi dal produttore 2",
+      "paper_action": "ATTENDI \u2014 segnale non verificato \u00b7 sospesi dal produttore 2",
       "positions": 0,
       "producer_freeze": [
         "1120.SR",
@@ -101,17 +101,13 @@
       "session_trades": [],
       "target_session": "2026-12-31",
       "valuation_session": "2026-12-31",
-      "verification": "LEDGER_AND_REPORT_MATCH",
-      "weekly_window": {
-        "decision_session": "2026-12-31",
-        "execution_session": "2027-01-04"
-      }
+      "verification": "LEDGER_AND_REPORT_MATCH"
     },
     "ensemble40": {
-      "blocker": null,
+      "blocker": "CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10010.13533446495,
-      "commit": "900e55fc07d81238161e4bbe0334a6d7e08df625",
+      "commit": "d818d9852b0b282f7d1143fd1330ff28ee16ae1e",
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
@@ -121,10 +117,10 @@
       "missing_quality": null,
       "missing_sessions": [],
       "nav_net_eur": 10010.13533446495,
-      "operational_current": true,
+      "operational_current": false,
       "order_records_checked": 0,
       "orders": 0,
-      "paper_action": "Nessun ordine \u00b7 in liquidit\u00e0 \u00b7 sospesi dal produttore 2",
+      "paper_action": "ATTENDI \u2014 segnale non verificato \u00b7 sospesi dal produttore 2",
       "positions": 0,
       "producer_freeze": [
         "1120.SR",
@@ -148,11 +144,7 @@
       "session_trades": [],
       "target_session": "2026-12-31",
       "valuation_session": "2026-12-31",
-      "verification": "LEDGER_AND_REPORT_MATCH",
-      "weekly_window": {
-        "decision_session": "2026-12-31",
-        "execution_session": "2027-01-04"
-      }
+      "verification": "LEDGER_AND_REPORT_MATCH"
     },
     "etf_pac": {
       "blocker": null,
@@ -199,10 +191,10 @@
       "verification": "LEDGER_AND_REPORT_MATCH"
     },
     "hybrid_v66": {
-      "blocker": null,
+      "blocker": "CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10010.13533446495,
-      "commit": "900e55fc07d81238161e4bbe0334a6d7e08df625",
+      "commit": "d818d9852b0b282f7d1143fd1330ff28ee16ae1e",
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
@@ -212,10 +204,10 @@
       "missing_quality": null,
       "missing_sessions": [],
       "nav_net_eur": 10010.13533446495,
-      "operational_current": true,
+      "operational_current": false,
       "order_records_checked": 0,
       "orders": 0,
-      "paper_action": "Nessun ordine \u00b7 in liquidit\u00e0 \u00b7 sospesi dal produttore 2",
+      "paper_action": "ATTENDI \u2014 segnale non verificato \u00b7 sospesi dal produttore 2",
       "positions": 0,
       "producer_freeze": [
         "1120.SR",
@@ -239,17 +231,13 @@
       "session_trades": [],
       "target_session": "2026-12-31",
       "valuation_session": "2026-12-31",
-      "verification": "LEDGER_AND_REPORT_MATCH",
-      "weekly_window": {
-        "decision_session": "2026-12-31",
-        "execution_session": "2027-01-04"
-      }
+      "verification": "LEDGER_AND_REPORT_MATCH"
     },
     "robust": {
-      "blocker": null,
+      "blocker": "CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10010.13533446495,
-      "commit": "900e55fc07d81238161e4bbe0334a6d7e08df625",
+      "commit": "d818d9852b0b282f7d1143fd1330ff28ee16ae1e",
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
@@ -259,10 +247,10 @@
       "missing_quality": null,
       "missing_sessions": [],
       "nav_net_eur": 10010.13533446495,
-      "operational_current": true,
+      "operational_current": false,
       "order_records_checked": 0,
       "orders": 0,
-      "paper_action": "Nessun ordine \u00b7 in liquidit\u00e0 \u00b7 sospesi dal produttore 2",
+      "paper_action": "ATTENDI \u2014 segnale non verificato \u00b7 sospesi dal produttore 2",
       "positions": 0,
       "producer_freeze": [
         "1120.SR",
@@ -286,17 +274,13 @@
       "session_trades": [],
       "target_session": "2026-12-31",
       "valuation_session": "2026-12-31",
-      "verification": "LEDGER_AND_REPORT_MATCH",
-      "weekly_window": {
-        "decision_session": "2026-12-31",
-        "execution_session": "2027-01-04"
-      }
+      "verification": "LEDGER_AND_REPORT_MATCH"
     },
     "top5_mom10": {
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10010.13533446495,
-      "commit": "900e55fc07d81238161e4bbe0334a6d7e08df625",
+      "commit": "d818d9852b0b282f7d1143fd1330ff28ee16ae1e",
       "duplicate_records": 0,
       "engine_status": "COHORT_ACTIVE",
       "freshness": "CURRENT",
@@ -342,31 +326,47 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2027-01-01T03:19:34.872071+00:00",
+  "generated_at_utc": "2027-01-01T03:21:01.300790+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
         "alpha_v2": {
           "last_verified_ledger_unchanged": true,
           "real_money_orders": 0,
-          "reason": "ALPHA_FORWARD_NOT_READY: FLEX_WAITING_CURRENT_SIGNAL Shared input blocked: {\"unverified_calendar_symbols\": [\"AXISBANK.NS\", \"BAJFINANCE.NS\", \"BHARTIARTL.NS\", \"ETERNAL.NS\", \"HDFCBANK.NS\", \"ICICIBANK.NS\", \"KOTAK",
+          "reason": "ALPHA_FORWARD_NOT_READY: FLEX_WAITING_CURRENT_SIGNAL EEM closing evidence unavailable from configured providers",
           "requested_session": "2026-12-31",
           "status": "DEFERRED_ENGINE_ONLY"
         },
         "confidence70": {
-          "status": "OK",
+          "last_verified_ledger_unchanged": true,
+          "real_money_orders": 0,
+          "reason": "CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+          "requested_session": "2026-12-31",
+          "status": "DEFERRED_ENGINE_ONLY",
           "strict_execution_parity": false
         },
         "ensemble40": {
-          "status": "OK",
+          "last_verified_ledger_unchanged": true,
+          "real_money_orders": 0,
+          "reason": "CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+          "requested_session": "2026-12-31",
+          "status": "DEFERRED_ENGINE_ONLY",
           "strict_execution_parity": false
         },
         "hybrid": {
-          "status": "OK",
+          "last_verified_ledger_unchanged": true,
+          "real_money_orders": 0,
+          "reason": "CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+          "requested_session": "2026-12-31",
+          "status": "DEFERRED_ENGINE_ONLY",
           "strict_execution_parity": false
         },
         "robust": {
-          "status": "OK",
+          "last_verified_ledger_unchanged": true,
+          "real_money_orders": 0,
+          "reason": "CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+          "requested_session": "2026-12-31",
+          "status": "DEFERRED_ENGINE_ONLY",
           "strict_execution_parity": false
         },
         "top5_mom10": {
@@ -400,13 +400,11 @@
     "datahub": {
       "comparison_counts": {
         "DATA_QUARANTINED": 2,
-        "MATCH": 341,
-        "RAW_CLOSE_DISAGREES": 16,
-        "REFERENCE_SESSION_MISSING": 12,
+        "MATCH": 369,
         "WAITING_FOR_PROVIDER_PUBLICATION": 69
       },
       "financial_parity": "NOT_TESTED",
-      "finished_at_utc": "2027-01-01T03:19:21.454267+00:00",
+      "finished_at_utc": "2027-01-01T03:20:58.923753+00:00",
       "fx_expected": 14,
       "fx_received": 14,
       "legacy_portfolios": {
@@ -530,87 +528,79 @@
       "stale_adjusted_symbols": []
     },
     "quarantine": {
-      "checked_at_utc": "2027-01-01T00:37:19.877007+00:00",
-      "coverage": 375,
-      "reference_sha256": "0ff99b02fb0c86bad8011f5d2804094beb39384419a61ac886ccbc0e1bc5d0ff",
+      "checked_at_utc": "2027-01-01T03:20:20.044524+00:00",
+      "coverage": 390,
+      "reference_sha256": "3fafa9e76815a85a116089f9ddd9ac590f0b2b5abc6c3e41880c58e251698d71",
       "required": 440,
       "session": "2026-12-31",
       "symbols": [
         "AAL.L",
-        "AD.AS",
-        "AI.PA",
-        "AIR.PA",
+        "ABX.TO",
+        "AEM.TO",
         "ASM.AS",
-        "ASML.AS",
         "AZN.L",
         "BA.L",
         "BARC.L",
         "BATS.L",
         "BBVA.MC",
+        "BMO.TO",
         "BN.PA",
+        "BN.TO",
         "BNP.PA",
         "BP.L",
-        "CABK.MC",
+        "CM.TO",
+        "CNQ.TO",
+        "CNR.TO",
+        "CP.TO",
         "CPG.L",
         "CS.PA",
         "CSL.AX",
+        "CSU.TO",
         "DG.PA",
         "DGE.L",
+        "DOL.TO",
         "EL.PA",
+        "ENB.TO",
         "ENGI.PA",
-        "EURAUD=X",
-        "EURCAD=X",
-        "EURCHF=X",
-        "EURDKK=X",
-        "EURGBP=X",
-        "EURHKD=X",
-        "EURINR=X",
-        "EURJPY=X",
-        "EURKRW=X",
-        "EURNOK=X",
-        "EURSAR=X",
-        "EURSGD=X",
-        "EURTWD=X",
-        "EURUSD=X",
-        "EXPN.L",
         "FER.MC",
+        "FFH.TO",
+        "FNV.TO",
         "GLE.PA",
-        "GLEN.L",
-        "GSK.L",
         "HEIA.AS",
         "HLN.L",
         "HO.PA",
         "HSBA.L",
         "IBE.MC",
-        "III.L",
+        "IFC.TO",
         "IMB.L",
         "INGA.AS",
-        "ITX.MC",
         "LLOY.L",
         "LR.PA",
         "LSEG.L",
         "MC.PA",
+        "MFC.TO",
         "NG.L",
+        "NTR.TO",
         "NWG.L",
-        "OR.PA",
         "ORA.PA",
+        "POW.TO",
         "PRX.AS",
         "REL.L",
-        "REP.MC",
         "RIO.L",
         "RKT.L",
-        "RMS.PA",
         "RR.L",
+        "RY.TO",
         "SAF.PA",
         "SAN.MC",
         "SAN.PA",
         "SGO.PA",
         "SHEL.L",
-        "SSE.L",
+        "SLF.TO",
         "STAN.L",
         "SU.PA",
+        "SU.TO",
+        "TRP.TO",
         "TSCO.L",
-        "TTE.PA",
         "ULVR.L",
         "UMG.AS",
         "VOD.L",
@@ -728,8 +718,8 @@
   "registry_commit": "df948b9e41e1f102b89f8791866f960c936a2a42",
   "schema": 1,
   "source_commits": {
-    "atlas-datahub-shadow-live": "067560092d49f7e7ff9d220a52218bf883a8ab8c",
-    "atlas-equity-dec08-paper": "900e55fc07d81238161e4bbe0334a6d7e08df625",
+    "atlas-datahub-shadow-live": "ddc16b1ba6077c60b173814d5ac3d1a91e5fa755",
+    "atlas-equity-dec08-paper": "d818d9852b0b282f7d1143fd1330ff28ee16ae1e",
     "atlas-equity-dec08-shadow": "1316c0cc742b1b0786ad504bc7008d84e0cfc67c",
     "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
     "atlas-market-data-live": "a391745117722f1725bce7e08debc00261c52c6e",
@@ -737,14 +727,17 @@
   },
   "supervision": {
     "checked_orders": 12,
-    "current": 6,
+    "current": 2,
     "health": "DEGRADED",
     "incidents": [
-      "alpha_v2 ALPHA_FORWARD_NOT_READY: FLEX_WAITING_CURRENT_SIGNAL Shared input blocked: {\"unverified_calendar_symbols\": [\"AXISBANK.NS\", \"BAJFINANCE.NS\", \"BHARTIARTL.NS\", \"ETERNAL.NS\", \"HDFCBANK.NS\", \"ICICIBANK.NS\", \"KOTAK",
+      "confidence70 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+      "alpha_v2 ALPHA_FORWARD_NOT_READY: FLEX_WAITING_CURRENT_SIGNAL EEM closing evidence unavailable from configured providers",
+      "ensemble40 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+      "hybrid_v66 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+      "robust CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "equity-synchronized-cycle failure",
       "pac-native-exact failure",
-      "QUARANTINE_NOT_ALIGNED",
-      "QUARANTINED 79",
+      "QUARANTINED 71",
       "DATAHUB_NOT_READY"
     ],
     "ledger_current": 7,
@@ -757,19 +750,17 @@
     "workflow_sample_limit": 12,
     "workflows": {
       "datahub-equity-pairs": {
-        "active": [
-          53081249728
-        ],
+        "active": [],
         "conclusion": "success",
         "dispatches_24h": [
           53063124813
         ],
         "failures_24h": [],
-        "last_run": 53063124813,
+        "last_run": 53081249728,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-01T00:37:24Z"
+        "updated_at": "2027-01-01T03:20:28Z"
       },
       "datahub-parallel": {
         "active": [
@@ -787,27 +778,24 @@
         "updated_at": "2027-01-01T03:19:28Z"
       },
       "eod-recovery": {
-        "active": [
-          53081333576
-        ],
+        "active": [],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53080936163,
+        "last_run": 53081462189,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-01T03:16:11Z"
+        "updated_at": "2027-01-01T03:20:50Z"
       },
       "equity-synchronized-cycle": {
-        "active": [
-          53081249724
-        ],
+        "active": [],
         "conclusion": "failure",
         "dispatches_24h": [
           53063114256
         ],
         "failures_24h": [
+          53081249724,
           53063114256,
           52953487804,
           52932329120,
@@ -816,11 +804,11 @@
           52897070669,
           52895747308
         ],
-        "last_run": 53063114256,
+        "last_run": 53081249724,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-01T00:37:45Z"
+        "updated_at": "2027-01-01T03:20:40Z"
       },
       "market-data-monitor": {
         "active": [],
@@ -835,16 +823,17 @@
       },
       "operational-report": {
         "active": [
-          53081333574
+          53081488807,
+          53081484693
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53080936196,
+        "last_run": 53081333574,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-01T03:15:53Z"
+        "updated_at": "2027-01-01T03:19:46Z"
       },
       "pac-exact-forward": {
         "active": [],
