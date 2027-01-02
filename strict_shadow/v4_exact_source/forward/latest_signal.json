@@ -2,14 +2,14 @@
   "any_market_preopen_eligible": true,
   "candidate_count": 300,
   "cutoff_utc": "2027-01-04T14:00:00+00:00",
-  "decision_model_sha256": "91a5f3f2fbd7b0225f7a3083a3b51fc5ab3d5be46b3ceaf4dc755a8bd5734186",
+  "decision_model_sha256": "88b7d4c67d9072e0e6af07e67493998100e8fd435522a2b0438845a9ef68b5d5",
   "decision_session": "2026-12-31",
   "earliest_open_utc": "2027-01-04T14:30:00+00:00",
   "engine_id": "ATLAS_UNIFIED_REGION_ROTATE_V4_CONFIDENCE_BETA070_2026-10-07",
   "exchange_execution_policy": "PER_SYMBOL_NEXT_UNOBSERVED_OPEN",
   "execution_session": "2027-01-04",
   "market_data_first_observed_before_open": true,
-  "model_source_sha256": "58fb7141cf96abdc57f3de624ce98b7c950a4fdc0d124530adfe48599656ee15",
+  "model_source_sha256": "427d13364537b8b59870802443f9998576302745257dc75636b2862cde903d5e",
   "original_proof_archived": true,
   "per_symbol_exchange_plan": {
     "CME": {
@@ -224,12 +224,12 @@
     "MAR",
     "SPY"
   ],
-  "produced_at_utc": "2027-01-02T03:23:49.698746+00:00",
+  "produced_at_utc": "2027-01-02T12:12:45.280964+00:00",
   "revision_reason": "CORRECTED_CAUSAL_ROSTER_AND_INITIAL_ALPHA",
   "risk_state": 0.25,
   "roster_sha256": "9d51aadd99c369c8c120b7b9ee71c5e7915a143fce846f7c2a258187942aa437",
   "signal_published": true,
   "status": "ATTESTED_CORRECTION_BEFORE_OPEN",
-  "superseded_archive": "superseded/2026-12-31_a9ae481f999259bc.json",
-  "supersedes_sha256": "a9ae481f999259bcdf124f813120772e9c61100468c437e177db488f9c543548"
+  "superseded_archive": "superseded/2026-12-31_91a5f3f2fbd7b022.json",
+  "supersedes_sha256": "91a5f3f2fbd7b0225f7a3083a3b51fc5ab3d5be46b3ceaf4dc755a8bd5734186"
 }
