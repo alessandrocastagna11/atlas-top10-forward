@@ -355,7 +355,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2027-01-02T02:58:23.682151+00:00",
+  "generated_at_utc": "2027-01-02T02:58:44.292563+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -431,7 +431,7 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "age_seconds_at_read": 4,
+      "age_seconds_at_read": 25,
       "finished_at_utc": "2027-01-02T02:58:19.260022+00:00",
       "quote_counts": {
         "INDICATIVE_POST_CLOSE_PENDING_EOD": 27,
@@ -492,16 +492,16 @@
       "decision_session": "2026-12-31",
       "frozen_symbols": {},
       "last_verified_shared_input": {
-        "bytes": 14566306,
+        "bytes": 14563721,
         "decision_session": "2026-12-31",
         "frame_count": 440,
         "lossless_roundtrip_verified": true,
         "path": "shared_inputs/latest.zip",
-        "recorded_at_utc": "2027-01-01T13:40:08.410894+00:00",
+        "recorded_at_utc": "2027-01-02T02:58:25.158696+00:00",
         "roster_recorded_date": "2026-12-31",
         "roster_sha256": "9d51aadd99c369c8c120b7b9ee71c5e7915a143fce846f7c2a258187942aa437",
         "schema": 1,
-        "sha256": "3b27f314907cf66c25cc378ce42eb2d46f9f38c4bb48434b80883720e607e928"
+        "sha256": "e19c5c8c7822a86c6e8dde9ef77db9be62e111cb81981390544e858a148d944b"
       },
       "requested_session": "2026-12-31",
       "sector_metadata_carry_audit": [
@@ -533,16 +533,16 @@
         }
       ],
       "shared_input": {
-        "bytes": 14566306,
+        "bytes": 14563721,
         "decision_session": "2026-12-31",
         "frame_count": 440,
         "lossless_roundtrip_verified": true,
         "path": "shared_inputs/latest.zip",
-        "recorded_at_utc": "2027-01-01T13:40:08.410894+00:00",
+        "recorded_at_utc": "2027-01-02T02:58:25.158696+00:00",
         "roster_recorded_date": "2026-12-31",
         "roster_sha256": "9d51aadd99c369c8c120b7b9ee71c5e7915a143fce846f7c2a258187942aa437",
         "schema": 1,
-        "sha256": "3b27f314907cf66c25cc378ce42eb2d46f9f38c4bb48434b80883720e607e928"
+        "sha256": "e19c5c8c7822a86c6e8dde9ef77db9be62e111cb81981390544e858a148d944b"
       },
       "shared_input_status": "PUBLISHED_LOSSLESS",
       "signal_engine_error": null,
@@ -723,7 +723,7 @@
     "atlas-equity-dec08-shadow": "ee8c345426f5f4d978bcd2604ab1ae301ea310e2",
     "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
     "atlas-market-data-live": "9a063f04a72430ff25cdcf7bae8b9f099a32f892",
-    "atlas-v4-confidence70-live-paper": "09d84d114a0eeb2e56addd643c509894674a46a5"
+    "atlas-v4-confidence70-live-paper": "8012efc74b940b2709ed34626c8f2782afe50e20"
   },
   "supervision": {
     "checked_orders": 12,
@@ -731,6 +731,7 @@
     "health": "DEGRADED",
     "incidents": [
       "alpha_v2 ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION",
+      "QUARANTINE_NOT_ALIGNED",
       "QUARANTINED 2",
       "DATAHUB_NOT_READY",
       "SHADOW confidence70 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
@@ -774,11 +775,11 @@
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53238871657,
+        "last_run": 53238964613,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T02:57:51Z"
+        "updated_at": "2027-01-02T02:58:46Z"
       },
       "equity-synchronized-cycle": {
         "active": [],
@@ -815,16 +816,16 @@
       },
       "operational-report": {
         "active": [
-          53238936246
+          53238964614
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53238871654,
+        "last_run": 53238936246,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T02:57:57Z"
+        "updated_at": "2027-01-02T02:58:32Z"
       },
       "pac-exact-forward": {
         "active": [],
