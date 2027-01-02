@@ -355,7 +355,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2027-01-02T03:47:48.381206+00:00",
+  "generated_at_utc": "2027-01-02T03:50:58.063238+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -431,7 +431,7 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "age_seconds_at_read": 1386,
+      "age_seconds_at_read": 1575,
       "finished_at_utc": "2027-01-02T03:24:42.360163+00:00",
       "quote_counts": {
         "INDICATIVE_POST_CLOSE_PENDING_EOD": 27,
@@ -655,7 +655,6 @@
       },
       "expected_flex_divergence": false,
       "fallback_symbols": [
-        "CPG.L",
         "CSL.AX",
         "WOW.AX"
       ],
@@ -720,7 +719,7 @@
   "source_commits": {
     "atlas-datahub-shadow-live": "8b031e7afb4c410431d0f1cc5064770787cef263",
     "atlas-equity-dec08-paper": "4aa2dd5731badcf2129a8e6a30608f360b07f1be",
-    "atlas-equity-dec08-shadow": "3cbc5ebe21896a29b0a7512b7ca7b81d63058936",
+    "atlas-equity-dec08-shadow": "b8c99736fb068cc73a2e55de0029da3f55e372cb",
     "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
     "atlas-market-data-live": "e7dc6d91f95326f7a96d9945549695c20a0f61af",
     "atlas-v4-confidence70-live-paper": "92a398896a5a0d2761bd68a6396ab8e802aaae78"
@@ -812,16 +811,16 @@
       },
       "operational-report": {
         "active": [
-          53244093908
+          53244416509
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53243959261,
+        "last_run": 53244093908,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T03:46:58Z"
+        "updated_at": "2027-01-02T03:47:57Z"
       },
       "pac-exact-forward": {
         "active": [],
