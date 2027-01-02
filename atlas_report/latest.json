@@ -355,7 +355,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2027-01-02T03:32:38.223637+00:00",
+  "generated_at_utc": "2027-01-02T03:33:01.678857+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -431,7 +431,7 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "age_seconds_at_read": 475,
+      "age_seconds_at_read": 499,
       "finished_at_utc": "2027-01-02T03:24:42.360163+00:00",
       "quote_counts": {
         "INDICATIVE_POST_CLOSE_PENDING_EOD": 27,
@@ -770,17 +770,15 @@
         "updated_at": "2027-01-02T03:25:24Z"
       },
       "eod-recovery": {
-        "active": [
-          53242532378
-        ],
+        "active": [],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53242313694,
+        "last_run": 53242532378,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T03:30:40Z"
+        "updated_at": "2027-01-02T03:32:49Z"
       },
       "equity-synchronized-cycle": {
         "active": [],
@@ -815,17 +813,16 @@
       },
       "operational-report": {
         "active": [
-          53242547575,
-          53242532381
+          53242547575
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53242210971,
+        "last_run": 53242532381,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T03:29:47Z"
+        "updated_at": "2027-01-02T03:32:47Z"
       },
       "pac-exact-forward": {
         "active": [],
