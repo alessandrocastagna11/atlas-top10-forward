@@ -355,7 +355,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2027-01-02T00:57:49.773631+00:00",
+  "generated_at_utc": "2027-01-02T02:56:35.623906+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -431,7 +431,7 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "age_seconds_at_read": 22,
+      "age_seconds_at_read": 7147,
       "finished_at_utc": "2027-01-02T00:57:27.640836+00:00",
       "quote_counts": {
         "INDICATIVE_POST_CLOSE_PENDING_EOD": 27,
@@ -736,7 +736,8 @@
       "SHADOW confidence70 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "SHADOW ensemble40 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "SHADOW hybrid CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
-      "SHADOW robust CANDIDATE_PAST_INPUT_OR_STATE_REVISED"
+      "SHADOW robust CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+      "MONITOR_SNAPSHOT_AGE_SECONDS 7147"
     ],
     "ledger_current": 7,
     "runner": {
@@ -770,17 +771,15 @@
         "updated_at": "2027-01-01T19:18:08Z"
       },
       "eod-recovery": {
-        "active": [
-          53226210054
-        ],
+        "active": [],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53225727702,
+        "last_run": 53238750408,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T00:53:33Z"
+        "updated_at": "2027-01-02T02:56:32Z"
       },
       "equity-synchronized-cycle": {
         "active": [],
@@ -805,7 +804,9 @@
         "updated_at": "2027-01-01T19:10:01Z"
       },
       "market-data-monitor": {
-        "active": [],
+        "active": [
+          53238750442
+        ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
@@ -817,30 +818,32 @@
       },
       "operational-report": {
         "active": [
-          53226209906
+          53238750353
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53225883556,
+        "last_run": 53226209906,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T00:54:53Z"
+        "updated_at": "2027-01-02T00:57:59Z"
       },
       "pac-exact-forward": {
         "active": [],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53224544603,
+        "last_run": 53238679918,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T00:43:24Z"
+        "updated_at": "2027-01-02T02:56:11Z"
       },
       "pac-native-exact": {
-        "active": [],
+        "active": [
+          53238773228
+        ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [
@@ -854,7 +857,9 @@
         "updated_at": "2027-01-02T00:56:46Z"
       },
       "v4-exact-forward": {
-        "active": [],
+        "active": [
+          53238458949
+        ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
