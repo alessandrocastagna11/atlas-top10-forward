@@ -1,0 +1,24 @@
+{
+  "asof": "2027-01-02T13:45:48.600249+00:00",
+  "current": 6,
+  "errors": {},
+  "health": "DEGRADED",
+  "incidents": [
+    "alpha_v2 ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION",
+    "QUARANTINED 2",
+    "DATAHUB_NOT_READY",
+    "SHADOW confidence70 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+    "SHADOW ensemble40 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+    "SHADOW hybrid CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+    "SHADOW robust CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+    "MONITOR_SNAPSHOT_AGE_SECONDS 5509"
+  ],
+  "source_commits": {
+    "atlas-datahub-shadow-live": "87278f25aeb16e2760079ca41471b456410af3aa",
+    "atlas-equity-dec08-paper": "2ea697578759ca8110edd1aa6304f0468c144be0",
+    "atlas-equity-dec08-shadow": "619b1c67edda880ccadb585575b6a0aabb997823",
+    "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
+    "atlas-market-data-live": "765625b0a2825a1692cd1551cff8dd3dfec57541",
+    "atlas-v4-confidence70-live-paper": "5433f0d6a35bbeafb2f34df43d19ecab70b53e1b"
+  }
+}
