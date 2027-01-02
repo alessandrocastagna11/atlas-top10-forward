@@ -355,7 +355,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2027-01-02T03:26:06.243010+00:00",
+  "generated_at_utc": "2027-01-02T03:26:33.061730+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -431,7 +431,7 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "age_seconds_at_read": 83,
+      "age_seconds_at_read": 110,
       "finished_at_utc": "2027-01-02T03:24:42.360163+00:00",
       "quote_counts": {
         "INDICATIVE_POST_CLOSE_PENDING_EOD": 27,
@@ -814,17 +814,16 @@
       },
       "operational-report": {
         "active": [
-          53241882220,
-          53241842527
+          53241882220
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53241814018,
+        "last_run": 53241842527,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T03:25:54Z"
+        "updated_at": "2027-01-02T03:26:18Z"
       },
       "pac-exact-forward": {
         "active": [],
