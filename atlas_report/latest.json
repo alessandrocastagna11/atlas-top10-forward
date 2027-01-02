@@ -339,7 +339,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2027-01-02T06:29:22.590573+00:00",
+  "generated_at_utc": "2027-01-02T06:30:00.027276+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -431,7 +431,7 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "age_seconds_at_read": 560,
+      "age_seconds_at_read": 597,
       "finished_at_utc": "2027-01-02T06:20:02.231384+00:00",
       "quote_counts": {
         "INDICATIVE_POST_CLOSE_PENDING_EOD": 21,
@@ -730,11 +730,11 @@
     "current": 2,
     "health": "DEGRADED",
     "incidents": [
-      "ensemble40 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
-      "robust CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
-      "alpha_v2 ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION",
-      "confidence70 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "hybrid_v66 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+      "robust CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+      "ensemble40 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+      "confidence70 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+      "alpha_v2 ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION",
       "equity-synchronized-cycle failure",
       "QUARANTINED 2",
       "DATAHUB_NOT_READY",
@@ -817,17 +817,16 @@
       },
       "operational-report": {
         "active": [
-          53260290900,
-          53260286711
+          53260290900
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53259618475,
+        "last_run": 53260286711,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T06:22:52Z"
+        "updated_at": "2027-01-02T06:29:31Z"
       },
       "pac-exact-forward": {
         "active": [],
