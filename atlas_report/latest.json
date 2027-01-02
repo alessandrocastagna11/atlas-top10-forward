@@ -355,7 +355,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2027-01-02T00:43:54.096030+00:00",
+  "generated_at_utc": "2027-01-02T00:44:54.680952+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -431,17 +431,15 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "age_seconds_at_read": 17742,
-      "finished_at_utc": "2027-01-01T19:48:11.479565+00:00",
+      "age_seconds_at_read": 27,
+      "finished_at_utc": "2027-01-02T00:44:27.339563+00:00",
       "quote_counts": {
-        "INDICATIVE_INTRADAY": 1,
-        "INDICATIVE_POST_CLOSE_PENDING_EOD": 15,
-        "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 739,
-        "PENDING_PROVIDER_ERROR": 2,
-        "STALE_DURING_REPORTED_SESSION": 16
+        "INDICATIVE_POST_CLOSE_PENDING_EOD": 27,
+        "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 744,
+        "PENDING_PROVIDER_ERROR": 2
       },
       "schedule_target_seconds": 900,
-      "seconds_since_previous_snapshot": 1499.601487,
+      "seconds_since_previous_snapshot": 17775.859998,
       "symbols_requested": 773
     },
     "pac_shadow": {
@@ -724,7 +722,7 @@
     "atlas-equity-dec08-paper": "c66a818b26b074da1a19e785157ff47131194150",
     "atlas-equity-dec08-shadow": "ee8c345426f5f4d978bcd2604ab1ae301ea310e2",
     "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
-    "atlas-market-data-live": "27a9bd0bd89581e645fdfd5c24acc913df7e35e7",
+    "atlas-market-data-live": "7336ff35fa057a81da3dc3348410bcfa2c6995b8",
     "atlas-v4-confidence70-live-paper": "09d84d114a0eeb2e56addd643c509894674a46a5"
   },
   "supervision": {
@@ -738,8 +736,7 @@
       "SHADOW confidence70 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "SHADOW ensemble40 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "SHADOW hybrid CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
-      "SHADOW robust CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
-      "MONITOR_SNAPSHOT_AGE_SECONDS 17742"
+      "SHADOW robust CANDIDATE_PAST_INPUT_OR_STATE_REVISED"
     ],
     "ledger_current": 7,
     "runner": {
@@ -777,11 +774,11 @@
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53224657580,
+        "last_run": 53224786549,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T00:43:39Z"
+        "updated_at": "2027-01-02T00:44:55Z"
       },
       "equity-synchronized-cycle": {
         "active": [],
@@ -806,30 +803,28 @@
         "updated_at": "2027-01-01T19:10:01Z"
       },
       "market-data-monitor": {
-        "active": [
-          53224657602
-        ],
+        "active": [],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53190211270,
+        "last_run": 53224657602,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-01T19:48:16Z"
+        "updated_at": "2027-01-02T00:44:34Z"
       },
       "operational-report": {
         "active": [
-          53224657493
+          53224786486
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53190314842,
+        "last_run": 53224657493,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-01T19:49:06Z"
+        "updated_at": "2027-01-02T00:44:05Z"
       },
       "pac-exact-forward": {
         "active": [],
