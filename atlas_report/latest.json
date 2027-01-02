@@ -355,7 +355,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2027-01-02T02:58:44.292563+00:00",
+  "generated_at_utc": "2027-01-02T03:00:11.204144+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -409,7 +409,7 @@
         "MATCH": 438
       },
       "financial_parity": "NOT_TESTED",
-      "finished_at_utc": "2027-01-02T02:58:01.613607+00:00",
+      "finished_at_utc": "2027-01-02T03:00:06.574636+00:00",
       "fx_expected": 14,
       "fx_received": 14,
       "legacy_portfolios": {
@@ -431,15 +431,15 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "age_seconds_at_read": 25,
-      "finished_at_utc": "2027-01-02T02:58:19.260022+00:00",
+      "age_seconds_at_read": 22,
+      "finished_at_utc": "2027-01-02T02:59:48.596312+00:00",
       "quote_counts": {
         "INDICATIVE_POST_CLOSE_PENDING_EOD": 27,
         "LAST_REPORTED_QUOTE_OUTSIDE_VENDOR_SESSION": 744,
         "PENDING_PROVIDER_ERROR": 2
       },
       "schedule_target_seconds": 900,
-      "seconds_since_previous_snapshot": 58.146623,
+      "seconds_since_previous_snapshot": 89.33629,
       "symbols_requested": 773
     },
     "pac_shadow": {
@@ -718,11 +718,11 @@
   "registry_commit": "ff3d3b60061e6713ef4104de506ff597dc93f0ff",
   "schema": 1,
   "source_commits": {
-    "atlas-datahub-shadow-live": "7fd751238c1c671d8571b87d8aafc9057db34d33",
+    "atlas-datahub-shadow-live": "c40e4c11d05ff14f0ef9321ab7d0932d1d7b8aaa",
     "atlas-equity-dec08-paper": "c66a818b26b074da1a19e785157ff47131194150",
     "atlas-equity-dec08-shadow": "ee8c345426f5f4d978bcd2604ab1ae301ea310e2",
     "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
-    "atlas-market-data-live": "9a063f04a72430ff25cdcf7bae8b9f099a32f892",
+    "atlas-market-data-live": "9e8893ff34f94a2216790fdcb6726554924a333c",
     "atlas-v4-confidence70-live-paper": "8012efc74b940b2709ed34626c8f2782afe50e20"
   },
   "supervision": {
@@ -749,7 +749,9 @@
     "workflow_sample_limit": 12,
     "workflows": {
       "datahub-equity-pairs": {
-        "active": [],
+        "active": [
+          53239004315
+        ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
@@ -764,14 +766,16 @@
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53238805353,
+        "last_run": 53239004160,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T02:58:08Z"
+        "updated_at": "2027-01-02T03:00:12Z"
       },
       "eod-recovery": {
-        "active": [],
+        "active": [
+          53239105339
+        ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
@@ -782,7 +786,9 @@
         "updated_at": "2027-01-02T02:58:46Z"
       },
       "equity-synchronized-cycle": {
-        "active": [],
+        "active": [
+          53239004144
+        ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [
@@ -808,24 +814,24 @@
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53238865101,
+        "last_run": 53239004146,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T02:58:26Z"
+        "updated_at": "2027-01-02T02:59:55Z"
       },
       "operational-report": {
         "active": [
-          53238964614
+          53239105326
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53238936246,
+        "last_run": 53238964614,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T02:58:32Z"
+        "updated_at": "2027-01-02T02:58:58Z"
       },
       "pac-exact-forward": {
         "active": [],
@@ -853,17 +859,15 @@
         "updated_at": "2027-01-02T02:57:22Z"
       },
       "v4-exact-forward": {
-        "active": [
-          53238458949
-        ],
+        "active": [],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53145912283,
+        "last_run": 53238458949,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-01T13:40:30Z"
+        "updated_at": "2027-01-02T02:58:51Z"
       }
     }
   },
