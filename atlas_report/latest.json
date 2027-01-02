@@ -355,7 +355,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2027-01-02T10:34:22.674196+00:00",
+  "generated_at_utc": "2027-01-02T10:37:18.022486+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -431,7 +431,7 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "age_seconds_at_read": 15260,
+      "age_seconds_at_read": 15435,
       "finished_at_utc": "2027-01-02T06:20:02.231384+00:00",
       "quote_counts": {
         "INDICATIVE_POST_CLOSE_PENDING_EOD": 21,
@@ -719,7 +719,7 @@
   "source_commits": {
     "atlas-datahub-shadow-live": "9371df03621bde6a78647822f7ae64a5612b04e1",
     "atlas-equity-dec08-paper": "94a9428afde565b79d81257eb53a23525bfe3a97",
-    "atlas-equity-dec08-shadow": "37e7930066f66f24e9151fe9d0e963cd70c19167",
+    "atlas-equity-dec08-shadow": "b672f7663eede4693d86a3753924ede8a83e1cac",
     "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
     "atlas-market-data-live": "3ec5ecd9008874e7d8df5cec47c45b7e5d731245",
     "atlas-v4-confidence70-live-paper": "92a398896a5a0d2761bd68a6396ab8e802aaae78"
@@ -736,7 +736,7 @@
       "SHADOW ensemble40 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "SHADOW hybrid CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "SHADOW robust CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
-      "MONITOR_SNAPSHOT_AGE_SECONDS 15260"
+      "MONITOR_SNAPSHOT_AGE_SECONDS 15435"
     ],
     "ledger_current": 7,
     "runner": {
@@ -810,16 +810,16 @@
       },
       "operational-report": {
         "active": [
-          53285279867
+          53285605221
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53285067523,
+        "last_run": 53285279867,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T10:32:20Z"
+        "updated_at": "2027-01-02T10:34:35Z"
       },
       "pac-exact-forward": {
         "active": [],
