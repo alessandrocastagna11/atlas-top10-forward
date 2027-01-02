@@ -355,7 +355,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2027-01-02T06:20:21.587187+00:00",
+  "generated_at_utc": "2027-01-02T06:22:38.058948+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -431,7 +431,7 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "age_seconds_at_read": 19,
+      "age_seconds_at_read": 155,
       "finished_at_utc": "2027-01-02T06:20:02.231384+00:00",
       "quote_counts": {
         "INDICATIVE_POST_CLOSE_PENDING_EOD": 21,
@@ -655,6 +655,7 @@
       },
       "expected_flex_divergence": false,
       "fallback_symbols": [
+        "CPG.L",
         "CSL.AX",
         "WOW.AX"
       ],
@@ -719,7 +720,7 @@
   "source_commits": {
     "atlas-datahub-shadow-live": "8b031e7afb4c410431d0f1cc5064770787cef263",
     "atlas-equity-dec08-paper": "4aa2dd5731badcf2129a8e6a30608f360b07f1be",
-    "atlas-equity-dec08-shadow": "b8c99736fb068cc73a2e55de0029da3f55e372cb",
+    "atlas-equity-dec08-shadow": "218a8ad3072a7bc6c738faa6282e12c716d0fee8",
     "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
     "atlas-market-data-live": "3ec5ecd9008874e7d8df5cec47c45b7e5d731245",
     "atlas-v4-confidence70-live-paper": "92a398896a5a0d2761bd68a6396ab8e802aaae78"
@@ -769,17 +770,15 @@
         "updated_at": "2027-01-02T03:25:24Z"
       },
       "eod-recovery": {
-        "active": [
-          53259381267
-        ],
+        "active": [],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53243801445,
+        "last_run": 53259381267,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T03:44:57Z"
+        "updated_at": "2027-01-02T06:20:28Z"
       },
       "equity-synchronized-cycle": {
         "active": [],
@@ -812,16 +811,16 @@
       },
       "operational-report": {
         "active": [
-          53259381211
+          53259618475
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53244416509,
+        "last_run": 53259381211,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T03:51:07Z"
+        "updated_at": "2027-01-02T06:20:33Z"
       },
       "pac-exact-forward": {
         "active": [],
