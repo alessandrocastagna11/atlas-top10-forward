@@ -355,7 +355,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2027-01-02T03:25:05.492254+00:00",
+  "generated_at_utc": "2027-01-02T03:25:42.653339+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -409,7 +409,7 @@
         "MATCH": 438
       },
       "financial_parity": "NOT_TESTED",
-      "finished_at_utc": "2027-01-02T03:00:06.574636+00:00",
+      "finished_at_utc": "2027-01-02T03:25:17.275380+00:00",
       "fx_expected": 14,
       "fx_received": 14,
       "legacy_portfolios": {
@@ -431,7 +431,7 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "age_seconds_at_read": 23,
+      "age_seconds_at_read": 60,
       "finished_at_utc": "2027-01-02T03:24:42.360163+00:00",
       "quote_counts": {
         "INDICATIVE_POST_CLOSE_PENDING_EOD": 27,
@@ -550,9 +550,9 @@
       "stale_adjusted_symbols": []
     },
     "quarantine": {
-      "checked_at_utc": "2027-01-02T03:00:30.139819+00:00",
+      "checked_at_utc": "2027-01-02T03:25:35.237061+00:00",
       "coverage": 438,
-      "reference_sha256": "e19c5c8c7822a86c6e8dde9ef77db9be62e111cb81981390544e858a148d944b",
+      "reference_sha256": "71df183dde13c12203c74fc293d0bd05ddccaf599f258d8e978149e0a7cce370",
       "required": 440,
       "session": "2026-12-31",
       "symbols": [
@@ -718,7 +718,7 @@
   "registry_commit": "ff3d3b60061e6713ef4104de506ff597dc93f0ff",
   "schema": 1,
   "source_commits": {
-    "atlas-datahub-shadow-live": "a5a842eeb73744a391526001cafa54589aec161a",
+    "atlas-datahub-shadow-live": "91a3d91af6357d57931d600cb6eb64351ad1bb81",
     "atlas-equity-dec08-paper": "130e818d0eee8f536ab2f1ca7f48769f12a82198",
     "atlas-equity-dec08-shadow": "2c8dbbe5f9842a4acce7b332aca73e5254e15e3c",
     "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
@@ -731,7 +731,6 @@
     "health": "DEGRADED",
     "incidents": [
       "alpha_v2 ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION",
-      "QUARANTINE_NOT_ALIGNED",
       "QUARANTINED 2",
       "DATAHUB_NOT_READY",
       "SHADOW confidence70 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
@@ -749,43 +748,39 @@
     "workflow_sample_limit": 12,
     "workflows": {
       "datahub-equity-pairs": {
-        "active": [
-          53241671821
-        ],
+        "active": [],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53239004315,
+        "last_run": 53241671821,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T03:00:37Z"
+        "updated_at": "2027-01-02T03:25:41Z"
       },
       "datahub-parallel": {
-        "active": [
-          53241671751
-        ],
+        "active": [],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53239004160,
+        "last_run": 53241671751,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T03:00:12Z"
+        "updated_at": "2027-01-02T03:25:24Z"
       },
       "eod-recovery": {
         "active": [
-          53241747661
+          53241842525
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53239193019,
+        "last_run": 53241747661,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T03:01:00Z"
+        "updated_at": "2027-01-02T03:25:10Z"
       },
       "equity-synchronized-cycle": {
         "active": [
@@ -823,16 +818,17 @@
       },
       "operational-report": {
         "active": [
-          53241747662
+          53241842527,
+          53241814018
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53239725999,
+        "last_run": 53241747662,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T03:06:05Z"
+        "updated_at": "2027-01-02T03:25:15Z"
       },
       "pac-exact-forward": {
         "active": [],
