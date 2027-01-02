@@ -339,7 +339,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2027-01-02T06:45:00.073141+00:00",
+  "generated_at_utc": "2027-01-02T08:28:11.534243+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -431,7 +431,7 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "age_seconds_at_read": 1497,
+      "age_seconds_at_read": 7689,
       "finished_at_utc": "2027-01-02T06:20:02.231384+00:00",
       "quote_counts": {
         "INDICATIVE_POST_CLOSE_PENDING_EOD": 21,
@@ -655,7 +655,6 @@
       },
       "expected_flex_divergence": false,
       "fallback_symbols": [
-        "CPG.L",
         "CSL.AX",
         "WOW.AX"
       ],
@@ -720,7 +719,7 @@
   "source_commits": {
     "atlas-datahub-shadow-live": "9371df03621bde6a78647822f7ae64a5612b04e1",
     "atlas-equity-dec08-paper": "fc2168008201cfe3999d4596404baa9a4f16b216",
-    "atlas-equity-dec08-shadow": "218a8ad3072a7bc6c738faa6282e12c716d0fee8",
+    "atlas-equity-dec08-shadow": "4d33a882e360f7c85691a1dc91e1a4f2a13c9ad0",
     "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
     "atlas-market-data-live": "3ec5ecd9008874e7d8df5cec47c45b7e5d731245",
     "atlas-v4-confidence70-live-paper": "92a398896a5a0d2761bd68a6396ab8e802aaae78"
@@ -730,18 +729,19 @@
     "current": 2,
     "health": "DEGRADED",
     "incidents": [
-      "ensemble40 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+      "hybrid_v66 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "confidence70 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "robust CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+      "ensemble40 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "alpha_v2 ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION",
-      "hybrid_v66 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "equity-synchronized-cycle failure",
       "QUARANTINED 2",
       "DATAHUB_NOT_READY",
       "SHADOW confidence70 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "SHADOW ensemble40 CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
       "SHADOW hybrid CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
-      "SHADOW robust CANDIDATE_PAST_INPUT_OR_STATE_REVISED"
+      "SHADOW robust CANDIDATE_PAST_INPUT_OR_STATE_REVISED",
+      "MONITOR_SNAPSHOT_AGE_SECONDS 7689"
     ],
     "ledger_current": 7,
     "runner": {
@@ -795,8 +795,7 @@
           53146504404,
           53146445467,
           53130543438,
-          53115738215,
-          53103858921
+          53115738215
         ],
         "last_run": 53260045434,
         "reruns_24h": [],
@@ -817,16 +816,16 @@
       },
       "operational-report": {
         "active": [
-          53261885454
+          53272259189
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53260290900,
+        "last_run": 53261885454,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T06:30:08Z"
+        "updated_at": "2027-01-02T06:45:11Z"
       },
       "pac-exact-forward": {
         "active": [],
