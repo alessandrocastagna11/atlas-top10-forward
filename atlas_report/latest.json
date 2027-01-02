@@ -6,7 +6,7 @@
       "blocker": "ALPHA_FORWARD_NOT_READY: PAPER_FLEX_REJECTED: FLEX_NOT_CURRENT_EXECUTION_SESSION",
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 7.710278968258279,
-      "commit": "130e818d0eee8f536ab2f1ca7f48769f12a82198",
+      "commit": "204f4703caf585e48857be640063638eb19973c2",
       "coverage_note": "posizioni sospese con ultima quotazione EUR 4502.T (2026-12-30), 6098.T (2026-12-30), CNQ.TO (2026-12-29), ENI.MI (2026-12-30), EQNR.OL (2026-12-30), SU.TO (2026-12-29)",
       "decision_session": "2026-12-30",
       "duplicate_records": 0,
@@ -62,9 +62,9 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10010.13533446495,
-      "commit": "130e818d0eee8f536ab2f1ca7f48769f12a82198",
+      "commit": "204f4703caf585e48857be640063638eb19973c2",
       "decision_evidence": {
-        "latest_source_sha256": "e19c5c8c7822a86c6e8dde9ef77db9be62e111cb81981390544e858a148d944b",
+        "latest_source_sha256": "71df183dde13c12203c74fc293d0bd05ddccaf599f258d8e978149e0a7cce370",
         "producer_commit": "e977943c5e719e0fb2372a7461bf42c77bb25b5c",
         "revised_since_decision": true,
         "sealed_source_sha256": "0ff99b02fb0c86bad8011f5d2804094beb39384419a61ac886ccbc0e1bc5d0ff",
@@ -112,9 +112,9 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10010.13533446495,
-      "commit": "130e818d0eee8f536ab2f1ca7f48769f12a82198",
+      "commit": "204f4703caf585e48857be640063638eb19973c2",
       "decision_evidence": {
-        "latest_source_sha256": "e19c5c8c7822a86c6e8dde9ef77db9be62e111cb81981390544e858a148d944b",
+        "latest_source_sha256": "71df183dde13c12203c74fc293d0bd05ddccaf599f258d8e978149e0a7cce370",
         "producer_commit": "e977943c5e719e0fb2372a7461bf42c77bb25b5c",
         "revised_since_decision": true,
         "sealed_source_sha256": "0ff99b02fb0c86bad8011f5d2804094beb39384419a61ac886ccbc0e1bc5d0ff",
@@ -206,9 +206,9 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10010.13533446495,
-      "commit": "130e818d0eee8f536ab2f1ca7f48769f12a82198",
+      "commit": "204f4703caf585e48857be640063638eb19973c2",
       "decision_evidence": {
-        "latest_source_sha256": "e19c5c8c7822a86c6e8dde9ef77db9be62e111cb81981390544e858a148d944b",
+        "latest_source_sha256": "71df183dde13c12203c74fc293d0bd05ddccaf599f258d8e978149e0a7cce370",
         "producer_commit": "e977943c5e719e0fb2372a7461bf42c77bb25b5c",
         "revised_since_decision": true,
         "sealed_source_sha256": "0ff99b02fb0c86bad8011f5d2804094beb39384419a61ac886ccbc0e1bc5d0ff",
@@ -256,9 +256,9 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10010.13533446495,
-      "commit": "130e818d0eee8f536ab2f1ca7f48769f12a82198",
+      "commit": "204f4703caf585e48857be640063638eb19973c2",
       "decision_evidence": {
-        "latest_source_sha256": "e19c5c8c7822a86c6e8dde9ef77db9be62e111cb81981390544e858a148d944b",
+        "latest_source_sha256": "71df183dde13c12203c74fc293d0bd05ddccaf599f258d8e978149e0a7cce370",
         "producer_commit": "e977943c5e719e0fb2372a7461bf42c77bb25b5c",
         "revised_since_decision": true,
         "sealed_source_sha256": "0ff99b02fb0c86bad8011f5d2804094beb39384419a61ac886ccbc0e1bc5d0ff",
@@ -306,9 +306,9 @@
       "blocker": null,
       "branch": "atlas-equity-dec08-paper",
       "cash_eur": 10010.13533446495,
-      "commit": "130e818d0eee8f536ab2f1ca7f48769f12a82198",
+      "commit": "204f4703caf585e48857be640063638eb19973c2",
       "decision_evidence": {
-        "latest_source_sha256": "e19c5c8c7822a86c6e8dde9ef77db9be62e111cb81981390544e858a148d944b",
+        "latest_source_sha256": "71df183dde13c12203c74fc293d0bd05ddccaf599f258d8e978149e0a7cce370",
         "producer_commit": "e977943c5e719e0fb2372a7461bf42c77bb25b5c",
         "revised_since_decision": true,
         "sealed_source_sha256": "0ff99b02fb0c86bad8011f5d2804094beb39384419a61ac886ccbc0e1bc5d0ff",
@@ -355,7 +355,7 @@
   },
   "errors": {},
   "formal_parity_certified": false,
-  "generated_at_utc": "2027-01-02T03:25:42.653339+00:00",
+  "generated_at_utc": "2027-01-02T03:26:06.243010+00:00",
   "infrastructure": {
     "cohort": {
       "engine_outcomes": {
@@ -391,7 +391,7 @@
       },
       "frozen_symbols": {},
       "paper_flex_enabled": true,
-      "quarantine_current": true,
+      "quarantine_current": false,
       "real_money_orders": 0,
       "release_blocker": null,
       "release_commit_time_utc": "2026-12-07T11:11:57+00:00",
@@ -431,7 +431,7 @@
       "state": "EXECUTION_BLOCKED"
     },
     "monitor": {
-      "age_seconds_at_read": 60,
+      "age_seconds_at_read": 83,
       "finished_at_utc": "2027-01-02T03:24:42.360163+00:00",
       "quote_counts": {
         "INDICATIVE_POST_CLOSE_PENDING_EOD": 27,
@@ -719,7 +719,7 @@
   "schema": 1,
   "source_commits": {
     "atlas-datahub-shadow-live": "91a3d91af6357d57931d600cb6eb64351ad1bb81",
-    "atlas-equity-dec08-paper": "130e818d0eee8f536ab2f1ca7f48769f12a82198",
+    "atlas-equity-dec08-paper": "204f4703caf585e48857be640063638eb19973c2",
     "atlas-equity-dec08-shadow": "2c8dbbe5f9842a4acce7b332aca73e5254e15e3c",
     "atlas-etf-pac-exact-forward-paper": "ed760f030b712b4a78ed9ff3948ef815c0078c7d",
     "atlas-market-data-live": "e7dc6d91f95326f7a96d9945549695c20a0f61af",
@@ -770,22 +770,18 @@
         "updated_at": "2027-01-02T03:25:24Z"
       },
       "eod-recovery": {
-        "active": [
-          53241842525
-        ],
+        "active": [],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53241747661,
+        "last_run": 53241842525,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T03:25:10Z"
+        "updated_at": "2027-01-02T03:26:03Z"
       },
       "equity-synchronized-cycle": {
-        "active": [
-          53241671809
-        ],
+        "active": [],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [
@@ -799,11 +795,11 @@
           53084811624,
           53084417822
         ],
-        "last_run": 53239004144,
+        "last_run": 53241671809,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T03:02:42Z"
+        "updated_at": "2027-01-02T03:26:04Z"
       },
       "market-data-monitor": {
         "active": [],
@@ -818,17 +814,17 @@
       },
       "operational-report": {
         "active": [
-          53241842527,
-          53241814018
+          53241882220,
+          53241842527
         ],
         "conclusion": "success",
         "dispatches_24h": [],
         "failures_24h": [],
-        "last_run": 53241747662,
+        "last_run": 53241814018,
         "reruns_24h": [],
         "skipped_latest": false,
         "stale": false,
-        "updated_at": "2027-01-02T03:25:15Z"
+        "updated_at": "2027-01-02T03:25:54Z"
       },
       "pac-exact-forward": {
         "active": [],
